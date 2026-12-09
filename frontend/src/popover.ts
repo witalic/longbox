@@ -8,6 +8,11 @@
 // `width` is what it is drawn at until it is in the page and can be measured.
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
+// A press in a page: it lands in the page's <webview>, another process, so the
+// window's document never sees that mousedown. The page's preload says so
+// (`page-press`), and BrowserView passes it on as this window event.
+export const PAGE_PRESS = 'lb-page-press'
+
 export function usePopover(width: () => number) {
   const open = ref(false)
   const root = ref<HTMLElement | null>(null)
@@ -59,11 +64,13 @@ export function usePopover(width: () => number) {
 
   onMounted(() => {
     document.addEventListener('mousedown', onDocDown)
+    window.addEventListener(PAGE_PRESS, close)
     window.addEventListener('resize', close)
     window.addEventListener('scroll', onScroll, true)
   })
   onBeforeUnmount(() => {
     document.removeEventListener('mousedown', onDocDown)
+    window.removeEventListener(PAGE_PRESS, close)
     window.removeEventListener('resize', close)
     window.removeEventListener('scroll', onScroll, true)
   })

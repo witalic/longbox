@@ -27,6 +27,7 @@ import {
 import { isBoolMap, readLocal, writeLocal } from '../local'
 import { loginsState, settled, suggestInForms } from '../logins'
 import { pageCapture, pageKeyFor, stopCaptureFor, type PickField } from '../pagecapture'
+import { PAGE_PRESS } from '../popover'
 import { hostOf, matchTitles, type Candidate, type FieldRule, type Recipe } from '../data'
 import type { CleanFlags } from '../normalize'
 import { cache, pageFilter, refreshSources, sourceGroupNames, sourcesKnown, store, vault } from '../store'
@@ -1001,6 +1002,9 @@ onBeforeUnmount(() => window.clearInterval(captureTimer))
 function onIpc(e: any, tabId: string) {
   const msg = e.args?.[0]
   switch (e.channel) {
+    case 'page-press':
+      window.dispatchEvent(new Event(PAGE_PRESS))
+      break
     case 'inspect':
       if (tabId === browser.activeId && pickingField.value) {
         inspect.value = {

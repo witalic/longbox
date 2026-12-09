@@ -630,6 +630,9 @@ ipcRenderer.on('fetch-pages', async (_e, req) => {
 function onGesture(e) { if (e.isTrusted) ipcRenderer.send('lb-gesture') }
 window.addEventListener('pointerdown', onGesture, true)
 window.addEventListener('keydown', onGesture, true)
+// A press in the page is a click outside whatever the window has open over it
+// (a toolbar menu): the window's own document never sees a press that lands here.
+window.addEventListener('pointerdown', (e) => { if (e.isTrusted) ipcRenderer.sendToHost('page-press') }, true)
 // a new tab: "Open link in new tab" from the context menu, or the page's own
 // (target=_blank, window.open) the popup blocker let through
 ipcRenderer.on('open-url-as-tab', (_e, req) => ipcRenderer.sendToHost('open-tab', req))
