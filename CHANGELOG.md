@@ -6,6 +6,31 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+### Added
+- **Import from the library's downloads.** What the browser saved with nothing armed can be filed
+  into works through Import — *or the library's downloads* under *Choose a folder…* — and an entry
+  made from one keeps the page it was downloaded from.
+- **Add entry: Choose a folder…** A folder of images becomes the entry's pages from a button, not
+  only by dropping it on the form.
+
+### Changed
+- **Show in library opens a new library tab**, filtered to the value; the library tab already open
+  keeps its own filters.
+- **The library's downloads folder holds only downloads.** The record of where each came from moved
+  into the vault's own folder (`.longbox/downloads.json`); an older build's record there is taken
+  in by itself.
+
+### Fixed
+- **The browser toolbar's menus close on a click in the page** — logins, ad blocking and More stayed
+  open until something in the window itself was clicked.
+- **Pinned tabs come back at every launch.** A quit also no longer loses a setting changed, or a tab
+  pinned, in its last moments: the window writes what it holds back before the library closes.
+- **Every build installs the tested versions of the sidecar's dependencies.** A release built in
+  December would have shipped a FastAPI that failed every request.
+
+### Security
+- **Electron 45.3.2**, with Chromium's latest fixes for the built-in browser.
+
 ## [3.6.5] — 2026-11-17
 
 ### Added
