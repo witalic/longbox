@@ -314,10 +314,10 @@ function took(seconds: number): string {
 .ahead.flat { cursor: default; }
 .ahead.flat:hover { background: var(--panel2); }
 .hchev { color: var(--tx3); flex: none; transition: transform .12s ease; }
-.adot { width: 7px; height: 7px; border-radius: 999px; flex: none; background: var(--good); }
+.adot { width: 7px; height: 7px; border-radius: var(--r-pill); flex: none; background: var(--good); }
 .adot.bad { background: var(--adult); }
 .adot.idle { background: var(--warn); }
-.answer { font: 600 12px/1 var(--sans); color: var(--tx); }
+.answer { font: 600 var(--fs-ui)/1 var(--sans); color: var(--tx); }
 .amount { margin-left: auto; }
 
 /* thousands of findings scroll inside their answer, never down the page */
@@ -330,12 +330,12 @@ function took(seconds: number): string {
 .next { padding: 9px 16px 12px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 
 .wrow { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.sname { font: 500 12px/1 var(--sans); color: var(--tx); }
+.sname { font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx); }
 .sacts { margin-left: auto; display: flex; align-items: center; gap: 7px; }
 
 /* exactly what would go, before it goes */
 .files { padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.files > div { font: 400 11px/1.5 var(--mono); color: var(--tx3); display: flex; gap: 12px; }
+.files > div { font: 400 var(--fs-small)/1.5 var(--mono); color: var(--tx3); display: flex; gap: 12px; }
 .files > div span { margin-left: auto; }
 .files .dim { color: var(--tx2); }
 

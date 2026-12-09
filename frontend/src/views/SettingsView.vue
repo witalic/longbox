@@ -191,9 +191,9 @@ button.on .tag { color: var(--accent); }
 :deep(.applogo) { width: 34px; height: 34px; display: inline-flex; flex: none; }
 
 :deep(.keyrow) { display: flex; align-items: center; gap: 10px; }
-:deep(.keylabel) { flex: 1; font: 400 12.5px/1.3 var(--sans); color: var(--tx2); }
-:deep(.keychip) { min-width: 120px; text-align: center; font-size: 11px; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+:deep(.keylabel) { flex: 1; font: 400 var(--fs-ui)/1.3 var(--sans); color: var(--tx2); }
+:deep(.keychip) { min-width: 120px; text-align: center; font-size: var(--fs-small); color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 6px 10px; cursor: pointer; }
 :deep(.keychip:hover) { border-color: var(--accent); }
-:deep(.keychip.capturing) { border-color: var(--warn); color: var(--warn); background: rgba(214,164,79,.08); }
+:deep(.keychip.capturing) { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); }
 :deep(.keychip.over) { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); color: var(--accent); }
 </style>

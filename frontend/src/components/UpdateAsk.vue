@@ -24,7 +24,7 @@ import { answer } from '../updates'
 
 <style scoped>
 .ask { position: fixed; left: 10px; bottom: 52px; width: 372px; padding: 16px 16px 14px; }
-p { margin: 8px 0 0; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
+p { margin: 8px 0 0; font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx2); }
 .acts { display: flex; gap: 8px; margin-top: 14px; }
 .acts .btn { flex: 1; }
 .foot { margin-top: 10px; }

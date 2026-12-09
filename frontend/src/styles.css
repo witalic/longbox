@@ -7,6 +7,10 @@
   --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
   /* type: seven sizes; 9 and 10 are set in mono only */
   --fs-label: 9px; --fs-meta: 10px; --fs-small: 11px; --fs-ui: 12px; --fs-body: 13px; --fs-title: 15px; --fs-display: 22px;
+  /* display type outside the scale, one role each: the name heading a title's
+     or a value's own page (TitleView, ValuePage), and a value's initials where
+     its page has no picture (ValuePage) */
+  --fs-name: 30px; --fs-initial: 40px;
   --h-chrome: 40px; --h-band: 44px; --h-row: 36px; --h-ctl: 30px; --h-ctl-s: 26px; --h-chip: 24px; --h-inline: 20px; --h-badge: 18px;
   --r-in: 4px; --r-ctl: 6px; --r-box: 10px; --r-pill: 999px;
   --sp-1: 4px; --sp-2: 6px; --sp-3: 8px; --sp-4: 12px; --sp-5: 16px; --sp-6: 24px; --sp-7: 32px;
@@ -16,6 +20,8 @@
   /* a toast stands above a dialog, so an error from the dialog's own action is seen */
   --z-sticky: 10; --z-menu: 100; --z-dialog: 200; --z-toast: 300; --z-veil: 900;
   --tile-s: 104px; --tile-m: 158px; --tile-l: 220px;
+  /* a video's own black, around and behind its frame, in either theme */
+  --letterbox: #000;
   --ring: 0 0 0 2px var(--accentSoft);
 }
 :root[data-theme='dark'] {

@@ -18,7 +18,7 @@ const emit = defineEmits<{ (e: 'yes'): void; (e: 'no'): void }>()
 </template>
 
 <style scoped>
-.ask { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 2px 9px 10px; font: 400 12px/1.45 var(--sans); color: var(--tx2); }
+.ask { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 2px 9px 10px; font: 400 var(--fs-ui)/1.45 var(--sans); color: var(--tx2); }
 .ask span { flex: 1 1 100%; }
 .ask b { font-weight: 600; color: var(--tx); }
 </style>

@@ -75,7 +75,7 @@ const status = computed<{ tone: '' | 'good' | 'out' | 'bad'; line: string; hint:
 
 <style scoped>
 .status { display: inline-flex; align-items: center; gap: 6px; }
-.status .d { width: 7px; height: 7px; border-radius: 999px; background: var(--tx3); }
+.status .d { width: 7px; height: 7px; border-radius: var(--r-pill); background: var(--tx3); }
 .status.good .d { background: var(--good); }
 .status.out .d { background: var(--accent); }
 .status.bad .d { background: var(--adult); }

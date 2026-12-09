@@ -1439,11 +1439,11 @@ async function removeRow(c: Chapter) {
 </template>
 
 <style scoped>
-.crumb { font: 500 13px/1 var(--sans); color: var(--tx3); cursor: pointer; flex: none; }
+.crumb { font: 500 var(--fs-body)/1 var(--sans); color: var(--tx3); cursor: pointer; flex: none; }
 .crumb:hover { color: var(--accent); }
 .csep { color: var(--tx3); flex: none; }
-.cnow { font: 600 13px/1 var(--sans); color: var(--tx); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.editing { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 var(--sans); color: var(--warn); flex: none; }
+.cnow { font: 600 var(--fs-body)/1 var(--sans); color: var(--tx); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editing { display: inline-flex; align-items: center; gap: 8px; font: 600 var(--fs-body)/1 var(--sans); color: var(--warn); flex: none; }
 .dirtymark { color: var(--warn); flex: none; }
 /* One screen: a head that always fits, a row under it that takes what is left,
    and scrolling only where content genuinely runs long — the entry list and the
@@ -1478,10 +1478,10 @@ async function removeRow(c: Chapter) {
 
 .info { flex: 1; min-width: 0; }
 .badges { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.tname { margin: 0; font: 600 30px/1.08 var(--sans); letter-spacing: -.6px; color: var(--tx); }
+.tname { margin: 0; font: 600 var(--fs-name)/1.08 var(--sans); letter-spacing: -.6px; color: var(--tx); }
 .alt { margin-top: 6px; font: 400 var(--fs-body)/1.4 var(--sans); color: var(--tx3); }
 
-.authorlink { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border-radius: 6px; padding: 2px 6px 2px 2px; }
+.authorlink { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border-radius: var(--r-ctl); padding: 2px 6px 2px 2px; }
 .authorlink:hover { background: var(--panel2); }
 .authorlink .pname { font-weight: 500; color: var(--tx); }
 .authorlink:hover .pname { color: var(--accent); }
@@ -1496,15 +1496,15 @@ async function removeRow(c: Chapter) {
    a registry actually produces, and a longer one pushes only its own value. */
 .metarow > .eyebrow { min-width: 84px; flex: none; line-height: 24px; white-space: nowrap; }
 .metarow .wrap { min-height: 24px; }
-.plainval { font: 500 12.5px/24px var(--sans); color: var(--tx); }
-.rateval { font: 500 12px/24px var(--sans); color: var(--tx3); margin-left: 4px; }
+.plainval { font: 500 var(--fs-ui)/var(--h-chip) var(--sans); color: var(--tx); }
+.rateval { font: 500 var(--fs-ui)/var(--h-chip) var(--sans); color: var(--tx3); margin-left: 4px; }
 .plainval.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .plainval.link { cursor: pointer; }
 .plainval.link:hover { color: var(--accent); }
-.plainval.multi { margin: 0; max-width: 78ch; color: var(--tx2); font-size: 13px; line-height: 1.65; }
+.plainval.multi { margin: 0; max-width: 78ch; color: var(--tx2); font-size: var(--fs-body); line-height: 1.65; }
 .metarow .wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .desc { margin: 18px 0 0; max-width: 760px; }
-.srcinit { margin-left: -6px; width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 600 9px/1 var(--sans); color: #fff; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.srcinit { margin-left: -6px; width: 18px; height: 18px; border-radius: var(--r-ctl); display: inline-flex; align-items: center; justify-content: center; font: 600 var(--fs-label)/1 var(--sans); color: var(--tx); background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
 .favimg { width: 14px; height: 14px; object-fit: contain; }
 
 .lower { border-top: 1px solid var(--line); padding: 22px 26px 24px; display: flex; gap: 20px; align-items: flex-start; flex: 1 1 0; min-height: 240px; overflow: hidden; }
@@ -1532,12 +1532,12 @@ async function removeRow(c: Chapter) {
 /* an entry is drawn only near the view: a title can hold thousands of pages */
 .pwentry { content-visibility: auto; contain-intrinsic-size: auto 420px; display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; }
 .pwhead { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 2px 0; }
-.pwhead .chtitle { flex: 0 1 auto; min-width: 0; font: 500 13.5px/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pwhead .chtitle { flex: 0 1 auto; min-width: 0; font: 500 var(--fs-body)/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pwhead .pgcol { width: auto; }
 .pwgrid { display: grid; grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); gap: 8px; }
 .pwep { grid-column: span 2; border: 1px solid var(--line); border-radius: var(--r-ctl); overflow: hidden; cursor: pointer; }
 .pwep:hover { border-color: var(--accent); }
-.pwnone { border: 1px dashed var(--line); border-radius: 6px; padding: 12px; }
+.pwnone { border: 1px dashed var(--line); border-radius: var(--r-ctl); padding: 12px; }
 /* the entries are a column of their own beside what is open */
 .pagespane + .chapters { border-left: 1px solid var(--line); padding-left: 20px; }
 .epcard { min-width: 0; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; }
@@ -1546,7 +1546,7 @@ async function removeRow(c: Chapter) {
 .epcard.off { cursor: default; }
 .epcard.off:hover { border-color: var(--line); }
 .cmeta { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.ct1 { display: flex; align-items: baseline; min-width: 0; font: 500 13px/1.3 var(--sans); color: var(--tx); white-space: nowrap; }
+.ct1 { display: flex; align-items: baseline; min-width: 0; font: 500 var(--fs-body)/1.3 var(--sans); color: var(--tx); white-space: nowrap; }
 .ct1 .chnum { flex: none; margin-right: .5em; }
 .ctt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ct2 { display: flex; align-items: center; gap: 7px; min-width: 0; }
@@ -1559,11 +1559,11 @@ async function removeRow(c: Chapter) {
 /* ONE 14px lead slot: read dot / chevron / drag handle — the label text starts
    at the same x in every row (contents-editor-mockup v3) */
 .chslot { flex: none; width: 14px; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); }
-.grip { font-size: 14px; letter-spacing: -3px; color: var(--tx3); cursor: grab; user-select: none; line-height: 1; padding: 6px; margin: -6px; }
+.grip { font-size: var(--fs-body); letter-spacing: -3px; color: var(--tx3); cursor: grab; user-select: none; line-height: 1; padding: 6px; margin: -6px; }
 .grip:hover { color: var(--tx); }
 /* the WHOLE row drags in edit mode — the grip is the affordance, not the handle */
 .row[draggable="true"] { cursor: grab; }
-.chnum { font: 600 13px/1 var(--mono); color: var(--tx); }
+.chnum { font: 600 var(--fs-body)/1 var(--mono); color: var(--tx); }
 /* the number and the name are two things: the template's space between them
    is whitespace Vue condenses away, so the gap is the number's own */
 .chtitle .chnum { margin-right: .5em; }
@@ -1572,11 +1572,11 @@ async function removeRow(c: Chapter) {
 .chdot { flex: none; width: 10px; height: 10px; border-radius: 50%; cursor: pointer; }
 .chdot.s { width: 8px; height: 8px; }
 .chdot:hover { outline: 2px solid var(--accentSoft); outline-offset: 2px; }
-.trbadge { display: inline-flex; align-items: center; gap: 5px; font: 500 10.5px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 3px 7px; border-radius: 5px; flex: none; }
+.trbadge { display: inline-flex; align-items: center; gap: 5px; font: 500 var(--fs-small)/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 3px 7px; border-radius: var(--r-ctl); flex: none; }
 /* translations live in a guide-lined, tinted GROUP — nesting you can't miss */
 .grp { margin-left: 19px; padding-left: 12px; border-left: 2px solid var(--line); }
 /* fixed right columns: pages(56px) then actions — buttons on one vertical */
-.pgcol { flex: none; width: 56px; text-align: right; font-size: 10.5px; color: var(--good); }
+.pgcol { flex: none; width: 56px; text-align: right; font-size: var(--fs-meta); color: var(--good); }
 /* the same column, saying the app cannot open this one */
 .pgcol.unsup { color: var(--warn); }
 .chacts { display: inline-flex; gap: 5px; flex: none; }
@@ -1590,7 +1590,7 @@ async function removeRow(c: Chapter) {
 .movewrap { position: relative; display: inline-flex; }
 .movemenu { position: absolute; top: calc(100% + 6px); right: 0; width: 250px; max-height: 300px; overflow: auto; }
 .movemenu .sub { padding-left: 22px; }
-.mvnum { font: 600 12px/1 var(--mono); color: var(--tx); }
+.mvnum { font: 600 var(--fs-ui)/1 var(--mono); color: var(--tx); }
 .mvform { display: flex; flex-direction: column; gap: 6px; padding: 8px 6px; }
 
 /* the tree + edit mode + pages */
@@ -1599,7 +1599,7 @@ async function removeRow(c: Chapter) {
 .dragging { opacity: .45; }
 /* the landing indicator: an accent line ABOVE the row the drag would land before */
 .dropbefore { box-shadow: 0 -2px 0 var(--accent); border-top-left-radius: 0; border-top-right-radius: 0; }
-.dropend { margin-top: 6px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; font: 600 11px/1 var(--sans); color: var(--tx3); }
+.dropend { margin-top: 6px; padding: 10px; border: 1px dashed var(--line); border-radius: var(--r-box); text-align: center; font: 600 var(--fs-small)/1 var(--sans); color: var(--tx3); }
 .dropend.hot { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
 .entryform.addform { margin: 10px 0 4px; }
 .entryform.drophot { border-color: var(--accent); background: var(--accentSoft); }
@@ -1624,7 +1624,7 @@ async function removeRow(c: Chapter) {
 .pgrid { padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; align-content: flex-start; overflow-y: auto; min-height: 0; user-select: none; }
 .ptile.pdragging { opacity: .45; }
 .ptile.pdrop { box-shadow: -4px 0 0 var(--accent); }
-.pgend { flex: 1 1 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; font: 600 11px/1 var(--sans); color: var(--tx3); }
+.pgend { flex: 1 1 100%; padding: 10px; border: 1px dashed var(--line); border-radius: var(--r-box); text-align: center; font: 600 var(--fs-small)/1 var(--sans); color: var(--tx3); }
 .pgend.hot { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
 .pcheck { position: absolute; top: 5px; left: 5px; }
 </style>

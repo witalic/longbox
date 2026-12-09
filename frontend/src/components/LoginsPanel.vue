@@ -148,7 +148,7 @@ function inSources() {
 .lp { width: 340px; --edge: var(--sp-5); }
 .lp.wide { width: 430px; }
 .ki { color: var(--accent); }
-.t { flex: 1; min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--tx); }
+.t { flex: 1; min-width: 0; font: 600 var(--fs-body)/1.2 var(--sans); color: var(--tx); }
 .t small { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
 .chip { flex: none; }
 .rows { padding: 6px; }

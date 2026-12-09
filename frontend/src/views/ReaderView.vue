@@ -482,9 +482,9 @@ const WIDTH_PRESETS = [600, 720, 900]
 .reader { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
 .rtop { background: var(--bg2); }
-.rback { display: inline-flex; align-items: center; gap: 9px; min-width: 0; max-width: 40%; border: none; background: transparent; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; padding: 5px 8px; border-radius: 7px; }
+.rback { display: inline-flex; align-items: center; gap: 9px; min-width: 0; max-width: 40%; border: none; background: transparent; color: var(--tx2); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; padding: 5px 8px; border-radius: var(--r-ctl); }
 .rback:hover { background: var(--hover); color: var(--tx); }
-.rcover { width: 16px; height: 22px; border-radius: 3px; flex: none; border: 1px solid var(--line); }
+.rcover { width: 16px; height: 22px; border-radius: var(--r-in); flex: none; border: 1px solid var(--line); }
 .rtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .rch { flex: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
 .rind { flex: none; }
@@ -513,13 +513,13 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rside { width: 248px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; }
 .rsec { display: flex; flex-direction: column; min-height: 0; flex: none; }
 .rsec.grow { flex: 1; min-height: 0; }
-.rhead { display: flex; align-items: center; gap: 6px; padding: 3px 4px; margin-bottom: 4px; border-radius: 6px; }
+.rhead { display: flex; align-items: center; gap: 6px; padding: 3px 4px; margin-bottom: 4px; border-radius: var(--r-ctl); }
 .rhead.click { cursor: pointer; }
 .rhead.click:hover { background: var(--hover); }
 .rchev { color: var(--tx3); transition: transform .12s; flex: none; }
 .rmini { margin-left: auto; }
 .rrowlbl { display: flex; align-items: center; gap: 7px; margin: 9px 2px 5px; }
-.rkey { font-size: var(--fs-label); color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 1.5px 4px; }
+.rkey { font-size: var(--fs-label); color: var(--tx3); border: 1px solid var(--line); border-radius: var(--r-in); padding: 1.5px 4px; }
 .rval { margin-left: auto; color: var(--accent); }
 .rseg .opt { flex: 1; }
 .rpresets { margin-bottom: 7px; }
@@ -536,7 +536,7 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rpart::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .rgrp { margin-left: 10px; padding-left: 9px; border-left: 2px solid var(--line); }
 .rdot.s { width: 7px; height: 7px; }
-.rtrb { display: inline-flex; align-items: center; gap: 5px; font: 500 9.5px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; flex: none; }
+.rtrb { display: inline-flex; align-items: center; gap: 5px; font: 500 var(--fs-small)/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 2px 6px; border-radius: var(--r-in); flex: none; }
 .rpg { margin-left: auto; flex: none; }
 .row:not(.dead) .rpg { color: var(--good); }
 

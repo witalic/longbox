@@ -356,12 +356,12 @@ onBeforeUnmount(() => {
    height of what it holds — and a <video> reports its own frame height, so
    without this the stage refuses to shrink below 1080px and the player hangs
    out past the pane with it. */
-.vstage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #000; user-select: none; }
+.vstage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--letterbox); user-select: none; }
 /* The screen is a fixed box — the same one whether an episode is previewing or
    playing — so what is drawn inside it fits itself to the box and never the
    other way round. */
 .vscreen { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.vplayer { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.vplayer { width: 100%; height: 100%; object-fit: contain; background: var(--letterbox); }
 /* the focus ring is dealt with globally — every <video> in the app, one rule
    set, in styles.css beside the other element-level resets */
 .vunplayable {
@@ -370,13 +370,13 @@ onBeforeUnmount(() => {
   width: 100%; height: 100%; justify-content: center;
 }
 .vcaveat {
-  flex: none; padding: 8px 14px; font: 400 11px/1.4 var(--sans);
+  flex: none; padding: 8px 14px; font: 400 var(--fs-small)/1.4 var(--sans);
   color: var(--tx2); background: var(--bg); border-top: 1px solid var(--line);
 }
 .vstall {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-  padding: 5px 12px; border-radius: 999px; pointer-events: none;
-  font: 500 12px/1 var(--sans); color: var(--tx);
+  padding: 5px 12px; border-radius: var(--r-pill); pointer-events: none;
+  font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx);
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   border: 1px solid var(--line);
 }
@@ -392,13 +392,13 @@ onBeforeUnmount(() => {
 .vcells { position: absolute; inset: 0; display: grid; gap: 1px; background: var(--line); }
 .vstill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vcell {
-  border: none; background-color: #000; background-repeat: no-repeat; cursor: pointer; padding: 0;
+  border: none; background-color: var(--letterbox); background-repeat: no-repeat; cursor: pointer; padding: 0;
   display: flex; align-items: center; justify-content: center;
 }
 .vcell:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 .vcellat {
-  opacity: 0; font: 600 10.5px/1 var(--mono); color: var(--tx);
-  padding: 3px 6px; border-radius: 4px; background: color-mix(in srgb, #000 62%, transparent);
+  opacity: 0; font: 600 var(--fs-meta)/1 var(--mono); color: var(--on-media);
+  padding: 3px 6px; border-radius: var(--r-in); background: var(--shade);
 }
 .vcell:hover .vcellat { opacity: 1; }
 /* Dead centre of the surface, where nothing can push it past an edge. */
@@ -409,15 +409,15 @@ onBeforeUnmount(() => {
 }
 .vplayring {
   display: flex; align-items: center; justify-content: center; width: 62px; height: 62px;
-  border-radius: 999px; color: #fff; padding-left: 4px;
-  background: color-mix(in srgb, #000 52%, transparent);
-  border: 1.5px solid color-mix(in srgb, #fff 70%, transparent);
+  border-radius: var(--r-pill); color: var(--on-media); padding-left: 4px;
+  background: var(--shade);
+  border: 1.5px solid color-mix(in srgb, var(--on-media) 70%, transparent);
 }
 .vplaylbl {
-  padding: 4px 11px; border-radius: 999px; font: 600 11.5px/1 var(--sans); color: #fff;
-  background: color-mix(in srgb, #000 52%, transparent);
+  padding: 4px 11px; border-radius: var(--r-pill); font: 600 var(--fs-small)/1 var(--sans); color: var(--on-media);
+  background: var(--shade);
 }
-.vplay:hover .vplayring { background: color-mix(in srgb, var(--accent) 78%, transparent); border-color: #fff; }
+.vplay:hover .vplayring { background: color-mix(in srgb, var(--accent) 78%, transparent); border-color: var(--on-media); }
 .vprenote {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   text-align: center; padding: 0 20px;

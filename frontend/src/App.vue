@@ -681,7 +681,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* the brand lives IN the titlebar — no box, no borders (chrome 2b) */
 .brand { display: flex; align-items: center; gap: 9px; padding-right: 18px; flex: none; }
 .brand .logo { width: 24px; height: 24px; flex: none; }
-.brand .name { font: 700 13.5px/1 var(--sans); letter-spacing: -.2px; color: var(--tx); }
+.brand .name { font: 700 var(--fs-body)/1 var(--sans); letter-spacing: -.2px; color: var(--tx); }
 .nav { padding: 12px 10px 6px; display: flex; flex-direction: column; gap: 2px; flex: none; }
 /* the rail scrolls; the foot below it stays put however long the list gets */
 .siderail { flex: 1; min-height: 0; overflow-y: auto; }
@@ -725,7 +725,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .tabscroll::-webkit-scrollbar { display: none; }
 /* every tab reads as a tab: a visible card even when inactive; the active one
    shares the content background so it visually connects to the page below */
-.tab { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 35px; padding: 0 10px; width: var(--tab-w, 190px); min-width: 0; overflow: hidden; transition: width .18s ease; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: none; border-radius: 8px 8px 0 0; background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--tx3); font: 500 12px/1 var(--sans); cursor: pointer; user-select: none; }
+.tab { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 35px; padding: 0 10px; width: var(--tab-w, 190px); min-width: 0; overflow: hidden; transition: width .18s ease; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: none; border-radius: var(--r-box) var(--r-box) 0 0; background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--tx3); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; user-select: none; }
 .tab:hover { background: var(--panel); color: var(--tx); }
 /* the ACTIVE tab carries an accent top bar — background alone is too subtle
    in the light theme */
@@ -747,20 +747,20 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* a tab opens from nothing and closes into nothing, as Chrome's do */
 .tab.tabslide-enter-active, .tab.tabslide-leave-active { transition: width .18s ease, padding .18s ease; }
 .tab.tabslide-enter-from, .tab.tabslide-leave-to { width: 0; padding-left: 0; padding-right: 0; border-width: 0; }
-.fav { width: 16px; height: 16px; border-radius: 4px; background: var(--panel2); display: inline-flex; align-items: center; justify-content: center; font: 700 8px/1 var(--sans); color: var(--tx3); flex: none; }
+.fav { width: 16px; height: 16px; border-radius: var(--r-in); background: var(--panel2); display: inline-flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--tx3); flex: none; }
 .tab .pinbtn { opacity: 0; }
 .tab:hover .pinbtn { opacity: 1; }
 /* strip reorder (chrome-style, pointer-based): the tab itself slides along the
    strip — raised above its neighbors, which move aside via the FLIP transition;
    its own transform is driven from JS, so any -move transition must not fight it */
-.tab.dragging { transition: none !important; position: relative; z-index: 5; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.tab.dragging { transition: none !important; position: relative; z-index: var(--z-sticky); box-shadow: var(--sh-1); }
 .tab.tabsettle { transition: transform .16s ease; }
 .tabslide-move { transition: transform .16s ease; }
 /* browser tab loading: the favicon slot becomes a spinner while a request is in flight */
 .tab .spin { color: var(--accent); }
 /* the + is cut like a tab — the slot the next one opens into — and lit like an
    inactive tab under the pointer */
-.tabnew { flex: none; align-self: flex-end; width: 34px; height: 35px; margin-left: 3px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; background: transparent; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tabnew { flex: none; align-self: flex-end; width: 34px; height: 35px; margin-left: 3px; border: 1px solid transparent; border-bottom: none; border-radius: var(--r-box) var(--r-box) 0 0; background: transparent; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .tabnew:hover { background: var(--panel); border-color: color-mix(in srgb, var(--line) 55%, transparent); color: var(--tx); }
 .stripbtn { width: 40px; height: 100%; border: none; border-radius: 0; background: transparent; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .stripbtn:hover { background: var(--hover); color: var(--tx); }

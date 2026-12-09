@@ -132,6 +132,6 @@ async function pick(login: LoginSummary, sure = false) {
 .rows { padding: 4px; }
 .go { font: 600 var(--fs-small)/1 var(--sans); color: var(--accent); }
 .err { padding: 4px 11px 8px; }
-.sf { width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border: none; border-top: 1px solid var(--line); background: transparent; color: var(--tx2); font: 500 11.5px/1 var(--sans); cursor: pointer; }
+.sf { width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border: none; border-top: 1px solid var(--line); background: transparent; color: var(--tx2); font: 500 var(--fs-small)/1 var(--sans); cursor: pointer; }
 .sf:hover { background: var(--hover); color: var(--tx); }
 </style>

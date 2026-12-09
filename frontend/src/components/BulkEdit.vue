@@ -384,7 +384,7 @@ async function toMetadata() {
 
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-width: 0; }
 
-.single { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px/1 var(--sans); color: var(--tx2); min-height: 26px; }
+.single { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx2); min-height: 26px; }
 .single .v { color: var(--tx); }
 .single .v.none { color: var(--tx3); font-style: italic; }
 .single .v.struck { text-decoration: line-through; color: var(--tx3); }
@@ -394,7 +394,7 @@ async function toMetadata() {
 .setval { flex: 1; }
 
 .flags { display: flex; gap: 6px; flex-wrap: wrap; }
-.flag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--line); background: none; cursor: pointer; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; color: var(--tx3); }
+.flag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: none; cursor: pointer; font-size: var(--fs-meta); font-weight: 600; letter-spacing: .06em; color: var(--tx3); }
 .flag .st { font-weight: 500; letter-spacing: 0; }
 .flag.some { color: var(--tx2); border-style: dashed; }
 .flag.on { color: var(--fc); border-color: var(--fc); }
@@ -404,8 +404,8 @@ async function toMetadata() {
 /* the footer: what will happen, before it happens */
 .bft { flex: none; border-top: 1px solid var(--line); background: var(--bg); padding: 12px 16px 14px; }
 .pend { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; max-height: 180px; overflow: auto; }
-.prow { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--sans); color: var(--tx2); min-width: 0; }
-.prow .op { width: 14px; flex: none; font-size: 12px; font-weight: 700; text-align: center; }
+.prow { display: flex; align-items: center; gap: 8px; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx2); min-width: 0; }
+.prow .op { width: 14px; flex: none; font-size: var(--fs-ui); font-weight: 700; text-align: center; }
 .prow .op.add { color: var(--good); }
 .prow .op.remove, .prow .op.clear { color: var(--adult); }
 .prow .op.set { color: var(--accent); }

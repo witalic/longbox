@@ -271,7 +271,7 @@ function when(at: string): string {
 .dlmain { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .dlrow.pass .dlmain { align-items: center; }
 .pic { color: var(--accent); }
-.dlname { font: 600 12.5px/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlname { font: 600 var(--fs-ui)/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dlch { flex: none; }
 .dlbar { margin: 8px 0 6px; }
 .dlfoot { display: flex; align-items: center; gap: 8px; }
@@ -283,7 +283,7 @@ function when(at: string): string {
 .wh { margin-top: 6px; }
 .wacts { margin-top: 10px; display: flex; gap: 7px; justify-content: flex-end; }
 .loose { display: flex; align-items: center; gap: 10px; padding: 9px 10px; }
-.lkind { width: 32px; height: 30px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-label); font-weight: 700; color: var(--tx2); background: var(--bg2); border: 1px solid var(--line); }
+.lkind { width: 32px; height: 30px; flex: none; border-radius: var(--r-ctl); display: flex; align-items: center; justify-content: center; font-size: var(--fs-label); font-weight: 700; color: var(--tx2); background: var(--bg2); border: 1px solid var(--line); }
 .lkind.subtitle { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .lmain { flex: 1; min-width: 0; }
 .lsub { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }

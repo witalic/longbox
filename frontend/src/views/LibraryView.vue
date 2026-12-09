@@ -398,7 +398,7 @@ async function undoApplied() {
 .skelgrid { --tile: var(--tile-m); }
 .skelgrid .skelitem { aspect-ratio: 2 / 3; border-radius: var(--r-ctl); }
 .skelrows { display: flex; flex-direction: column; gap: 8px; }
-.skelrows .skelitem { height: 64px; border-radius: 10px; }
+.skelrows .skelitem { height: 64px; border-radius: var(--r-box); }
 .skelitem {
   background: linear-gradient(90deg, var(--panel) 25%, var(--hover) 50%, var(--panel) 75%) 0 0 / 300% 100%;
   animation: skelsweep 1.4s ease-in-out infinite;
@@ -434,12 +434,12 @@ async function undoApplied() {
 /* expanded */
 .exp { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
 .ecard { display: flex; gap: 20px; padding: 16px; cursor: pointer; align-items: stretch; }
-.ecard:hover { border-color: #3a4150; }
+.ecard:hover { border-color: color-mix(in srgb, var(--tx3) 35%, var(--line)); }
 .ecover { width: 132px; align-self: flex-start; }
 .emeta { flex: 0 1 300px; min-width: 180px; display: flex; flex-direction: column; }
 .etitlerow { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.etitle { font: 600 16px/1.1 var(--sans); color: var(--tx); }
-.estatus { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 500 11px/1 var(--sans); color: var(--tx2); }
+.etitle { font: 600 var(--fs-title)/1.1 var(--sans); color: var(--tx); }
+.estatus { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-small)/1 var(--sans); color: var(--tx2); }
 .egenres { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 5px; }
 .efoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 8px; }
 /* the strip scrolls horizontally when its thumbnails overflow */

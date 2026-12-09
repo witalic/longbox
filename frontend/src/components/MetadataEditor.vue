@@ -359,7 +359,7 @@ function coverBg(preview: string) {
 .ta.open { min-height: 58px; }
 
 .coverrow { display: flex; gap: 12px; align-items: flex-start; }
-.coverthumb { width: 76px; height: 110px; flex: none; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.coverthumb { width: 76px; height: 110px; flex: none; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--panel2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .coverhint { padding-top: 4px; min-width: 0; }
 .urlrow { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
 .coverurl { flex: 1; min-width: 0; }
@@ -370,8 +370,8 @@ function coverBg(preview: string) {
 
 
 .flagrow { display: flex; gap: 7px; flex-wrap: wrap; }
-.flag { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 10.5px/1 var(--sans); border: 1px solid; padding: 6px 9px; border-radius: 6px; }
-.flag .box { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; display: inline-flex; align-items: center; justify-content: center; }
+.flag { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 var(--fs-small)/1 var(--sans); border: 1px solid; padding: 6px 9px; border-radius: var(--r-ctl); }
+.flag .box { width: 12px; height: 12px; border-radius: var(--r-in); border: 1.5px solid; display: inline-flex; align-items: center; justify-content: center; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 </style>

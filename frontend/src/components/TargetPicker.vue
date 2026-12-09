@@ -345,7 +345,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 /* the list and the popover share one box: the popover never outgrows it */
 .tpbody { position: relative; flex: 1 1 0; min-height: 0; display: flex; margin-top: 8px; }
 .tplist { flex: 1; min-width: 0; margin: 0 -6px; padding: 0 6px 10px; }
-.tprow { position: relative; display: flex; gap: 10px; padding: 7px 8px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; }
+.tprow { position: relative; display: flex; gap: 10px; padding: 7px 8px; border-radius: var(--r-ctl); border: 1px solid transparent; cursor: pointer; }
 .tprow + .tprow { margin-top: 2px; }
 .tprow:hover { background: var(--hover); }
 .tprow.hit { background: var(--panel); border-color: var(--line); }
@@ -353,18 +353,18 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tpcov { width: 28px; align-self: flex-start; }
 .tpmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 1px; }
 .tpl1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.tpname { font: 500 13px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.tpl2 { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 28px; font: 400 12px/1.2 var(--sans); color: var(--tx2); }
+.tpname { font: 500 var(--fs-body)/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tpl2 { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 28px; font: 400 var(--fs-ui)/1.2 var(--sans); color: var(--tx2); }
 .tpwho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tpwho.none { color: var(--tx3); font-style: italic; }
 .tpl3 { font: 400 var(--fs-small)/1.2 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 28px; }
 .tpbadge { margin-left: auto; }
 .tpopen { position: absolute; right: 6px; bottom: 6px; display: none; }
 .tprow:hover .tpopen { display: flex; }
-mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--tx); border-radius: 2px; padding: 0 1px; }
+mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--tx); border-radius: var(--r-in); padding: 0 1px; }
 .tpnone { padding: 8px 6px; }
 
-.tpscrim { position: absolute; inset: 0; z-index: 4; }
+.tpscrim { position: absolute; inset: 0; z-index: var(--z-sticky); }
 .fpop { position: absolute; top: 0; left: 0; right: 0; max-height: calc(100% - 8px); display: flex; flex-direction: column; padding: 6px; }
 .fhead { display: flex; align-items: center; gap: 6px; padding: 2px 2px 6px; flex: none; }
 .solo { padding: 7px 6px; }

@@ -114,7 +114,7 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 .src { font: 700 var(--fs-label)/1 var(--mono); letter-spacing: .06em; color: var(--accent); }
 .flagrow { display: flex; gap: 7px; flex-wrap: wrap; }
-.flag { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 10.5px/1 var(--sans); border: 1px solid var(--line); color: var(--tx2); background: transparent; padding: 6px 9px; border-radius: 6px; }
+.flag { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 var(--fs-small)/1 var(--sans); border: 1px solid var(--line); color: var(--tx2); background: transparent; padding: 6px 9px; border-radius: var(--r-ctl); }
 .flag:disabled { cursor: default; opacity: .6; }
-.flag .box { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--line); }
+.flag .box { width: 12px; height: 12px; border-radius: var(--r-in); border: 1.5px solid var(--line); }
 </style>

@@ -40,10 +40,10 @@ function showInLibrary() {
 .peek { position: fixed; width: 320px; padding: 14px; }
 .peek.above { transform: translateY(-100%); }
 .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.kind { flex: none; height: 20px; display: inline-flex; align-items: center; padding: 0 7px; font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: var(--accent); border: 1px solid var(--accent); border-radius: 5px; text-transform: uppercase; }
+.kind { flex: none; height: 20px; display: inline-flex; align-items: center; padding: 0 7px; font-size: var(--fs-label); font-weight: 600; letter-spacing: .12em; color: var(--accent); border: 1px solid var(--accent); border-radius: var(--r-ctl); text-transform: uppercase; }
 .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct { margin-left: auto; flex: none; }
-.tx { margin-top: 8px; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
+.tx { margin-top: 8px; font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx2); }
 .tx.none { color: var(--tx3); font-style: italic; }
 .mini { display: flex; gap: 6px; margin-top: 10px; }
 .mini .cover { width: 52px; }

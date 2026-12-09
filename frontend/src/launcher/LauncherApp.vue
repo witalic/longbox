@@ -350,21 +350,21 @@ function ago(iso?: string): string {
 .win { height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--tx); font: 400 var(--fs-body)/1.45 var(--sans); overflow: hidden; }
 /* the window's own title bar: the OS draws only its buttons, on the right */
 .tb { padding-right: 150px; -webkit-app-region: drag; }
-.tb .logo { width: 16px; height: 16px; border-radius: 4px; background: var(--accent); }
-.tb .name { font: 600 12px/1 var(--sans); color: var(--tx2); }
+.tb .logo { width: 16px; height: 16px; border-radius: var(--r-in); background: var(--accent); }
+.tb .name { font: 600 var(--fs-ui)/1 var(--sans); color: var(--tx2); }
 .wbody { flex: 1; min-height: 0; padding: 24px 28px 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
 .wbody p { margin: 0; }
 .wbody p b { color: var(--tx); font-weight: 600; }
 .sp { flex: 1; }
 .head { display: flex; gap: 12px; align-items: center; }
-.mark { width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex: none; }
+.mark { width: 36px; height: 36px; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: center; flex: none; }
 .mark.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
 .mark.bad { background: color-mix(in srgb, var(--adult) 16%, transparent); color: var(--adult); }
 .mark.acc { background: var(--accentSoft); color: var(--accent); }
-.path { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font: 400 12px/1 var(--mono); color: var(--tx); min-width: 0; }
+.path { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); font: 400 var(--fs-ui)/1 var(--mono); color: var(--tx); min-width: 0; }
 .path > :first-child { color: var(--tx3); flex: none; }
 .path span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status { display: flex; align-items: center; gap: 9px; font: 400 12px/1.4 var(--sans); color: var(--tx2); }
+.status { display: flex; align-items: center; gap: 9px; font: 400 var(--fs-ui)/1.4 var(--sans); color: var(--tx2); }
 .status .t { margin-left: auto; }
 .spin { color: var(--accent); }
 .retry { display: flex; align-items: center; gap: 8px; }
@@ -376,21 +376,21 @@ function ago(iso?: string): string {
 .dot.silent, .dot.notvault { background: var(--adult); }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
 .cards .card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.cards .card p { font: 400 12px/1.5 var(--sans); color: var(--tx2); }
+.cards .card p { font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx2); }
 .cards .card .btn { margin-top: auto; align-self: flex-start; }
 .pathline { display: flex; gap: 8px; }
 .pathline .path { flex: 1; }
-.facts { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font: 400 12px/1.3 var(--sans); margin: 0; }
+.facts { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font: 400 var(--fs-ui)/1.3 var(--sans); margin: 0; }
 .facts dt { color: var(--tx3); }
 .facts dd { margin: 0; color: var(--tx); }
 .parts { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .part { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 4px 10px; }
 .part .ok { color: var(--good); }
-.part .what { font: 500 13px/1.2 var(--sans); }
+.part .what { font: 500 var(--fs-body)/1.2 var(--sans); }
 .part .bar { grid-column: 2 / 4; }
 .part.wait .what { color: var(--tx3); }
 .cards.ask .card .btn { align-self: stretch; }
-.path .vname { color: var(--tx); font: 600 12px/1 var(--sans); flex: none; }
+.path .vname { color: var(--tx); font: 600 var(--fs-ui)/1 var(--sans); flex: none; }
 .path .vpath { margin-left: auto; }
 .part .ring { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); }
 </style>

@@ -84,11 +84,11 @@ async function forget(p: string) {
 
 <style scoped>
 .liblist { display: flex; flex-direction: column; gap: 6px; }
-.librow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); min-width: 0; }
+.librow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); min-width: 0; }
 .librow.on { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--accentSoft); }
 .ldot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--tx3); flex: none; display: flex; align-items: center; justify-content: center; }
 .ldot.on { border-color: var(--accent); }
 .ldot.on span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.lpath { flex: 1; min-width: 0; font-size: 12px; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpath { flex: 1; min-width: 0; font-size: var(--fs-ui); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adds { display: flex; gap: 8px; }
 </style>

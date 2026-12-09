@@ -265,7 +265,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 </template>
 
 <style scoped>
-.wmore { flex: none; align-self: stretch; min-width: 54px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 8px; color: var(--tx3); font: 600 12px/1 var(--mono); cursor: pointer; }
+.wmore { flex: none; align-self: stretch; min-width: 54px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: var(--r-box); color: var(--tx3); font: 600 var(--fs-ui)/1 var(--mono); cursor: pointer; }
 .wmore:hover { border-color: var(--accent); color: var(--accent); }
 
 
@@ -273,12 +273,12 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .groups.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
 .gcard { padding: 14px; display: flex; flex-direction: column; gap: 4px; }
 .ghead2 { display: flex; align-items: center; gap: 8px; }
-.gname { flex: 1; min-width: 0; font: 600 14px/1.2 var(--sans); color: var(--tx); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gname { flex: 1; min-width: 0; font: 600 var(--fs-body)/1.2 var(--sans); color: var(--tx); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gname:hover { color: var(--accent); text-decoration: underline; }
-.gface { width: 22px; height: 22px; flex: none; border-radius: 5px; border: 1px solid var(--line); }
-.gex { font: 400 11.5px/1.4 var(--sans); color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
+.gface { width: 22px; height: 22px; flex: none; border-radius: var(--r-ctl); border: 1px solid var(--line); }
+.gex { font: 400 var(--fs-small)/1.4 var(--sans); color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
 .gex.none { color: var(--tx3); font-style: italic; }
-.aex { margin-top: 10px; font: 400 12px/1.45 var(--sans); color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.aex { margin-top: 10px; font: 400 var(--fs-ui)/1.45 var(--sans); color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sq { border-radius: var(--r-ctl); }
 .gworks { display: flex; gap: 8px; margin-top: 8px; }
 .gwork { width: 95px; flex: none; }
@@ -291,7 +291,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 .acard { display: flex; gap: 20px; padding: 16px; align-items: stretch; }
 .identity { flex: 0 1 300px; min-width: 190px; display: flex; flex-direction: column; }
-.aname { cursor: pointer; font: 600 16px/1.15 var(--sans); color: var(--tx); }
+.aname { cursor: pointer; font: 600 var(--fs-title)/1.15 var(--sans); color: var(--tx); }
 .aname:hover { color: var(--accent); text-decoration: underline; }
 .atags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .atags .tlabel { margin-right: 2px; }

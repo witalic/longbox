@@ -236,7 +236,7 @@ async function remove() {
 .grid { padding: 12px 14px 4px; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
 .k { display: flex; flex-direction: column; gap: 3px; }
 .k.top { align-self: start; padding-top: 8px; }
-.origin { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 6px; background: var(--panel2); border: 1px dashed var(--line); font-size: 11.5px; color: var(--tx2); white-space: nowrap; overflow: hidden; min-width: 0; }
+.origin { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: var(--r-ctl); background: var(--panel2); border: 1px dashed var(--line); font-size: var(--fs-small); color: var(--tx2); white-space: nowrap; overflow: hidden; min-width: 0; }
 .origin :deep(svg) { color: var(--good); }
 .origin > span:first-of-type { overflow: hidden; text-overflow: ellipsis; }
 .why { margin-left: auto; }
@@ -249,7 +249,7 @@ async function remove() {
 .plbl { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
 .plbl .n { color: var(--tx2); }
 .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 32px; }
-.pwv { font-size: 12px; color: var(--tx2); letter-spacing: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pwv { font-size: var(--fs-ui); color: var(--tx2); letter-spacing: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pwv.shown { letter-spacing: 0; color: var(--tx); }
 .prow .acts { display: flex; }
 .prow.fresh .when { color: var(--accent); }

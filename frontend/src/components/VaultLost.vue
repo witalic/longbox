@@ -85,11 +85,11 @@ const quit = () => void window.longbox?.quit()
 .lost { width: 500px; padding: 0; overflow: hidden; }
 .lbody { padding: 22px 22px 16px; display: flex; flex-direction: column; gap: 12px; }
 .lhead { display: flex; align-items: center; gap: 12px; }
-.mark { width: 36px; height: 36px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--adult); background: color-mix(in srgb, var(--adult) 16%, transparent); }
-p { margin: 0; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
+.mark { width: 36px; height: 36px; flex: none; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: center; color: var(--adult); background: color-mix(in srgb, var(--adult) 16%, transparent); }
+p { margin: 0; font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx2); }
 p b { color: var(--tx); font-weight: 600; }
-.stopped { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.stopped div { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--panel2); font: 400 12px/1.35 var(--sans); color: var(--tx2); }
+.stopped { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-box); overflow: hidden; }
+.stopped div { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--panel2); font: 400 var(--fs-ui)/1.35 var(--sans); color: var(--tx2); }
 .stopped div + div { border-top: 1px solid var(--line); }
 .stopped div > :first-child { color: var(--tx3); flex: none; }
 .stopped b { color: var(--tx); font-weight: 600; }

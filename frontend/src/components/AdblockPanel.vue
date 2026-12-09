@@ -77,7 +77,7 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
 .ab { width: 360px; --edge: var(--sp-5); }
 .si { color: var(--tx3); }
 .si.on { color: var(--good); }
-.t { flex: 1; min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--tx); }
+.t { flex: 1; min-width: 0; font: 600 var(--fs-body)/1.2 var(--sans); color: var(--tx); }
 .t small { display: block; margin-top: 3px; }
 .sec { padding: var(--sp-2); }
 .sec + .sec { border-top: 1px solid var(--line); }

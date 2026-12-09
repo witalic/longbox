@@ -60,5 +60,5 @@ const mine = () => props.active === props.op
 </template>
 
 <style scoped>
-.pwhat { font: 500 11px/1 var(--sans); color: var(--tx2); white-space: nowrap; }
+.pwhat { font: 500 var(--fs-small)/1 var(--sans); color: var(--tx2); white-space: nowrap; }
 </style>

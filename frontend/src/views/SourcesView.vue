@@ -862,7 +862,7 @@ async function deleteTicked() {
 .work { flex: 1; min-height: 0; display: flex; }
 .tree { flex: 1; min-width: 0; padding: 6px 8px 20px; }
 .tick { cursor: pointer; }
-.grip { width: 10px; flex: none; font: 700 11px/1 var(--sans); letter-spacing: -2px; color: var(--tx3); opacity: 0; cursor: grab; }
+.grip { width: 10px; flex: none; font: 700 var(--fs-small)/1 var(--sans); letter-spacing: -2px; color: var(--tx3); opacity: 0; cursor: grab; }
 
 .ghead { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 10px; margin-top: 6px; color: var(--tx3); }
 .ghead.named { cursor: grab; }
@@ -875,13 +875,13 @@ async function deleteTicked() {
 .gact { opacity: 0; }
 .ghead:hover .gact { opacity: 1; }
 .rename { width: 220px; }
-.dropline { height: 2px; background: var(--accent); margin: 0 8px 0 10px; border-radius: 2px; }
+.dropline { height: 2px; background: var(--accent); margin: 0 8px 0 10px; border-radius: var(--r-in); }
 
 .srow:hover .grip { opacity: 1; }
 .srow.cold .sname, .srow.cold .init { opacity: .5; }
 .srow .tick { opacity: 0; }
 .srow:hover .tick, .tree.selecting .srow .tick { opacity: 1; }
-.init { width: 22px; height: 22px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 9px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
+.init { width: 22px; height: 22px; flex: none; border-radius: var(--r-ctl); display: flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
 .favimg { width: 15px; height: 15px; object-fit: contain; }
 .srow .sname { flex: 0 1 auto; }
 .snum { flex: none; width: 76px; text-align: right; }
@@ -896,8 +896,8 @@ async function deleteTicked() {
 .plbl { margin-bottom: 10px; }
 .tg { display: inline-flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 0; cursor: pointer; }
 .fields { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.ver { font: 600 10px/1 var(--mono); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line)); padding: 5px 7px; border-radius: 6px; }
-.fieldtag { font: 500 11px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 5px 8px; border-radius: 6px; }
+.ver { font: 600 var(--fs-meta)/1 var(--mono); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line)); padding: 5px 7px; border-radius: var(--r-ctl); }
+.fieldtag { font: 500 var(--fs-small)/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 5px 8px; border-radius: var(--r-ctl); }
 .dataline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .big { font: 600 var(--fs-title)/1 var(--sans); color: var(--tx); }
 .dbtns { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -909,11 +909,11 @@ async function deleteTicked() {
 .prow.drop { box-shadow: inset 0 2px 0 var(--accent); }
 .prow .tick { opacity: 0; }
 .prow:hover .tick, .plist.selecting .prow .tick { opacity: 1; }
-.pend { height: 14px; border-radius: 6px; }
+.pend { height: 14px; border-radius: var(--r-ctl); }
 .pend.drop { box-shadow: inset 0 2px 0 var(--accent); }
 .prow .lname { flex: 0 1 auto; max-width: 190px; }
 .lurl { flex: 1; min-width: 0; font-size: var(--fs-small); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; }
-.pedit { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 4px 2px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); }
+.pedit { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 4px 2px; border: 1px solid var(--accent); border-radius: var(--r-ctl); background: var(--panel); }
 .erow { display: flex; gap: 6px; justify-content: flex-end; }
 
 .ltable { flex: 1; min-width: 0; padding-bottom: 20px; }
