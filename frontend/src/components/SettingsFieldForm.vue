@@ -185,9 +185,9 @@ function submit() {
 .fgrid { display: grid; grid-template-columns: 62px 1fr; gap: 9px 12px; align-items: start; }
 .joinrow { display: flex; align-items: center; gap: 6px; }
 .joinin { width: 96px; }
-.flabel2 { font: 700 8.5px/30px ui-monospace, monospace; letter-spacing: .08em; color: var(--tx3); }
-.idfixed { font: 400 11px/30px ui-monospace, monospace; color: var(--tx3); }
-.fwarn { padding: 9px 11px; border-radius: 8px; font: 400 11.5px/1.5 system-ui; color: var(--tx2); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.flabel2 { font: 700 8.5px/30px var(--mono); letter-spacing: .08em; color: var(--tx3); }
+.idfixed { font: 400 11px/30px var(--mono); color: var(--tx3); }
+.fwarn { padding: 9px 11px; border-radius: 8px; font: 400 11.5px/1.5 var(--sans); color: var(--tx2); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
 .fwarn.err { border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); background: color-mix(in srgb, var(--adult) 8%, transparent); }
 .frowend { display: flex; align-items: center; gap: 8px; }
 </style>

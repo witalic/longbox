@@ -267,7 +267,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 </template>
 
 <style scoped>
-.wmore { flex: none; align-self: stretch; min-width: 54px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 8px; color: var(--tx3); font: 600 12px/1 ui-monospace, monospace; cursor: pointer; }
+.wmore { flex: none; align-self: stretch; min-width: 54px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 8px; color: var(--tx3); font: 600 12px/1 var(--mono); cursor: pointer; }
 .wmore:hover { border-color: var(--accent); color: var(--accent); }
 
 /* The two rows this view lends to FilterBlock's YOURS group. Scoped CSS does not
@@ -275,26 +275,26 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
    grammar is copied from that block on purpose: it has to look like it belongs. */
 .urow { display: flex; align-items: center; gap: 9px; padding: 5px 6px; border-radius: 6px; color: var(--tx2); cursor: pointer; }
 .urow:hover { background: var(--hover); }
-.uname { flex: 1; min-width: 0; font: 500 12px/1.3 system-ui; }
+.uname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); }
 
 
 /* CARDS: the name leads, three works say what this group is */
 .list.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
 .gcard { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px; display: flex; flex-direction: column; gap: 4px; }
 .ghead2 { display: flex; align-items: center; gap: 8px; }
-.gname { flex: 1; min-width: 0; font: 600 14px/1.2 system-ui; color: var(--tx); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gname { flex: 1; min-width: 0; font: 600 14px/1.2 var(--sans); color: var(--tx); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gname:hover { color: var(--accent); text-decoration: underline; }
 .gsub { font-size: 10.5px; color: var(--tx3); }
 .gface { width: 22px; height: 22px; flex: none; border-radius: 5px; border: 1px solid var(--line); }
-.gex { font: 400 11.5px/1.4 system-ui; color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
+.gex { font: 400 11.5px/1.4 var(--sans); color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
 .gex.none { color: var(--tx3); font-style: italic; }
-.aex { margin-top: 10px; font: 400 12px/1.45 system-ui; color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.aex { margin-top: 10px; font: 400 12px/1.45 var(--sans); color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sq { border-radius: var(--r-ctl); }
 .gworks { display: flex; gap: 8px; margin-top: 8px; }
 .gwork { width: 95px; flex: none; cursor: pointer; }
 .gcov { display: block; width: 95px; height: 143px; border-radius: 6px; border: 1px solid var(--line); }
 .gwork:hover .gcov { border-color: var(--accent); }
-.gwt { display: block; margin-top: 6px; font: 500 10.5px/1.3 system-ui; color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gwt { display: block; margin-top: 6px; font: 500 10.5px/1.3 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .au { display: flex; height: 100%; overflow: hidden; position: relative; }
 .lmaincol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -305,16 +305,16 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .amain { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 12px; padding: 0 24px; }
 .emptyv { padding: 80px 30px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.et { font: 600 16px/1 system-ui; color: var(--tx); }
-.es { font: 400 13px/1 system-ui; color: var(--tx3); }
+.et { font: 600 16px/1 var(--sans); color: var(--tx); }
+.es { font: 400 13px/1 var(--sans); color: var(--tx3); }
 .list { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 .acard { display: flex; gap: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); align-items: stretch; }
 .identity { flex: 0 1 300px; min-width: 190px; display: flex; flex-direction: column; }
-.aname { cursor: pointer; font: 600 16px/1.15 system-ui; color: var(--tx); }
+.aname { cursor: pointer; font: 600 16px/1.15 var(--sans); color: var(--tx); }
 .aname:hover { color: var(--accent); text-decoration: underline; }
 .atags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.atags .tlabel { font: 700 8.5px/1 ui-monospace, monospace; letter-spacing: .1em; color: var(--tx3); margin-right: 2px; }
+.atags .tlabel { font: 700 8.5px/1 var(--mono); letter-spacing: .1em; color: var(--tx3); margin-right: 2px; }
 .afoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 12px; }
 .works { flex: 1; min-width: 0; }
 /* breathing room for the hover ring (outline would clip at the box edge),
@@ -324,5 +324,5 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .work { position: relative; width: 100%; aspect-ratio: 2/3; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 5px 14px rgba(0,0,0,.4); cursor: pointer; }
 .work:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wmono { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 30px/1 Georgia, serif; color: rgba(242,237,230,.15); }
-.wtitle { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 8px 8px; background: linear-gradient(transparent, rgba(9,10,13,.88)); font: 600 11px/1.2 system-ui; color: #f2ede6; }
+.wtitle { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 8px 8px; background: linear-gradient(transparent, rgba(9,10,13,.88)); font: 600 11px/1.2 var(--sans); color: #f2ede6; }
 </style>

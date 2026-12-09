@@ -166,5 +166,5 @@ async function clearBrowsing(what: 'cookies' | 'cache') {
 
 <style scoped>
 .hint.err { color: var(--warn); }
-.label .where { margin-left: 8px; font: 600 11px/1 system-ui; padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
+.label .where { margin-left: 8px; font: 600 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
 </style>

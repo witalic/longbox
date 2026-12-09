@@ -129,18 +129,18 @@ async function pick(login: LoginSummary, sure = false) {
 
 <style scoped>
 .ifill { position: absolute; z-index: 6; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 22px 50px rgba(0,0,0,.6); overflow: hidden; }
-.sh { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px 0 11px; border-bottom: 1px solid var(--line); font: 500 11px/1 system-ui; color: var(--tx3); }
+.sh { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px 0 11px; border-bottom: 1px solid var(--line); font: 500 11px/1 var(--sans); color: var(--tx3); }
 .sh > :first-child { color: var(--accent); }
 .sp { flex: 1; }
 .rows { padding: 4px; }
 .srow { width: 100%; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .srow:hover { background: var(--hover); }
 .who { flex: 1; min-width: 0; }
-.who b { display: block; font: 500 12.5px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who > span { display: block; font: 400 11px/1.3 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.go { font: 600 11px/1 system-ui; color: var(--accent); opacity: 0; }
+.who b { display: block; font: 500 12.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who > span { display: block; font: 400 11px/1.3 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.go { font: 600 11px/1 var(--sans); color: var(--accent); opacity: 0; }
 .srow:hover .go { opacity: 1; }
-.err { padding: 4px 11px 8px; font: 400 12px/1.4 system-ui; color: var(--adult); }
-.sf { width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border: none; border-top: 1px solid var(--line); background: transparent; color: var(--tx2); font: 500 11.5px/1 system-ui; cursor: pointer; }
+.err { padding: 4px 11px 8px; font: 400 12px/1.4 var(--sans); color: var(--adult); }
+.sf { width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border: none; border-top: 1px solid var(--line); background: transparent; color: var(--tx2); font: 500 11.5px/1 var(--sans); cursor: pointer; }
 .sf:hover { background: var(--hover); color: var(--tx); }
 </style>

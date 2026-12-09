@@ -60,7 +60,7 @@ async function say(what: 'save' | 'never' | 'dismiss') {
 <style scoped>
 .savebar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px 0 14px; background: var(--panel2); border-bottom: 1px solid var(--line); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
 .ki { color: var(--accent); }
-.msg { flex: 1; min-width: 0; font: 400 12.5px/1.3 system-ui; color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg { flex: 1; min-width: 0; font: 400 12.5px/1.3 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg b { color: var(--tx); font-weight: 600; }
 .msg.err { color: var(--adult); }
 </style>

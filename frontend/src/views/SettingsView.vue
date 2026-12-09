@@ -194,17 +194,17 @@ button.on .tag { color: var(--accent); }
 
 
 :deep(.text) { flex: 1; }
-:deep(.label) { font: 500 13px/1 system-ui; color: var(--tx); }
-:deep(.hint) { margin-top: 5px; font: 400 12px/1.4 system-ui; color: var(--tx3); }
+:deep(.label) { font: 500 13px/1 var(--sans); color: var(--tx); }
+:deep(.hint) { margin-top: 5px; font: 400 12px/1.4 var(--sans); color: var(--tx3); }
 
 :deep(.hpin) { width: 320px; }
 :deep(.cnt) { font-size: 11px; color: var(--tx3); flex: none; }
-:deep(.note) { font: 400 11.5px/1.5 system-ui; color: var(--tx3); }
+:deep(.note) { font: 400 11.5px/1.5 var(--sans); color: var(--tx3); }
 
 :deep(.applogo) { width: 34px; height: 34px; display: inline-flex; flex: none; }
 
 :deep(.keyrow) { display: flex; align-items: center; gap: 10px; }
-:deep(.keylabel) { flex: 1; font: 400 12.5px/1.3 system-ui; color: var(--tx2); }
+:deep(.keylabel) { flex: 1; font: 400 12.5px/1.3 var(--sans); color: var(--tx2); }
 :deep(.keychip) { min-width: 120px; text-align: center; font-size: 11px; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 :deep(.keychip:hover) { border-color: var(--accent); }
 :deep(.keychip.capturing) { border-color: var(--warn); color: var(--warn); background: rgba(214,164,79,.08); }

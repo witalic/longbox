@@ -317,41 +317,41 @@ function took(seconds: number): string {
 .adot { width: 7px; height: 7px; border-radius: 999px; flex: none; background: var(--good); }
 .adot.bad { background: var(--adult); }
 .adot.idle { background: var(--warn); }
-.answer { font: 600 12px/1 system-ui; color: var(--tx); }
-.amount { margin-left: auto; font: 500 11px/1 ui-monospace, monospace; color: var(--tx3); }
+.answer { font: 600 12px/1 var(--sans); color: var(--tx); }
+.amount { margin-left: auto; font: 500 11px/1 var(--mono); color: var(--tx3); }
 
 /* thousands of findings scroll inside their answer, never down the page */
 .list { max-height: 306px; overflow-y: auto; }
 .arow { display: flex; align-items: center; gap: 12px; width: 100%; height: 34px; padding: 0 18px; background: none; border: none; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); cursor: pointer; text-align: left; color: inherit; }
 .arow:hover { background: var(--hover); }
-.aname { font: 500 12px/1 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
-.aentry { font: 500 11px/1 ui-monospace, monospace; color: var(--tx3); flex: none; }
-.awhat { margin-left: auto; font: 400 11px/1 system-ui; color: var(--tx2); flex: none; }
-.acount { font: 600 11px/1 ui-monospace, monospace; color: var(--tx2); flex: none; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.aname { font: 500 12px/1 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
+.aentry { font: 500 11px/1 var(--mono); color: var(--tx3); flex: none; }
+.awhat { margin-left: auto; font: 400 11px/1 var(--sans); color: var(--tx2); flex: none; }
+.acount { font: 600 11px/1 var(--mono); color: var(--tx2); flex: none; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
 .ago { color: var(--tx3); flex: none; transform: rotate(-90deg); }
-.amore { padding: 9px 18px; font: 400 11px/1 system-ui; color: var(--tx3); border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.next { padding: 9px 18px 12px; font: 400 11px/1.4 system-ui; color: var(--tx3); border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.amore { padding: 9px 18px; font: 400 11px/1 var(--sans); color: var(--tx3); border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.next { padding: 9px 18px 12px; font: 400 11px/1.4 var(--sans); color: var(--tx3); border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 
 .srow { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.sname { font: 500 12px/1 system-ui; color: var(--tx); }
-.ssize { font: 500 11px/1 ui-monospace, monospace; color: var(--tx3); }
+.sname { font: 500 12px/1 var(--sans); color: var(--tx); }
+.ssize { font: 500 11px/1 var(--mono); color: var(--tx3); }
 .sacts { margin-left: auto; display: flex; align-items: center; gap: 7px; }
 
 /* exactly what would go, before it goes */
 .files { padding: 8px 18px 12px; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.files > div { font: 400 11px/1.5 ui-monospace, monospace; color: var(--tx3); display: flex; gap: 12px; }
+.files > div { font: 400 11px/1.5 var(--mono); color: var(--tx3); display: flex; gap: 12px; }
 .files > div span { margin-left: auto; }
 .files .dim { color: var(--tx2); }
 
 .hrow { display: flex; align-items: center; gap: 12px; padding: 0 18px; height: 30px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.hop { font: 500 12px/1 system-ui; color: var(--tx); flex: none; min-width: 132px; }
-.hout { font: 400 11px/1 system-ui; color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.htook, .hago { font: 500 11px/1 ui-monospace, monospace; color: var(--tx3); flex: none; }
+.hop { font: 500 12px/1 var(--sans); color: var(--tx); flex: none; min-width: 132px; }
+.hout { font: 400 11px/1 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.htook, .hago { font: 500 11px/1 var(--mono); color: var(--tx3); flex: none; }
 .htook { margin-left: auto; }
 .hago { min-width: 76px; text-align: right; }
 
 .alarm { padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; background: color-mix(in srgb, var(--adult) 9%, transparent); border-top: 1px solid color-mix(in srgb, var(--adult) 35%, var(--line)); }
 .alarm .adot { margin-top: 4px; }
-.aline { font: 600 12px/1.3 system-ui; color: var(--tx); }
-.awhy { margin-top: 5px; font: 400 11px/1.5 system-ui; color: var(--tx2); }
+.aline { font: 600 12px/1.3 var(--sans); color: var(--tx); }
+.awhy { margin-top: 5px; font: 400 11px/1.5 var(--sans); color: var(--tx2); }
 </style>

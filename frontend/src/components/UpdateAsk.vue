@@ -28,9 +28,9 @@ import { answer } from '../updates'
   background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, .45); padding: 16px 16px 14px;
 }
-.t { font: 600 15px/1.2 system-ui; color: var(--tx); }
-p { margin: 8px 0 0; font: 400 12px/1.5 system-ui; color: var(--tx2); }
+.t { font: 600 15px/1.2 var(--sans); color: var(--tx); }
+p { margin: 8px 0 0; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
 .acts { display: flex; gap: 8px; margin-top: 14px; }
 .acts .btn { flex: 1; }
-.foot { margin-top: 10px; font: 400 11px/1.4 system-ui; color: var(--tx3); }
+.foot { margin-top: 10px; font: 400 11px/1.4 var(--sans); color: var(--tx3); }
 </style>

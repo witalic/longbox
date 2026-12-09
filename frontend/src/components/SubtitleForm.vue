@@ -141,7 +141,7 @@ async function add() {
 
 <style scoped>
 .hint { font-size: 10.5px; color: var(--tx3); }
-.track { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); font: 500 12px/1 system-ui; min-width: 0; }
+.track { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); font: 500 12px/1 var(--sans); min-width: 0; }
 .track .lang { width: 26px; flex: none; font-size: 9.5px; font-weight: 700; color: var(--accent); }
 .track .lbl { white-space: nowrap; }
 .track .def { font-size: 9px; font-weight: 600; letter-spacing: .08em; color: var(--good); }
@@ -154,5 +154,5 @@ async function add() {
 .code { width: 64px; flex: none; }
 .end { justify-content: flex-end; }
 .name { flex: 1; min-width: 0; }
-.defbox { display: inline-flex; align-items: center; gap: 5px; font: 500 11.5px/1 system-ui; color: var(--tx2); white-space: nowrap; }
+.defbox { display: inline-flex; align-items: center; gap: 5px; font: 500 11.5px/1 var(--sans); color: var(--tx2); white-space: nowrap; }
 </style>

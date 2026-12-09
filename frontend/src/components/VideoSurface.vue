@@ -369,19 +369,19 @@ onBeforeUnmount(() => {
   color: var(--tx2); padding: 40px 30px; text-align: center; background: var(--bg);
   width: 100%; height: 100%; justify-content: center;
 }
-.vtitle { font: 600 15px/1.3 system-ui; color: var(--tx); }
+.vtitle { font: 600 15px/1.3 var(--sans); color: var(--tx); }
 .vcaveat {
-  flex: none; padding: 8px 14px; font: 400 11px/1.4 system-ui;
+  flex: none; padding: 8px 14px; font: 400 11px/1.4 var(--sans);
   color: var(--tx2); background: var(--bg); border-top: 1px solid var(--line);
 }
 .vstall {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
   padding: 5px 12px; border-radius: 999px; pointer-events: none;
-  font: 500 12px/1 system-ui; color: var(--tx);
+  font: 500 12px/1 var(--sans); color: var(--tx);
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   border: 1px solid var(--line);
 }
-.vhint { font: 400 12px/1.5 system-ui; color: var(--tx3); max-width: 420px; }
+.vhint { font: 400 12px/1.5 var(--sans); color: var(--tx3); max-width: 420px; }
 .vacts { display: flex; gap: 8px; }
 
 /* the pre-play surface: the sheet, its cells, and the one button that starts it */
@@ -398,7 +398,7 @@ onBeforeUnmount(() => {
 }
 .vcell:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 .vcellat {
-  opacity: 0; font: 600 10.5px/1 ui-monospace, monospace; color: var(--tx);
+  opacity: 0; font: 600 10.5px/1 var(--mono); color: var(--tx);
   padding: 3px 6px; border-radius: 4px; background: color-mix(in srgb, #000 62%, transparent);
 }
 .vcell:hover .vcellat { opacity: 1; }
@@ -415,12 +415,12 @@ onBeforeUnmount(() => {
   border: 1.5px solid color-mix(in srgb, #fff 70%, transparent);
 }
 .vplaylbl {
-  padding: 4px 11px; border-radius: 999px; font: 600 11.5px/1 system-ui; color: #fff;
+  padding: 4px 11px; border-radius: 999px; font: 600 11.5px/1 var(--sans); color: #fff;
   background: color-mix(in srgb, #000 52%, transparent);
 }
 .vplay:hover .vplayring { background: color-mix(in srgb, var(--accent) 78%, transparent); border-color: #fff; }
 .vprenote {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  font: 400 12px/1.4 system-ui; color: var(--tx3); text-align: center; padding: 0 20px;
+  font: 400 12px/1.4 var(--sans); color: var(--tx3); text-align: center; padding: 0 20px;
 }
 </style>

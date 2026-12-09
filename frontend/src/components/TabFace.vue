@@ -33,7 +33,7 @@ const person = computed(() => {
 
 <style scoped>
 .swatch { width: 14px; height: 19px; border-radius: 3px; flex: none; border: 1px solid var(--line); }
-.face { width: 16px; height: 16px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font: 700 6.5px/1 system-ui; color: var(--on-media); }
+.face { width: 16px; height: 16px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font: 700 6.5px/1 var(--sans); color: var(--on-media); }
 .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; margin: 0 3px; }
 .kind { flex: none; color: var(--tx2); }
 </style>

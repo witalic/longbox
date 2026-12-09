@@ -84,17 +84,17 @@ const quit = () => void window.longbox?.quit()
 .lost { width: 500px; max-width: calc(100vw - 32px); border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); box-shadow: 0 18px 50px rgba(0, 0, 0, .4); overflow: hidden; }
 .lbody { padding: 22px 22px 16px; display: flex; flex-direction: column; gap: 12px; }
 .lhead { display: flex; align-items: center; gap: 12px; }
-.lhead h1 { font: 700 22px/1.15 system-ui; margin: 0; letter-spacing: -.3px; }
+.lhead h1 { font: 700 22px/1.15 var(--sans); margin: 0; letter-spacing: -.3px; }
 .mark { width: 36px; height: 36px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--adult); background: color-mix(in srgb, var(--adult) 16%, transparent); }
-p { margin: 0; font: 400 12px/1.5 system-ui; color: var(--tx2); }
+p { margin: 0; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
 p b { color: var(--tx); font-weight: 600; }
 .stopped { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.stopped div { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--panel); font: 400 12px/1.35 system-ui; color: var(--tx2); }
+.stopped div { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--panel); font: 400 12px/1.35 var(--sans); color: var(--tx2); }
 .stopped div + div { border-top: 1px solid var(--line); }
 .stopped div > :first-child { color: var(--tx3); flex: none; }
 .stopped b { color: var(--tx); font-weight: 600; }
 .caution { border-left: 2px solid var(--warn); padding: 2px 0 2px 10px; }
-.retry { display: flex; align-items: center; gap: 8px; font: 400 12px/1.4 system-ui; color: var(--tx3); }
+.retry { display: flex; align-items: center; gap: 8px; font: 400 12px/1.4 var(--sans); color: var(--tx3); }
 .spin { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: lostspin .9s linear infinite; }
 @keyframes lostspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }

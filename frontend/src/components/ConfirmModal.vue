@@ -49,15 +49,15 @@ watch(() => confirmState.open, async (open) => {
   width: min(420px, calc(100vw - 40px)); background: var(--panel); border: 1px solid var(--line);
   border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); padding: 20px 22px 18px;
 }
-.title { font: 700 15px/1.2 system-ui; color: var(--tx); }
-.msg { margin-top: 10px; font: 400 13px/1.55 system-ui; color: var(--tx2); }
+.title { font: 700 15px/1.2 var(--sans); color: var(--tx); }
+.msg { margin-top: 10px; font: 400 13px/1.55 var(--sans); color: var(--tx2); }
 .actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 9px; }
 .choices { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
 .choice { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg2); color: var(--tx); cursor: pointer; text-align: left; }
 .choice:hover { border-color: var(--tx3); }
 .ctext { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.clbl { font: 600 12px/1.2 system-ui; }
-.chint { font: 400 11px/1.3 system-ui; color: var(--tx3); }
+.clbl { font: 600 12px/1.2 var(--sans); }
+.chint { font: 400 11px/1.3 var(--sans); color: var(--tx3); }
 
 .fade-enter-active, .fade-leave-active { transition: opacity .14s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }

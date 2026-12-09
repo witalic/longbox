@@ -373,10 +373,10 @@ async function toMetadata() {
 /* docked right; the grid stays beside it and the selection can still change */
 .bulk { width: 420px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
 .bhd { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--line); }
-.bhd .t { font: 600 15px/1 system-ui; white-space: nowrap; }
+.bhd .t { font: 600 15px/1 var(--sans); white-space: nowrap; }
 .tometa { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-2); }
 .body { flex: 1; min-height: 0; padding: 4px 0 10px; }
-.state { padding: 18px 16px; font: 400 12px/1.5 system-ui; color: var(--tx3); }
+.state { padding: 18px 16px; font: 400 12px/1.5 var(--sans); color: var(--tx3); }
 .state.err, .warn.err { color: var(--adult); }
 
 .grp { padding: 12px 16px 2px; }
@@ -388,7 +388,7 @@ async function toMetadata() {
 .chip .n { font-size: 9.5px; color: var(--tx3); }
 .chip.on .n, .chip.inc .n { color: var(--accent); }
 
-.single { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px/1 system-ui; color: var(--tx2); min-height: 26px; }
+.single { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px/1 var(--sans); color: var(--tx2); min-height: 26px; }
 .single .v { color: var(--tx); }
 .single .v.none { color: var(--tx3); font-style: italic; }
 .single .v.struck { text-decoration: line-through; color: var(--tx3); }
@@ -404,12 +404,12 @@ async function toMetadata() {
 .flag.some { color: var(--tx2); border-style: dashed; }
 .flag.on { color: var(--fc); border-color: var(--fc); }
 .flag.off { text-decoration: line-through; border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); }
-.out { padding: 4px 16px 12px; font: 400 11.5px/1.5 system-ui; color: var(--tx3); }
+.out { padding: 4px 16px 12px; font: 400 11.5px/1.5 var(--sans); color: var(--tx3); }
 
 /* the footer: what will happen, before it happens */
 .bft { flex: none; border-top: 1px solid var(--line); background: var(--bg); padding: 12px 16px 14px; }
 .pend { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; max-height: 180px; overflow: auto; }
-.prow { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 system-ui; color: var(--tx2); min-width: 0; }
+.prow { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--sans); color: var(--tx2); min-width: 0; }
 .prow .op { width: 14px; flex: none; font-size: 12px; font-weight: 700; text-align: center; }
 .prow .op.add { color: var(--good); }
 .prow .op.remove, .prow .op.clear { color: var(--adult); }
@@ -417,8 +417,8 @@ async function toMetadata() {
 .prow .ptxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prow b { color: var(--tx); font-weight: 600; }
 .prow .n { margin-left: auto; font-size: 10.5px; color: var(--tx3); white-space: nowrap; }
-.hint { font: 400 11.5px/1.45 system-ui; color: var(--tx3); margin-bottom: 8px; }
-.warn { font: 400 11.5px/1.45 system-ui; color: var(--tx3); margin-bottom: 10px; }
+.hint { font: 400 11.5px/1.45 var(--sans); color: var(--tx3); margin-bottom: 8px; }
+.warn { font: 400 11.5px/1.45 var(--sans); color: var(--tx3); margin-bottom: 10px; }
 .warn b { color: var(--warn); font-weight: 600; }
 .acts { display: flex; align-items: center; gap: 8px; }
 .acts .sp { flex: 1; }

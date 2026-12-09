@@ -304,17 +304,17 @@ function clearSection(key: FacetKey) {
 .fsearch { flex: 1; min-width: 0; }
 .fgh { display: flex; align-items: center; gap: 8px; height: 30px; flex: none; padding: 0 12px; color: var(--tx3); cursor: pointer; }
 .fgh:hover { color: var(--tx2); }
-.fglbl { font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .12em; }
-.fhint { font: 400 10px/1 system-ui; color: var(--tx3); }
+.fglbl { font: 700 9.5px/1 var(--mono); letter-spacing: .12em; }
+.fhint { font: 400 10px/1 var(--sans); color: var(--tx3); }
 .fchips { flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; padding: 2px 12px 8px; overflow-y: auto; }
-.fnone { font: 400 11px/1.4 system-ui; color: var(--tx3); }
+.fnone { font: 400 11px/1.4 var(--sans); color: var(--tx3); }
 .grab { flex: none; height: 7px; cursor: ns-resize; position: relative; }
 .grab::after { content: ''; position: absolute; left: 12px; right: 12px; top: 3px; height: 1px; background: var(--line); }
 .grab:hover::after { background: var(--accent); }
 .fyours { flex: none; padding: 2px 8px 8px; display: flex; flex-direction: column; gap: 1px; }
 .urow { display: flex; align-items: center; gap: 9px; padding: 5px 6px; border-radius: 6px; color: var(--tx2); cursor: pointer; }
 .urow:hover { background: var(--hover); }
-.uname { flex: 1; min-width: 0; font: 500 12px/1.3 system-ui; }
+.uname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); }
 .ffields { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 0 4px; display: flex; }
 .ffields :deep(.fv) { flex: 1; min-width: 0; }
 .ffields :deep(.fvlist) { max-height: none; flex: 1; }
@@ -327,7 +327,7 @@ function clearSection(key: FacetKey) {
 .frow.exc { color: var(--tx3); }
 .frow.exc .fname { text-decoration: line-through; }
 .frow.dead { opacity: .45; }
-.fname { flex: 1; min-width: 0; font: 500 12px/1.3 system-ui; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fname.cap { text-transform: capitalize; }
 .fcount { font-size: 10px; color: var(--tx3); flex: none; }
 .frlbl { margin-left: 7px; font-size: 10px; color: var(--tx3); }

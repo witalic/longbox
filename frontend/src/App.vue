@@ -681,20 +681,20 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* the brand lives IN the titlebar — no box, no borders (chrome 2b) */
 .brand { display: flex; align-items: center; gap: 9px; padding-right: 18px; flex: none; }
 .brand .logo { width: 24px; height: 24px; flex: none; }
-.brand .name { font: 700 13.5px/1 system-ui; letter-spacing: -.2px; color: var(--tx); }
+.brand .name { font: 700 13.5px/1 var(--sans); letter-spacing: -.2px; color: var(--tx); }
 .nav { padding: 12px 10px 6px; display: flex; flex-direction: column; gap: 2px; flex: none; }
 /* the rail scrolls; the foot below it stays put however long the list gets */
 .siderail { flex: 1; min-height: 0; overflow-y: auto; }
 .sdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .slbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
-.sn { font: 500 10.5px/1 ui-monospace, monospace; color: var(--tx3); flex: none; }
+.sn { font: 500 10.5px/1 var(--mono); color: var(--tx3); flex: none; }
 .navitem { height: 36px; }
-.navitem { display: flex; align-items: center; gap: 11px; padding: 0 12px; border-radius: 8px; border: none; background: transparent; color: var(--tx2); font: 500 13px/1 system-ui; cursor: pointer; text-align: left; }
+.navitem { display: flex; align-items: center; gap: 11px; padding: 0 12px; border-radius: 8px; border: none; background: transparent; color: var(--tx2); font: 500 13px/1 var(--sans); cursor: pointer; text-align: left; }
 .navitem:hover { background: var(--hover); color: var(--tx); }
 .navitem.on { background: var(--accentSoft); color: var(--accent); }
 .draftdot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 /* SAME height as the content footers (.lfoot) so the bottom line is one bar */
-.foot { margin-top: auto; height: 44px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 9px; font: 500 11px/1.3 system-ui; color: var(--tx3); flex: none; }
+.foot { margin-top: auto; height: 44px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 9px; font: 500 11px/1.3 var(--sans); color: var(--tx3); flex: none; }
 .foot .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .foot .lib { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* the count beside the icon widens it; the part has no variant that carries a count */
@@ -732,7 +732,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .tabscroll::-webkit-scrollbar { display: none; }
 /* every tab reads as a tab: a visible card even when inactive; the active one
    shares the content background so it visually connects to the page below */
-.tab { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 35px; padding: 0 10px; width: var(--tab-w, 190px); min-width: 0; overflow: hidden; transition: width .18s ease; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: none; border-radius: 8px 8px 0 0; background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--tx3); font: 500 12px/1 system-ui; cursor: pointer; user-select: none; }
+.tab { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 35px; padding: 0 10px; width: var(--tab-w, 190px); min-width: 0; overflow: hidden; transition: width .18s ease; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: none; border-radius: 8px 8px 0 0; background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--tx3); font: 500 12px/1 var(--sans); cursor: pointer; user-select: none; }
 .tab:hover { background: var(--panel); color: var(--tx); }
 /* the ACTIVE tab carries an accent top bar — background alone is too subtle
    in the light theme */
@@ -754,7 +754,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* a tab opens from nothing and closes into nothing, as Chrome's do */
 .tab.tabslide-enter-active, .tab.tabslide-leave-active { transition: width .18s ease, padding .18s ease; }
 .tab.tabslide-enter-from, .tab.tabslide-leave-to { width: 0; padding-left: 0; padding-right: 0; border-width: 0; }
-.fav { width: 16px; height: 16px; border-radius: 4px; background: var(--panel2); display: inline-flex; align-items: center; justify-content: center; font: 700 8px/1 system-ui; color: var(--tx3); flex: none; }
+.fav { width: 16px; height: 16px; border-radius: 4px; background: var(--panel2); display: inline-flex; align-items: center; justify-content: center; font: 700 8px/1 var(--sans); color: var(--tx3); flex: none; }
 .tab .pinbtn { opacity: 0; }
 .tab:hover .pinbtn { opacity: 1; }
 /* strip reorder (chrome-style, pointer-based): the tab itself slides along the
@@ -777,14 +777,14 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .stripbtn.on { background: var(--accentSoft); color: var(--accent); }
 .alltabs { position: relative; align-self: stretch; display: flex; flex: none; }
 .tabsmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 320px; max-height: 60vh; overflow: auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.55); padding: 6px; }
-.tabsmenu .mlbl { font: 700 8.5px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); padding: 8px 10px 5px; }
-.tabsmenu .mitem { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; font: 500 12.5px/1.3 system-ui; color: var(--tx2); cursor: pointer; }
+.tabsmenu .mlbl { font: 700 8.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); padding: 8px 10px 5px; }
+.tabsmenu .mitem { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; font: 500 12.5px/1.3 var(--sans); color: var(--tx2); cursor: pointer; }
 .tabsmenu .mitem:hover { background: var(--hover); color: var(--tx); }
 .tabsmenu .mitem.on { color: var(--tx); background: var(--accentSoft); }
 .tabsmenu .mitem.drag { opacity: .45; }
 .tabsmenu .mname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.tabsmenu .mhint { font: 400 8.5px/1 system-ui; letter-spacing: 0; color: var(--tx3); text-transform: none; margin-left: 6px; opacity: .8; }
-.tabsmenu .mnew { display: flex; align-items: center; gap: 9px; margin-top: 6px; padding: 8px 9px; border-top: 1px solid var(--line); font: 600 12px/1 system-ui; color: var(--accent); cursor: pointer; border-radius: 0 0 7px 7px; }
+.tabsmenu .mhint { font: 400 8.5px/1 var(--sans); letter-spacing: 0; color: var(--tx3); text-transform: none; margin-left: 6px; opacity: .8; }
+.tabsmenu .mnew { display: flex; align-items: center; gap: 9px; margin-top: 6px; padding: 8px 9px; border-top: 1px solid var(--line); font: 600 12px/1 var(--sans); color: var(--accent); cursor: pointer; border-radius: 0 0 7px 7px; }
 .tabsmenu .mnew:hover { background: var(--accentSoft); }
 .viewport { flex: 1; min-height: 0; }
 /* the one failure surface: bottom-centred, above everything, click to dismiss */
@@ -792,13 +792,13 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
   display: flex; align-items: center; gap: 9px; max-width: 620px; padding: 10px 14px;
   border-radius: 10px; border: 1px solid color-mix(in srgb, var(--adult) 55%, var(--line));
   background: color-mix(in srgb, var(--adult) 14%, var(--panel2)); color: var(--tx);
-  font: 500 12px/1.4 system-ui; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); cursor: pointer; }
+  font: 500 12px/1.4 var(--sans); box-shadow: 0 14px 34px rgba(0, 0, 0, .45); cursor: pointer; }
 .errtoast:hover { border-color: var(--adult); }
 /* a word about something done — it goes by itself, above the failure surface's place */
 .notetoast { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 199;
   display: flex; align-items: center; gap: 12px; max-width: 620px; padding: 8px 8px 8px 14px;
   border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--tx);
-  font: 500 12px/1.4 system-ui; box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
+  font: 500 12px/1.4 var(--sans); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
 .notetoast .ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
 .errmsg { overflow: hidden; text-overflow: ellipsis; }
 /* frameless drag regions live in styles.css (GLOBAL — a scoped :global()

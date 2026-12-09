@@ -1287,12 +1287,12 @@ function onReady(tabId: string) {
 .url { flex: 1; min-width: 0; margin: 0 4px; }
 .rdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .rlbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.n { font: 500 10.5px/1 ui-monospace, monospace; color: var(--tx3); flex: none; }
+.n { font: 500 10.5px/1 var(--mono); color: var(--tx3); flex: none; }
 .bsep { width: 1px; height: 20px; background: var(--line); flex: none; margin: 0 4px; }
 /* the overflow's own rows: a zoom stepper is not a menu command */
 .zrow { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 9px; color: var(--tx2); }
-.zlbl { font: 500 12.5px/1 system-ui; }
-.kbd { margin-left: auto; font: 500 10px/1 ui-monospace, monospace; color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; }
+.zlbl { font: 500 12.5px/1 var(--sans); }
+.kbd { margin-left: auto; font: 500 10px/1 var(--mono); color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; }
 .zlevel { font-size: 10px; color: var(--tx3); width: 38px; text-align: center; cursor: pointer; }
 .zlevel:hover { color: var(--tx); }
 
@@ -1306,14 +1306,14 @@ function onReady(tabId: string) {
 .fsep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; flex: none; }
 
 .notice { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-.nt { font: 600 15px/1 system-ui; color: var(--tx); }
-.ns { font: 400 12.5px/1.5 system-ui; color: var(--tx3); }
+.nt { font: 600 15px/1 var(--sans); color: var(--tx); }
+.ns { font: 400 12.5px/1.5 var(--sans); color: var(--tx3); }
 
 .split { flex: 1; min-height: 0; display: flex; }
 .pagearea { flex: 1; min-width: 0; position: relative; display: flex; overflow: hidden; }
 .wv { flex: 1; min-width: 0; border: none; }
 .wv.full { position: fixed; left: 0; top: 0; z-index: 1000; }
-.pickhint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); font: 600 12px/1 system-ui; padding: 9px 14px; border-radius: 9px; box-shadow: 0 8px 24px rgba(0,0,0,.4); pointer-events: none; }
+.pickhint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); font: 600 12px/1 var(--sans); padding: 9px 14px; border-radius: 9px; box-shadow: 0 8px 24px rgba(0,0,0,.4); pointer-events: none; }
 .dock { width: 344px; flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg2); }
 .dock :deep(.cp) { border-left: none; width: 100%; flex: 1; }
 </style>

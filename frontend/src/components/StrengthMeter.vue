@@ -21,5 +21,5 @@ const SAYS = [`at least ${MIN_MASTER} characters`, 'weak', 'fair', 'good', 'stro
 .bars { flex: 1; display: flex; gap: 4px; }
 .bars i { flex: 1; height: 4px; border-radius: 999px; background: var(--line); }
 .bars i.on { background: var(--good); }
-.says { font: 400 11px/1 system-ui; color: var(--tx3); width: 130px; text-align: right; }
+.says { font: 400 11px/1 var(--sans); color: var(--tx3); width: 130px; text-align: right; }
 </style>

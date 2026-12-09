@@ -60,6 +60,6 @@ const mine = () => props.active === props.op
 </template>
 
 <style scoped>
-.pwhat { font: 500 11px/1 system-ui; color: var(--tx2); white-space: nowrap; }
-.pcount { font: 500 11px/1 ui-monospace, monospace; color: var(--tx2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pwhat { font: 500 11px/1 var(--sans); color: var(--tx2); white-space: nowrap; }
+.pcount { font: 500 11px/1 var(--mono); color: var(--tx2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 </style>

@@ -482,7 +482,7 @@ const WIDTH_PRESETS = [600, 720, 900]
 .reader { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
 .rtop { flex: none; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--bg2); }
-.rback { display: inline-flex; align-items: center; gap: 9px; min-width: 0; max-width: 40%; border: none; background: transparent; color: var(--tx2); font: 500 12.5px/1 system-ui; cursor: pointer; padding: 5px 8px; border-radius: 7px; }
+.rback { display: inline-flex; align-items: center; gap: 9px; min-width: 0; max-width: 40%; border: none; background: transparent; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; padding: 5px 8px; border-radius: 7px; }
 .rback:hover { background: var(--hover); color: var(--tx); }
 .rcover { width: 16px; height: 22px; border-radius: 3px; flex: none; border: 1px solid var(--line); }
 .rtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -496,7 +496,7 @@ const WIDTH_PRESETS = [600, 720, 900]
 .stage.fith { overflow: hidden; justify-content: center; }
 .stage .page { display: block; flex: none; }
 .stage.strip { cursor: default; scroll-behavior: auto; }
-.rempty { margin: auto; font: 400 13px/1.5 system-ui; color: var(--tx3); }
+.rempty { margin: auto; font: 400 13px/1.5 var(--sans); color: var(--tx3); }
 .endcard { width: 100%; padding: 46px 20px 70px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .endlbl { font-size: 10px; letter-spacing: .14em; color: var(--tx3); }
 
@@ -522,7 +522,7 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rhead.click { cursor: pointer; }
 .rhead.click:hover { background: var(--hover); }
 .rchev { color: var(--tx3); transition: transform .12s; flex: none; }
-.rlbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
+.rlbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
 .rmini { margin-left: auto; font-size: 9.5px; color: var(--tx3); }
 .rrowlbl { display: flex; align-items: center; gap: 7px; font-size: 9px; letter-spacing: .1em; color: var(--tx3); margin: 9px 2px 5px; }
 .rkey { font-size: 8.5px; color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 1.5px 4px; }
@@ -538,12 +538,12 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rrow.on { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--tx); }
 .rrow.dead { opacity: .45; cursor: default; }
 .rdot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.rname { flex: 1; min-width: 0; font: 500 12px/1.3 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rname b { font: 600 12px/1 ui-monospace, monospace; }
+.rname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rname b { font: 600 12px/1 var(--mono); }
 .rnode { cursor: default; color: var(--tx2); }
 .rnode:hover { background: transparent; }
 /* a section of the contents — the title page's heading (TitleView .chsec) at the rail's scale */
-.rpart { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 8px 3px; font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
+.rpart { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 8px 3px; font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
 .rpart:first-child { padding-top: 2px; }
 .rpart::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .rgrp { margin-left: 10px; padding-left: 9px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
@@ -551,7 +551,7 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rgrp .rrow:hover { background: var(--hover); }
 .rgrp .rrow.on { background: var(--accentSoft); }
 .rdot.s { width: 7px; height: 7px; }
-.rtrb { display: inline-flex; align-items: center; gap: 5px; font: 500 9.5px/1 system-ui; color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; flex: none; }
+.rtrb { display: inline-flex; align-items: center; gap: 5px; font: 500 9.5px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; flex: none; }
 .rpg { margin-left: auto; font-size: 9.5px; color: var(--tx3); flex: none; }
 .rrow:not(.dead) .rpg { color: var(--good); }
 

@@ -1445,12 +1445,12 @@ async function removeRow(c: Chapter) {
 
 <style scoped>
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 10px; padding: 0 16px 0 24px; }
-.crumb { font: 500 13px/1 system-ui; color: var(--tx3); cursor: pointer; flex: none; }
+.crumb { font: 500 13px/1 var(--sans); color: var(--tx3); cursor: pointer; flex: none; }
 .crumb:hover { color: var(--accent); }
 .csep { color: var(--tx3); flex: none; }
-.cnow { font: 600 13px/1 system-ui; color: var(--tx); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.editing { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 system-ui; color: var(--warn); flex: none; }
-.dirtymark { font: 500 10.5px/1 ui-monospace, monospace; color: var(--warn); flex: none; }
+.cnow { font: 600 13px/1 var(--sans); color: var(--tx); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editing { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 var(--sans); color: var(--warn); flex: none; }
+.dirtymark { font: 500 10.5px/1 var(--mono); color: var(--warn); flex: none; }
 /* One screen: a head that always fits, a row under it that takes what is left,
    and scrolling only where content genuinely runs long — the entry list and the
    pages. Opening the head is what a long record gets instead of a scrollbar. */
@@ -1470,13 +1470,13 @@ async function removeRow(c: Chapter) {
 }
 .headmore { position: absolute; right: 26px; bottom: 10px; z-index: 2; }
 .coverwrap { flex: none; width: 196px; }
-.striplbl { display: flex; align-items: center; gap: 6px; margin-top: 12px; font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
+.striplbl { display: flex; align-items: center; gap: 6px; margin-top: 12px; font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
 .striplbl .cnt { color: var(--tx2); letter-spacing: 0; }
 .strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ctile { position: relative; width: 44px; height: 62px; flex: none; border-radius: 6px; border: 1px solid var(--line); background: #181a1f center/cover no-repeat; cursor: grab; }
 .ctile.first { border-color: var(--accent); }
 .ctile.drop { outline: 2px solid var(--accent); outline-offset: -2px; }
-.ctile .no { position: absolute; left: 3px; top: 3px; font: 700 8.5px/1 ui-monospace, monospace; color: #fff; background: rgba(10,10,14,.62); border-radius: 6px; padding: 2px 4px; }
+.ctile .no { position: absolute; left: 3px; top: 3px; font: 700 8.5px/1 var(--mono); color: #fff; background: rgba(10,10,14,.62); border-radius: 6px; padding: 2px 4px; }
 .ctile .kill { position: absolute; right: 2px; bottom: 2px; display: none; }
 .ctile:hover .kill { display: flex; }
 .ctile .kill:disabled { display: none; }
@@ -1491,8 +1491,8 @@ async function removeRow(c: Chapter) {
 
 .info { flex: 1; min-width: 0; }
 .badges { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.title { margin: 0; font: 600 30px/1.08 system-ui; letter-spacing: -.6px; color: var(--tx); }
-.alt { margin-top: 6px; font: 400 13px/1.4 system-ui; color: var(--tx3); }
+.title { margin: 0; font: 600 30px/1.08 var(--sans); letter-spacing: -.6px; color: var(--tx); }
+.alt { margin-top: 6px; font: 400 13px/1.4 var(--sans); color: var(--tx3); }
 
 .authorlink { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border-radius: 6px; padding: 2px 6px 2px 2px; }
 .authorlink:hover { background: var(--panel2); }
@@ -1509,16 +1509,16 @@ async function removeRow(c: Chapter) {
    a registry actually produces, and a longer one pushes only its own value. */
 .metarow > .eyebrow { min-width: 84px; flex: none; line-height: 24px; white-space: nowrap; }
 .metarow .wrap { min-height: 24px; }
-.plainval { font: 500 12.5px/24px system-ui; color: var(--tx); }
-.rateval { font: 500 12px/24px system-ui; color: var(--tx3); margin-left: 4px; }
-.plainval.num { font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.plainval { font: 500 12.5px/24px var(--sans); color: var(--tx); }
+.rateval { font: 500 12px/24px var(--sans); color: var(--tx3); margin-left: 4px; }
+.plainval.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .plainval.link { cursor: pointer; }
 .plainval.link:hover { color: var(--accent); }
 .plainval.multi { margin: 0; max-width: 78ch; color: var(--tx2); font-size: 13px; line-height: 1.65; }
 .metarow .wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.desc { margin: 18px 0 0; max-width: 760px; font: 400 13.5px/1.65 system-ui; color: var(--tx2); }
+.desc { margin: 18px 0 0; max-width: 760px; font: 400 13.5px/1.65 var(--sans); color: var(--tx2); }
 .srcn { font-size: 11px; color: var(--tx3); }
-.srcinit { margin-left: -6px; width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 600 9px/1 system-ui; color: #fff; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.srcinit { margin-left: -6px; width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 600 9px/1 var(--sans); color: #fff; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
 .favimg { width: 14px; height: 14px; object-fit: contain; }
 
 .lower { border-top: 1px solid var(--line); padding: 22px 26px 24px; display: flex; gap: 20px; align-items: flex-start; flex: 1 1 0; min-height: 240px; overflow: hidden; }
@@ -1564,14 +1564,14 @@ async function removeRow(c: Chapter) {
 .card.off { cursor: default; }
 .card.off:hover { border-color: var(--line); }
 .cmeta { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.ct1 { display: flex; align-items: baseline; min-width: 0; font: 500 13px/1.3 system-ui; color: var(--tx); white-space: nowrap; }
+.ct1 { display: flex; align-items: baseline; min-width: 0; font: 500 13px/1.3 var(--sans); color: var(--tx); white-space: nowrap; }
 .ct1 .chnum { flex: none; margin-right: .5em; }
 .ctt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ct2 { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .ct2 .chdot { cursor: pointer; }
 .ct2 .pgcol { margin-left: auto; }
 .chhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.chhead h2 { margin: 0; font: 600 16px/1 system-ui; color: var(--tx); }
+.chhead h2 { margin: 0; font: 600 16px/1 var(--sans); color: var(--tx); }
 .chlist { margin-top: 14px; display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .chrow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid transparent; }
 .chsec { display: flex; align-items: center; gap: 10px; padding: 12px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
@@ -1585,17 +1585,17 @@ async function removeRow(c: Chapter) {
 .grip:hover { color: var(--tx); }
 /* the WHOLE row drags in edit mode — the grip is the affordance, not the handle */
 .chrow[draggable="true"] { cursor: grab; }
-.chnum { font: 600 13px/1 ui-monospace, monospace; color: var(--tx); }
+.chnum { font: 600 13px/1 var(--mono); color: var(--tx); }
 /* the number and the name are two things: the template's space between them
    is whitespace Vue condenses away, so the gap is the number's own */
 .chtitle .chnum { margin-right: .5em; }
 .chright { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; }
-.pgerror { padding: 12px 14px; font: 400 12px/1.5 system-ui; color: var(--warn); }
+.pgerror { padding: 12px 14px; font: 400 12px/1.5 var(--sans); color: var(--warn); }
 .chdot { flex: none; width: 10px; height: 10px; border-radius: 50%; cursor: pointer; }
 .chdot.s { width: 8px; height: 8px; }
 .chdot:hover { outline: 2px solid var(--accentSoft); outline-offset: 2px; }
-.chtitle { flex: 1; min-width: 0; font: 500 13.5px/1.3 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.trbadge { display: inline-flex; align-items: center; gap: 5px; font: 500 10.5px/1 system-ui; color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 3px 7px; border-radius: 5px; flex: none; }
+.chtitle { flex: 1; min-width: 0; font: 500 13.5px/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trbadge { display: inline-flex; align-items: center; gap: 5px; font: 500 10.5px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 3px 7px; border-radius: 5px; flex: none; }
 /* translations live in a guide-lined, tinted GROUP — nesting you can't miss */
 .grp { margin-left: 19px; padding-left: 12px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
 .grp .chrow { background: color-mix(in srgb, var(--panel) 45%, transparent); }
@@ -1610,17 +1610,17 @@ async function removeRow(c: Chapter) {
 .entryform { margin: 2px 0 4px 26px; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); display: flex; flex-direction: column; gap: 7px; }
 /* the field rows render inside EntryFields (a child component) — style them
    from here via :deep so the form grammar keeps ONE CSS source */
-.entryform :deep(.elabel) { flex: none; width: 46px; font: 700 8.5px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--tx3); }
-.emptychapters { margin-top: 14px; padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; color: var(--tx3); font: 400 12.5px/1 system-ui; }
+.entryform :deep(.elabel) { flex: none; width: 46px; font: 700 8.5px/1 var(--mono); letter-spacing: .08em; color: var(--tx3); }
+.emptychapters { margin-top: 14px; padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; color: var(--tx3); font: 400 12.5px/1 var(--sans); }
 /* the Move-to menu (pages pane) */
 .movewrap { position: relative; display: inline-flex; }
 .movemenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: 250px; max-height: 300px; overflow: auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 16px 40px rgba(0,0,0,.55); padding: 5px; }
-.mvhead { padding: 6px 9px 3px; font: 600 10.5px/1 ui-monospace, monospace; color: var(--tx3); }
-.mvrow { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px; cursor: pointer; font: 500 12px/1.3 system-ui; color: var(--tx2); }
+.mvhead { padding: 6px 9px 3px; font: 600 10.5px/1 var(--mono); color: var(--tx3); }
+.mvrow { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px; cursor: pointer; font: 500 12px/1.3 var(--sans); color: var(--tx2); }
 .mvrow:hover { background: var(--hover); color: var(--tx); }
 .mvrow.sub { padding-left: 22px; }
 .mvrow.new { color: var(--accent); border-top: 1px solid var(--line); margin-top: 4px; border-radius: 0 0 6px 6px; }
-.mvnum { font: 600 12px/1 ui-monospace, monospace; color: var(--tx); }
+.mvnum { font: 600 12px/1 var(--mono); color: var(--tx); }
 .mvpg { margin-left: auto; font-size: 9.5px; color: var(--tx3); flex: none; }
 .mvform { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
 
@@ -1630,7 +1630,7 @@ async function removeRow(c: Chapter) {
 .dragging { opacity: .45; }
 /* the landing indicator: an accent line ABOVE the row the drag would land before */
 .dropbefore { box-shadow: 0 -2px 0 var(--accent); border-top-left-radius: 0; border-top-right-radius: 0; }
-.dropend { margin-top: 6px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; font: 600 11px/1 system-ui; color: var(--tx3); }
+.dropend { margin-top: 6px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; font: 600 11px/1 var(--sans); color: var(--tx3); }
 .dropend.hot { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
 .entryform.addform { margin: 10px 0 4px; }
 .entryform.drophot { border-color: var(--accent); background: var(--accentSoft); }
@@ -1666,8 +1666,8 @@ async function removeRow(c: Chapter) {
 .ptile.sel img { opacity: .45; }
 .ptile.pdragging { opacity: .45; }
 .ptile.pdrop { box-shadow: -4px 0 0 var(--accent); }
-.pgend { flex: 1 1 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; font: 600 11px/1 system-ui; color: var(--tx3); }
+.pgend { flex: 1 1 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; font: 600 11px/1 var(--sans); color: var(--tx3); }
 .pgend.hot { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
-.pnum { position: absolute; bottom: 4px; right: 5px; font: 700 9px/1 ui-monospace, monospace; color: #fff; background: rgba(0,0,0,.55); padding: 2px 5px; border-radius: 4px; }
+.pnum { position: absolute; bottom: 4px; right: 5px; font: 700 9px/1 var(--mono); color: #fff; background: rgba(0,0,0,.55); padding: 2px 5px; border-radius: 4px; }
 .pcheck { position: absolute; top: 5px; left: 5px; }
 </style>

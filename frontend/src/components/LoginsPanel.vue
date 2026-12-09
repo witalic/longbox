@@ -149,7 +149,7 @@ function inSources() {
 .lp.wide { width: 430px; }
 .head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--line); min-height: 44px; }
 .head .ki { color: var(--accent); }
-.t { flex: 1; min-width: 0; font: 600 13px/1.2 system-ui; color: var(--tx); }
+.t { flex: 1; min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--tx); }
 .t small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip { flex: none; }
 .rows { padding: 6px; }
@@ -157,12 +157,12 @@ function inSources() {
 .acct:hover { background: var(--hover); }
 .lav { margin-right: 4px; }
 .who { flex: 1; min-width: 0; }
-.who b { display: block; font: 500 12.5px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who > span { display: block; font: 400 11px/1.3 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mi { width: 100%; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 9px; border: none; background: transparent; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 system-ui; cursor: pointer; text-align: left; }
+.who b { display: block; font: 500 12.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who > span { display: block; font: 400 11px/1.3 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi { width: 100%; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 9px; border: none; background: transparent; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; text-align: left; }
 .mi:hover { background: var(--hover); color: var(--tx); }
 hr { height: 1px; border: none; background: var(--line); margin: 5px 4px; }
-.say { padding: 8px 9px; font: 400 12px/1.45 system-ui; color: var(--tx3); }
+.say { padding: 8px 9px; font: 400 12px/1.45 var(--sans); color: var(--tx3); }
 .say.warn { color: var(--warn); }
-.err { padding: 6px 9px; font: 400 12px/1.4 system-ui; color: var(--adult); }
+.err { padding: 6px 9px; font: 400 12px/1.4 var(--sans); color: var(--adult); }
 </style>

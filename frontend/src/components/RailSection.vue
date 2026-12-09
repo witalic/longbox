@@ -33,15 +33,15 @@ const open = defineModel<boolean>('open', { default: true })
 
 <style scoped>
 .railsec { display: block; }
-.navlbl { display: flex; align-items: center; gap: 6px; font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); padding: 14px 12px 6px; }
+.navlbl { display: flex; align-items: center; gap: 6px; font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); padding: 14px 12px 6px; }
 .navlbl.fold { width: 100%; border: none; background: transparent; cursor: pointer; text-align: left; }
 .navlbl.fold:hover { color: var(--tx2); }
 .secchev { flex: none; transition: transform .12s ease; }
-.navhint { margin-left: auto; font: 400 10px/1 system-ui; letter-spacing: 0; text-transform: none; }
+.navhint { margin-left: auto; font: 400 10px/1 var(--sans); letter-spacing: 0; text-transform: none; }
 .navsec { padding: 0 10px; display: flex; flex-direction: column; gap: 1px; }
 
 /* the rows are the caller's markup; their grammar is this widget's */
-.navsec :slotted(button) { height: 30px; width: 100%; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 7px; border: none; background: transparent; color: var(--tx2); font: 500 12.5px/1 system-ui; cursor: pointer; text-align: left; }
+.navsec :slotted(button) { height: 30px; width: 100%; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 7px; border: none; background: transparent; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; text-align: left; }
 .navsec :slotted(button:hover) { background: var(--hover); color: var(--tx); }
 .navsec :slotted(button.on) { background: var(--accentSoft); color: var(--accent); }
 .navsec :slotted(button.sub) { height: 26px; padding-left: 30px; color: var(--tx3); font-size: 11.5px; }

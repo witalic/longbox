@@ -42,9 +42,9 @@ function showInLibrary() {
 .peek.above { transform: translateY(-100%); }
 .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kind { flex: none; height: 20px; display: inline-flex; align-items: center; padding: 0 7px; font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: var(--accent); border: 1px solid var(--accent); border-radius: 5px; text-transform: uppercase; }
-.nm { min-width: 0; font: 600 15px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm { min-width: 0; font: 600 15px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct { margin-left: auto; flex: none; font-size: 10.5px; color: var(--tx3); }
-.tx { margin-top: 8px; font: 400 12px/1.5 system-ui; color: var(--tx2); }
+.tx { margin-top: 8px; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
 .tx.none { color: var(--tx3); font-style: italic; }
 .mini { display: flex; gap: 6px; margin-top: 10px; }
 .mini .cov { width: 52px; aspect-ratio: 2 / 3; border-radius: 5px; border: 1px solid var(--line); }

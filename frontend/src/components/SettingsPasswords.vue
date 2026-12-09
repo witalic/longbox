@@ -127,10 +127,10 @@ async function change() {
 </template>
 
 <style scoped>
-.label .where { margin-left: 8px; font: 600 11px/1 system-ui; padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
+.label .where { margin-left: 8px; font: 600 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
 .label .where.off { background: var(--panel2); color: var(--tx3); }
 .hint.good { color: var(--good); }
 .change { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
-.err { font: 400 12px/1.4 system-ui; color: var(--adult); }
+.err { font: 400 12px/1.4 var(--sans); color: var(--adult); }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }
 </style>

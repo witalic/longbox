@@ -51,7 +51,7 @@ defineExpose({ show })
 .tpb.quiet { color: var(--tx3); }
 .tpb.lit { color: var(--accent); }
 .tpb.good { color: var(--good); }
-.tpb :deep(.cnt) { font: 500 10px/1 ui-monospace, monospace; color: inherit; opacity: .85; }
+.tpb :deep(.cnt) { font: 500 10px/1 var(--mono); color: inherit; opacity: .85; }
 .tpop { position: fixed; z-index: 200; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 22px 50px rgba(0,0,0,.6); }
 .caret { position: absolute; top: -6px; width: 10px; height: 10px; background: var(--panel); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
 .tpop.above .caret { top: auto; bottom: -6px; transform: rotate(225deg); }

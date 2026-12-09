@@ -64,18 +64,18 @@ const shown = computed(() => props.fields)
 <style scoped>
 .fv { display: flex; flex-direction: column; min-height: 0; }
 .fvhead { height: 32px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px; }
-.fvtitle { font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx2); }
-.fvhint { margin-left: auto; font: 400 10px/1 system-ui; color: var(--tx3); }
-.fvnote { padding: 6px; font: 400 10.5px/1.5 system-ui; color: var(--tx3); border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.fvtitle { font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx2); }
+.fvhint { margin-left: auto; font: 400 10px/1 var(--sans); color: var(--tx3); }
+.fvnote { padding: 6px; font: 400 10.5px/1.5 var(--sans); color: var(--tx3); border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 .fvlist { display: flex; flex-direction: column; gap: 1px; max-height: 320px; overflow-y: auto; }
-.frow { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 system-ui; }
+.frow { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 var(--sans); }
 .frow:hover { background: var(--hover); color: var(--tx); }
 .frow.pick { cursor: pointer; }
 .frow.on { background: var(--accentSoft); color: var(--accent); }
 .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hidrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 27px; padding: 0 8px; border: none; background: transparent; border-radius: 6px; color: var(--tx3); font: 500 12px/1 system-ui; cursor: pointer; text-align: left; }
+.hidrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 27px; padding: 0 8px; border: none; background: transparent; border-radius: 6px; color: var(--tx3); font: 500 12px/1 var(--sans); cursor: pointer; text-align: left; }
 .hidrow:hover { background: var(--hover); color: var(--tx2); }
 .hidrow.sub { padding-left: 22px; }
-.hidlbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; }
-.showlbl { font: 500 10px/1 ui-monospace, monospace; flex: none; }
+.hidlbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; }
+.showlbl { font: 500 10px/1 var(--mono); flex: none; }
 </style>

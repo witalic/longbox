@@ -78,21 +78,21 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
 .head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); min-height: 44px; }
 .si { color: var(--tx3); }
 .si.on { color: var(--good); }
-.t { flex: 1; min-width: 0; font: 600 13px/1.2 system-ui; color: var(--tx); }
-.t small { display: block; margin-top: 3px; font: 400 11px/1.2 system-ui; color: var(--tx3); }
+.t { flex: 1; min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--tx); }
+.t small { display: block; margin-top: 3px; font: 400 11px/1.2 var(--sans); color: var(--tx3); }
 .sec { padding: 10px 12px; }
 .sec + .sec { border-top: 1px solid var(--line); }
-.plbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); margin-bottom: 8px; }
+.plbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); margin-bottom: 8px; }
 .plbl .n { color: var(--tx2); }
 .row { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .who { flex: 1; min-width: 0; }
-.who b { display: block; font: 500 12.5px/1.25 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who b { display: block; font: 500 12.5px/1.25 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who b.mono { font-size: 12px; }
-.who span { display: block; font: 400 11px/1.35 system-ui; color: var(--tx3); }
+.who span { display: block; font: 400 11px/1.35 var(--sans); color: var(--tx3); }
 .prow { display: flex; align-items: center; gap: 10px; min-height: 28px; }
 .dom { flex: 1; min-width: 0; font-size: 11.5px; color: var(--tx2); overflow: hidden; text-overflow: ellipsis; }
 .toggle { border: none; padding: 0; }
 .foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); min-height: 44px; }
 .sp { flex: 1; }
-.mini { font: 400 11px/1.3 system-ui; color: var(--tx3); }
+.mini { font: 400 11px/1.3 var(--sans); color: var(--tx3); }
 </style>

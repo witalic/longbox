@@ -127,19 +127,19 @@ async function remove(f: FieldDef, values: boolean) {
 
 <style scoped>
 /* the registry list — a row per field, in the settings' own row grammar */
-.flbl { display: flex; align-items: center; gap: 10px; font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); margin-top: 4px; }
-.flblhint { font: 400 10.5px/1 system-ui; letter-spacing: 0; text-transform: none; }
+.flbl { display: flex; align-items: center; gap: 10px; font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); margin-top: 4px; }
+.flblhint { font: 400 10.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
 .frow { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 8px; border-radius: 7px; color: var(--tx2); cursor: pointer; }
 .frow:hover { background: var(--hover); }
 .frow.on { background: var(--panel2); }
 .frow.locked { cursor: default; }
 .frow.locked:hover { background: transparent; }
-.fnm { flex: none; min-width: 132px; font: 600 12.5px/1 system-ui; color: var(--tx); }
+.fnm { flex: none; min-width: 132px; font: 600 12.5px/1 var(--sans); color: var(--tx); }
 /* wide enough for the longest type name the registry has — a fixed 62px fit
    "text" and "list" and let "description" run over the column beside it */
 .ftype { width: 92px; justify-content: center; overflow: hidden; }
-.fwhere { flex: 1; min-width: 0; font: 400 11px/1 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fwhere { flex: 1; min-width: 0; font: 400 11px/1 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fused { flex: none; width: 78px; text-align: right; font-size: 10.5px; color: var(--tx3); }
-.fnew { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px; border-radius: 7px; color: var(--tx3); font: 600 12.5px/1 system-ui; cursor: pointer; }
+.fnew { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px; border-radius: 7px; color: var(--tx3); font: 600 12.5px/1 var(--sans); cursor: pointer; }
 .fnew:hover { background: var(--hover); color: var(--accent); }
 </style>

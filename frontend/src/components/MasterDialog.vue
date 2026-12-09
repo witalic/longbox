@@ -62,11 +62,11 @@ function submit() {
 <style scoped>
 .overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(6, 7, 9, .58); backdrop-filter: blur(2px); }
 .card { width: min(400px, calc(100vw - 40px)); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); padding: 20px 22px 18px; }
-.title { font: 700 15px/1.2 system-ui; color: var(--tx); }
-.msg { margin-top: 10px; font: 400 13px/1.55 system-ui; color: var(--tx2); }
+.title { font: 700 15px/1.2 var(--sans); color: var(--tx); }
+.msg { margin-top: 10px; font: 400 13px/1.55 var(--sans); color: var(--tx2); }
 .fields { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.err { font: 400 12px/1.4 system-ui; color: var(--adult); }
-.warn { margin-top: 12px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--warn) 12%, transparent); font: 400 12px/1.45 system-ui; color: var(--tx2); }
+.err { font: 400 12px/1.4 var(--sans); color: var(--adult); }
+.warn { margin-top: 12px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--warn) 12%, transparent); font: 400 12px/1.45 var(--sans); color: var(--tx2); }
 .warn :deep(svg) { color: var(--warn); margin-top: 1px; }
 .actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 9px; }
 .fade-enter-active, .fade-leave-active { transition: opacity .14s ease; }

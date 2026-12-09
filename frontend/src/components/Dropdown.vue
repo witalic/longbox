@@ -61,8 +61,8 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 <style scoped>
 .ddsearch { margin-bottom: var(--sp-1); }
 .ddlist { max-height: 240px; display: flex; flex-direction: column; gap: 2px; }
-.ddempty { padding: 8px 10px; font: 400 12px/1 system-ui; color: var(--tx3); }
-.ddgroup { padding: 8px 10px 4px; font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
+.ddempty { padding: 8px 10px; font: 400 12px/1 var(--sans); color: var(--tx3); }
+.ddgroup { padding: 8px 10px 4px; font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
 .dd.block { display: flex; width: 100%; min-width: 0; }
 .dd.block .cur { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

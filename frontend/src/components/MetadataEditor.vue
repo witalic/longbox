@@ -331,7 +331,7 @@ function coverBg(preview: string) {
 /* a form is read, not filled edge to edge: two columns of a readable width,
    which shrink together rather than stretching to whatever the window is */
 .me.wide { max-width: 900px; }
-.blocklbl { display: flex; align-items: center; gap: 10px; font: 700 10px/1 ui-monospace, monospace;
+.blocklbl { display: flex; align-items: center; gap: 10px; font: 700 10px/1 var(--mono);
              letter-spacing: .16em; color: var(--tx2); padding: 22px 0 10px; }
 .blocklbl:first-child { padding-top: 2px; }
 /* the rule is what makes it a HEADING and not another field label */
@@ -342,14 +342,14 @@ function coverBg(preview: string) {
 
 .fieldrow { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .lblrow { display: flex; align-items: center; gap: 7px; min-height: 20px; }
-.lbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
+.lbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
 .req { color: var(--warn); margin-left: 2px; }
 .acts { margin-left: auto; display: flex; gap: 3px; align-items: center; }
 /* a word, not an icon, in an inline button: as wide as the word */
 .wordbtn { width: auto; padding: 0 var(--sp-2); font: 700 var(--fs-label)/1 var(--mono); letter-spacing: .06em; }
 
-.rmark { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); }
-.rulenote { margin-top: 6px; font: 400 11.5px/1.45 system-ui; color: var(--tx3); }
+.rmark { font: 700 8px/1 var(--mono); letter-spacing: .06em; color: var(--accent); }
+.rulenote { margin-top: 6px; font: 400 11.5px/1.45 var(--sans); color: var(--tx3); }
 .rulenote b { color: var(--tx2); font-weight: 600; }
 .keep { margin-left: var(--sp-1); }
 
@@ -362,17 +362,17 @@ function coverBg(preview: string) {
 
 .coverrow { display: flex; gap: 12px; align-items: flex-start; }
 .coverthumb { width: 76px; height: 110px; flex: none; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.coverhint { font: 400 11px/1.5 system-ui; color: var(--tx3); padding-top: 4px; min-width: 0; }
+.coverhint { font: 400 11px/1.5 var(--sans); color: var(--tx3); padding-top: 4px; min-width: 0; }
 .urlrow { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
 .coverurl { flex: 1; min-width: 0; }
-.urlbad { margin-top: 5px; font: 400 11px/1.4 system-ui; color: var(--warn); }
+.urlbad { margin-top: 5px; font: 400 11px/1.4 var(--sans); color: var(--warn); }
 .srcline { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .srcdom { flex: none; }
 .srcurl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--tx3); }
 
 
 .flagrow { display: flex; gap: 7px; flex-wrap: wrap; }
-.flag { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 10.5px/1 system-ui; border: 1px solid; padding: 6px 9px; border-radius: 6px; }
+.flag { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 10.5px/1 var(--sans); border: 1px solid; padding: 6px 9px; border-radius: 6px; }
 .flag .box { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; display: inline-flex; align-items: center; justify-content: center; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
