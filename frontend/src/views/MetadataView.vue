@@ -577,7 +577,7 @@ async function applyRule() {
             <span class="mono dim">{{ rules.length }}</span></button>
           <button class="opt" :class="{ on: tab === 'history' }" @click="tab = 'history'">History</button>
         </div>
-        <button v-if="tab !== 'history'" class="btn" :class="{ acton: scopeOpen }"
+        <button v-if="tab !== 'history'" class="btn" :class="{ on: scopeOpen }"
                 :disabled="!!place.ids" :title="place.ids ? 'Working on the selected titles' : 'Which titles'"
                 @click="scopeOpen = !scopeOpen">
           <Icon name="filter" :size="13" :sw="1.9" />Scope
@@ -603,11 +603,11 @@ async function applyRule() {
         <div class="vals">
           <div class="vtool">
             <SearchBox v-model="search" :width="240" :placeholder="`Filter ${(field?.label ?? '').toLowerCase()}…`" />
-            <div class="seg text">
+            <div class="seg small">
               <button class="opt" :class="{ on: sort === 'count' }" @click="sort = 'count'">Count</button>
               <button class="opt" :class="{ on: sort === 'az' }" @click="sort = 'az'">A–Z</button>
             </div>
-            <div class="seg text">
+            <div class="seg small">
               <button class="opt" :class="{ on: show === 'all' }" @click="show = 'all'">All</button>
               <button class="opt" :class="{ on: show === 'free' }" title="Values no rule handles yet" @click="show = 'free'">No rule</button>
               <template v-if="withPages">
@@ -624,12 +624,12 @@ async function applyRule() {
                     @click="selectShown">Select all {{ shown.length.toLocaleString() }}</button>
             <span v-if="selected.size" class="selc mono">{{ selected.size }} selected</span>
             <template v-if="selected.size">
-              <button v-for="m in valueModes" :key="m.k" class="btn small" :class="{ acton: mode === m.k }"
+              <button v-for="m in valueModes" :key="m.k" class="btn small" :class="{ on: mode === m.k }"
                       @click="openMode(m.k)">{{ m.label }}</button>
               <button class="btn small ghost" @click="selected.clear()">Clear</button>
             </template>
             <template v-else>
-              <button v-for="m in fieldModes" :key="m.k" class="btn small ghost" :class="{ acton: mode === m.k }"
+              <button v-for="m in fieldModes" :key="m.k" class="btn small ghost" :class="{ on: mode === m.k }"
                       @click="openMode(m.k)">{{ m.label }}</button>
             </template>
           </div>
@@ -752,7 +752,7 @@ async function applyRule() {
         <div class="vals">
         <div v-if="rules.length" class="vtool">
           <SearchBox v-model="ruleSearch" :width="240" placeholder="Filter rules — a value, a field, #9…" />
-          <div class="seg text">
+          <div class="seg small">
             <button class="opt" :class="{ on: !ruleKind }" @click="ruleKind = ''">All</button>
             <button v-for="k in RULE_KINDS" :key="k.v" class="opt" :class="{ on: ruleKind === k.v }"
                     :disabled="!kindCount(k.v)" @click="ruleKind = ruleKind === k.v ? '' : k.v">

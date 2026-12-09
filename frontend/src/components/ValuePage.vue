@@ -421,7 +421,7 @@ function lookUp() {
 
         <div v-if="editing" class="form">
           <div class="frow"><span class="eyebrow">Description</span>
-            <div><textarea v-model="edDesc" class="in ta" rows="5" placeholder="What it is, in your words — a pasted address becomes a link"></textarea></div>
+            <div><textarea v-model="edDesc" class="in area ta" rows="5" placeholder="What it is, in your words — a pasted address becomes a link"></textarea></div>
           </div>
           <div class="frow"><span class="eyebrow">Links</span>
             <div>
@@ -509,11 +509,11 @@ function lookUp() {
               <div class="right">
                 <SearchBox v-model="at.sel.search" placeholder="Search these works…" :width="220" />
                 <Dropdown :model-value="at.sel.sort" :options="TITLE_SORTS" @update:model-value="at.sel.sort = String($event)" />
-                <button class="btn" :class="{ acton: filtersOpen }" title="Filters" @click="filtersOpen = !filtersOpen">
+                <button class="btn" :class="{ on: filtersOpen }" title="Filters" @click="filtersOpen = !filtersOpen">
                   <Icon name="filter" :size="13" :sw="1.9" />Filters
                   <span v-if="filterCount" class="numbadge">{{ filterCount }}</span>
                 </button>
-                <button class="btn sidebtn" :class="{ acton: sideOpen }"
+                <button class="btn sidebtn" :class="{ on: sideOpen }"
                         :title="sideOpen ? 'Hide the side strip — the works take the width' : 'Show the side strip'"
                         @click="sideOpen = !sideOpen"><Icon name="panel" :size="14" :sw="1.9" /></button>
               </div>

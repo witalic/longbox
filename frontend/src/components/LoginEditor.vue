@@ -191,7 +191,7 @@ async function remove() {
         </span>
       </div>
       <span class="k top">Note</span>
-      <textarea v-model="note" class="in note" rows="2" spellcheck="false"></textarea>
+      <textarea v-model="note" class="in area note" rows="2" spellcheck="false"></textarea>
     </div>
 
     <div v-if="here !== undefined && here !== origin" class="tell warn"><Icon name="warn" :size="13" :sw="2" />

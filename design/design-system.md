@@ -94,23 +94,32 @@ one tile.
 
 ## How it lands
 
-1. **Tokens and parts go into `styles.css`.** The existing global classes take the token values.
-   No screen's own styles change yet.
-2. **The Vue parts are built:** `Dialog`, the toast host, `EmptyState`, `Avatar` and `Tabs`.
-   `Icon` takes its stroke from its size. `MenuButton`, `Dropdown` and the tab list share `.menu`.
-3. **The screens move over, one commit each,** in this order:
-   1. app chrome and rail
-   2. Library
-   3. Title
-   4. value page and Authors
-   5. Import
-   6. Metadata
-   7. Sources
-   8. Settings
-   9. the browser's panels
-   10. Reader
-   11. the launcher
+1. **Tokens.** The tokens go into `styles.css`, and the global classes that already existed take
+   their values. `.acton` becomes `.on`, `.seg.text` becomes `.seg.small`, and `.pill` becomes
+   `.dd`.
+2. **Parts, one commit each, across every screen at once.** Most part names are already in use
+   locally:
+   - `.hint` in 16 files;
+   - `.row` and `.err` in 12;
+   - `.chip` in 10.
 
-   Each commit deletes the screen's local copies.
+   So a part becomes global in the commit that moves every one of its copies onto it. It never
+   lives beside its own local copies. In order:
+   1. buttons, links and icon buttons
+   2. fields and checks
+   3. segments and tabs
+   4. chips
+   5. badges and avatars
+   6. text roles
+   7. callouts and progress
+   8. menus, popovers and cards
+   9. `Dialog`, the toast host and `EmptyState`
+   10. rows and tables
+   11. bands
+   12. tiles
+
+   `Icon` takes its stroke from its size in the first of these.
+3. **The rest of each screen.** What is left of a screen's own styles is moved onto the tokens,
+   one file at a time.
 4. **The guard:** `stylelint` over every component, run with the checks and in CI. It reports first
-   and becomes a failure once the last screen has moved.
+   and becomes a failure once the last file has moved.

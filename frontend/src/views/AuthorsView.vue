@@ -147,7 +147,7 @@ const initials = initialsOf
         <h1 class="h1">{{ curAxis?.label ?? 'Browse' }}</h1>
         <span class="count">{{ list.length }} of {{ groups.length }}</span>
         <div style="flex:1"></div>
-        <div class="seg text" title="Values with nothing written on their page, most-used first">
+        <div class="seg small" title="Values with nothing written on their page, most-used first">
           <button class="opt" :class="{ on: !undescribed }" @click="undescribed = false">All</button>
           <button class="opt" :class="{ on: undescribed }" @click="undescribed = true">Not described
             <span class="mono" style="color:var(--tx3);font-size:10px">{{ undescribedCount }}</span></button>
@@ -158,7 +158,7 @@ const initials = initialsOf
           <button class="opt" :class="{ on: mode === 'cards' }" title="Cards" @click="mode = 'cards'"><Icon name="grid" :size="15" :sw="1.9" /></button>
           <button class="opt" :class="{ on: mode === 'rows' }" title="Wide rows" @click="mode = 'rows'"><Icon name="detail" :size="15" :sw="1.9" /></button>
         </div>
-        <button class="btn" :class="{ acton: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
+        <button class="btn" :class="{ on: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
           <Icon name="filter" :size="13" :sw="1.9" />Filters
           <span v-if="activeFilterCount()" class="numbadge">{{ activeFilterCount() }}</span>
         </button>

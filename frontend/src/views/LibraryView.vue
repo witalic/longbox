@@ -184,7 +184,7 @@ async function undoApplied() {
           <template v-if="selMode">
             <span class="selinfo mono">{{ selIds.length }} selected</span>
             <button class="btn ghost" :disabled="selIds.length === results.length" title="Select everything matching the current filters" @click="selectAllFiltered">All {{ results.length }}</button>
-            <button class="btn" :class="bulkOpen ? 'acton' : 'accent'" :disabled="!selIds.length && !bulkOpen"
+            <button class="btn" :class="bulkOpen ? 'on' : 'accent'" :disabled="!selIds.length && !bulkOpen"
                     title="See what these titles hold and change it on all of them" @click="bulkOpen = !bulkOpen">
               <Icon name="edit" :size="13" :sw="1.9" />Edit fields
             </button>
@@ -199,7 +199,7 @@ async function undoApplied() {
               <button class="opt" :class="{ on: lib.density === 'dense' }" title="Dense list" @click="lib.density = 'dense'"><Icon name="rows" :size="15" :sw="1.9" /></button>
               <button class="opt" :class="{ on: lib.density === 'expanded' }" title="Detailed rows" @click="lib.density = 'expanded'"><Icon name="detail" :size="15" :sw="1.9" /></button>
             </div>
-            <button class="btn" :class="{ acton: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
+            <button class="btn" :class="{ on: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
               <Icon name="filter" :size="13" :sw="1.9" />Filters
               <span v-if="activeCount" class="numbadge">{{ activeCount }}</span>
             </button>

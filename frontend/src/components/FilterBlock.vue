@@ -234,7 +234,7 @@ function clearSection(key: FacetKey) {
         </div>
         <div class="urow">
           <span class="uname">Reading</span>
-          <div class="seg text">
+          <div class="seg small">
             <button v-for="pr in progRows" :key="pr.v" class="opt" :class="{ on: lib.progress === pr.v }"
                     @click="lib.progress = pr.v">{{ pr.label }}</button>
           </div>

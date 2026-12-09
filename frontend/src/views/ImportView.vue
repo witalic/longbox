@@ -596,12 +596,12 @@ onMounted(async () => {
                   <span class="k">Number</span>
                   <div class="stack">
                     <div class="line">
-                      <div class="seg text">
+                      <div class="seg small">
                         <button class="opt" :class="{ on: profile.numbering === 'order' }" @click="profile.numbering = 'order'">In order</button>
                         <button class="opt" :class="{ on: profile.numbering === 'name' }" @click="profile.numbering = 'name'">From the name</button>
                         <button class="opt" :class="{ on: profile.numbering === 'none' }" @click="profile.numbering = 'none'">None</button>
                       </div>
-                      <div class="seg text">
+                      <div class="seg small">
                         <button class="opt" :class="{ on: profile.orderBy === 'name' }" @click="profile.orderBy = 'name'">by name</button>
                         <button class="opt" :class="{ on: profile.orderBy === 'date' }" @click="profile.orderBy = 'date'">by file date</button>
                       </div>
@@ -619,7 +619,7 @@ onMounted(async () => {
               <template v-if="advOpen">
                 <div class="rsec">
                   <div class="lbl">THE WORK IS</div>
-                  <div class="seg text">
+                  <div class="seg small">
                     <button class="opt" :class="{ on: byLevel }" @click="setAnchor('level')">a level (above)</button>
                     <button class="opt" :class="{ on: !byLevel }" @click="setAnchor('media')">the folder holding the files, at any depth</button>
                   </div>
@@ -685,7 +685,7 @@ onMounted(async () => {
                   <div class="fieldrow"><span class="flbl">GROUP</span>
                     <Combo v-model="profile.group" :suggestions="store.vocab.group ?? []" wide placeholder="leave as it is" /></div>
                   <div class="fieldrow"><span class="flbl">DATE</span>
-                    <div class="seg text">
+                    <div class="seg small">
                       <button class="opt" :class="{ on: profile.entryDate }" @click="profile.entryDate = true">the file's date</button>
                       <button class="opt" :class="{ on: !profile.entryDate }" @click="profile.entryDate = false">none</button>
                     </div></div>
@@ -703,7 +703,7 @@ onMounted(async () => {
                 <div class="row2">
                   <span class="k">Files</span>
                   <div class="stack">
-                    <div class="seg text">
+                    <div class="seg small">
                       <button class="opt" :class="{ on: profile.files === 'copy' }" @click="profile.files = 'copy'">Copy</button>
                       <button class="opt" :class="{ on: profile.files === 'move' }" @click="profile.files = 'move'">Move</button>
                     </div>
@@ -712,13 +712,13 @@ onMounted(async () => {
                       : 'each original goes once its entry is stored; on the library\'s own drive nothing is copied' }}</div>
                   </div>
                   <span class="k">Work exists</span>
-                  <div class="seg text">
+                  <div class="seg small">
                     <button class="opt" :class="{ on: profile.workExists === 'add' }" @click="profile.workExists = 'add'">Add what's missing</button>
                     <button class="opt" :class="{ on: profile.workExists === 'separate' }" @click="profile.workExists = 'separate'">Separate work</button>
                     <button class="opt" :class="{ on: profile.workExists === 'skip' }" @click="profile.workExists = 'skip'">Skip</button>
                   </div>
                   <span class="k">Entry exists</span>
-                  <div class="seg text">
+                  <div class="seg small">
                     <button class="opt" :class="{ on: profile.entryExists === 'skip' }" @click="profile.entryExists = 'skip'">Skip</button>
                     <button class="opt" :class="{ on: profile.entryExists === 'replace' }" @click="profile.entryExists = 'replace'">Replace media</button>
                   </div>
@@ -739,7 +739,7 @@ onMounted(async () => {
               · {{ plan.entries }} to import · {{ skippedCount }} skipped · {{ size(plan.bytes) }}</span>
             <div style="flex:1"></div>
             <button v-if="plan?.works.length" class="btn ghost small" @click="foldAll">{{ allFolded ? 'Expand all' : 'Collapse all' }}</button>
-            <div class="seg text">
+            <div class="seg small">
               <button v-for="f in FILTERS" :key="f" class="opt" :class="{ on: filter === f }" @click="filter = f">
                 {{ f[0].toUpperCase() + f.slice(1) }}</button>
             </div>

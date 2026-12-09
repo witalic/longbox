@@ -196,15 +196,11 @@ function resolveTheme(pref: ThemePref): 'dark' | 'light' {
 // restore persisted UI prefs before wiring the auto-save
 store.theme = readLocalOne('lb.theme', ['dark', 'light', 'system'] as const, store.theme)
 store.library.density = readLocalOne('lb.density', ['grid', 'dense', 'expanded'] as const, store.library.density)
-// the shell's native window-controls overlay follows the theme
-const TITLEBAR = {
-  dark: { color: '#0f1115', symbolColor: '#9aa1ad' },
-  light: { color: '#e6e3dd', symbolColor: '#575d67' },
-} as const
+// the shell's native window-controls overlay wears the theme's band colours
 watchEffect(() => {
-  const t = resolveTheme(store.theme)
-  document.documentElement.setAttribute('data-theme', t)
-  window.longbox?.setTitleBar?.(TITLEBAR[t])
+  document.documentElement.setAttribute('data-theme', resolveTheme(store.theme))
+  const css = getComputedStyle(document.documentElement)
+  window.longbox?.setTitleBar?.({ color: css.getPropertyValue('--bg2').trim(), symbolColor: css.getPropertyValue('--tx2').trim() })
 })
 // frameless chrome (drag regions, overlay clearance) only inside the shell
 document.documentElement.classList.toggle('frameless', !!window.longbox)

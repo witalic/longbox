@@ -90,7 +90,7 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
 
           <Combo v-else-if="f.control === 'vocab'" :model-value="one(f.id)" :suggestions="suggestions(f)" wide lazy
                  :placeholder="placeholder(f)" @update:model-value="setOne(f.id, $event)" />
-          <textarea v-else-if="f.control === 'multiline'" :value="one(f.id)" class="in ta" :placeholder="placeholder(f)"
+          <textarea v-else-if="f.control === 'multiline'" :value="one(f.id)" class="in area ta" :placeholder="placeholder(f)"
                     @input="setOne(f.id, ($event.target as HTMLTextAreaElement).value)"></textarea>
           <input v-else :value="one(f.id)" class="in" :placeholder="placeholder(f)" spellcheck="false"
                  @input="setOne(f.id, ($event.target as HTMLInputElement).value)" />

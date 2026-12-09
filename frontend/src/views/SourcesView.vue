@@ -755,12 +755,12 @@ async function deleteTicked() {
               <button class="btn small accent" :disabled="busy" @click="startEdit('new')"><Icon name="plus" :size="12" :sw="2.2" />Add</button>
             </div>
             <div class="row">
-              <div class="seg text">
+              <div class="seg small">
                 <button class="opt" :class="{ on: lsort === 'order' }" title="The rail's order — drag to change it" @click="lsort = 'order'">Order</button>
                 <button class="opt" :class="{ on: lsort === 'name' }" @click="lsort = 'name'">Name</button>
                 <button class="opt" :class="{ on: lsort === 'saved' }" @click="lsort = 'saved'">Saved</button>
               </div>
-              <div class="seg text">
+              <div class="seg small">
                 <button class="opt" :class="{ on: !ldups }" @click="ldups = false">All</button>
                 <button class="opt" :class="{ on: ldups }" @click="ldups = true">Duplicates <span class="mono dim">{{ panelDups }}</span></button>
               </div>

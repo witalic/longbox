@@ -239,7 +239,7 @@ function coverBg(preview: string) {
 
       <!-- one control per shape; the registry says which -->
       <!-- opened: the same textarea a multiline field uses, kept short -->
-      <textarea v-if="f.control === 'line' && opened[f.id]" :value="text(f)" class="in ta open"
+      <textarea v-if="f.control === 'line' && opened[f.id]" :value="text(f)" class="in area ta open"
                 :class="{ tin: f.id === 'title', needed: f.required && !text(f).trim() }"
                 :placeholder="f.placeholder"
                 @input="setText(f, ($event.target as HTMLTextAreaElement).value)"></textarea>
@@ -247,7 +247,7 @@ function coverBg(preview: string) {
              :class="{ tin: f.id === 'title', needed: f.required && !text(f).trim(), yearin: f.id === 'year' }"
              :placeholder="f.placeholder" @input="setText(f, ($event.target as HTMLInputElement).value)" />
 
-      <textarea v-else-if="f.control === 'multiline'" :value="text(f)" class="in ta"
+      <textarea v-else-if="f.control === 'multiline'" :value="text(f)" class="in area ta"
                 :placeholder="f.placeholder"
                 @input="setText(f, ($event.target as HTMLTextAreaElement).value)"></textarea>
 

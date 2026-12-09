@@ -38,8 +38,8 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 </script>
 
 <template>
-  <div ref="root" class="pill" :class="{ on: active, block }" style="position:relative" @click="toggle">
-    <span v-if="label" class="k">{{ label }}</span><span class="cur">{{ current?.l }}</span><Icon name="chevron" :size="11" :sw="2" />
+  <div ref="root" class="dd" :class="{ on: active, block }" style="position:relative" @click="toggle">
+    <span v-if="label" class="k">{{ label }}</span><span class="cur">{{ current?.l }}</span><Icon name="chevron" :size="12" class="chev" />
     <div v-if="open" class="menu" :style="{ minWidth: block ? '100%' : '180px' }" @click.stop>
       <div v-if="useSearch" class="ddsearch">
         <Icon name="search" :size="13" />
@@ -64,6 +64,6 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 .ddlist { max-height: 240px; display: flex; flex-direction: column; gap: 2px; }
 .ddempty { padding: 8px 10px; font: 400 12px/1 system-ui; color: var(--tx3); }
 .ddgroup { padding: 8px 10px 4px; font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
-.pill.block { display: flex; width: 100%; min-width: 0; }
-.pill.block .cur { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd.block { display: flex; width: 100%; min-width: 0; }
+.dd.block .cur { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
