@@ -25,7 +25,7 @@ content). Full model: `design/state-model.md`; layout: `ARCHITECTURE.md`.
   `routers/downloads.py` are the pattern). Absolute paths are kept only for places outside the
   vault (an import's source folder). `recipes.json`,
   `sources.json`, `rules.json`, `import-profiles.json`, `.pages/<vocabulary>.json`,
-  `settings.json`, `.longbox/state.json`, `.longbox/session.json` and `downloads/index.json` go through
+  `settings.json`, `.longbox/state.json`, `.longbox/session.json` and `.longbox/downloads.json` go through
   `Vault.read_doc()` / `Vault.doc_transaction()` (a list in one is read with `Vault.doc_items`):
   "absent" is the only empty answer — an unparseable file raises (409), a failed read raises as
   itself, and a newer build's document is never written. `read_doc` keeps the bytes it read against
@@ -36,7 +36,7 @@ content). Full model: `design/state-model.md`; layout: `ARCHITECTURE.md`.
   build will silently drop what it does not know. One number per document: a change to one never
   locks an older build out of the others.
   (`fields.json` and `authors.json` predate this and still read a broken file as empty;
-  `downloads/index.json` only says where a file came from, so a broken one leaves the folder
+  `.longbox/downloads.json` only says where a file came from, so a broken one leaves the folder
   listed without it, and is never written over.)
 - **Bulk metadata writes go through `library/operations.py`.** One `apply()` decides what an
   operation does — the preview runs it over index docs, the run over docs read under the lock —

@@ -67,9 +67,9 @@ library/
   .pages/                    what the owner wrote about values (design/value-pages.md): one
     <vocabulary>.json        document per vocabulary (the field's own id) + images/;
                              a dot name, so no type shelf can ever take it
-  downloads/                 what the browser downloaded with nothing armed (design/subtitles.md);
-    index.json               where each file came from. One of the vault's own folders — never
-                             a shelf (a type called "downloads" gets downloads-shelf/)
+  downloads/                 what the browser downloaded with nothing armed (design/subtitles.md),
+                             and nothing else. One of the vault's own folders — never a shelf (a
+                             type called "downloads" gets downloads-shelf/)
   health.json                what was done to this library + the last check report — its
                              own file, so startup never parses it
   settings.json              what the human set: the browser's homepage, the window's
@@ -153,7 +153,7 @@ library/
   run is journaled in `index.db` and revertible; the rules that change values on their way in
   live in `rules.json` and run in the sidecar, for capture, typing and new chapters alike.
 - **Vault-level documents** (`recipes.json`, `sources.json`, `rules.json`,
-  `import-profiles.json`, `.pages/<vocabulary>.json`, `downloads/index.json`) go through
+  `import-profiles.json`, `.pages/<vocabulary>.json`, `.longbox/downloads.json`) go through
   `Vault.read_doc()` and `Vault.doc_transaction()`: one lock per document PATH (two Vault objects over one directory
   still take turns), atomic write. "There is none" is the only empty answer a read gives: a
   client told "nothing saved" builds its next write on it, and that write replaces what is

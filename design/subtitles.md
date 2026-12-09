@@ -17,12 +17,14 @@ and an episode has nowhere to keep subtitles: the player has none.
   of the vault's own folders, and a type called *downloads* gets a shelf of its own (D1).
 - **What it takes** — any file (D2). Subtitles (`srt vtt ass ssa`), archives (`zip cbz rar cbr 7z
   cb7`), images and videos can be filed into an entry; anything else (an installer, a PDF) is kept
-  as a plain *file* and just waits. The folder's own files — `index.json`, a write in flight, what
-  a file manager leaves (`Thumbs.db`, `desktop.ini`) — are never listed, and a download named like
-  one of them is numbered instead.
+  as a plain *file* and just waits. A write in flight and what a file manager leaves (`Thumbs.db`,
+  `desktop.ini`) are never listed, and a download named like one of them — or `index.json`, where
+  a build before 3.7 kept its record — is numbered instead.
 - **What is kept** — the file under the name it came with (a clash becomes `name (2).ext`) and,
-  in `downloads/index.json`, where it came from (page, file URL), its size and when. A file put
-  there by hand shows too.
+  in the vault's own folder (`.longbox/downloads.json`, owner 2026-12-09: the downloads folder holds
+  downloads only), where it came from (page, file URL) and when. The record an older build kept in
+  the folder (`downloads/index.json`) is taken in the first time it is needed. A file put there by
+  hand shows too.
 - **Where it shows** — a toast as it lands (*Saved to the library's downloads*), the activity
   corner counts what waits there (so it is never out of sight), and the Activity panel's section
   **In the library's downloads** lists each file with *Show* (the folder) and *Delete*. A subtitle

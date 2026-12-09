@@ -3,9 +3,10 @@
 What the browser downloads with no entry armed for it lands here, in
 `<vault>/downloads/` — beside the shelves and never read as one
 (vault.VAULT_FOLDERS). Any file is kept: a subtitle, an archive, an image or a
-video waits to be filed into an entry, anything else just waits. Where each
-file came from is kept in `downloads/index.json`; a file put in the folder by
-hand is listed too."""
+video waits to be filed into an entry, anything else just waits. The folder
+holds downloads only: where each one came from is kept in the vault's own
+folder (`.longbox/downloads.json`), and a file put in the folder by hand is
+listed too."""
 from __future__ import annotations
 
 import os
@@ -17,10 +18,12 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from . import media, subtitles
-from .vault import DOWNLOADS_DIR, UnreadableDocument, Vault
+from .vault import APP_DIR, DOWNLOADS_DIR, UnreadableDocument, Vault
 
 DIR = DOWNLOADS_DIR
-DOC = f"{DIR}/index.json"
+DOC = f"{APP_DIR}/downloads.json"
+# where a build before 3.7 kept that record, in the folder among the downloads
+OLD_DOC = f"{DIR}/index.json"
 SCHEMA = 1  # the shape index.json is written in (Vault.doc_transaction)
 
 KINDS = (("subtitle", subtitles.SUBTITLE_EXTS), ("archive", media.ARCHIVE_EXTS),
@@ -35,7 +38,7 @@ def kind_of(name: str) -> str:
 
 # the folder's own files, never a download: its index, a write in flight
 # (media.tmp_path), and what a file manager leaves in a folder it has shown
-_INDEX = Path(DOC).name
+_INDEX = Path(OLD_DOC).name  # never a download's name: an older build reads it as its record
 _IN_FLIGHT = re.compile(r"\.[0-9a-f]{8}\.tmp$")
 _OS_FILES = {"desktop.ini", "thumbs.db", ".ds_store"}
 
@@ -75,12 +78,35 @@ def clean_name(name: str) -> str:
 class LooseStore:
     def __init__(self, vault: Vault) -> None:
         self.vault = vault
+        self._adopted = False
+
+    def _adopt(self) -> None:
+        """The record a build before 3.7 kept in the folder, taken into the
+        vault's own the first time it is needed — and again whenever an older
+        build wrote one there since: its records join these, then it goes."""
+        if self._adopted:
+            return
+        self._adopted = True
+        if not (self.vault.root / OLD_DOC).is_file():
+            return
+        try:
+            old = Vault.doc_items(self.vault.read_doc(OLD_DOC), OLD_DOC, "files", Arrival, "a download",
+                                  schema=SCHEMA)
+            with self.vault.doc_transaction(DOC, schema=SCHEMA) as doc:
+                have = Vault.doc_items(doc, DOC, "files", Arrival, "a download", schema=SCHEMA)
+                named = {a.name for a in have}
+                doc["files"] = [*(a.model_dump() for a in have),
+                                *(a.model_dump() for a in old if a.name not in named)]
+            (self.vault.root / OLD_DOC).unlink()
+        except (UnreadableDocument, OSError):
+            pass  # a record that cannot be read or moved stays put: the files are what matter
 
     @property
     def folder(self) -> Path:
         return self.vault.root / DIR
 
     def _arrivals(self) -> dict[str, Arrival]:
+        self._adopt()
         try:
             doc = self.vault.read_doc(DOC)
             return {a.name: a for a in Vault.doc_items(doc, DOC, "files", Arrival, "a download",
@@ -133,6 +159,7 @@ class LooseStore:
         """Move a finished download in, under the name it came with — a name
         already there — or one of the folder's own — gets ` (2)`, ` (3)`… rather
         than replacing it."""
+        self._adopt()
         name = clean_name(filename or src.name)
         self.vault.make_dir(self.folder)
         stem, ext = Path(name).stem, Path(name).suffix
@@ -160,6 +187,7 @@ class LooseStore:
         p = self.path(name)
         if p is None:
             return False
+        self._adopt()
         p.unlink()
         try:
             with self.vault.doc_transaction(DOC, schema=SCHEMA) as doc:

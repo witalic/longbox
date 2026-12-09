@@ -207,12 +207,12 @@ def test_a_file_put_in_by_hand_is_listed_and_the_folders_own_are_not(episode):
     folder.mkdir()
     (folder / "extras.cbz").write_bytes(b"PK")
     (folder / "readme.txt").write_text("for the owner")
-    for own in ("index.json", "Thumbs.db", "desktop.ini", "extras.cbz.0123abcd.tmp"):
+    for own in ("Thumbs.db", "desktop.ini", "extras.cbz.0123abcd.tmp"):
         (folder / own).write_text("{}")
     files = c.get("/api/downloads/files").json()
     assert {(f["name"], f["kind"]) for f in files} == {("extras.cbz", "archive"), ("readme.txt", "file")}
-    assert c.delete("/api/downloads/files", params={"name": "index.json"}).status_code == 404
-    assert (folder / "index.json").is_file()
+    assert c.delete("/api/downloads/files", params={"name": "desktop.ini"}).status_code == 404
+    assert (folder / "desktop.ini").is_file()
 
 
 def test_a_download_of_any_kind_is_kept(episode, tmp_path):
@@ -228,9 +228,30 @@ def test_a_download_of_any_kind_is_kept(episode, tmp_path):
     assert {(f["name"], f["kind"], f["fileUrl"]) for f in files} == {
         ("setup_player.exe", "file", "https://x.site/setup_player.exe"),
         ("index (2).json", "file", "https://x.site/index.json")}
-    index = json.loads((lib.vault.root / "downloads" / "index.json").read_text(encoding="utf-8"))
+    index = json.loads((lib.vault.root / ".longbox" / "downloads.json").read_text(encoding="utf-8"))
     assert [a["name"] for a in index["files"]] == ["setup_player.exe", "index (2).json"]
+    assert not (lib.vault.root / "downloads" / "index.json").exists()  # the folder holds downloads only
     assert c.delete("/api/downloads/files", params={"name": "setup_player.exe"}).status_code == 204
+
+
+def test_the_record_an_older_build_kept_in_the_folder_moves_into_the_vaults_own(episode):
+    """Where each download came from was kept among the downloads, in plain
+    sight. It is taken into .longbox the first time it is needed, and again if
+    an older build wrote one since: its records join, then it goes."""
+    c, lib, *_ = episode
+    folder = lib.vault.root / "downloads"
+    folder.mkdir()
+    (folder / "ep1.ass").write_text("[Script Info]")
+    (folder / "ep2.ass").write_text("[Script Info]")
+    (folder / "index.json").write_text(json.dumps({"schema": 1, "files": [
+        {"name": "ep1.ass", "fileUrl": "https://x.site/ep1.ass", "pageUrl": "https://x.site/1", "at": "2026-11-01T10:00:00+00:00"},
+    ]}), encoding="utf-8")
+
+    by_name = {f["name"]: f for f in c.get("/api/downloads/files").json()}
+    assert by_name["ep1.ass"]["pageUrl"] == "https://x.site/1"
+    assert not (folder / "index.json").exists()
+    kept = json.loads((lib.vault.root / ".longbox" / "downloads.json").read_text(encoding="utf-8"))
+    assert [a["name"] for a in kept["files"]] == ["ep1.ass"]
 
 
 def test_the_downloads_folder_is_never_a_shelf_and_no_type_takes_its_name(episode, tmp_path):
