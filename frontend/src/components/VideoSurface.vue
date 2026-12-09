@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
         <img v-else-if="posterSrc" class="vstill" :src="posterSrc" alt="" />
         <button class="vplay" :title="chapter.position > 1 ? 'Carry on where you stopped' : 'Play from the start'"
                 @click="play()">
-          <span class="vplayring"><Icon name="play" :size="22" :sw="1.4" fill="currentColor" /></span>
+          <span class="vplayring"><Icon name="play" :size="20" fill="currentColor" /></span>
           <span class="vplaylbl">{{ chapter.position > 1 ? `Resume ${formatDuration(chapter.position)}` : 'Play' }}</span>
         </button>
         <div v-if="isCutting(title, chapter)" class="vprenote">Cutting a preview from the episode…</div>
@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
 
       <!-- stored, listed, catalogued — and on its way to a copy the window can play -->
       <div v-else class="vunplayable">
-        <Icon name="film" :size="28" :sw="1.6" />
+        <Icon name="film" :size="20" />
         <div class="vtitle">{{ copyJob
           ? (copyJob.state === 'failed' ? 'A playable copy could not be made' : 'Making a playable copy')
           : unsupportedTitle(chapter) }}</div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 // Single-path 24x24 line icons ported from the Claude Design "longbox" project.
 const P: Record<string, string> = {
   library: 'M4 5h11v14H4zM17 7h3v12h-3',
@@ -68,14 +69,17 @@ const P: Record<string, string> = {
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01',
   warn: 'M12 3l10 18H2zM12 10v5M12 18h.01',
 }
-const props = withDefaults(defineProps<{ name: string; size?: number; sw?: number; fill?: string }>(), {
-  size: 16, sw: 1.8, fill: 'none',
+const props = withDefaults(defineProps<{ name: string; size?: number; fill?: string }>(), {
+  size: 16, fill: 'none',
 })
+// five sizes (10, 12, 14, 16, 20), and the stroke follows the size, so a line
+// weighs the same at every size (design/design-system.md)
+const stroke = computed(() => (props.size <= 10 ? 2.4 : props.size <= 12 ? 2.1 : props.size <= 14 ? 1.9 : props.size <= 16 ? 1.8 : 1.6))
 </script>
 
 <template>
   <svg :width="props.size" :height="props.size" viewBox="0 0 24 24"
-       :fill="props.fill" stroke="currentColor" :stroke-width="props.sw"
+       :fill="props.fill" stroke="currentColor" :stroke-width="stroke"
        stroke-linecap="round" stroke-linejoin="round" style="flex:none">
     <path :d="P[props.name] || ''" />
   </svg>

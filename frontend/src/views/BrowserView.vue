@@ -1125,19 +1125,19 @@ function onReady(tabId: string) {
     <!-- tabs live in the app's single top strip (App.vue) — here only the toolbar -->
     <!-- toolbar -->
     <div class="toolbar">
-      <span class="nb" title="Back" @click="nav('back')"><Icon name="back" :size="16" :sw="1.9" /></span>
-      <span class="nb" title="Forward" @click="nav('forward')"><Icon name="forward" :size="16" :sw="1.9" /></span>
+      <span class="nb" title="Back" @click="nav('back')"><Icon name="back" :size="16" /></span>
+      <span class="nb" title="Forward" @click="nav('forward')"><Icon name="forward" :size="16" /></span>
       <span class="nb" title="Reload (F5) · Shift for a cache bypass"
             @click="nav($event.shiftKey ? 'reload-hard' : 'reload')">
-        <Icon name="refresh" :size="14" :sw="1.9" />
+        <Icon name="refresh" :size="14" />
       </span>
-      <span class="nb" title="Home" @click="goHomePage"><Icon name="home" :size="15" :sw="1.9" /></span>
+      <span class="nb" title="Home" @click="goHomePage"><Icon name="home" :size="16" /></span>
       <div class="url">
-        <Icon name="lock" :size="12" :sw="1.9" :style="{ color: isHttps ? 'var(--good)' : 'var(--tx3)' }" />
+        <Icon name="lock" :size="12" :style="{ color: isHttps ? 'var(--good)' : 'var(--tx3)' }" />
         <input ref="addrEl" v-model="addr" class="urlin mono" placeholder="Search or type a URL" @keydown.enter="go" />
       </div>
       <ToolbarPopover v-if="isElectron" ref="keyPop" :tone="keyTone" :title="keyTitle" @closed="countLogins">
-        <template #button><Icon name="key" :size="15" :sw="1.9" /><span v-if="keyCount" class="cnt">{{ keyCount }}</span></template>
+        <template #button><Icon name="key" :size="16" /><span v-if="keyCount" class="cnt">{{ keyCount }}</span></template>
         <template #default="{ close }">
           <LoginsPanel :origin="pageOrigin" :guest="guestNow" @close="close" @changed="countLogins" />
         </template>
@@ -1149,17 +1149,17 @@ function onReady(tabId: string) {
               ? `Saved under ${domain} — click to remove`
               : `Save this page under ${domain}`"
             @click="toggleBookmark">
-        <Icon name="star" :size="15" :sw="1.9" :fill="bookmarked ? 'currentColor' : 'none'" />
+        <Icon name="star" :size="16" :fill="bookmarked ? 'currentColor' : 'none'" />
       </span>
       <!-- what ad blocking does on this page, and its switches -->
       <ToolbarPopover v-if="adblock" :tone="shieldOn ? 'good' : 'quiet'" :title="shieldTitle">
-        <template #button><Icon name="shield" :size="15" :sw="1.9" /><span v-if="shieldOn && blockedHere" class="cnt">{{
+        <template #button><Icon name="shield" :size="16" /><span v-if="shieldOn && blockedHere" class="cnt">{{
           blockedHere > 999 ? '999+' : blockedHere }}</span></template>
         <AdblockPanel :state="adblock" :domain="domain" :paused="pausedEntry" :blocked="blockedHere"
                       @set="setAdblock" @update="updateLists" />
       </ToolbarPopover>
       <span class="bsep"></span>
-      <span class="nb" :class="{ act: browser.panelOpen }" title="Toggle capture panel" @click="browser.panelOpen = !browser.panelOpen"><Icon name="panel" :size="14" :sw="1.9" /></span>
+      <span class="nb" :class="{ act: browser.panelOpen }" title="Toggle capture panel" @click="browser.panelOpen = !browser.panelOpen"><Icon name="panel" :size="14" /></span>
       <!-- what is not worth a permanent slot: zoom (three of them), find (it is
            on Ctrl+F anyway) and devtools -->
       <MenuButton class="ovbtn" title="More" :width="260">
@@ -1167,13 +1167,13 @@ function onReady(tabId: string) {
           <div class="zrow">
             <span class="zlbl">Zoom</span>
             <div style="flex:1"></div>
-            <span class="nb" title="Zoom out" @click="zoomStep(-1)"><Icon name="minus" :size="13" :sw="2" /></span>
+            <span class="nb" title="Zoom out" @click="zoomStep(-1)"><Icon name="minus" :size="14" /></span>
             <span class="zlevel mono" title="Reset zoom" @click="zoomReset">{{ Math.round((active?.zoom ?? 1) * 100) }}%</span>
-            <span class="nb" title="Zoom in" @click="zoomStep(1)"><Icon name="plus" :size="13" :sw="2" /></span>
+            <span class="nb" title="Zoom in" @click="zoomStep(1)"><Icon name="plus" :size="14" /></span>
           </div>
           <hr />
-          <button @click="close(); openFind()"><Icon name="search" :size="14" :sw="2" />Find in page<span class="kbd">Ctrl+F</span></button>
-          <button @click="close(); devtools()"><Icon name="code" :size="14" :sw="2" />Open DevTools</button>
+          <button @click="close(); openFind()"><Icon name="search" :size="14" />Find in page<span class="kbd">Ctrl+F</span></button>
+          <button @click="close(); devtools()"><Icon name="code" :size="14" />Open DevTools</button>
         </template>
       </MenuButton>
     </div>
@@ -1192,13 +1192,13 @@ function onReady(tabId: string) {
               <span class="n mono">{{ src.titles }}</span>
               <span v-if="src.bookmarks.length" class="rchev"
                     @click.stop="railOpen[src.domain] = !railOpen[src.domain]">
-                <Icon name="chevron" :size="10" :sw="2.4"
+                <Icon name="chevron" :size="10"
                       :style="{ transform: railOpen[src.domain] ? '' : 'rotate(-90deg)' }" />
               </span>
             </button>
             <button v-for="b in (railOpen[src.domain] ? src.bookmarks : [])" :key="b.url"
                     class="sub" :title="b.url" @click="newTab(b.url)">
-              <Icon name="star" :size="11" :sw="1.8" fill="currentColor" style="color:var(--fav);flex:none" />
+              <Icon name="star" :size="12" fill="currentColor" style="color:var(--fav);flex:none" />
               <span class="rlbl">{{ b.name }}</span>
             </button>
           </template>
@@ -1211,7 +1211,7 @@ function onReady(tabId: string) {
     </div>
     <div v-else-if="!active" class="notice">
       <div class="nt">No open tabs</div>
-      <button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" :sw="2.2" />New tab</button>
+      <button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" />New tab</button>
     </div>
 
     <div v-else class="split">
@@ -1249,9 +1249,9 @@ function onReady(tabId: string) {
                  @keydown.enter="findNext(!$event.shiftKey)" @keydown.esc="closeFind" />
           <span class="mono fcount">{{ findCount.total ? `${findCount.active}/${findCount.total}` : '0/0' }}</span>
           <span class="fsep"></span>
-          <span class="nb" @click="findNext(false)"><Icon name="back" :size="13" :sw="2" style="transform:rotate(90deg)" /></span>
-          <span class="nb" @click="findNext(true)"><Icon name="forward" :size="13" :sw="2" style="transform:rotate(90deg)" /></span>
-          <span class="nb" @click="closeFind"><Icon name="x" :size="13" :sw="2" /></span>
+          <span class="nb" @click="findNext(false)"><Icon name="back" :size="14" style="transform:rotate(90deg)" /></span>
+          <span class="nb" @click="findNext(true)"><Icon name="forward" :size="14" style="transform:rotate(90deg)" /></span>
+          <span class="nb" @click="closeFind"><Icon name="x" :size="14" /></span>
         </div>
         <div v-if="pickingField && !inspect" class="pickhint">
           Click the <b>{{ pickingField }}</b> on the page · Esc to cancel

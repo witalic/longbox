@@ -928,21 +928,21 @@ async function removeRow(c: Chapter) {
         <span class="csep">›</span>
         <span class="cnow">{{ pageTitle }}</span>
         <div style="flex:1"></div>
-        <button class="btn" @click="startMetaEdit"><Icon name="edit" :size="14" :sw="1.9" />Edit metadata</button>
+        <button class="btn" @click="startMetaEdit"><Icon name="edit" :size="14" />Edit metadata</button>
         <button v-if="t" class="btn" title="Open the source page with this title as the capture target"
                 @click="openInBrowser(t.id)">
-          <Icon name="browser" :size="14" :sw="1.9" />Capture from web
+          <Icon name="browser" :size="14" />Capture from web
         </button>
         <button v-if="t && canOpenFolder" class="btn" title="Open the title's own folder in the library"
                 @click="openFolder">
-          <Icon name="folder" :size="14" :sw="1.9" />Show in folder
+          <Icon name="folder" :size="14" />Show in folder
         </button>
         <button v-if="t" class="btn danger" title="Delete the title and its files on disk" @click="removeTitle">
-          <Icon name="x" :size="14" :sw="2" />Delete title
+          <Icon name="x" :size="14" />Delete title
         </button>
       </template>
       <template v-else>
-        <span class="editing"><Icon name="edit" :size="14" :sw="1.9" />{{ creating ? 'New title' : 'Editing metadata' }}</span>
+        <span class="editing"><Icon name="edit" :size="14" />{{ creating ? 'New title' : 'Editing metadata' }}</span>
         <span v-if="isDirty()" class="dirtymark">· unsaved</span>
         <div style="flex:1"></div>
         <MenuButton icon="settings" title="Which fields this page shows" :width="300">
@@ -953,7 +953,7 @@ async function removeRow(c: Chapter) {
         <button class="btn ghost" @click="cancelMetaEdit">Cancel</button>
         <button class="btn accent" :disabled="!draftState.cur?.meta.title.trim() || draftState.cur?.saving"
                 @click="saveMeta">
-          <Icon name="check" :size="13" :sw="2.2" />{{ draftState.cur?.saving ? 'Saving…' : (creating ? 'Create' : 'Save') }}
+          <Icon name="check" :size="14" />{{ draftState.cur?.saving ? 'Saving…' : (creating ? 'Create' : 'Save') }}
         </button>
       </template>
     </div>
@@ -968,15 +968,15 @@ async function removeRow(c: Chapter) {
             <div class="cstory mono">{{ t.authors.join(', ') }}</div>
           </template>
           <button class="favbtn" :style="{ color: t.fav ? 'var(--fav)' : '#cfd3dc' }" @click="setFavorite(t, !t.fav)">
-            <Icon name="star" :size="16" :sw="1.8" :fill="t.fav ? 'var(--fav)' : 'none'" />
+            <Icon name="star" :size="16" :fill="t.fav ? 'var(--fav)' : 'none'" />
           </button>
           <div class="covacts">
             <button class="covbtn" :title="ownCovers.length ? 'Replace the first cover with an image file' : 'Set a cover from an image file'" @click="pickCover(-1)">
-              <Icon name="image" :size="13" :sw="1.9" />
+              <Icon name="image" :size="14" />
             </button>
             <button v-if="ownCovers.length" class="covbtn"
                     :title="ownCovers.length > 1 ? 'Remove every cover' : 'Remove cover'" @click="removeCover()">
-              <Icon name="x" :size="12" :sw="2.2" />
+              <Icon name="x" :size="12" />
             </button>
           </div>
           <input ref="coverFileEl" type="file" accept="image/*" style="display:none" @change="onCoverFile" />
@@ -998,14 +998,14 @@ async function removeRow(c: Chapter) {
             <span class="no mono">{{ i + 1 }}</span>
             <button class="kill" title="Remove this cover" :disabled="reordering"
                     @click.stop="removeCover(i)">
-              <Icon name="x" :size="10" :sw="2.6" />
+              <Icon name="x" :size="10" />
             </button>
           </div>
           <button v-if="ownCovers.length < MAX_COVERS" class="cadd" title="Add another cover"
                   :class="{ drop: coverDrop === ownCovers.length }"
                   @click="pickCover(ownCovers.length)"
                   @dragover.prevent="coverDrop = ownCovers.length" @drop.prevent="onCoverDrop(ownCovers.length)">
-            <Icon name="plus" :size="14" :sw="2.2" />
+            <Icon name="plus" :size="14" />
           </button>
         </div>
       </div>
@@ -1059,7 +1059,7 @@ async function removeRow(c: Chapter) {
                   <template v-else>{{ (s.domain.slice(0, 2) || '?').toUpperCase() }}</template>
                 </span>{{ s.domain }}
                 <span v-if="s.count" class="srcn mono">{{ s.count }}</span>
-                <Icon name="forward" :size="11" :sw="2" style="color:var(--tx3)" />
+                <Icon name="forward" :size="12" style="color:var(--tx3)" />
               </span>
             </template>
           </div>
@@ -1071,7 +1071,7 @@ async function removeRow(c: Chapter) {
             <span v-for="i in 5" :key="i" class="ratestar"
                   :style="{ color: i <= t.rating ? 'var(--warn)' : 'var(--tx3)' }"
                   @click="setRating(t, i)">
-              <Icon name="star" :size="20" :sw="1.4" :fill="i <= t.rating ? 'var(--warn)' : 'none'" />
+              <Icon name="star" :size="20" :fill="i <= t.rating ? 'var(--warn)' : 'none'" />
             </span>
             <span class="rateval">{{ t.rating }}/5</span>
           </div>
@@ -1127,7 +1127,7 @@ async function removeRow(c: Chapter) {
       <button v-if="!editing && (headClipped || headOpen)" class="btn ghost small headmore"
               :title="headOpen ? 'Show less of the record' : 'Show everything this record carries'"
               @click="headOpen = !headOpen">
-        <Icon name="chevron" :size="12" :sw="2.2" :style="headOpen ? 'transform:rotate(180deg)' : ''" />
+        <Icon name="chevron" :size="12" :style="headOpen ? 'transform:rotate(180deg)' : ''" />
         {{ headOpen ? 'Less' : 'More' }}
       </button>
     </div>
@@ -1144,13 +1144,13 @@ async function removeRow(c: Chapter) {
           <button v-if="openChapter?.kind === 'video' && openChapter.dl" class="btn ghost small"
                   title="Open this episode in the full window — the episode list travels with it. The player's own button is what fills the screen."
                   @click="t && openReader(t.id, openChapter.id, 0)">
-            <Icon name="forward" :size="12" :sw="2" />Open player
+            <Icon name="forward" :size="12" />Open player
           </button>
           <template v-if="editMode && openChapter">
             <!-- pages are added to page media only: an episode is its video file -->
             <template v-if="openChapter.kind !== 'video'">
               <button class="btn ghost small" title="Append image files to this entry (its archive is created on first add)" @click="addImgEl?.click()">
-                <Icon name="plus" :size="12" :sw="2.2" />Add images
+                <Icon name="plus" :size="12" />Add images
               </button>
               <button class="btn ghost small" title="Pick a folder and append every image in it to this entry" @click="addDirEl?.click()">Add folder…</button>
             </template>
@@ -1179,7 +1179,7 @@ async function removeRow(c: Chapter) {
               </div>
             </span>
             <button v-if="selPages.length" class="btn dangerbtn small" @click="deleteSelectedPages">
-              <Icon name="x" :size="12" :sw="2.2" />Delete {{ selPages.length }}
+              <Icon name="x" :size="12" />Delete {{ selPages.length }}
             </button>
             <input ref="addImgEl" type="file" accept="image/*" multiple style="display:none" @change="onAddImages" />
             <input ref="addDirEl" type="file" webkitdirectory style="display:none" @change="onAddImages" />
@@ -1208,7 +1208,7 @@ async function removeRow(c: Chapter) {
             <img :src="pageSrc(openChapter.id, srcIdx, openChapter.v)" loading="lazy" alt="" />
             <span class="pnum mono">{{ pos + 1 }}</span>
             <span v-if="editMode" class="pcheck" :class="{ on: selPages.includes(srcIdx) }">
-              <Icon v-if="selPages.includes(srcIdx)" name="check" :size="10" :sw="3" />
+              <Icon v-if="selPages.includes(srcIdx)" name="check" :size="10" />
             </span>
           </div>
           <div v-if="dragPage !== null" class="pgend" :class="{ hot: pageDrop === -1 }"
@@ -1225,7 +1225,7 @@ async function removeRow(c: Chapter) {
           <Dropdown v-if="groupOpts.length > 2" label="GROUP" :model-value="groupFilter" :options="groupOpts" @update:model-value="setFilter({ group: String($event) })" />
           <div style="flex:1"></div>
           <template v-if="editMode">
-            <button class="btn ghost small" @click="importOpen = !importOpen"><Icon name="plus" :size="12" :sw="2.2" />Add entry</button>
+            <button class="btn ghost small" @click="importOpen = !importOpen"><Icon name="plus" :size="12" />Add entry</button>
             <button v-if="t.chapterOrder === 'manual'" class="btn ghost small" title="Back to smart number order" @click="sortAuto">Sort №</button>
             <button class="btn accent small" @click="editMode = false; selPages = []; importOpen = false; editRow = null">Done</button>
           </template>
@@ -1236,10 +1236,10 @@ async function removeRow(c: Chapter) {
           </div>
           <div v-if="!editMode" class="seg vseg">
             <button v-for="v in views" :key="v.id" class="opt" :class="{ on: shownView === v.id }" :title="v.title"
-                    @click="setOfType({ view: v.id })"><Icon :name="v.icon" :size="14" :sw="1.9" /></button>
+                    @click="setOfType({ view: v.id })"><Icon :name="v.icon" :size="14" /></button>
           </div>
           <button v-if="!editMode" class="iconbtn chedit" title="Edit contents: add/edit entries, attach files, drag to reorder" @click="startContentsEdit()">
-            <Icon name="edit" :size="13" :sw="1.9" />
+            <Icon name="edit" :size="14" />
           </button>
         </div>
         <div v-if="editMode" class="chhint mono">
@@ -1340,7 +1340,7 @@ async function removeRow(c: Chapter) {
                    @click="closedNums[node.num] = !closedNums[node.num]">
                 <span class="chslot">
                   <span v-if="canDrag" class="grip mono" title="Drag to reorder">&#8942;&#8942;</span>
-                  <Icon v-else name="chevron" :size="12" :sw="2.2" :style="{ transform: closedNums[node.num] ? 'rotate(-90deg)' : '', transition: 'transform .12s' }" />
+                  <Icon v-else name="chevron" :size="12" :style="{ transform: closedNums[node.num] ? 'rotate(-90deg)' : '', transition: 'transform .12s' }" />
                 </span>
                 <span class="chtitle"><b class="chnum mono">{{ node.num }}</b><template v-if="node.rows.find((r) => r.title)"> {{ node.rows.find((r) => r.title)?.title }}</template></span>
                 <span class="trcount mono">{{ node.rows.length }} translations</span>
@@ -1362,13 +1362,13 @@ async function removeRow(c: Chapter) {
                       <span class="pgcol mono" :class="{ unsup: isUnsupported(c) }"
                             :title="isUnsupported(c) ? unsupportedNote(c) : mediaTitle(c)">{{ mediaLabel(c) }}</span>
                       <span v-if="editMode" class="chacts">
-                        <button class="chact" title="Edit entry: label · language · group · source link" @click.stop="openEntryEdit(c)"><Icon name="edit" :size="12" :sw="1.9" /></button>
-                        <button v-if="c.kind !== 'video'" class="chact" title="Add images to this entry" @click.stop="pickAddImagesRow(c)"><Icon name="image" :size="12" :sw="1.9" /></button>
-                        <button class="chact" :title="c.dl ? 'Replace the file on this entry' : 'Attach a file — an archive of pages or a video'" @click.stop="pickAttach(c)"><Icon name="download" :size="12" :sw="2" /></button>
+                        <button class="chact" title="Edit entry: label · language · group · source link" @click.stop="openEntryEdit(c)"><Icon name="edit" :size="12" /></button>
+                        <button v-if="c.kind !== 'video'" class="chact" title="Add images to this entry" @click.stop="pickAddImagesRow(c)"><Icon name="image" :size="12" /></button>
+                        <button class="chact" :title="c.dl ? 'Replace the file on this entry' : 'Attach a file — an archive of pages or a video'" @click.stop="pickAttach(c)"><Icon name="download" :size="12" /></button>
                         <button v-if="c.kind === 'video' && c.dl" class="chact cc mono" :class="{ on: subsRow === c.id }" title="Subtitles"
                                 @click.stop="subsRow = subsRow === c.id ? null : c.id">CC</button>
-                        <button v-if="c.dl" class="chact" title="Remove the file (keep the entry)" @click.stop="removeDownload(c)"><Icon name="minus" :size="12" :sw="2.4" /></button>
-                        <button class="chact danger" title="Remove the entry AND its file" @click.stop="removeRow(c)"><Icon name="x" :size="12" :sw="2.4" /></button>
+                        <button v-if="c.dl" class="chact" title="Remove the file (keep the entry)" @click.stop="removeDownload(c)"><Icon name="minus" :size="12" /></button>
+                        <button class="chact danger" title="Remove the entry AND its file" @click.stop="removeRow(c)"><Icon name="x" :size="12" /></button>
                       </span>
                     </span>
                   </div>
@@ -1406,13 +1406,13 @@ async function removeRow(c: Chapter) {
                   <span class="pgcol mono" :class="{ unsup: isUnsupported(node.rows[0]) }"
                     :title="isUnsupported(node.rows[0]) ? unsupportedNote(node.rows[0]) : mediaTitle(node.rows[0])">{{ mediaLabel(node.rows[0]) }}</span>
                   <span v-if="editMode" class="chacts">
-                    <button class="chact" title="Edit entry: label · language · group · source link" @click.stop="openEntryEdit(node.rows[0])"><Icon name="edit" :size="12" :sw="1.9" /></button>
-                    <button v-if="node.rows[0].kind !== 'video'" class="chact" title="Add images to this entry" @click.stop="pickAddImagesRow(node.rows[0])"><Icon name="image" :size="12" :sw="1.9" /></button>
-                    <button class="chact" :title="node.rows[0].dl ? 'Replace the file on this entry' : 'Attach a file — an archive of pages or a video'" @click.stop="pickAttach(node.rows[0])"><Icon name="download" :size="12" :sw="2" /></button>
+                    <button class="chact" title="Edit entry: label · language · group · source link" @click.stop="openEntryEdit(node.rows[0])"><Icon name="edit" :size="12" /></button>
+                    <button v-if="node.rows[0].kind !== 'video'" class="chact" title="Add images to this entry" @click.stop="pickAddImagesRow(node.rows[0])"><Icon name="image" :size="12" /></button>
+                    <button class="chact" :title="node.rows[0].dl ? 'Replace the file on this entry' : 'Attach a file — an archive of pages or a video'" @click.stop="pickAttach(node.rows[0])"><Icon name="download" :size="12" /></button>
                     <button v-if="node.rows[0].kind === 'video' && node.rows[0].dl" class="chact cc mono" :class="{ on: subsRow === node.rows[0].id }"
                             title="Subtitles" @click.stop="subsRow = subsRow === node.rows[0].id ? null : node.rows[0].id">CC</button>
-                    <button v-if="node.rows[0].dl" class="chact" title="Remove the file (keep the entry)" @click.stop="removeDownload(node.rows[0])"><Icon name="minus" :size="12" :sw="2.4" /></button>
-                    <button class="chact danger" title="Remove the entry AND its file" @click.stop="removeRow(node.rows[0])"><Icon name="x" :size="12" :sw="2.4" /></button>
+                    <button v-if="node.rows[0].dl" class="chact" title="Remove the file (keep the entry)" @click.stop="removeDownload(node.rows[0])"><Icon name="minus" :size="12" /></button>
+                    <button class="chact danger" title="Remove the entry AND its file" @click.stop="removeRow(node.rows[0])"><Icon name="x" :size="12" /></button>
                   </span>
                 </span>
               </div>

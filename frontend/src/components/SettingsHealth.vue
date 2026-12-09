@@ -174,7 +174,7 @@ function took(seconds: number): string {
       <!-- 1 · is anything broken -->
       <button class="ahead" :class="{ flat: !report.broken.total }" :disabled="!report.broken.total"
               @click="toggle('broken')">
-        <Icon v-if="report.broken.total" name="chevron" :size="10" :sw="2.6" class="hchev"
+        <Icon v-if="report.broken.total" name="chevron" :size="10" class="hchev"
               :style="isOpen('broken') ? '' : 'transform: rotate(-90deg)'" />
         <span v-else class="hchev" style="width:10px"></span>
         <span class="adot" :class="{ bad: report.broken.total }"></span>
@@ -189,7 +189,7 @@ function took(seconds: number): string {
             <span v-if="entryOf(r)" class="aentry">{{ entryOf(r) }}</span>
             <span class="awhat">{{ r.what }}</span>
             <span v-if="r.count > 1" class="acount">{{ n(r.count) }}</span>
-            <Icon name="chevron" :size="10" :sw="2.4" class="ago" />
+            <Icon name="chevron" :size="10" class="ago" />
           </button>
         </div>
         <div v-if="hidden(report.broken.rows.length, report.broken.titles)" class="amore">
@@ -203,7 +203,7 @@ function took(seconds: number): string {
       <!-- 2 · is anything wasted -->
       <button class="ahead" :class="{ flat: !wasteBytes }" :disabled="!wasteBytes"
               @click="toggle('waste')">
-        <Icon v-if="wasteBytes" name="chevron" :size="10" :sw="2.6" class="hchev"
+        <Icon v-if="wasteBytes" name="chevron" :size="10" class="hchev"
               :style="isOpen('waste') ? '' : 'transform: rotate(-90deg)'" />
         <span v-else class="hchev" style="width:10px"></span>
         <span class="adot" :class="{ bad: wasteBytes }"></span>
@@ -243,7 +243,7 @@ function took(seconds: number): string {
               <span class="aname">{{ c.title }}</span>
               <span class="aentry">{{ entryOf(c) }}</span>
               <span class="awhat">{{ bytes(g.size) }}</span>
-              <Icon name="chevron" :size="10" :sw="2.4" class="ago" />
+              <Icon name="chevron" :size="10" class="ago" />
             </button>
           </template>
         </div>
@@ -255,7 +255,7 @@ function took(seconds: number): string {
       <!-- 3 · is anything missing -->
       <button class="ahead" :class="{ flat: !report.gaps.titles }" :disabled="!report.gaps.titles"
               @click="toggle('gaps')">
-        <Icon v-if="report.gaps.titles" name="chevron" :size="10" :sw="2.6" class="hchev"
+        <Icon v-if="report.gaps.titles" name="chevron" :size="10" class="hchev"
               :style="isOpen('gaps') ? '' : 'transform: rotate(-90deg)'" />
         <span v-else class="hchev" style="width:10px"></span>
         <span class="adot" :class="{ idle: report.gaps.titles }"></span>
@@ -271,7 +271,7 @@ function took(seconds: number): string {
               {{ [g.lang, g.group].filter(Boolean).join(' · ') }}
             </span>
             <span class="awhat">{{ g.what }}</span>
-            <Icon name="chevron" :size="10" :sw="2.4" class="ago" />
+            <Icon name="chevron" :size="10" class="ago" />
           </button>
         </div>
         <div v-if="hidden(report.gaps.rows.length, report.gaps.titles)" class="amore">
@@ -286,7 +286,7 @@ function took(seconds: number): string {
     <template v-if="history.length">
       <button class="ahead" :class="{ flat: !history.length }" :disabled="!history.length"
               @click="toggle('log')">
-        <Icon v-if="history.length" name="chevron" :size="10" :sw="2.6" class="hchev"
+        <Icon v-if="history.length" name="chevron" :size="10" class="hchev"
               :style="isOpen('log') ? '' : 'transform: rotate(-90deg)'" />
         <span v-else class="hchev" style="width:10px"></span>
         <span class="adot"></span>

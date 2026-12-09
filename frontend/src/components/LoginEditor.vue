@@ -164,7 +164,7 @@ async function remove() {
       <span class="k">Site</span>
       <input v-if="!login && pickOrigin" v-model="site" class="in mono" spellcheck="false" autocomplete="off"
              title="The address it is saved for — scheme, host and port; it is offered on every address of its site, over the same scheme and port" />
-      <div v-else class="origin mono" :title="origin"><Icon name="lock" :size="11" :sw="2" /><span>{{ origin }}</span>
+      <div v-else class="origin mono" :title="origin"><Icon name="lock" :size="12" /><span>{{ origin }}</span>
         <span v-if="here !== undefined" class="why">this tab</span></div>
       <span class="k">Username</span>
       <input v-model="username" class="in" spellcheck="false" autocomplete="off" />
@@ -180,40 +180,40 @@ async function remove() {
                :type="'fresh' in shown ? 'text' : 'password'" spellcheck="false" autocomplete="off" />
         <span class="acts">
           <button v-if="login" class="iconbtn plain" :title="keyOf(cur) in shown ? 'Hide' : 'Show'" @click="reveal(cur)">
-            <Icon :name="keyOf(cur) in shown ? 'eyeoff' : 'eye'" :size="14" :sw="2" /></button>
+            <Icon :name="keyOf(cur) in shown ? 'eyeoff' : 'eye'" :size="14" /></button>
           <button v-else class="iconbtn plain" :title="'fresh' in shown ? 'Hide' : 'Show'"
                   @click="'fresh' in shown ? delete shown.fresh : (shown.fresh = fresh)">
-            <Icon :name="'fresh' in shown ? 'eyeoff' : 'eye'" :size="14" :sw="2" /></button>
+            <Icon :name="'fresh' in shown ? 'eyeoff' : 'eye'" :size="14" /></button>
           <button class="iconbtn plain" title="Copy — it leaves the clipboard after 30 seconds"
                   @click="login ? copy(cur) : shell && settled(shell.copyText(fresh))">
-            <Icon name="copy" :size="14" :sw="2" /></button>
-          <button class="iconbtn plain" title="Generate a new one" @click="generate"><Icon name="wand" :size="14" :sw="2" /></button>
+            <Icon name="copy" :size="14" /></button>
+          <button class="iconbtn plain" title="Generate a new one" @click="generate"><Icon name="wand" :size="14" /></button>
         </span>
       </div>
       <span class="k top">Note</span>
       <textarea v-model="note" class="in area note" rows="2" spellcheck="false"></textarea>
     </div>
 
-    <div v-if="here !== undefined && here !== origin" class="tell warn"><Icon name="warn" :size="13" :sw="2" />
+    <div v-if="here !== undefined && here !== origin" class="tell warn"><Icon name="warn" :size="14" />
       <span>This tab is now on {{ here || 'another page' }} — this login stays with {{ origin }}.</span></div>
-    <div v-if="cur.k === 'new'" class="tell"><Icon name="info" :size="13" :sw="2" />
+    <div v-if="cur.k === 'new'" class="tell"><Icon name="info" :size="14" />
       <span>Save changes the password here only — change it on the site too, in its own form. The password it replaces
         moves to the previous ones.</span></div>
 
     <div v-if="login && (now.prev.length || now.dropped.length)" class="prev">
-      <div class="plbl"><Icon name="clock" :size="11" :sw="2" />PREVIOUS PASSWORDS
+      <div class="plbl"><Icon name="clock" :size="12" />PREVIOUS PASSWORDS
         <span class="n">{{ steps.length ? 'ON SAVE: ' : '' }}{{ now.prev.length }} OF {{ KEEP }}</span></div>
       <div v-for="(t, j) in now.prev" :key="keyOf(t)" class="prow" :class="{ fresh: t.k !== 'prev' }">
         <span class="pwv mono" :class="{ shown: keyOf(t) in shown }">{{ shown[keyOf(t)] ?? '••••••••••••' }}</span>
         <span class="when">{{ whenOf(t) }}</span>
         <span class="acts">
           <button class="iconbtn plain" :title="keyOf(t) in shown ? 'Hide' : 'Show'" @click="reveal(t)">
-            <Icon :name="keyOf(t) in shown ? 'eyeoff' : 'eye'" :size="13" :sw="2" /></button>
-          <button class="iconbtn plain" title="Copy" @click="copy(t)"><Icon name="copy" :size="13" :sw="2" /></button>
+            <Icon :name="keyOf(t) in shown ? 'eyeoff' : 'eye'" :size="14" /></button>
+          <button class="iconbtn plain" title="Copy" @click="copy(t)"><Icon name="copy" :size="14" /></button>
           <button class="iconbtn plain" title="Use again — the password it replaces becomes a previous one"
-                  @click="steps.push({ use: j })"><Icon name="undo" :size="13" :sw="2" /></button>
+                  @click="steps.push({ use: j })"><Icon name="undo" :size="14" /></button>
           <button class="iconbtn plain" title="Forget this one" @click="steps.push({ forget: j })">
-            <Icon name="x" :size="13" :sw="2.2" /></button>
+            <Icon name="x" :size="14" /></button>
         </span>
       </div>
       <div v-for="t in now.dropped" :key="`d-${keyOf(t)}`" class="prow going">
@@ -223,7 +223,7 @@ async function remove() {
 
     <div v-if="error" class="err">{{ error }}</div>
     <div class="foot">
-      <button v-if="login" class="btn small dghost" @click="remove"><Icon name="trash" :size="13" :sw="2" />Delete</button>
+      <button v-if="login" class="btn small dghost" @click="remove"><Icon name="trash" :size="14" />Delete</button>
       <span class="sp"></span>
       <button class="btn small ghost" @click="emit('cancel')">Cancel</button>
       <button class="btn small accent" :disabled="busy || !changed || (!login && !fresh)" @click="save">Save</button>

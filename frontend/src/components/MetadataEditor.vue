@@ -218,22 +218,22 @@ function coverBg(preview: string) {
         <span v-if="badge(f.id)" class="pbadge" :class="badge(f.id)">{{ badge(f.id) }}</span>
         <span v-if="d.ruled[f.id]" class="pbadge ruled" :title="`Changed by ${d.ruled[f.id]} on its way in`">rule</span>
         <span v-if="f.control !== 'flags'" class="acts">
-          <button v-if="props.capture" class="fact" title="Pick on page" @click="emit('capture', f.id)"><Icon name="pick" :size="12" :sw="1.9" /></button>
+          <button v-if="props.capture" class="fact" title="Pick on page" @click="emit('capture', f.id)"><Icon name="pick" :size="12" /></button>
           <!-- a list can be gathered across pages; a single value can only be replaced -->
           <button v-if="props.capture && f.type === 'list'" class="fact"
                   title="Merge this page's values in — new ones are added, the ones already here are left alone"
-                  @click="emit('merge', f.id)"><Icon name="plus" :size="11" :sw="2.4" /></button>
+                  @click="emit('merge', f.id)"><Icon name="plus" :size="12" /></button>
           <button v-if="canOpen(f)" class="fact"
                   :title="opened[f.id] ? 'Back to one line' : 'Open the field — the value is longer than the row'"
                   @click="opened[f.id] = !opened[f.id]">
-            <Icon name="chevron" :size="11" :sw="2.2"
+            <Icon name="chevron" :size="12"
                   :style="opened[f.id] ? 'transform:rotate(180deg)' : ''" />
           </button>
           <button v-if="f.control === 'cover'" class="fact wide" :class="{ on: coverUrlOpen }" title="Use an image URL"
                   @click="openCoverUrl">URL</button>
           <button class="fact" :disabled="f.control === 'cover' && d.cover.kind === 'none'"
                   :title="f.required ? 'Clear' : `Clear — ${f.label.toLowerCase()} is optional`"
-                  @click="clearField(f.id)"><Icon name="x" :size="10" :sw="2.4" /></button>
+                  @click="clearField(f.id)"><Icon name="x" :size="10" /></button>
         </span>
       </div>
 
@@ -271,7 +271,7 @@ function coverBg(preview: string) {
                :style="{ color: flag(fl.key) ? fl.color : 'var(--tx2)', borderColor: flag(fl.key) ? fl.color : 'var(--line)' }"
                @click="toggleFlag(fl.key)">
           <span class="box" :style="{ borderColor: flag(fl.key) ? fl.color : 'var(--line)', background: flag(fl.key) ? fl.color : 'transparent' }">
-            <Icon v-if="flag(fl.key)" name="check" :size="9" :sw="3.2" style="color:var(--accent-ink)" />
+            <Icon v-if="flag(fl.key)" name="check" :size="10" style="color:var(--accent-ink)" />
           </span>{{ fl.label }}
         </label>
       </div>
@@ -309,7 +309,7 @@ function coverBg(preview: string) {
         <span class="acts">
           <button class="fact" :disabled="!d.meta.source.url"
                   title="Unlink — the title and its entries stay; Capture from web no longer opens this page"
-                  @click="unlinkSource"><Icon name="x" :size="10" :sw="2.4" /></button>
+                  @click="unlinkSource"><Icon name="x" :size="10" /></button>
         </span>
       </div>
       <div v-if="d.meta.source.url" class="srcline" :title="d.meta.source.url">

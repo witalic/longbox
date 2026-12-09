@@ -339,7 +339,7 @@ const WIDTH_PRESETS = [600, 720, 900]
     <!-- minimal top bar: back · position · sidebar toggle -->
     <div class="rtop">
       <button class="rback" title="Back to the title (Esc)" @click="closeReader">
-        <Icon name="back" :size="15" :sw="2.2" />
+        <Icon name="back" :size="16" />
         <span class="rcover" :style="t.cover ? { background: `#181a1f url('${coverAt(t.cover, 64)}') center/cover` } : { background: hueFor(t.id) }"></span>
         <span class="rtitle">{{ t.title }}</span>
       </button>
@@ -349,10 +349,10 @@ const WIDTH_PRESETS = [600, 720, 900]
         ? (chapter?.duration ? formatDuration(chapter.duration) : 'video')
         : (mode === 'pages' ? `${store.reader.page + 1} / ${count}` : `${stripPct}%`) }}</span>
       <button v-if="!isVideo" class="iconbtn rleft" :class="{ on: thumbs }" title="Toggle the page thumbnails" @click="thumbs = !thumbs">
-        <Icon name="panel" :size="15" :sw="1.9" />
+        <Icon name="panel" :size="16" />
       </button>
       <button class="iconbtn" :class="{ on: sidebar }" title="Toggle the sidebar (S)" @click="sidebar = !sidebar">
-        <Icon name="panel" :size="15" :sw="1.9" />
+        <Icon name="panel" :size="16" />
       </button>
     </div>
 
@@ -401,7 +401,7 @@ const WIDTH_PRESETS = [600, 720, 900]
         <!-- page layout: meaningless for an episode, so it is not offered -->
         <div v-if="!isVideo" class="rsec">
           <div class="rhead click" @click="settingsOpen = !settingsOpen">
-            <Icon name="chevron" :size="10" :sw="2.4" class="rchev" :style="{ transform: settingsOpen ? '' : 'rotate(-90deg)' }" />
+            <Icon name="chevron" :size="10" class="rchev" :style="{ transform: settingsOpen ? '' : 'rotate(-90deg)' }" />
             <span class="rlbl">SETTINGS</span>
             <span v-if="!settingsOpen" class="rmini mono">{{ mode }} · {{ fit }}</span>
           </div>

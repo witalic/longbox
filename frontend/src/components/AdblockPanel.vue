@@ -27,7 +27,7 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
 <template>
   <div class="ab">
     <div class="head">
-      <Icon name="shield" :size="15" :sw="2" class="si" :class="{ on: state.on }" />
+      <Icon name="shield" :size="16" class="si" :class="{ on: state.on }" />
       <span class="t">Ad blocking<small>ads and trackers, on every site</small></span>
       <button class="toggle" :class="{ on: state.on }" role="switch" :aria-checked="state.on"
               :title="state.on ? 'Stop blocking everywhere' : 'Block ads and trackers on every site'"
@@ -40,9 +40,9 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
           <span class="who"><b class="mono">{{ domain }}</b>
             <span>{{ paused ? `paused on ${paused}` : `${blocked} blocked on this page` }}</span></span>
           <button v-if="paused" class="btn small" @click="emit('set', { site: paused, paused: false })">
-            <Icon name="play" :size="12" :sw="2" />Resume</button>
+            <Icon name="play" :size="12" />Resume</button>
           <button v-else class="btn small" @click="emit('set', { site: domain, paused: true })">
-            <Icon name="pause" :size="12" :sw="2" />Pause here</button>
+            <Icon name="pause" :size="12" />Pause here</button>
         </div>
       </div>
       <div class="sec">
@@ -58,7 +58,7 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
         <div v-for="d in state.paused" :key="d" class="prow">
           <span class="mono dom">{{ d }}</span>
           <button class="iconbtn plain" :title="`Block ads on ${d} again`" @click="emit('set', { site: d, paused: false })">
-            <Icon name="x" :size="12" :sw="2.2" /></button>
+            <Icon name="x" :size="12" /></button>
         </div>
       </div>
     </template>

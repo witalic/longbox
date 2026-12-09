@@ -119,7 +119,7 @@ async function add() {
       <span v-if="s.default" class="def mono">DEFAULT</span>
       <button v-else class="mk" :disabled="busy" title="Start with this one" @click="makeDefault(s)">☆</button>
       <span class="from mono" :title="s.origName">{{ s.origName }} · {{ s.format }} → vtt</span>
-      <button class="x" :disabled="busy" title="Remove these subtitles" @click="remove(s)"><Icon name="x" :size="11" :sw="2.4" /></button>
+      <button class="x" :disabled="busy" title="Remove these subtitles" @click="remove(s)"><Icon name="x" :size="12" /></button>
     </div>
 
     <div class="irow add"><span class="flabel">ADD</span>

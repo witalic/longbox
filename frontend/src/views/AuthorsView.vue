@@ -155,11 +155,11 @@ const initials = initialsOf
         <SearchBox v-model="search" :width="280"
                    :placeholder="`Search ${(curAxis?.label ?? '').toLowerCase()}…`" />
         <div class="seg">
-          <button class="opt" :class="{ on: mode === 'cards' }" title="Cards" @click="mode = 'cards'"><Icon name="grid" :size="15" :sw="1.9" /></button>
-          <button class="opt" :class="{ on: mode === 'rows' }" title="Wide rows" @click="mode = 'rows'"><Icon name="detail" :size="15" :sw="1.9" /></button>
+          <button class="opt" :class="{ on: mode === 'cards' }" title="Cards" @click="mode = 'cards'"><Icon name="grid" :size="16" /></button>
+          <button class="opt" :class="{ on: mode === 'rows' }" title="Wide rows" @click="mode = 'rows'"><Icon name="detail" :size="16" /></button>
         </div>
         <button class="btn" :class="{ on: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
-          <Icon name="filter" :size="13" :sw="1.9" />Filters
+          <Icon name="filter" :size="14" />Filters
           <span v-if="activeFilterCount()" class="numbadge">{{ activeFilterCount() }}</span>
         </button>
         <MenuButton icon="settings" title="Which fields can be an axis" :width="290">
@@ -188,7 +188,7 @@ const initials = initialsOf
                     @mousedown.middle.prevent="openValuePage(a.field, a.value, true)">{{ a.value }}</span>
               <button v-if="isPeople" class="iconbtn plain" :title="a.fav ? 'Unfavorite' : 'Favorite'"
                       :style="{ color: a.fav ? 'var(--fav)' : 'var(--tx3)' }" @click="toggleAuthorFav(a)">
-                <Icon name="star" :size="14" :sw="1.8" :fill="a.fav ? 'var(--fav)' : 'none'" />
+                <Icon name="star" :size="14" :fill="a.fav ? 'var(--fav)' : 'none'" />
               </button>
             </div>
             <div class="gsub mono">{{ a.titles }} title{{ a.titles === 1 ? '' : 's' }} · {{ a.chapters }} ch.</div>
@@ -226,7 +226,7 @@ const initials = initialsOf
               <div class="afoot">
                 <button v-if="isPeople" class="iconbtn plain" :title="a.fav ? 'Unfavorite' : 'Favorite this author'"
                         :style="{ color: a.fav ? 'var(--fav)' : 'var(--tx3)' }" @click="toggleAuthorFav(a)">
-                  <Icon name="star" :size="16" :sw="1.8" :fill="a.fav ? 'var(--fav)' : 'none'" />
+                  <Icon name="star" :size="16" :fill="a.fav ? 'var(--fav)' : 'none'" />
                 </button>
                 <span class="mono" style="font-size:11px;letter-spacing:.05em;color:var(--tx3)">{{ a.titles }} titles · {{ a.chapters }} ch.</span>
               </div>
@@ -259,7 +259,7 @@ const initials = initialsOf
       <template #yours>
         <template v-if="isPeople">
           <div class="urow" @click="favOnly = !favOnly">
-            <span class="fbox" :class="{ on: favOnly }"><Icon v-if="favOnly" name="check" :size="9" :sw="3.2" /></span>
+            <span class="fbox" :class="{ on: favOnly }"><Icon v-if="favOnly" name="check" :size="10" /></span>
             <span class="uname">Only favourite people</span>
             <span class="fcount mono">{{ favCount }}</span>
           </div>

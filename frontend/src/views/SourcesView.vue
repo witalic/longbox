@@ -563,7 +563,7 @@ async function deleteTicked() {
                  @keydown.enter="commitNewGroup" @keydown.esc="cancelNewGroup" @blur="commitNewGroup" />
         </div>
         <button v-else class="add" @click="addingGroup = true">
-          <Icon name="plus" :size="13" :sw="2.2" /><span class="slbl">New group</span>
+          <Icon name="plus" :size="14" /><span class="slbl">New group</span>
         </button>
       </RailSection>
     </Teleport>
@@ -575,15 +575,15 @@ async function deleteTicked() {
         <span class="sel">{{ selected.size }} site{{ selected.size === 1 ? '' : 's' }} selected</span>
         <Dropdown :model-value="MOVE" :options="moveOptions" @update:model-value="moveSelected(String($event))" />
         <button class="btn small" :disabled="busy" @click="hideSelected">
-          <Icon name="eyeoff" :size="12" :sw="1.9" />{{ allHidden ? 'Show in browser' : 'Hide from browser' }}</button>
+          <Icon name="eyeoff" :size="12" />{{ allHidden ? 'Show in browser' : 'Hide from browser' }}</button>
         <button v-if="hasShell" class="btn small" :disabled="busy" @click="clearData([...selected])">Clear browser data…</button>
         <button class="btn small danger" :disabled="busy" @click="removeSites([...selected])">Remove…</button>
         <div style="flex:1"></div>
-        <button class="btn ghost small" @click="selected.clear()"><Icon name="x" :size="12" :sw="2.2" />Clear selection</button>
+        <button class="btn ghost small" @click="selected.clear()"><Icon name="x" :size="12" />Clear selection</button>
       </template>
       <template v-else-if="mode === 'links' && tsel.size">
         <span class="sel">{{ tsel.size }} link{{ tsel.size === 1 ? '' : 's' }} selected</span>
-        <button class="btn small danger" :disabled="busy" @click="deleteTicked"><Icon name="x" :size="12" :sw="2.2" />Delete</button>
+        <button class="btn small danger" :disabled="busy" @click="deleteTicked"><Icon name="x" :size="12" />Delete</button>
         <div style="flex:1"></div>
         <button class="btn ghost small" @click="tsel.clear()">Clear selection</button>
       </template>
@@ -611,14 +611,14 @@ async function deleteTicked() {
           <button class="opt" :class="{ on: mode === 'links' }" @click="mode = 'links'">Links</button>
         </div>
         <SearchBox v-model="q" :width="240" placeholder="Find a site or a link…" />
-        <button class="btn" @click="addingGroup = true"><Icon name="plus" :size="13" :sw="2.2" />Group</button>
+        <button class="btn" @click="addingGroup = true"><Icon name="plus" :size="14" />Group</button>
       </template>
     </div>
 
     <div v-if="!store.sources.length" class="emptyv">
       <div class="et">No sources yet</div>
       <div class="es">Sources appear here once your titles reference them, or once you save a link in the browser.</div>
-      <button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" :sw="2.2" />Open browser</button>
+      <button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" />Open browser</button>
     </div>
 
     <!-- ================= TREE ================= -->
@@ -649,7 +649,7 @@ async function deleteTicked() {
                  @dragstart="dragSite = s.domain" @dragend="dragSite = siteDrop = null"
                  @dragover.prevent.stop="overSite(s, sec.rows, $event)" @drop.prevent.stop="dropSite">
               <span class="fbox tick" :class="{ on: selected.has(s.domain) }" @click.stop="tick(s.domain)">
-                <Icon v-if="selected.has(s.domain)" name="check" :size="9" :sw="3.2" />
+                <Icon v-if="selected.has(s.domain)" name="check" :size="10" />
               </span>
               <span class="grip">⋮⋮</span>
               <span class="init">
@@ -659,11 +659,11 @@ async function deleteTicked() {
               <span class="sname">{{ s.domain }}</span>
               <span class="rmark" :class="{ none: !s.hasRecipe }">{{ s.hasRecipe ? `v${s.recipeVer}` : 'no recipe' }}</span>
               <span v-if="s.frozen" class="hidden mono" title="Kept here, not offered in the browser">
-                <Icon name="eyeoff" :size="10" :sw="2" />hidden</span>
+                <Icon name="eyeoff" :size="10" />hidden</span>
               <span style="flex:1"></span>
               <span class="snum mono">{{ s.titles ? `${s.titles} title${s.titles === 1 ? '' : 's'}` : '—' }}</span>
               <span class="slinks mono" :class="{ has: s.bookmarks.length }">
-                <Icon name="star" :size="11" :sw="1.8" />{{ s.bookmarks.length }}</span>
+                <Icon name="star" :size="12" />{{ s.bookmarks.length }}</span>
             </div>
           </template>
           <div v-if="dropsAtEnd(sec.name)" class="dropline"></div>
@@ -679,8 +679,8 @@ async function deleteTicked() {
             <template v-else>{{ (site.domain.slice(0, 2) || '?').toUpperCase() }}</template>
           </span>
           <span class="pname">{{ site.domain }}</span>
-          <button class="btn small" @click="newTab(site.homepage)"><Icon name="browser" :size="12" :sw="1.9" />Open homepage</button>
-          <button class="iconbtn plain" title="Close" @click="open = null"><Icon name="x" :size="13" :sw="2.2" /></button>
+          <button class="btn small" @click="newTab(site.homepage)"><Icon name="browser" :size="12" />Open homepage</button>
+          <button class="iconbtn plain" title="Close" @click="open = null"><Icon name="x" :size="14" /></button>
         </div>
         <div class="ptabs">
           <button :class="{ on: ptab === 'settings' }" @click="ptab = 'settings'">Settings</button>
@@ -747,12 +747,12 @@ async function deleteTicked() {
             <span class="sel">{{ lsel.size }} selected</span>
             <div style="flex:1"></div>
             <button class="btn small danger" :disabled="busy" @click="dropLinks([...lsel])">Delete</button>
-            <button class="iconbtn plain" title="Clear selection" @click="lsel.clear()"><Icon name="x" :size="12" :sw="2.2" /></button>
+            <button class="iconbtn plain" title="Clear selection" @click="lsel.clear()"><Icon name="x" :size="12" /></button>
           </div>
           <div class="ptool">
             <div class="row">
               <SearchBox v-model="lq" :placeholder="`Find among ${site.bookmarks.length} links…`" />
-              <button class="btn small accent" :disabled="busy" @click="startEdit('new')"><Icon name="plus" :size="12" :sw="2.2" />Add</button>
+              <button class="btn small accent" :disabled="busy" @click="startEdit('new')"><Icon name="plus" :size="12" />Add</button>
             </div>
             <div class="row">
               <div class="seg small">
@@ -787,14 +787,14 @@ async function deleteTicked() {
                    @dragover.prevent="linkDrop = dragLink === null ? null : r.i" @drop.prevent="onLinkDrop(r.i)"
                    @dblclick="startEdit(r.i)">
                 <span class="fbox tick" :class="{ on: lsel.has(r.i) }" @click="lsel.has(r.i) ? lsel.delete(r.i) : lsel.add(r.i)">
-                  <Icon v-if="lsel.has(r.i)" name="check" :size="9" :sw="3.2" />
+                  <Icon v-if="lsel.has(r.i)" name="check" :size="10" />
                 </span>
                 <span class="grip">{{ lsort === 'order' && !lq && !ldups ? '⋮⋮' : '' }}</span>
                 <span class="lname">{{ r.b.name }}</span>
                 <span class="lurl mono">{{ shortUrl(site, r.b.url) }}</span>
                 <span v-if="isDup(r.b)" class="ldup mono" title="The same address is saved more than once">DUP</span>
-                <button class="lact" title="Edit" :disabled="busy" @click.stop="startEdit(r.i)"><Icon name="edit" :size="12" :sw="1.9" /></button>
-                <button class="lact" title="Delete this link" :disabled="busy" @click.stop="dropLinks([r.i])"><Icon name="x" :size="12" :sw="2.2" /></button>
+                <button class="lact" title="Edit" :disabled="busy" @click.stop="startEdit(r.i)"><Icon name="edit" :size="12" /></button>
+                <button class="lact" title="Delete this link" :disabled="busy" @click.stop="dropLinks([r.i])"><Icon name="x" :size="12" /></button>
               </div>
             </template>
             <!-- below the last link: where a link dragged to the end lands -->
@@ -819,7 +819,7 @@ async function deleteTicked() {
         </div>
         <div v-for="row in allLinks" :key="row.key" class="trow" :class="{ selected: tsel.has(row.key), dup: isDup(row.b) }">
           <span class="fbox tick" :class="{ on: tsel.has(row.key) }" @click="tsel.has(row.key) ? tsel.delete(row.key) : tsel.add(row.key)">
-            <Icon v-if="tsel.has(row.key)" name="check" :size="9" :sw="3.2" />
+            <Icon v-if="tsel.has(row.key)" name="check" :size="10" />
           </span>
           <template v-if="tEditing === row.key">
             <input v-model="tName" v-focus class="in cell" @keydown.enter="commitTableEdit(row)" @keydown.esc="tEditing = null" />
@@ -839,7 +839,7 @@ async function deleteTicked() {
             </template>
             <button v-else class="lact" title="Delete this link" :disabled="busy"
                     @click="saveLinks(row.s, row.s.bookmarks.filter((_, i) => i !== row.i))">
-              <Icon name="x" :size="12" :sw="2.2" /></button>
+              <Icon name="x" :size="12" /></button>
           </span>
         </div>
         <div v-if="!allLinks.length" class="none">{{ linkCount ? 'No link matches.' : 'No links saved yet.' }}</div>

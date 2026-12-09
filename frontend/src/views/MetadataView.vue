@@ -580,10 +580,10 @@ async function applyRule() {
         <button v-if="tab !== 'history'" class="btn" :class="{ on: scopeOpen }"
                 :disabled="!!place.ids" :title="place.ids ? 'Working on the selected titles' : 'Which titles'"
                 @click="scopeOpen = !scopeOpen">
-          <Icon name="filter" :size="13" :sw="1.9" />Scope
+          <Icon name="filter" :size="14" />Scope
           <span v-if="!place.ids && activeFilterCount()" class="numbadge">{{ activeFilterCount() }}</span>
         </button>
-        <button v-if="tab === 'rules'" class="btn" @click="newRule()"><Icon name="plus" :size="13" :sw="2.2" />Rule</button>
+        <button v-if="tab === 'rules'" class="btn" @click="newRule()"><Icon name="plus" :size="14" />Rule</button>
       </div>
 
       <!-- what the scope reaches, always in sight -->
@@ -651,7 +651,7 @@ async function applyRule() {
             </div>
             <div v-for="v in pageRows" :key="v.value" class="vrow" :class="{ sel: selected.has(v.value) }"
                  @click="clickRow(v, $event)">
-              <span class="fbox" :class="{ on: selected.has(v.value) }"><Icon v-if="selected.has(v.value)" name="check" :size="9" :sw="3.2" /></span>
+              <span class="fbox" :class="{ on: selected.has(v.value) }"><Icon v-if="selected.has(v.value)" name="check" :size="10" /></span>
               <span class="v" :title="v.value">{{ v.value }}</span>
               <span class="cnt"><span class="bar"><span :style="{ width: `${Math.max(1, v.titles / most * 100)}%` }"></span></span>{{ v.titles.toLocaleString() }}</span>
               <span class="mono typed" :class="{ w: v.typed }">{{ v.typed || '' }}</span>
@@ -679,7 +679,7 @@ async function applyRule() {
 
         <!-- the action: what will happen, and what it costs, before it happens -->
         <div v-if="mode" class="act">
-          <div class="ahead">{{ panelTitle }}<button class="iconbtn plain" title="Close" @click="closeAction()"><Icon name="x" :size="12" :sw="2.2" /></button></div>
+          <div class="ahead">{{ panelTitle }}<button class="iconbtn plain" title="Close" @click="closeAction()"><Icon name="x" :size="12" /></button></div>
           <div class="abody scroll">
             <div v-if="byValue">
               <div class="lbl">FROM · {{ (field?.label ?? '').toUpperCase() }}</div>
@@ -713,7 +713,7 @@ async function applyRule() {
             <div v-if="mode === 'remove'" class="hint">Takes these values from every title in scope that holds them.</div>
 
             <label v-if="canRemember" class="check" @click.prevent="remember = !remember">
-              <span class="fbox" :class="{ on: remember }"><Icon v-if="remember" name="check" :size="9" :sw="3.2" /></span>
+              <span class="fbox" :class="{ on: remember }"><Icon v-if="remember" name="check" :size="10" /></span>
               <span>Also make it a rule
                 <span class="hint">From now on capture and your typing do the same — in every title, not just this scope.</span></span>
             </label>
@@ -786,7 +786,7 @@ async function applyRule() {
         </div>
         </div>
         <div v-if="editing" class="act">
-          <div class="ahead">{{ editingAt >= 0 ? `Rule ${editingAt + 1}` : 'New rule' }}<button class="iconbtn plain" title="Close" @click="editing = null"><Icon name="x" :size="12" :sw="2.2" /></button></div>
+          <div class="ahead">{{ editingAt >= 0 ? `Rule ${editingAt + 1}` : 'New rule' }}<button class="iconbtn plain" title="Close" @click="editing = null"><Icon name="x" :size="12" /></button></div>
           <div class="abody scroll">
             <div class="editor">
               <span class="k">Field</span>
@@ -828,7 +828,7 @@ async function applyRule() {
           </div>
           <div class="afoot">
             <button class="btn accent" :class="{ done: ruleSaved }" :disabled="busy" @click="saveRule()">
-              <Icon v-if="ruleSaved" name="check" :size="13" :sw="2.2" />{{ ruleSaved ? 'Saved' : 'Save rule' }}</button>
+              <Icon v-if="ruleSaved" name="check" :size="14" />{{ ruleSaved ? 'Saved' : 'Save rule' }}</button>
             <button v-if="editing.id" class="btn" :disabled="busy || !editingSaved"
                     :title="editingSaved ? 'Change what titles already hold, with a preview' : 'Save the rule first'"
                     @click="applyRule()">Apply to stored titles…</button>

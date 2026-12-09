@@ -42,14 +42,14 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
     <span v-if="label" class="k">{{ label }}</span><span class="cur">{{ current?.l }}</span><Icon name="chevron" :size="12" class="chev" />
     <div v-if="open" class="menu" :style="{ minWidth: block ? '100%' : '180px' }" @click.stop>
       <div v-if="useSearch" class="ddsearch">
-        <Icon name="search" :size="13" />
+        <Icon name="search" :size="14" />
         <input v-model="q" class="ddsearchin" placeholder="Search…" @click.stop />
       </div>
       <div class="ddlist scroll">
         <template v-for="(o, i) in filtered" :key="String(o.v)">
           <div v-if="o.group && o.group !== filtered[i - 1]?.group" class="ddgroup">{{ o.group }}</div>
           <div class="item" :class="{ on: o.v === modelValue }" @click="pick(o)">
-            {{ o.l }}<Icon v-if="o.v === modelValue" name="check" :size="13" :sw="2.4" style="margin-left:auto;color:var(--accent)" />
+            {{ o.l }}<Icon v-if="o.v === modelValue" name="check" :size="14" style="margin-left:auto;color:var(--accent)" />
           </div>
         </template>
         <div v-if="!filtered.length" class="ddempty">No matches</div>

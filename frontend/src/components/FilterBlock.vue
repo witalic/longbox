@@ -179,17 +179,17 @@ function clearSection(key: FacetKey) {
     <div ref="panel" class="fpop">
       <div class="fptop">
         <div class="fsearch">
-          <Icon name="search" :size="13" />
+          <Icon name="search" :size="14" />
           <input v-model="fq" class="fsearchin" placeholder="Search fields and values…" />
         </div>
         <button class="iconbtn plain" title="Close" @click="emit('close')">
-          <Icon name="x" :size="14" :sw="2.2" />
+          <Icon name="x" :size="14" />
         </button>
       </div>
 
       <!-- ACTIVE: what is switched on, without opening anything -->
       <div class="fgh" @click="toggleSec('active')">
-        <Icon name="chevron" :size="10" :sw="2.4" :style="{ transform: openSec.active ? '' : 'rotate(-90deg)' }" />
+        <Icon name="chevron" :size="10" :style="{ transform: openSec.active ? '' : 'rotate(-90deg)' }" />
         <span class="fglbl">ACTIVE</span>
         <span v-if="activeCount" class="numbadge">{{ activeCount }}</span>
         <div style="flex:1"></div>
@@ -205,16 +205,16 @@ function clearSection(key: FacetKey) {
                 :title="c.on === 'inc' ? 'Included — click to drop' : 'Excluded — click to drop'"
                 @click="dropValue(c.key, c.v)">
             <span class="cv">{{ c.label }}</span>
-            <Icon name="x" :size="9" :sw="2.6" />
+            <Icon name="x" :size="10" />
           </span>
           <span v-if="lib.progress !== 'all'" class="chip inc" @click="lib.progress = 'all'">
-            <span class="cv">{{ PROG_LABEL[lib.progress] }}</span><Icon name="x" :size="9" :sw="2.6" />
+            <span class="cv">{{ PROG_LABEL[lib.progress] }}</span><Icon name="x" :size="10" />
           </span>
           <span v-if="lib.favOnly" class="chip inc" @click="lib.favOnly = false">
-            <span class="cv">Favourites</span><Icon name="x" :size="9" :sw="2.6" />
+            <span class="cv">Favourites</span><Icon name="x" :size="10" />
           </span>
           <span v-if="lib.minRating" class="chip inc" @click="lib.minRating = 0">
-            <span class="cv">{{ lib.minRating }}+</span><Icon name="x" :size="9" :sw="2.6" />
+            <span class="cv">{{ lib.minRating }}+</span><Icon name="x" :size="10" />
           </span>
         </div>
         <div class="grab" title="Drag to resize" @pointerdown.prevent="startDrag('active', $event)"></div>
@@ -222,14 +222,14 @@ function clearSection(key: FacetKey) {
 
       <!-- YOURS: the user layer. Not registry fields, so not in the list below -->
       <div class="fgh" @click="toggleSec('yours')">
-        <Icon name="chevron" :size="10" :sw="2.4" :style="{ transform: openSec.yours ? '' : 'rotate(-90deg)' }" />
+        <Icon name="chevron" :size="10" :style="{ transform: openSec.yours ? '' : 'rotate(-90deg)' }" />
         <span class="fglbl">YOURS</span>
       </div>
       <div v-if="openSec.yours" class="fyours">
         <div class="urow" @click="lib.favOnly = !lib.favOnly">
-          <span class="fbox" :class="{ on: lib.favOnly }"><Icon v-if="lib.favOnly" name="check" :size="9" :sw="3.2" /></span>
+          <span class="fbox" :class="{ on: lib.favOnly }"><Icon v-if="lib.favOnly" name="check" :size="10" /></span>
           <span class="uname">Only favourites</span>
-          <Icon name="star" :size="13" :sw="1.8" :fill="lib.favOnly ? 'var(--fav)' : 'none'"
+          <Icon name="star" :size="14" :fill="lib.favOnly ? 'var(--fav)' : 'none'"
                 :style="{ color: lib.favOnly ? 'var(--fav)' : 'var(--tx3)' }" />
         </div>
         <div class="urow">
@@ -243,7 +243,7 @@ function clearSection(key: FacetKey) {
           <span class="uname">Rating</span>
           <span class="fstars">
             <span v-for="i in 5" :key="i" class="fstar" @click="lib.minRating = lib.minRating === i ? 0 : i">
-              <Icon name="star" :size="14" :sw="1.5" :fill="i <= lib.minRating ? 'var(--warn)' : 'none'"
+              <Icon name="star" :size="14" :fill="i <= lib.minRating ? 'var(--warn)' : 'none'"
                     :style="{ color: i <= lib.minRating ? 'var(--warn)' : 'var(--tx3)' }" />
             </span>
           </span>
@@ -256,7 +256,7 @@ function clearSection(key: FacetKey) {
 
       <!-- FIELDS: the same list that hides them also picks which one you edit -->
       <div class="fgh" @click="toggleSec('fields')">
-        <Icon name="chevron" :size="10" :sw="2.4" :style="{ transform: openSec.fields ? '' : 'rotate(-90deg)' }" />
+        <Icon name="chevron" :size="10" :style="{ transform: openSec.fields ? '' : 'rotate(-90deg)' }" />
         <span class="fglbl">FIELDS</span>
         <div style="flex:1"></div>
         <span class="fhint">the eye hides one</span>
@@ -289,8 +289,8 @@ function clearSection(key: FacetKey) {
              :title="facetState(curField, r.v, lib) === '' ? 'Click: include · again: exclude' : facetState(curField, r.v, lib) === 'in' ? 'Included — click to exclude' : 'Excluded — click to clear'"
              @click="toggleFacet(curField, r.v, lib)">
           <span class="fbox">
-            <Icon v-if="facetState(curField, r.v, lib) === 'in'" name="check" :size="9" :sw="3.2" />
-            <Icon v-else-if="facetState(curField, r.v, lib) === 'out'" name="minus" :size="9" :sw="3.2" />
+            <Icon v-if="facetState(curField, r.v, lib) === 'in'" name="check" :size="10" />
+            <Icon v-else-if="facetState(curField, r.v, lib) === 'out'" name="minus" :size="10" />
           </span>
           <span class="fname" :class="{ cap: curSection?.cap }">{{ curSection?.labels?.[r.v] ?? r.v }}</span>
           <span class="fcount mono">{{ r.n }}</span>

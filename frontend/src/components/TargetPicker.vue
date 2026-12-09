@@ -249,11 +249,11 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
     </div>
     <div class="tpchips">
       <button ref="addEl" class="tpchip add" :class="{ open: popOpen }" @click="popOpen ? closePop() : openPop()">
-        <Icon name="filter" :size="11" :sw="2" />Filter
+        <Icon name="filter" :size="12" />Filter
       </button>
       <span v-for="c in chips" :key="`${c.field}:${c.v}`" class="tpchip f">
         <span class="k">{{ c.label }}</span><span :class="{ cap: folded(c.field) }">{{ valueLabel(c.field, c.v) }}</span>
-        <button class="x" title="Remove" @click="togglePick(c.field, c.v)"><Icon name="x" :size="9" :sw="2.6" /></button>
+        <button class="x" title="Remove" @click="togglePick(c.field, c.v)"><Icon name="x" :size="10" /></button>
       </span>
       <button v-if="narrowed" class="tpclear" @click="clearSelection">Clear</button>
     </div>
@@ -277,7 +277,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
           </div>
           <button class="tpopen" title="Open in the library — middle-click: in the background"
                   @click.stop="openTitle(r.t.id)" @mousedown.middle.prevent.stop="openTitleBackground(r.t.id)">
-            <Icon name="library" :size="13" :sw="1.9" />
+            <Icon name="library" :size="14" />
           </button>
         </div>
         <div v-if="hiddenCount" class="tpnone">+ {{ hiddenCount }} more — search or filter to narrow down.</div>
@@ -288,7 +288,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
       <div v-if="popOpen" ref="popEl" class="fpop" @keydown.esc.stop="closePop">
         <div class="fhead">
           <template v-if="popField">
-            <button class="fback" title="All fields" @click="openPop()"><Icon name="back" :size="13" :sw="2.2" /></button>
+            <button class="fback" title="All fields" @click="openPop()"><Icon name="back" :size="14" /></button>
             <span class="fttl">{{ fieldLabel(popField).toUpperCase() }}</span>
           </template>
           <span v-else class="fttl solo">FILTER BY</span>
@@ -299,7 +299,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
         <div class="flist scroll">
           <template v-if="!popField">
             <div v-for="r in fieldRows" :key="r.f.id" class="frow" @click="openPop(r.f.id)">
-              {{ r.f.label }}<span class="n">{{ r.n }}</span><Icon name="forward" :size="12" :sw="2" />
+              {{ r.f.label }}<span class="n">{{ r.n }}</span><Icon name="forward" :size="12" />
             </div>
             <template v-if="valueHits.length">
               <div class="fsec">VALUES</div>

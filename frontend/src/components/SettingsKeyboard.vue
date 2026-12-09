@@ -45,7 +45,7 @@ onDeactivated(() => { capturing.value = null })
           {{ capturing === a.id ? 'press a key…' : bindingsFor(a.id).map(keyLabel).join(' / ') }}
         </button>
         <button v-if="isOverridden(a.id)" class="iconbtn lx" title="Reset to default" @click="resetKey(a.id)">
-          <Icon name="refresh" :size="12" :sw="2" />
+          <Icon name="refresh" :size="12" />
         </button>
         <span v-else style="width:24px"></span>
       </div>

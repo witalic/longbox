@@ -76,7 +76,7 @@ async function change() {
           {{ loginsState.unlocked ? 'Unlocked' : 'Locked' }}</span></div>
         <div class="hint">{{ stateHint }}</div>
       </div>
-      <button v-if="shell && loginsState.unlocked" class="btn" @click="lockLogins"><Icon name="lock" :size="13" :sw="2" />Lock</button>
+      <button v-if="shell && loginsState.unlocked" class="btn" @click="lockLogins"><Icon name="lock" :size="14" />Lock</button>
       <button v-else-if="shell" class="btn" @click="askMaster">{{ loginsState.exists ? 'Unlock…' : 'Set a master password…' }}</button>
     </div>
     <div v-if="loginsState.exists" class="row">

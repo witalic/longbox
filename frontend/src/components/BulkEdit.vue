@@ -253,8 +253,8 @@ async function toMetadata() {
     <div class="bhd">
       <span class="t">Edit {{ total.toLocaleString() }} title{{ total === 1 ? '' : 's' }}</span>
       <button class="meta" :disabled="!ids.length" title="Rename, merge or move values across exactly these titles"
-              @click="toMetadata"><Icon name="meta" :size="13" :sw="1.9" />In Metadata</button>
-      <button class="iconbtn plain x" title="Close" @click="close"><Icon name="x" :size="13" :sw="2.2" /></button>
+              @click="toMetadata"><Icon name="meta" :size="14" />In Metadata</button>
+      <button class="iconbtn plain x" title="Close" @click="close"><Icon name="x" :size="14" /></button>
     </div>
 
     <div class="body scroll">
@@ -347,7 +347,7 @@ async function toMetadata() {
             <template v-else> <b>{{ shownValue(p) }}</b><template v-if="toTheRest(p)"> to the rest</template></template>
           </span>
           <span class="n mono">{{ touches(p) }} title{{ touches(p) === 1 ? '' : 's' }}</span>
-          <button class="iconbtn plain px" title="Take this change back" @click="pending.splice(i, 1)"><Icon name="x" :size="11" :sw="2.4" /></button>
+          <button class="iconbtn plain px" title="Take this change back" @click="pending.splice(i, 1)"><Icon name="x" :size="12" /></button>
         </div>
       </div>
       <div v-else class="hint">Nothing to apply yet. Add, remove or set a value above — each change waits

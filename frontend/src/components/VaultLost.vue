@@ -49,7 +49,7 @@ const quit = () => void window.longbox?.quit()
     <div class="lost" role="alertdialog" aria-labelledby="vault-lost-h">
       <div class="lbody">
         <div class="lhead">
-          <span class="badge"><Icon name="offline" :size="18" /></span>
+          <span class="badge"><Icon name="offline" :size="20" /></span>
           <h1 id="vault-lost-h">{{ name }} is unreachable</h1>
         </div>
         <p>

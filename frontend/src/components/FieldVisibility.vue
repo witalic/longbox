@@ -42,13 +42,13 @@ const shown = computed(() => props.fields)
         <span v-if="!f.builtin" class="custtag">CUSTOM</span>
         <span v-if="f.required" class="reqtag" title="Required — it cannot be hidden">REQUIRED</span>
         <button v-else class="eye" title="Hide this field here" @click.stop="emit('set', f.id, true)">
-          <Icon name="eyeoff" :size="13" :sw="1.9" />
+          <Icon name="eyeoff" :size="14" />
         </button>
       </div>
 
       <template v-if="hidden.length">
         <button class="hidrow" @click="openHidden = !openHidden">
-          <Icon name="chevron" :size="10" :sw="2.4" :style="{ transform: openHidden ? '' : 'rotate(-90deg)' }" />
+          <Icon name="chevron" :size="10" :style="{ transform: openHidden ? '' : 'rotate(-90deg)' }" />
           <span class="hidlbl">HIDDEN · {{ hidden.length }}</span>
         </button>
         <button v-for="f in (openHidden ? hidden : [])" :key="f.id" class="hidrow sub"

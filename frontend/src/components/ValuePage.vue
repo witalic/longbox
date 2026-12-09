@@ -373,17 +373,17 @@ function lookUp() {
       <template v-if="!editing">
         <button v-if="p && isPerson" class="btn" :class="{ favon: p.fav }"
                 :title="p.fav ? 'Unfavourite' : 'Favourite this person'" @click="toggleFav">
-          <Icon name="star" :size="14" :sw="1.8" :fill="p.fav ? 'var(--fav)' : 'none'" />
+          <Icon name="star" :size="14" :fill="p.fav ? 'var(--fav)' : 'none'" />
         </button>
-        <button class="btn" :disabled="!p?.titles" @click="inLibrary"><Icon name="filter" :size="13" :sw="1.9" />Show in library</button>
+        <button class="btn" :disabled="!p?.titles" @click="inLibrary"><Icon name="filter" :size="14" />Show in library</button>
         <button v-if="p" class="btn" title="This value in the Metadata view — to rename or merge it"
-                @click="editValueInMetadata(p.field, p.value)"><Icon name="meta" :size="13" :sw="1.9" />In Metadata</button>
-        <button class="btn accent" :disabled="!p" @click="startEdit"><Icon name="edit" :size="13" :sw="1.9" />Edit</button>
+                @click="editValueInMetadata(p.field, p.value)"><Icon name="meta" :size="14" />In Metadata</button>
+        <button class="btn accent" :disabled="!p" @click="startEdit"><Icon name="edit" :size="14" />Edit</button>
       </template>
       <template v-else>
         <button class="btn ghost" :disabled="saving" @click="cancelEdit">Cancel</button>
         <button class="btn accent" :disabled="saving" @click="saveEdit">
-          <Icon name="check" :size="13" :sw="2.2" />{{ saving ? 'Saving…' : 'Save' }}</button>
+          <Icon name="check" :size="14" />{{ saving ? 'Saving…' : 'Save' }}</button>
       </template>
     </div>
 
@@ -395,7 +395,7 @@ function lookUp() {
           <div class="drop" :class="{ round: isPerson, has: !!shownImage }" @click="fileEl?.click()"
                @dragover.prevent @drop.prevent="onDrop">
             <img v-if="shownImage" :src="shownImage" alt="" />
-            <span v-else><Icon name="download" :size="18" :sw="2" /><br />Drop, paste or pick an image</span>
+            <span v-else><Icon name="download" :size="20" /><br />Drop, paste or pick an image</span>
           </div>
           <input ref="fileEl" type="file" accept="image/*" style="display:none" @change="onFile" />
           <template v-if="coverPicks.length">
@@ -431,7 +431,7 @@ function lookUp() {
                 <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span>
                 <input v-model="l.url" class="in" spellcheck="false" />
                 <input v-model="l.label" class="in" :placeholder="siteOf(l.url).name" />
-                <button class="iconbtn plain" title="Remove" @click="edLinks.splice(i, 1)"><Icon name="x" :size="12" :sw="2.2" /></button>
+                <button class="iconbtn plain" title="Remove" @click="edLinks.splice(i, 1)"><Icon name="x" :size="12" /></button>
               </div>
               <div class="lrow">
                 <span class="grip"></span>
@@ -485,7 +485,7 @@ function lookUp() {
           </div>
           <!-- the unknown value: an empty description that says so -->
           <div v-else-if="!p.links.length" class="empty">
-            <Icon name="search" :size="18" :sw="1.8" />
+            <Icon name="search" :size="20" />
             <div class="msg">
               <div class="t">Nothing written about “{{ p.value }}” yet</div>
               <div class="s">{{ p.titles ? 'The works below are the library\'s answer.' : 'No title holds it any more.' }}
@@ -510,12 +510,12 @@ function lookUp() {
                 <SearchBox v-model="at.sel.search" placeholder="Search these works…" :width="220" />
                 <Dropdown :model-value="at.sel.sort" :options="TITLE_SORTS" @update:model-value="at.sel.sort = String($event)" />
                 <button class="btn" :class="{ on: filtersOpen }" title="Filters" @click="filtersOpen = !filtersOpen">
-                  <Icon name="filter" :size="13" :sw="1.9" />Filters
+                  <Icon name="filter" :size="14" />Filters
                   <span v-if="filterCount" class="numbadge">{{ filterCount }}</span>
                 </button>
                 <button class="btn sidebtn" :class="{ on: sideOpen }"
                         :title="sideOpen ? 'Hide the side strip — the works take the width' : 'Show the side strip'"
-                        @click="sideOpen = !sideOpen"><Icon name="panel" :size="14" :sw="1.9" /></button>
+                        @click="sideOpen = !sideOpen"><Icon name="panel" :size="14" /></button>
               </div>
             </div>
             <div v-if="!results.length && worksLoading" class="none">Loading…</div>

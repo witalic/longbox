@@ -60,7 +60,7 @@ async function offerAgain(origin: string) {
       <template v-if="!loginsState.unlocked">
         <div class="say">{{ loginsState.exists ? 'The logins open with the master password.'
           : 'Logins are kept in the vault, encrypted under a master password of yours.' }}</div>
-        <button class="btn small" @click="askMaster"><Icon name="lock" :size="12" :sw="2" />
+        <button class="btn small" @click="askMaster"><Icon name="lock" :size="12" />
           {{ loginsState.exists ? 'Unlock…' : 'Set a master password…' }}</button>
       </template>
       <template v-else>
@@ -69,20 +69,20 @@ async function offerAgain(origin: string) {
             <span class="av">{{ (l.username || '?').slice(0, 1).toUpperCase() }}</span>
             <span class="who"><b>{{ l.username || '(no username)' }}</b>
               <span class="mono">{{ l.origin }}</span><span> · {{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
-            <span v-if="l.previous.length" class="chip"><Icon name="clock" :size="11" :sw="2" />{{ l.previous.length }} previous</span>
+            <span v-if="l.previous.length" class="chip"><Icon name="clock" :size="12" />{{ l.previous.length }} previous</span>
             <template v-if="open !== l.id">
               <button class="iconbtn plain" title="Copy the username" :disabled="!l.username"
-                      @click="copy(l, 'username')"><Icon name="authors" :size="13" :sw="2" /></button>
+                      @click="copy(l, 'username')"><Icon name="authors" :size="14" /></button>
               <button class="iconbtn plain" title="Copy the password — it leaves the clipboard after 30 seconds"
-                      @click="copy(l, 'password')"><Icon name="key" :size="13" :sw="2" /></button>
-              <button class="iconbtn plain" title="Edit" @click="open = l.id"><Icon name="edit" :size="13" :sw="2" /></button>
+                      @click="copy(l, 'password')"><Icon name="key" :size="14" /></button>
+              <button class="iconbtn plain" title="Edit" @click="open = l.id"><Icon name="edit" :size="14" /></button>
             </template>
           </div>
           <LoginEditor v-if="open === l.id" :login="l" :origin="l.origin" @saved="done" @deleted="done"
                        @cancel="open = null" />
         </div>
         <div v-if="open === 'new'" class="lcard open">
-          <div class="lrow"><span class="av"><Icon name="plus" :size="12" :sw="2.2" /></span>
+          <div class="lrow"><span class="av"><Icon name="plus" :size="12" /></span>
             <span class="who"><b>New login</b></span></div>
           <LoginEditor :login="null" :origin="homeOrigin" pick-origin @saved="done" @cancel="open = null" />
         </div>
@@ -100,7 +100,7 @@ async function offerAgain(origin: string) {
     </div>
     <div class="foot">
       <button class="btn small" :disabled="!loginsState.unlocked || open === 'new'" @click="open = 'new'">
-        <Icon name="plus" :size="12" :sw="2.2" />Add login</button>
+        <Icon name="plus" :size="12" />Add login</button>
       <span class="sp"></span>
       <span class="mini">filled on click, in the browser</span>
     </div>

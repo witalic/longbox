@@ -104,7 +104,7 @@ async function remove(f: FieldDef, values: boolean) {
       </template>
 
       <div v-if="editing !== ''" class="fnew" @click="startNew">
-        <Icon name="plus" :size="13" :sw="2.2" />New field
+        <Icon name="plus" :size="14" />New field
       </div>
       <SettingsFieldForm v-else :field="null" :used-count="0" :busy="busy" :error="err"
                          @save="save" @cancel="editing = null" />
@@ -119,7 +119,7 @@ async function remove(f: FieldDef, values: boolean) {
         <span class="fused mono" title="Titles with a value, among the ones the library currently lists">
           {{ usedBy(f) }}
         </span>
-        <Icon name="lock" :size="12" :sw="2" style="color:var(--tx3);opacity:.5" />
+        <Icon name="lock" :size="12" style="color:var(--tx3);opacity:.5" />
       </div>
     </div>
   </section>

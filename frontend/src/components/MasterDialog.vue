@@ -47,7 +47,7 @@ function submit() {
           </template>
           <div v-if="masterAsk.error" class="err">{{ masterAsk.error }}</div>
         </div>
-        <div v-if="setup" class="warn"><Icon name="warn" :size="14" :sw="2" />
+        <div v-if="setup" class="warn"><Icon name="warn" :size="14" />
           <span>Forgotten, it cannot be recovered — and the logins are lost with it.</span></div>
         <div class="actions">
           <button type="button" class="btn ghost" @click="dropMasterAsk">Cancel</button>

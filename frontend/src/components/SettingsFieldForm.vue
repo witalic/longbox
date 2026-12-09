@@ -140,7 +140,7 @@ function submit() {
 
     <div v-if="!prose" class="fcheck" @click="facet = !facet">
       <span class="fbox" :class="{ on: facet }">
-        <Icon v-if="facet" name="check" :size="9" :sw="3.2" />
+        <Icon v-if="facet" name="check" :size="10" />
       </span>Offer it as a library filter
     </div>
     <div v-else class="hint">Prose is never offered as a filter or an axis.</div>

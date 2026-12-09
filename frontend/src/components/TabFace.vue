@@ -28,7 +28,7 @@ const person = computed(() => {
   <span v-else-if="tab.place.kind === 'page' && person" class="face"
         :style="{ background: hueFor(tab.place.value) }">{{ initials(tab.place.value) }}</span>
   <span v-else-if="tab.place.kind === 'page'" class="dot" :style="{ background: hueFor(tab.place.value) }"></span>
-  <Icon v-else class="kind" :name="SECTION_ICON[tab.place.kind]" :size="13" :sw="1.9" />
+  <Icon v-else class="kind" :name="SECTION_ICON[tab.place.kind]" :size="14" />
 </template>
 
 <style scoped>

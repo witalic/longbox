@@ -27,9 +27,9 @@ function jump(n: number) {
 <template>
   <span ref="root" class="hist">
     <button class="iconbtn plain" :disabled="!canBack" title="Back (Alt+←) — right-click for the steps"
-            @click="goBack()" @contextmenu.prevent="open = canBack"><Icon name="back" :size="15" :sw="2" /></button>
+            @click="goBack()" @contextmenu.prevent="open = canBack"><Icon name="back" :size="16" /></button>
     <button class="iconbtn plain" :disabled="!canForward" title="Forward (Alt+→)"
-            @click="goForward()"><Icon name="forward" :size="15" :sw="2" /></button>
+            @click="goForward()"><Icon name="forward" :size="16" /></button>
     <div v-if="open" class="menu steps scroll">
       <div class="mlbl mono">BACK</div>
       <div v-for="(s, i) in steps" :key="i" class="item" @click="jump(i + 1)"><span class="sl">{{ s }}</span></div>

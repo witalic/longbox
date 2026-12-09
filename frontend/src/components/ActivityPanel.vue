@@ -100,12 +100,12 @@ function when(at: string): string {
   <div class="dlmask" @click.self="emit('close')">
     <div class="dlpanel">
       <div class="dlhead">
-        <Icon name="activity" :size="15" :sw="2" />
+        <Icon name="activity" :size="16" />
         <span class="dlt">Activity</span>
         <span v-if="running" class="dlnum mono">{{ running }} running</span>
         <div style="flex:1"></div>
         <button class="iconbtn" title="Close" @click="emit('close')">
-          <Icon name="x" :size="14" :sw="2.2" />
+          <Icon name="x" :size="14" />
         </button>
       </div>
 
@@ -127,7 +127,7 @@ function when(at: string): string {
         <div class="sec">LIBRARY</div>
         <div v-if="vaultPass.running" class="dlrow pass">
           <div class="dlmain">
-            <Icon :name="passIcon(vaultPass.key)" :size="14" :sw="2" class="pic" />
+            <Icon :name="passIcon(vaultPass.key)" :size="14" class="pic" />
             <span class="dlname">{{ passTitle }}</span>
           </div>
           <ProgressBar :done="vaultPass.totalBytes ? vaultPass.doneBytes : vaultPass.done"
@@ -146,7 +146,7 @@ function when(at: string): string {
         </div>
         <div v-for="p in pausedImports" :key="p.id" class="dlrow interrupted">
           <div class="dlmain">
-            <Icon name="import" :size="14" :sw="2" class="pic" />
+            <Icon name="import" :size="14" class="pic" />
             <span class="dlname" :title="p.root">Import {{ folderName(p.root) }}</span>
             <span v-if="p.profile.name" class="dlch">{{ p.profile.name }}</span>
           </div>
@@ -166,7 +166,7 @@ function when(at: string): string {
         <!-- media given to an entry by hand, one after another -->
         <div v-for="j in mediaJobs" :key="j.id" class="dlrow" :class="{ failed: j.state === 'failed' }">
           <div class="dlmain">
-            <Icon name="plus" :size="14" :sw="2.2" class="pic" />
+            <Icon name="plus" :size="14" class="pic" />
             <span class="dlname">{{ titleOf(j.titleId) }}</span>
             <span class="dlch mono">{{ j.entry.num }}<template v-if="j.entry.lang"> · {{ j.entry.lang }}</template></span>
           </div>
@@ -184,7 +184,7 @@ function when(at: string): string {
         <!-- playable copies of episodes the window cannot show (design/playable-copies.md) -->
         <div v-for="j in copies.jobs" :key="j.id" class="dlrow" :class="{ failed: j.state === 'failed' }">
           <div class="dlmain">
-            <Icon name="film" :size="14" :sw="2" class="pic" />
+            <Icon name="film" :size="14" class="pic" />
             <span class="dlname" :title="j.title">{{ j.title }}</span>
             <span class="dlch mono">{{ j.label }}</span>
           </div>
@@ -243,7 +243,7 @@ function when(at: string): string {
             <div class="lsub">{{ bytes(f.size) }} · {{ when(f.at) }}<template v-if="f.pageUrl || f.fileUrl"> · from {{ hostOf(f.pageUrl || f.fileUrl) }}</template></div>
           </div>
           <button v-if="canOpenFolder" class="btn ghost small" title="Open the library's downloads folder" @click="showFolder">
-            <Icon name="folder" :size="12" :sw="1.9" />Show
+            <Icon name="folder" :size="12" />Show
           </button>
           <button class="btn ghost small" @click="dropLoose(f)">Delete</button>
         </div>

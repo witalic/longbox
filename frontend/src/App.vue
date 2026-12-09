@@ -451,10 +451,10 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
            @wheel.prevent="onTabWheel" @scroll="measureStrip">
         <div v-if="stripMode === 'app' && draftTab" class="tab draft" :class="{ on: onDraft }"
              :title="`${draftTab} — unsaved`" @click="showDraft">
-          <Icon name="edit" :size="11" :sw="2" />
+          <Icon name="edit" :size="12" />
           <span class="lbl">{{ draftTab }}</span>
           <span class="tact" title="Discard this draft" @click.stop="closeDraft">
-            <Icon name="x" :size="10" :sw="2.4" />
+            <Icon name="x" :size="10" />
           </span>
         </div>
         <TransitionGroup v-if="stripMode === 'app'" name="tabslide">
@@ -470,11 +470,11 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
             <template v-if="!x.pinned">
               <span class="lbl">{{ placeLabel(x.place) }}</span>
               <template v-if="x.id !== HOME">
-                <span class="tact pinbtn" title="Pin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" :sw="2" /></span>
-                <span class="tact" title="Close" @click.stop="closeFromStrip('t', x.id)"><Icon name="x" :size="10" :sw="2.4" /></span>
+                <span class="tact pinbtn" title="Pin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" /></span>
+                <span class="tact" title="Close" @click.stop="closeFromStrip('t', x.id)"><Icon name="x" :size="10" /></span>
               </template>
             </template>
-            <span v-else class="tact unpin" title="Unpin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" :sw="2" /></span>
+            <span v-else class="tact unpin" title="Unpin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" /></span>
           </div>
         </TransitionGroup>
         <TransitionGroup v-else-if="stripMode === 'web'" name="tabslide">
@@ -492,23 +492,23 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
             <span v-if="t.audible || t.muted" class="tact snd" :class="{ off: t.muted }"
                   :title="t.muted ? 'Unmute this tab' : 'Playing — click to mute'"
                   @click.stop="toggleTabMute(t.id)">
-              <Icon :name="t.muted ? 'muted' : 'sound'" :size="11" :sw="1.9" />
+              <Icon :name="t.muted ? 'muted' : 'sound'" :size="12" />
             </span>
             <template v-if="!t.pinned">
               <span class="lbl">{{ t.title || t.label }}</span>
-              <span class="tact pinbtn" title="Pin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" :sw="2" /></span>
-              <span class="tact" title="Close" @click.stop="closeFromStrip('b', t.id)"><Icon name="x" :size="10" :sw="2.4" /></span>
+              <span class="tact pinbtn" title="Pin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" /></span>
+              <span class="tact" title="Close" @click.stop="closeFromStrip('b', t.id)"><Icon name="x" :size="10" /></span>
             </template>
-            <span v-else class="tact unpin" title="Unpin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" :sw="2" /></span>
+            <span v-else class="tact unpin" title="Unpin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" /></span>
           </div>
         </TransitionGroup>
       </div>
       <button class="tabnew" :title="stripMode === 'web' ? 'New browser tab' : 'New library tab'" @click="newStripTab">
-        <Icon name="plus" :size="14" :sw="2.2" />
+        <Icon name="plus" :size="14" />
       </button>
       </div>
       <div ref="tabsMenuRoot" class="alltabs">
-        <button class="stripbtn" :class="{ on: tabsMenu }" title="All tabs" @click="tabsMenu = !tabsMenu"><Icon name="chevron" :size="12" :sw="2.2" /></button>
+        <button class="stripbtn" :class="{ on: tabsMenu }" title="All tabs" @click="tabsMenu = !tabsMenu"><Icon name="chevron" :size="12" /></button>
         <div v-if="tabsMenu" class="tabsmenu scroll">
           <div class="mlbl">APP · {{ appTabs.length }} <span class="mhint">drag to reorder</span></div>
           <div v-for="x in appTabs" :key="x.id" class="mitem"
@@ -517,7 +517,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
                @click="jumpTab(x.id)">
             <TabFace :tab="x" />
             <span class="mname">{{ placeLabel(x.place) }}</span>
-            <span v-if="x.id !== HOME" class="mx" title="Close" @click.stop="closeTab(x.id)"><Icon name="x" :size="11" :sw="2.4" /></span>
+            <span v-if="x.id !== HOME" class="mx" title="Close" @click.stop="closeTab(x.id)"><Icon name="x" :size="12" /></span>
           </div>
           <template v-if="browserTabs.length">
             <div class="mlbl">BROWSER · {{ browserTabs.length }} <span class="mhint">drag to reorder</span></div>
@@ -527,16 +527,16 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
                  @click="jumpBrowser(t.id)">
               <span class="fav">{{ (t.label[0] || '?').toUpperCase() }}</span>
               <span class="mname">{{ t.title || t.label }}</span>
-              <span class="mx" title="Close" @click.stop="closeBrowserTab(t.id)"><Icon name="x" :size="11" :sw="2.4" /></span>
+              <span class="mx" title="Close" @click.stop="closeBrowserTab(t.id)"><Icon name="x" :size="12" /></span>
             </div>
           </template>
           <div class="mnew" @click="tabsMenu = false; newTab()">
-            <Icon name="browser" :size="14" :sw="1.9" /><span>New browser tab</span>
+            <Icon name="browser" :size="14" /><span>New browser tab</span>
           </div>
           <template v-if="sessionHistory.length">
             <div class="mlbl">RESTORE SESSION</div>
             <div v-for="(sn, i) in sessionHistory" :key="sn.at + i" class="mitem" title="Reopen these tabs in the background" @click="doRestore(i)">
-              <Icon name="refresh" :size="13" :sw="2" style="color:var(--tx3);flex:none" />
+              <Icon name="refresh" :size="14" style="color:var(--tx3);flex:none" />
               <span class="mname mono" style="font-size:11px">{{ sessionLabel(sn) }}</span>
             </div>
           </template>
@@ -551,7 +551,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         <button v-for="n in nav" :key="n.key" class="navitem" :class="{ on: navActive(n.key) }"
                 :title="n.key === 'library' ? 'The library — middle-click for a new library tab' : n.label"
                 @click="navClick(n.key)" @auxclick.prevent="$event.button === 1 && n.key === 'library' && newLibraryTab({}, true)">
-          <Icon :name="n.icon" :size="18" />{{ n.label }}
+          <Icon :name="n.icon" :size="16" />{{ n.label }}
           <span v-if="n.key === 'web' && draftOpen" class="draftdot" title="A draft is open"></span>
         </button>
       </nav>
@@ -596,28 +596,28 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
           <template v-if="vaultPass.running">
             <span class="ring"><svg class="rs" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" class="track" />
               <circle cx="10" cy="10" r="8.5" class="arc" :style="{ strokeDasharray: RING, strokeDashoffset: RING * (1 - passPercent() / 100) }" /></svg>
-              <Icon :name="passIcon(vaultPass.key)" :size="10" :sw="2.2" /></span>
+              <Icon :name="passIcon(vaultPass.key)" :size="10" /></span>
             <span class="actnum mono">{{ passPercent() }}%<template v-if="unfinished.length"> · {{ unfinished.length }}</template></span>
           </template>
           <template v-else-if="unfinished.length">
-            <Icon name="download" :size="15" :sw="2" />
+            <Icon name="download" :size="16" />
             <span class="actnum mono">{{ unfinished.length }}</span>
           </template>
           <template v-else-if="mediaJobs.length">
-            <Icon name="plus" :size="15" :sw="2.2" />
+            <Icon name="plus" :size="16" />
             <span class="actnum mono">{{ mediaJobs.length }}</span>
           </template>
           <template v-else-if="copies.jobs.length">
-            <Icon name="film" :size="15" :sw="2" />
+            <Icon name="film" :size="16" />
             <span class="actnum mono">{{ copies.jobs.length }}</span>
           </template>
           <template v-else-if="pausedImports.length">
-            <Icon name="import" :size="15" :sw="2" />
+            <Icon name="import" :size="16" />
             <span class="actnum mono">{{ pausedImports.length }}</span>
           </template>
           <!-- nothing moving: the files waiting in the library's downloads -->
           <template v-else>
-            <Icon name="folder" :size="15" :sw="1.9" />
+            <Icon name="folder" :size="16" />
             <span class="actnum mono">{{ store.loose }}</span>
           </template>
         </button>
@@ -626,7 +626,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         <button v-if="noticed && available" class="themebtn updbtn" :class="{ sec: available.security, on: updOpen }"
                 :title="`${available.latest} is out${available.security ? ' — it fixes security issues' : ''}`"
                 @click="updOpen = !updOpen">
-          <Icon name="update" :size="15" :sw="2" />
+          <Icon name="update" :size="16" />
         </button>
         <button class="themebtn" title="Toggle theme" @click="toggleTheme">
           <Icon name="moon" :size="16" />
@@ -661,10 +661,10 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
     <div v-if="store.notice" class="notetoast">
       <span class="ok"></span><span class="errmsg">{{ store.notice }}</span>
       <button class="show" @click="actOpen = true; store.notice = null">Show</button>
-      <button class="iconbtn plain dx" title="Dismiss" @click="store.notice = null"><Icon name="x" :size="11" :sw="2.4" /></button>
+      <button class="iconbtn plain dx" title="Dismiss" @click="store.notice = null"><Icon name="x" :size="12" /></button>
     </div>
     <div v-if="store.error" class="errtoast" @click="store.error = null">
-      <Icon name="x" :size="13" :sw="2.4" />
+      <Icon name="x" :size="14" />
       <span class="errmsg">{{ store.error }}</span>
     </div>
     <ConfirmModal />

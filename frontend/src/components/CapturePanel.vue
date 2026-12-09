@@ -372,7 +372,7 @@ async function save(asNew: boolean) {
     <div v-if="!d" class="nodraft">
       <div class="ndt">No draft open</div>
       <div class="nds">A draft is what you capture into — it is yours, not the page's. Start a new title or pick one from the library to edit.</div>
-      <button class="btn accent" @click="startNew"><Icon name="plus" :size="14" :sw="2.2" />New title</button>
+      <button class="btn accent" @click="startNew"><Icon name="plus" :size="14" />New title</button>
       <TargetPicker v-if="hasTitles" :page-url="props.pageUrl" :page-title="props.pageTitle" @pick="switchTarget" />
     </div>
 
@@ -397,11 +397,11 @@ async function save(asNew: boolean) {
             <span v-if="isDirty()" class="dirty">· unsaved</span>
           </div>
         </div>
-        <button class="hact" title="Switch draft target" @click.stop="pickTarget = !pickTarget"><Icon name="chevron" :size="13" :sw="2" /></button>
+        <button class="hact" title="Switch draft target" @click.stop="pickTarget = !pickTarget"><Icon name="chevron" :size="14" /></button>
       </div>
       <!-- starting fresh is a first-class action, not a menu item -->
       <div class="newrow" @click="startNew">
-        <Icon name="plus" :size="13" :sw="2.2" /><span>New title (fresh draft)</span>
+        <Icon name="plus" :size="14" /><span>New title (fresh draft)</span>
       </div>
       <TargetPicker v-if="pickTarget" menu :page-url="props.pageUrl" :page-title="props.pageTitle"
                     @pick="switchTarget" />
@@ -482,7 +482,7 @@ async function save(asNew: boolean) {
                ads share the pages' containers, so size is what tells them apart -->
           <div class="pcfilter">
             <button class="pcftog" @click="filterOpen = !filterOpen">
-              <Icon name="chevron" :size="10" :sw="2.4" :style="{ transform: filterOpen ? '' : 'rotate(-90deg)' }" />
+              <Icon name="chevron" :size="10" :style="{ transform: filterOpen ? '' : 'rotate(-90deg)' }" />
               <span>What counts as a page</span>
               <span class="mono pcfsum">≥{{ pageFilter.minPx }}px · ≥{{ ratioPct }}%</span>
             </button>
@@ -530,7 +530,7 @@ async function save(asNew: boolean) {
             <button class="btn accent" :disabled="!dLabel.trim() || !pageCapture.selector"
                     :title="pageCapture.selector ? 'Create the entry and capture every page you open into it' : 'Teach the page images first'"
                     @click="startCapture">
-              <Icon name="download" :size="13" :sw="2" />Start page capture
+              <Icon name="download" :size="14" />Start page capture
             </button>
           </div>
         </div>
@@ -553,13 +553,13 @@ async function save(asNew: boolean) {
             <button class="dlcheck" role="checkbox" :aria-checked="fromFile"
                     title="The entry takes the name the downloaded file arrives with"
                     @click="fromFile = !fromFile">
-              <span class="fbox" :class="{ on: fromFile }"><Icon v-if="fromFile" name="check" :size="9" :sw="3.2" /></span>
+              <span class="fbox" :class="{ on: fromFile }"><Icon v-if="fromFile" name="check" :size="10" /></span>
               Name after the downloaded file
             </button>
             <button v-if="fromFile" class="dlcheck" role="checkbox" :aria-checked="numbered"
                     title="Number the entry too: the number above, the file's name beside it"
                     @click="numbered = !numbered">
-              <span class="fbox" :class="{ on: numbered }"><Icon v-if="numbered" name="check" :size="9" :sw="3.2" /></span>
+              <span class="fbox" :class="{ on: numbered }"><Icon v-if="numbered" name="check" :size="10" /></span>
               With a number
             </button>
           </div>
@@ -584,7 +584,7 @@ async function save(asNew: boolean) {
                     :title="fromFile ? 'A row named after a file comes with its download' : 'Create the entry row without arming a download'"
                     @click="addEntry(false)">Add row only</button>
             <button class="btn accent" :disabled="(!nameOnly && !dLabel.trim()) || props.busy" title="Create the entry AND arm the next browser download into it" @click="addEntry(true)">
-              <Icon name="download" :size="13" :sw="2" />Add + arm download
+              <Icon name="download" :size="14" />Add + arm download
             </button>
           </div>
         </div>
@@ -608,9 +608,9 @@ async function save(asNew: boolean) {
               <template v-for="r in g.rows" :key="r.key">
                 <div class="erow" :class="{ live: r.item?.state === 'downloading' }">
                   <span class="est" :class="stateOf(r)" :title="r.item?.error || ''">
-                    <Icon v-if="stateOf(r) === 'ok'" name="check" :size="12" :sw="2.6" />
-                    <Icon v-else-if="stateOf(r) === 'run'" name="download" :size="11" :sw="2.4" />
-                    <Icon v-else-if="stateOf(r) === 'fail'" name="x" :size="11" :sw="2.6" />
+                    <Icon v-if="stateOf(r) === 'ok'" name="check" :size="12" />
+                    <Icon v-else-if="stateOf(r) === 'run'" name="download" :size="12" />
+                    <Icon v-else-if="stateOf(r) === 'fail'" name="x" :size="12" />
                   </span>
                   <span class="elabel" :class="{ fresh: r.chapter?.dl && freshness(r.chapter.dlAt) === 'new' }"
                         :title="r.chapter?.dl && freshness(r.chapter.dlAt) === 'new' ? 'downloaded just now' : ''">
@@ -625,33 +625,33 @@ async function save(asNew: boolean) {
                     <button v-if="r.chapter?.dl && r.chapter.dlSource" class="eact"
                             :title="`From ${hostOf(r.chapter.dlSource)} — open it in a tab`"
                             @click="newTab(r.chapter!.dlSource)">
-                      <Icon name="forward" :size="11" :sw="2" />
+                      <Icon name="forward" :size="12" />
                     </button>
                     <button v-if="!r.item" class="eact"
                             :title="`Arm the next download into ${r.num}${r.lang ? ' · ' + r.lang : ''}`"
                             @click="armRow(r)">
-                      <Icon name="download" :size="11" :sw="2" />
+                      <Icon name="download" :size="12" />
                     </button>
                     <button v-if="r.item?.state === 'downloading'" class="eact"
                             title="Pause — keep what came, carry it on any time"
                             @click="pauseDownload(r.item.id)">
-                      <Icon name="pause" :size="11" :sw="2.4" />
+                      <Icon name="pause" :size="12" />
                     </button>
                     <button v-else-if="r.item?.state === 'interrupted'" class="eact"
                             title="Carry on from where it stopped" @click="resumeDownload(r.item.id)">
-                      <Icon name="play" :size="10" :sw="2" fill="currentColor" />
+                      <Icon name="play" :size="10" fill="currentColor" />
                     </button>
                     <!-- one X, three jobs: stop what is running, forget what is paused, clear what failed -->
                     <button v-if="r.item" class="eact danger"
                             :title="r.item.state === 'failed' ? 'Clear this failed download'
                               : r.item.state === 'interrupted' ? 'Forget this paused download' : 'Stop this download'"
                             @click="dropDownload(r.item.id)">
-                      <Icon name="x" :size="11" :sw="2.4" />
+                      <Icon name="x" :size="12" />
                     </button>
                     <button v-else-if="r.chapter" class="eact danger"
                             title="Remove this entry and its downloaded file"
                             @click="removeEntry(r)">
-                      <Icon name="x" :size="11" :sw="2.4" />
+                      <Icon name="x" :size="12" />
                     </button>
                   </span>
                 </div>
@@ -668,7 +668,7 @@ async function save(asNew: boolean) {
       <div class="autofill">
         <div class="afrow">
           <button class="btn accent" style="flex:1" :disabled="!props.hasPage || props.busy" @click="emit('autofill')">
-            <Icon name="refresh" :size="13" :sw="2" />{{ props.busy ? 'Reading page…' : 'Auto-fill from this page' }}
+            <Icon name="refresh" :size="14" />{{ props.busy ? 'Reading page…' : 'Auto-fill from this page' }}
           </button>
           <MenuButton icon="settings" :title="`Which fields ${props.domain || 'this source'} offers`" :width="290">
             <FieldVisibility :title="`FIELDS · ${(props.domain || 'this source').toUpperCase()}`"
@@ -696,7 +696,7 @@ async function save(asNew: boolean) {
         <button v-if="d.targetId" class="btn ghost" :disabled="d.saving || !d.meta.title.trim()" title="Create a separate new title from this draft" @click="save(true)">Save as new</button>
         <button class="btn accent" :class="{ done: saved }"
                 :disabled="d.saving || !d.meta.title.trim()" @click="save(false)">
-          <Icon name="check" :size="13" :sw="2.2" />{{ d.saving ? 'Saving…'
+          <Icon name="check" :size="14" />{{ d.saving ? 'Saving…'
             : saved === 'created' ? 'Created' : saved === 'updated' ? 'Saved'
             : (d.targetId ? 'Save' : 'Create') }}
         </button>

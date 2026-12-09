@@ -44,7 +44,7 @@ async function say(what: 'save' | 'never' | 'dismiss') {
 
 <template>
   <div class="savebar">
-    <Icon name="key" :size="15" :sw="2" class="ki" />
+    <Icon name="key" :size="16" class="ki" />
     <span v-if="error" class="msg err">{{ error }}</span>
     <span v-else-if="offer.kind === 'update'" class="msg">Update the password saved for <b>{{ who || 'this login' }}</b>
       on {{ host }}? The old one is kept among the previous ones.</span>

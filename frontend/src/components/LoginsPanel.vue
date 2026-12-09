@@ -91,23 +91,23 @@ function inSources() {
   <div class="lp" :class="{ wide: editing }">
     <template v-if="editing">
       <div class="head">
-        <button class="iconbtn plain" title="Back to the logins" @click="editing = null"><Icon name="back" :size="14" :sw="2" /></button>
+        <button class="iconbtn plain" title="Back to the logins" @click="editing = null"><Icon name="back" :size="14" /></button>
         <span class="t">{{ editing.login ? 'Edit login' : 'New login' }}</span>
-        <button class="iconbtn plain" title="Close" @click="emit('close')"><Icon name="x" :size="13" :sw="2.2" /></button>
+        <button class="iconbtn plain" title="Close" @click="emit('close')"><Icon name="x" :size="14" /></button>
       </div>
       <LoginEditor :login="editing.login" :origin="editing.origin" :here="editing.bound ? site : undefined" @saved="done" @deleted="done"
                    @cancel="editing = null" />
     </template>
     <template v-else>
       <div class="head">
-        <Icon name="key" :size="15" :sw="2" class="ki" />
+        <Icon name="key" :size="16" class="ki" />
         <span class="t">Logins for this site<small class="mono">{{ site || 'no site' }}</small></span>
-        <span v-if="loginsState.unlocked" class="chip"><Icon name="unlock" :size="11" :sw="2" />Unlocked</span>
+        <span v-if="loginsState.unlocked" class="chip"><Icon name="unlock" :size="12" />Unlocked</span>
       </div>
       <div class="rows">
         <div v-if="!site" class="say">Logins belong to a site — this page is not one.</div>
         <template v-else-if="!loginsState.unlocked">
-          <button class="mi" @click="unlock"><Icon name="lock" :size="14" :sw="2" />
+          <button class="mi" @click="unlock"><Icon name="lock" :size="14" />
             {{ loginsState.exists ? 'Unlock…' : 'Set a master password…' }}</button>
           <div class="say">{{ loginsState.exists ? 'The logins open with the master password.'
             : 'Logins are kept in the vault, encrypted under a master password of yours.' }}</div>
@@ -122,19 +122,19 @@ function inSources() {
                 class="mono">{{ addressOf(l.origin) }}</span> · </template>{{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
               <button class="btn small accent" @click="fill(l)">Fill</button>
               <button class="iconbtn plain" title="Copy the username" :disabled="!l.username" @click="copy(l, 'username')">
-                <Icon name="authors" :size="13" :sw="2" /></button>
+                <Icon name="authors" :size="14" /></button>
               <button class="iconbtn plain" title="Copy the password — it leaves the clipboard after 30 seconds"
-                      @click="copy(l, 'password')"><Icon name="key" :size="13" :sw="2" /></button>
+                      @click="copy(l, 'password')"><Icon name="key" :size="14" /></button>
               <button class="iconbtn plain" title="Edit" @click="editing = { login: l, origin: l.origin, bound: l.origin === site }">
-                <Icon name="edit" :size="13" :sw="2" /></button>
+                <Icon name="edit" :size="14" /></button>
             </div>
             <CrossFillAsk v-if="asking === l.id" :from="l.origin" :here="site" @yes="fill(l, true)" @no="asking = null" />
           </template>
           <div v-if="!list.length" class="say">Nothing saved for this site yet.</div>
           <hr />
-          <button class="mi" @click="editing = { login: null, origin: site, bound: true }"><Icon name="plus" :size="14" :sw="2" />Add a login for this site</button>
-          <button v-if="sourceSite" class="mi" @click="inSources"><Icon name="sources" :size="14" :sw="2" />All of this site's logins — Sources</button>
-          <button class="mi" @click="lock"><Icon name="lock" :size="14" :sw="2" />Lock passwords</button>
+          <button class="mi" @click="editing = { login: null, origin: site, bound: true }"><Icon name="plus" :size="14" />Add a login for this site</button>
+          <button v-if="sourceSite" class="mi" @click="inSources"><Icon name="sources" :size="14" />All of this site's logins — Sources</button>
+          <button class="mi" @click="lock"><Icon name="lock" :size="14" />Lock passwords</button>
         </template>
         <div v-if="error" class="err">{{ error }}</div>
         <div v-else-if="note" class="say">{{ note }}</div>

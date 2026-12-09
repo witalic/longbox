@@ -11,7 +11,7 @@ const text = defineModel<string>({ required: true })
 
 <template>
   <div class="sbox" :style="width ? { maxWidth: `${width}px` } : {}">
-    <Icon name="search" :size="13" />
+    <Icon name="search" :size="14" />
     <input v-model="text" class="sin" :placeholder="placeholder" />
   </div>
 </template>

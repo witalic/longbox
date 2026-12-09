@@ -108,8 +108,8 @@ async function pick(login: LoginSummary, sure = false) {
   <!-- a press here keeps the page's field focused: the list stays while it is used -->
   <div v-if="list.length" ref="root" class="ifill"
        :style="{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px` }" @mousedown.prevent>
-    <div class="sh"><Icon name="key" :size="12" :sw="2" />longbox · logins for this site<span class="sp"></span>
-      <button class="x" title="Not on this page" @click="emit('dismiss')"><Icon name="x" :size="12" :sw="2.2" /></button></div>
+    <div class="sh"><Icon name="key" :size="12" />longbox · logins for this site<span class="sp"></span>
+      <button class="x" title="Not on this page" @click="emit('dismiss')"><Icon name="x" :size="12" /></button></div>
     <div class="rows">
       <template v-for="l in list" :key="l.id">
         <button class="srow" @click="pick(l)">
@@ -122,7 +122,7 @@ async function pick(login: LoginSummary, sure = false) {
       </template>
     </div>
     <div v-if="error" class="err">{{ error }}</div>
-    <button class="sf" @click="emit('manage')"><Icon name="key" :size="12" :sw="2" />Manage logins…</button>
+    <button class="sf" @click="emit('manage')"><Icon name="key" :size="12" />Manage logins…</button>
   </div>
 </template>
 

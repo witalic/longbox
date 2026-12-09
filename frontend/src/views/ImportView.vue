@@ -461,7 +461,7 @@ onMounted(async () => {
         <button v-for="p in profiles" :key="p.id" :class="{ on: p.id === profile.id }" @click="useProfile(p)">
           <span class="slbl">{{ p.name || 'Unnamed' }}</span>
         </button>
-        <button class="add" @click="newProfile"><Icon name="plus" :size="12" :sw="2.2" />New profile</button>
+        <button class="add" @click="newProfile"><Icon name="plus" :size="12" />New profile</button>
       </RailSection>
       <RailSection v-if="runs.length" label="LAST RUNS">
         <button v-for="r in runs" :key="r.at + r.root" :class="{ on: report === r }"
@@ -483,7 +483,7 @@ onMounted(async () => {
         <span class="eyebrow">PROFILE</span>
         <input v-model="profile.name" class="in pname" placeholder="name this profile" spellcheck="false" />
         <button class="btn" :class="{ done: profileSaved }" @click="saveProfile">
-          <Icon v-if="profileSaved" name="check" :size="13" :sw="2.2" />{{ profileSaved ? 'Saved' : 'Save profile' }}</button>
+          <Icon v-if="profileSaved" name="check" :size="14" />{{ profileSaved ? 'Saved' : 'Save profile' }}</button>
         <button v-if="profile.id" class="btn ghost" title="Delete this profile from the library" @click="deleteProfile">Delete</button>
       </div>
       <div v-if="profileErr || scanErr" class="errline">{{ profileErr || scanErr }}</div>
@@ -512,10 +512,10 @@ onMounted(async () => {
                     <span class="nm" :title="lv.names.join(' · ')"><span class="tw mono">{{ branch(lv.depth) }}</span><b>{{ lv.names[0] }}</b><small v-if="lv.folders > 1">· {{ lv.folders - 1 }} more</small></span>
                     <span class="c"><button v-if="!byLevel || lv.depth <= workAt" class="box" title="Its name goes into the work's title"
                                             @click="toggleTitle(tickName(lv.depth))">
-                      <span class="fbox" :class="{ on: ticked(tickName(lv.depth)) }"><Icon v-if="ticked(tickName(lv.depth))" name="check" :size="9" :sw="3.2" /></span></button></span>
+                      <span class="fbox" :class="{ on: ticked(tickName(lv.depth)) }"><Icon v-if="ticked(tickName(lv.depth))" name="check" :size="10" /></span></button></span>
                     <span class="c"><button v-if="!byLevel || lv.depth < workAt" class="box" title="Its name is the creator"
                                             @click="toggleAuthor(lv.depth)">
-                      <span class="fbox au" :class="{ on: isAuthor(lv.depth) }"><Icon v-if="isAuthor(lv.depth)" name="check" :size="9" :sw="3.2" /></span></button></span>
+                      <span class="fbox au" :class="{ on: isAuthor(lv.depth) }"><Icon v-if="isAuthor(lv.depth)" name="check" :size="10" /></span></button></span>
                     <span class="c"><button v-if="byLevel" class="box"
                                             :title="profile.entryWorks ? 'The files in each folder at this level are works' : 'Each folder at this level is one work'"
                                             @click="setWork(lv.depth)"><span class="rdot" :class="{ on: lv.depth === workAt }"></span></button></span>
@@ -531,12 +531,12 @@ onMounted(async () => {
                     <span v-if="!byLevel || profile.entryWorks" class="c"><button class="box" title="Its name goes into the work's title"
                                             @click="toggleTitle(profile.entryWorks ? 'file' : 'folder')">
                       <span class="fbox" :class="{ on: ticked(profile.entryWorks ? 'file' : 'folder') }"><Icon
-                        v-if="ticked(profile.entryWorks ? 'file' : 'folder')" name="check" :size="9" :sw="3.2" /></span></button></span>
+                        v-if="ticked(profile.entryWorks ? 'file' : 'folder')" name="check" :size="10" /></span></button></span>
                   </div>
                 </div>
                 <div v-if="scan" class="goes">
                   <button class="check" @click="setEntryWorks(!profile.entryWorks)">
-                    <span class="fbox" :class="{ on: profile.entryWorks }"><Icon v-if="profile.entryWorks" name="check" :size="9" :sw="3.2" /></span>Every
+                    <span class="fbox" :class="{ on: profile.entryWorks }"><Icon v-if="profile.entryWorks" name="check" :size="10" /></span>Every
                     file is a work of its own</button>
                   <span class="hint">a folder of clips: each video its own title, its cover the image of the same name beside it</span>
                 </div>
@@ -591,7 +591,7 @@ onMounted(async () => {
                     <span v-if="profile.entryTitle === '{file}'" class="out">the file's name</span>
                     <span v-else class="out mono" title="A template — change it under Advanced">{{ profile.entryTitle }}</span>
                     <button class="check" @click="profile.underscores = !profile.underscores">
-                      <span class="fbox" :class="{ on: profile.underscores }"><Icon v-if="profile.underscores" name="check" :size="9" :sw="3.2" /></span>_ → space</button>
+                      <span class="fbox" :class="{ on: profile.underscores }"><Icon v-if="profile.underscores" name="check" :size="10" /></span>_ → space</button>
                   </div>
                   <span class="k">Number</span>
                   <div class="stack">
@@ -614,7 +614,7 @@ onMounted(async () => {
               </div>
 
               <button class="adv" @click="advOpen = !advOpen">
-                <Icon name="chevron" :size="10" :sw="2.4" :style="{ transform: advOpen ? '' : 'rotate(-90deg)' }" />Advanced
+                <Icon name="chevron" :size="10" :style="{ transform: advOpen ? '' : 'rotate(-90deg)' }" />Advanced
                 <small>· name patterns, templates, uneven depth</small></button>
               <template v-if="advOpen">
                 <div class="rsec">
@@ -724,7 +724,7 @@ onMounted(async () => {
                   </div>
                 </div>
                 <button class="check" @click="profile.cover = !profile.cover">
-                  <span class="fbox" :class="{ on: profile.cover }"><Icon v-if="profile.cover" name="check" :size="9" :sw="3.2" /></span>an
+                  <span class="fbox" :class="{ on: profile.cover }"><Icon v-if="profile.cover" name="check" :size="10" /></span>an
                   image named cover / folder / poster becomes the cover</button>
               </div>
             </template>
@@ -773,7 +773,7 @@ onMounted(async () => {
             </div>
 
             <div v-if="!scan" class="emptyv">
-              <Icon name="import" :size="28" style="color:var(--tx3)" />
+              <Icon name="import" :size="20" style="color:var(--tx3)" />
               <div class="et">Bring in media you already have</div>
               <div class="es">Choose a folder. Each level of it gets a meaning — a collection, a creator, a work —
                 and the preview shows exactly what will be created before anything is written.</div>
@@ -792,10 +792,10 @@ onMounted(async () => {
               <div class="wrow" :class="{ sel: scope === w.key }">
                 <button class="box fold" :title="folded[w.key] ? 'Show its entries' : 'Hide its entries'"
                         @click="fold(w.key, !folded[w.key])">
-                  <Icon name="chevron" :size="10" :sw="2.4" :style="{ transform: folded[w.key] ? 'rotate(-90deg)' : '' }" /></button>
+                  <Icon name="chevron" :size="10" :style="{ transform: folded[w.key] ? 'rotate(-90deg)' : '' }" /></button>
                 <button class="box" :title="w.action === 'off' ? 'Bring this work back into the run' : 'Leave this work out of the run'"
                         @click="toggleWork(w.key)"><span class="fbox" :class="{ on: w.action !== 'off' }">
-                  <Icon v-if="w.action !== 'off'" name="check" :size="9" :sw="3.2" /></span></button>
+                  <Icon v-if="w.action !== 'off'" name="check" :size="10" /></span></button>
                 <div class="tt">
                   <button class="name" title="Give this work values of its own" @click="scopeTo(w.key)">{{ w.title }}</button>
                   <span class="badge" :class="badge(w).cls">{{ badge(w).text }}</span>
@@ -811,7 +811,7 @@ onMounted(async () => {
                 <div v-if="shown(e)" class="erow" :class="{ out: e.state === 'off', dim: ['exists', 'skip'].includes(e.state) }" :title="e.reason || e.path">
                   <button class="box" :disabled="!canToggle(e)" @click="toggleOff(e.path)">
                     <span class="fbox" :class="{ on: e.state === 'new' || e.state === 'replace' }">
-                      <Icon v-if="e.state === 'new' || e.state === 'replace'" name="check" :size="9" :sw="3.2" /></span></button>
+                      <Icon v-if="e.state === 'new' || e.state === 'replace'" name="check" :size="10" /></span></button>
                   <span class="num mono">{{ e.title ? e.num : '—' }}</span>
                   <Icon :name="e.kind === 'video' ? 'film' : 'image'" :size="12" class="kind" />
                   <span class="nm">{{ e.title || e.num || e.path }}</span>

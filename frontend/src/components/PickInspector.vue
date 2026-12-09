@@ -213,7 +213,7 @@ function use() {
     <div class="ihead">
       <span class="ifield">Refine pick</span><span class="ifor">{{ field }}</span>
       <div style="flex:1"></div>
-      <span class="ix" title="Cancel" @click="emit('cancel')"><Icon name="x" :size="14" :sw="2" /></span>
+      <span class="ix" title="Cancel" @click="emit('cancel')"><Icon name="x" :size="14" /></span>
     </div>
     <div class="ibody scroll">
       <!-- breadcrumb -->

@@ -11,7 +11,7 @@ const emit = defineEmits<{ (e: 'set', v: number): void }>()
     <span v-for="i in 5" :key="i"
           :style="{ cursor: props.interactive ? 'pointer' : 'default', color: i <= props.value ? 'var(--warn)' : 'var(--tx3)', display: 'flex' }"
           @click.stop="props.interactive && emit('set', i)">
-      <Icon name="star" :size="props.size" :sw="1.5" :fill="i <= props.value ? 'var(--warn)' : 'none'" />
+      <Icon name="star" :size="props.size" :fill="i <= props.value ? 'var(--warn)' : 'none'" />
     </span>
   </span>
 </template>

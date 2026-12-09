@@ -63,13 +63,13 @@ async function forget(p: string) {
           <template v-else>
             <button v-if="canOpen" class="btn ghost small" @click="open(p)">Open</button>
             <button class="iconbtn lx" title="Forget this vault (files stay on disk)" @click="forget(p)">
-              <Icon name="x" :size="12" :sw="2.2" />
+              <Icon name="x" :size="12" />
             </button>
           </template>
         </div>
       </div>
       <div v-if="canOpen" class="adds">
-        <button class="btn small" @click="add('create')"><Icon name="plus" :size="13" :sw="2.2" />Create a vault…</button>
+        <button class="btn small" @click="add('create')"><Icon name="plus" :size="14" />Create a vault…</button>
         <button class="btn small" @click="add('open')">Add an existing vault…</button>
       </div>
       <div v-if="error" class="note" style="color:var(--warn)">{{ error }}</div>

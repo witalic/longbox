@@ -22,7 +22,7 @@ const open = defineModel<boolean>('open', { default: true })
                :class="{ fold: props.collapsible }"
                :title="props.collapsible ? (open ? `Hide ${label}` : `Show ${label}`) : undefined"
                @click="props.collapsible && (open = !open)">
-      <Icon v-if="props.collapsible" name="chevron" :size="9" :sw="2.8" class="secchev"
+      <Icon v-if="props.collapsible" name="chevron" :size="10" class="secchev"
             :style="open ? '' : 'transform: rotate(-90deg)'" />
       <span>{{ label }}</span>
       <span v-if="hint" class="navhint">{{ hint }}</span>

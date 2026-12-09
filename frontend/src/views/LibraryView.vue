@@ -186,29 +186,29 @@ async function undoApplied() {
             <button class="btn ghost" :disabled="selIds.length === results.length" title="Select everything matching the current filters" @click="selectAllFiltered">All {{ results.length }}</button>
             <button class="btn" :class="bulkOpen ? 'on' : 'accent'" :disabled="!selIds.length && !bulkOpen"
                     title="See what these titles hold and change it on all of them" @click="bulkOpen = !bulkOpen">
-              <Icon name="edit" :size="13" :sw="1.9" />Edit fields
+              <Icon name="edit" :size="14" />Edit fields
             </button>
-            <button class="btn dangerbtn" :disabled="!selIds.length" @click="deleteSelected"><Icon name="x" :size="12" :sw="2.2" />Delete</button>
+            <button class="btn dangerbtn" :disabled="!selIds.length" @click="deleteSelected"><Icon name="x" :size="12" />Delete</button>
             <button class="btn ghost" @click="toggleSelMode">Cancel</button>
           </template>
           <template v-else>
             <SearchBox v-model="lib.search" placeholder="Search title, author…" />
             <Dropdown :model-value="lib.sort" :options="TITLE_SORTS" @update:model-value="lib.sort = String($event)" />
             <div class="seg">
-              <button class="opt" :class="{ on: lib.density === 'grid' }" title="Covers" @click="lib.density = 'grid'"><Icon name="grid" :size="15" :sw="1.9" /></button>
-              <button class="opt" :class="{ on: lib.density === 'dense' }" title="Dense list" @click="lib.density = 'dense'"><Icon name="rows" :size="15" :sw="1.9" /></button>
-              <button class="opt" :class="{ on: lib.density === 'expanded' }" title="Detailed rows" @click="lib.density = 'expanded'"><Icon name="detail" :size="15" :sw="1.9" /></button>
+              <button class="opt" :class="{ on: lib.density === 'grid' }" title="Covers" @click="lib.density = 'grid'"><Icon name="grid" :size="16" /></button>
+              <button class="opt" :class="{ on: lib.density === 'dense' }" title="Dense list" @click="lib.density = 'dense'"><Icon name="rows" :size="16" /></button>
+              <button class="opt" :class="{ on: lib.density === 'expanded' }" title="Detailed rows" @click="lib.density = 'expanded'"><Icon name="detail" :size="16" /></button>
             </div>
             <button class="btn" :class="{ on: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
-              <Icon name="filter" :size="13" :sw="1.9" />Filters
+              <Icon name="filter" :size="14" />Filters
               <span v-if="activeCount" class="numbadge">{{ activeCount }}</span>
             </button>
             <MenuButton v-slot="{ close }">
               <button :disabled="!results.length" @click="close(); toggleSelMode()">
-                <Icon name="check" :size="14" :sw="2.2" />Select titles…
+                <Icon name="check" :size="14" />Select titles…
               </button>
               <button @click="close(); startNewTitle()">
-                <Icon name="plus" :size="14" :sw="2.2" />Add title
+                <Icon name="plus" :size="14" />Add title
               </button>
             </MenuButton>
           </template>
@@ -229,7 +229,7 @@ async function undoApplied() {
         <template v-if="store.total === 0">
           <div class="emptyt">Your library is empty</div>
           <div class="emptys">Add your first title to get started.</div>
-          <button class="btn accent" @click="startNewTitle()"><Icon name="plus" :size="14" :sw="2.2" />Add title</button>
+          <button class="btn accent" @click="startNewTitle()"><Icon name="plus" :size="14" />Add title</button>
         </template>
         <template v-else>
           <div class="emptyt">No titles match these filters</div>
@@ -244,9 +244,9 @@ async function undoApplied() {
           <CoverArt class="cover" :covers="t.covers" :id="t.id" :title="t.title">
             <span v-if="!t.covers.length" class="mono let">{{ t.title[0] }}</span>
             <span v-if="t.unread && !selMode" class="badge">{{ t.unread }} new</span>
-            <span v-if="selMode" class="selbox" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="11" :sw="3" /></span>
+            <span v-if="selMode" class="selbox" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="12" /></span>
             <button v-if="!selMode" class="favbtn" :style="{ color: t.fav ? 'var(--fav)' : '#cfd3dc' }" @click.stop="toggleFav(t)">
-              <Icon name="star" :size="14" :sw="1.8" :fill="t.fav ? 'var(--fav)' : 'none'" />
+              <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
             </button>
           </CoverArt>
           <div>
@@ -273,7 +273,7 @@ async function undoApplied() {
         </div>
         <div v-for="t in shown" :key="t.id" class="drow" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <span v-if="selMode" class="selbox row" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" :sw="3" /></span>
+          <span v-if="selMode" class="selbox row" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
           <span class="thumb" :style="coverStyle(t, 96)"></span>
           <div style="flex:1.4;min-width:0">
             <div class="dt">{{ t.title }}</div>
@@ -294,7 +294,7 @@ async function undoApplied() {
           <span style="width:96px;display:flex;justify-content:flex-end"><Stars :value="t.rating" :size="13" interactive @set="setRating(t, $event)" /></span>
           <span class="mono" :style="{ width: '64px', textAlign: 'right', color: t.unread ? 'var(--accent)' : 'var(--tx3)' }">{{ unreadLabel(t) }}</span>
           <button class="iconbtn plain" style="width:32px;height:32px" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
-            <Icon name="star" :size="14" :sw="1.8" :fill="t.fav ? 'var(--fav)' : 'none'" />
+            <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
           </button>
         </div>
       </div>
@@ -303,7 +303,7 @@ async function undoApplied() {
       <div v-else class="exp">
         <div v-for="t in shown" :key="t.id" class="ecard" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <span v-if="selMode" class="selbox row" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" :sw="3" /></span>
+          <span v-if="selMode" class="selbox row" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
           <CoverArt class="ecover" :covers="t.covers" :id="t.id" :title="t.title" :w="320">
             <span v-if="!t.covers.length" class="mono elet">{{ t.title[0] }}</span>
           </CoverArt>
@@ -324,7 +324,7 @@ async function undoApplied() {
             </div>
             <div class="efoot">
               <button class="iconbtn plain" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
-                <Icon name="star" :size="16" :sw="1.8" :fill="t.fav ? 'var(--fav)' : 'none'" />
+                <Icon name="star" :size="16" :fill="t.fav ? 'var(--fav)' : 'none'" />
               </button>
               <Stars :value="t.rating" :size="15" interactive @set="setRating(t, $event)" />
               <span class="mono ecounts">{{ t.chapterCount }} ch<template v-if="t.pageCount"> · {{ t.pageCount }} pg</template></span>
@@ -348,7 +348,7 @@ async function undoApplied() {
                    :title="`Play ep. ${c.num}${c.lang ? ' · ' + c.lang : ''}`"
                    @click.stop="selMode ? toggleSel(t.id) : openReader(t.id, c.id, 0)">
                 <img v-if="c.poster" :src="api.chapterFramesSrc(t.id, c.id, 'poster', c.stills, 240)" loading="lazy" alt="" />
-                <Icon v-else name="film" :size="20" :sw="1.6" />
+                <Icon v-else name="film" :size="20" />
                 <div class="eplbl mono">{{ c.num || '—' }}</div>
                 <div class="eplen mono">{{ mediaLabel(c) }}</div>
                 <span v-if="c.read === 'unread'" class="pgnew"></span>
@@ -379,7 +379,7 @@ async function undoApplied() {
     <div v-if="applied" class="donetoast">
       <span class="ok"></span>{{ applied.text }}
       <button class="undo" @click="undoApplied">Undo</button>
-      <button class="iconbtn plain dx" title="Dismiss" @click="applied = null"><Icon name="x" :size="11" :sw="2.4" /></button>
+      <button class="iconbtn plain dx" title="Dismiss" @click="applied = null"><Icon name="x" :size="12" /></button>
     </div>
   </div>
 </template>

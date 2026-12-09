@@ -24,7 +24,7 @@ watch(() => confirmState.open, async (open) => {
         <div v-if="confirmState.req.choices?.length" class="choices">
           <button v-for="(c, i) in confirmState.req.choices" :key="i" class="choice" :class="{ on: c.on }"
                   role="checkbox" :aria-checked="c.on" @click="c.on = !c.on">
-            <span class="fbox" :class="{ on: c.on }"><Icon v-if="c.on" name="check" :size="9" :sw="3.2" /></span>
+            <span class="fbox" :class="{ on: c.on }"><Icon v-if="c.on" name="check" :size="10" /></span>
             <span class="ctext"><span class="clbl">{{ c.label }}</span><span v-if="c.hint" class="chint">{{ c.hint }}</span></span>
           </button>
         </div>

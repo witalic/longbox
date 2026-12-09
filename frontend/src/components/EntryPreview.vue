@@ -67,7 +67,7 @@ const progress = computed(() => {
     <template v-if="!isReadable(c)"><span class="mono">{{ c.dl ? 'nothing to show' : 'not downloaded' }}</span></template>
     <template v-else-if="c.kind === 'video'">
       <img v-if="c.poster" :src="api.chapterFramesSrc(titleId, c.id, 'poster', c.stills, 960)" loading="lazy" alt="" />
-      <Icon v-else name="film" :size="22" :sw="1.6" class="mark" />
+      <Icon v-else name="film" :size="20" class="mark" />
     </template>
     <!-- the first page answers which picture this is; until it has, it is not shown -->
     <img v-else-if="wide !== false" :src="pageAt(0, 960)" :class="{ probe: wide === undefined }"

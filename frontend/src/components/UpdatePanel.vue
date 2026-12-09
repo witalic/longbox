@@ -39,7 +39,7 @@ function later() {
     <div id="updpop-title" class="v">longbox {{ available.latest }} is out</div>
     <div class="s">released {{ ago(available.published) }} · you have {{ store.appMeta.version }}</div>
     <div v-if="available.security" class="warn">
-      <Icon name="shield" :size="14" :sw="2" />
+      <Icon name="shield" :size="14" />
       <span>It fixes security issues — in the built-in browser, among others.</span>
     </div>
     <div class="acts">
