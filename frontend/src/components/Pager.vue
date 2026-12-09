@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The footer pager cluster (‹ [page] / N ›), shared by the Library and Authors
 // footers. Owns the input parsing; the host owns where the page number lives
-// and what to scroll. Styles (.pgin/.pgof) are global.
+// and what to scroll.
 import Icon from './Icon.vue'
 
 defineProps<{ page: number; pages: number }>()
@@ -13,7 +13,11 @@ function onInput(e: Event) {
 
 <template>
   <button class="iconbtn small" :disabled="page <= 1" title="Previous page" @click="emit('go', page - 1)"><Icon name="back" :size="12" /></button>
-  <input class="pgin mono" :value="page" title="Go to page…" @change="onInput" @keydown.enter="onInput" />
+  <input class="in small mono pgin" :value="page" title="Go to page…" @change="onInput" @keydown.enter="onInput" />
   <span class="pgof mono">/ {{ pages }}</span>
   <button class="iconbtn small" :disabled="page >= pages" title="Next page" @click="emit('go', page + 1)"><Icon name="forward" :size="12" /></button>
 </template>
+
+<style scoped>
+.pgin { width: 44px; text-align: center; }
+</style>

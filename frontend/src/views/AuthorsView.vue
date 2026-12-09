@@ -303,7 +303,6 @@ const initials = initialsOf
 .lmaincol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
 /* the same sidebar shell as the Library, docked right */
-.fbox { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--line); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; }
 .fcount { font-size: 10px; color: var(--tx3); flex: none; }
 
 .amain { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }

@@ -178,9 +178,9 @@ function clearSection(key: FacetKey) {
     <!-- FILTERS: one block under its own button, not a docked column -->
     <div ref="panel" class="fpop">
       <div class="fptop">
-        <div class="fsearch">
+        <div class="inbox fsearch">
           <Icon name="search" :size="14" />
-          <input v-model="fq" class="fsearchin" placeholder="Search fields and values…" />
+          <input v-model="fq" class="in" placeholder="Search fields and values…" />
         </div>
         <button class="iconbtn plain" title="Close" @click="emit('close')">
           <Icon name="x" :size="14" />
@@ -285,10 +285,11 @@ function clearSection(key: FacetKey) {
            :style="openSec.fields ? { height: `${valuesHeight()}px` } : undefined">
         <div v-if="!curRows.length" class="fnone" style="padding: 8px 10px">nothing here</div>
         <div v-for="r in curRows" :key="r.v" class="frow"
-             :class="[facetState(curField, r.v, lib), { dead: r.n === 0 && facetState(curField, r.v, lib) === '' }]"
+             :class="{ inc: facetState(curField, r.v, lib) === 'in', exc: facetState(curField, r.v, lib) === 'out',
+                       dead: r.n === 0 && facetState(curField, r.v, lib) === '' }"
              :title="facetState(curField, r.v, lib) === '' ? 'Click: include · again: exclude' : facetState(curField, r.v, lib) === 'in' ? 'Included — click to exclude' : 'Excluded — click to clear'"
              @click="toggleFacet(curField, r.v, lib)">
-          <span class="fbox">
+          <span class="fbox" :class="{ on: facetState(curField, r.v, lib) === 'in', exc: facetState(curField, r.v, lib) === 'out' }">
             <Icon v-if="facetState(curField, r.v, lib) === 'in'" name="check" :size="10" />
             <Icon v-else-if="facetState(curField, r.v, lib) === 'out'" name="minus" :size="10" />
           </span>
@@ -304,9 +305,7 @@ function clearSection(key: FacetKey) {
         background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
         box-shadow: 0 22px 50px rgba(0,0,0,.6); display: flex; flex-direction: column; overflow: hidden; }
 .fptop { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; }
-.fsearch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; color: var(--tx3); }
-.fsearch:focus-within { border-color: var(--accent); }
-.fsearchin { flex: 1; min-width: 0; border: none; background: transparent; outline: none; color: var(--tx); font: 400 12px/1 system-ui; }
+.fsearch { flex: 1; min-width: 0; }
 .fgh { display: flex; align-items: center; gap: 8px; height: 30px; flex: none; padding: 0 12px; color: var(--tx3); cursor: pointer; }
 .fgh:hover { color: var(--tx2); }
 .fglbl { font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .12em; }
@@ -340,13 +339,10 @@ function clearSection(key: FacetKey) {
 .flist { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 6px 8px 10px; background: var(--panel2); }
 .frow { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; cursor: pointer; color: var(--tx2); }
 .frow:hover { background: var(--hover); color: var(--tx); }
-.frow.in { color: var(--tx); }
-.frow.out { color: var(--tx3); }
-.frow.out .fname { text-decoration: line-through; }
+.frow.inc { color: var(--tx); }
+.frow.exc { color: var(--tx3); }
+.frow.exc .fname { text-decoration: line-through; }
 .frow.dead { opacity: .45; }
-.fbox { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--line); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; }
-.frow.in .fbox { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.frow.out .fbox { background: var(--adult); border-color: var(--adult); color: #fff; }
 .fname { flex: 1; min-width: 0; font: 500 12px/1.3 system-ui; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fname.cap { text-transform: capitalize; }
 .fcount { font-size: 10px; color: var(--tx3); flex: none; }

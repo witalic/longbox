@@ -419,7 +419,7 @@ function lookUp() {
           <span v-else class="ini" :style="{ background: hueFor(p.value) }">{{ (p.value[0] || '?').toUpperCase() }}</span>
         </div>
 
-        <div v-if="editing" class="form">
+        <div v-if="editing" class="editform">
           <div class="frow"><span class="eyebrow">Description</span>
             <div><textarea v-model="edDesc" class="in area ta" rows="5" placeholder="What it is, in your words — a pasted address becomes a link"></textarea></div>
           </div>
@@ -655,10 +655,10 @@ function lookUp() {
 .picks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .pick { width: 38px; aspect-ratio: 2 / 3; border-radius: 4px; border: 1px solid var(--line); cursor: pointer; }
 .pick.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
-.form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; max-width: 780px; }
+.editform { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; max-width: 780px; }
 .frow { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: start; }
 .frow > .eyebrow { line-height: 30px; }
-.ta { height: auto; min-height: 104px; padding: 8px 10px; resize: vertical; font: 400 13px/1.55 system-ui; }
+.ta { min-height: 104px; }
 .lrow { display: grid; grid-template-columns: 14px 22px minmax(0, 1fr) 150px 26px; gap: 8px; align-items: center; margin-bottom: 6px; }
 .lrow .grip { color: var(--tx3); font: 700 11px/1 system-ui; letter-spacing: -1px; cursor: grab; }
 .lrow .g { width: 22px; height: 22px; border-radius: 5px; font-size: 10px; }

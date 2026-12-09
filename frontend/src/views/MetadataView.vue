@@ -712,7 +712,7 @@ async function applyRule() {
             <div v-if="mode === 'clear'" class="hint">Empties {{ (field?.label ?? '').toLowerCase() }} on every title in scope.</div>
             <div v-if="mode === 'remove'" class="hint">Takes these values from every title in scope that holds them.</div>
 
-            <label v-if="canRemember" class="check" @click.prevent="remember = !remember">
+            <label v-if="canRemember" class="check remember" @click.prevent="remember = !remember">
               <span class="fbox" :class="{ on: remember }"><Icon v-if="remember" name="check" :size="10" /></span>
               <span>Also make it a rule
                 <span class="hint">From now on capture and your typing do the same — in every title, not just this scope.</span></span>
@@ -789,20 +789,20 @@ async function applyRule() {
           <div class="ahead">{{ editingAt >= 0 ? `Rule ${editingAt + 1}` : 'New rule' }}<button class="iconbtn plain" title="Close" @click="editing = null"><Icon name="x" :size="14" /></button></div>
           <div class="abody scroll">
             <div class="editor">
-              <span class="k">Field</span>
+              <span class="flabel">Field</span>
               <Dropdown block :model-value="editing.field" :options="ruleFieldOpts"
                         @update:model-value="editing.field = String($event)" />
-              <span class="k">Is</span>
+              <span class="flabel">Is</span>
               <div class="chips">
                 <span v-for="(m, k) in editing.match" :key="m" class="chip">{{ m }}<button class="cx" @click="editing.match.splice(k, 1)">×</button></span>
                 <input v-model="matchDraft" class="chipin" :placeholder="editing.match.length ? 'add…' : 'a value, then Enter'"
                        @keydown.enter.prevent="addMatch()" @blur="addMatch()" />
               </div>
-              <span class="k">Then</span>
+              <span class="flabel">Then</span>
               <Dropdown block :model-value="editing.action" :options="actionOpts"
                         @update:model-value="editing.action = $event as RuleAction" />
               <template v-if="editing.action === 'move' || editing.action === 'add'">
-                <span class="k"></span>
+                <span class="flabel"></span>
                 <div class="two">
                   <Dropdown block :model-value="editing.toField" :options="fieldOpts(ruleTargets)"
                             @update:model-value="editing.toField = String($event)" />
@@ -810,9 +810,9 @@ async function applyRule() {
                 </div>
               </template>
               <template v-else-if="editing.action === 'rename'">
-                <span class="k"></span><input v-model="editing.to" class="in" placeholder="the value it becomes" />
+                <span class="flabel"></span><input v-model="editing.to" class="in" placeholder="the value it becomes" />
               </template>
-              <span class="k">Only from</span>
+              <span class="flabel">Only from</span>
               <input v-model="domainsText" class="in" placeholder="any site — or domains, comma-separated" />
             </div>
             <div class="try">
@@ -913,9 +913,9 @@ async function applyRule() {
 .chipin { flex: 1; min-width: 90px; border: none; border-bottom: 1px solid var(--line); background: transparent; outline: none; color: var(--tx); font: 500 12px/1 system-ui; padding: 4px 1px; }
 .chipin:focus { border-bottom-color: var(--accent); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.check { display: flex; gap: 9px; align-items: flex-start; font: 500 12px/1.4 system-ui; color: var(--tx); cursor: pointer; }
-.check .fbox { margin-top: 1px; }
-.check .hint { display: block; margin-top: 2px; }
+/* the box stays with the first line; the hint under it is part of the label */
+.remember { align-items: flex-start; }
+.remember .hint { display: block; margin-top: 2px; }
 .preview { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
 .pv1 { padding: 12px 14px; display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); }
 .pv1 .big { font: 600 22px/1 system-ui; letter-spacing: -.3px; }
@@ -951,11 +951,9 @@ async function applyRule() {
 .rdesc .cond { display: block; font: 400 11px/1.4 system-ui; color: var(--tx3); }
 .rhits { font-size: 11px; color: var(--tx3); text-align: right; }
 .editor { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: center; }
-.editor .k { font: 600 11.5px/1 system-ui; color: var(--tx2); }
 .try { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .try .lbl { margin: 0; }
 .tryout { display: flex; align-items: center; gap: 8px; font: 500 12px/1 system-ui; flex-wrap: wrap; }
-select.in { height: 30px; padding: 0 8px; }
 
 /* ---- history ---- */
 .hist { flex: 1; min-height: 0; overflow-y: auto; }

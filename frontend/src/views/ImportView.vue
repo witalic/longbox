@@ -510,15 +510,15 @@ onMounted(async () => {
                        :class="{ wk: lv.depth === workAt, below: byLevel && lv.depth > workAt }">
                     <span class="d mono">L{{ lv.depth }}</span>
                     <span class="nm" :title="lv.names.join(' · ')"><span class="tw mono">{{ branch(lv.depth) }}</span><b>{{ lv.names[0] }}</b><small v-if="lv.folders > 1">· {{ lv.folders - 1 }} more</small></span>
-                    <span class="c"><button v-if="!byLevel || lv.depth <= workAt" class="box" title="Its name goes into the work's title"
+                    <span class="c"><button v-if="!byLevel || lv.depth <= workAt" class="check" title="Its name goes into the work's title"
                                             @click="toggleTitle(tickName(lv.depth))">
                       <span class="fbox" :class="{ on: ticked(tickName(lv.depth)) }"><Icon v-if="ticked(tickName(lv.depth))" name="check" :size="10" /></span></button></span>
-                    <span class="c"><button v-if="!byLevel || lv.depth < workAt" class="box" title="Its name is the creator"
+                    <span class="c"><button v-if="!byLevel || lv.depth < workAt" class="check" title="Its name is the creator"
                                             @click="toggleAuthor(lv.depth)">
-                      <span class="fbox au" :class="{ on: isAuthor(lv.depth) }"><Icon v-if="isAuthor(lv.depth)" name="check" :size="10" /></span></button></span>
-                    <span class="c"><button v-if="byLevel" class="box"
+                      <span class="fbox" :class="{ on: isAuthor(lv.depth) }"><Icon v-if="isAuthor(lv.depth)" name="check" :size="10" /></span></button></span>
+                    <span class="c"><button v-if="byLevel" class="check"
                                             :title="profile.entryWorks ? 'The files in each folder at this level are works' : 'Each folder at this level is one work'"
-                                            @click="setWork(lv.depth)"><span class="rdot" :class="{ on: lv.depth === workAt }"></span></button></span>
+                                            @click="setWork(lv.depth)"><span class="radio" :class="{ on: lv.depth === workAt }"></span></button></span>
                   </div>
                   <div class="frow last">
                     <span></span>
@@ -528,7 +528,7 @@ onMounted(async () => {
                       <template v-else-if="!byLevel">the folder holding the files → <span class="tag">THE WORK</span></template>
                       <template v-else-if="deeper">folders inside a work → its <span class="tag">SECTIONS</span>; a folder of images is one entry</template>
                       <template v-else>files inside a work → its entries</template></span>
-                    <span v-if="!byLevel || profile.entryWorks" class="c"><button class="box" title="Its name goes into the work's title"
+                    <span v-if="!byLevel || profile.entryWorks" class="c"><button class="check" title="Its name goes into the work's title"
                                             @click="toggleTitle(profile.entryWorks ? 'file' : 'folder')">
                       <span class="fbox" :class="{ on: ticked(profile.entryWorks ? 'file' : 'folder') }"><Icon
                         v-if="ticked(profile.entryWorks ? 'file' : 'folder')" name="check" :size="10" /></span></button></span>
@@ -540,7 +540,7 @@ onMounted(async () => {
                     file is a work of its own</button>
                   <span class="hint">a folder of clips: each video its own title, its cover the image of the same name beside it</span>
                 </div>
-                <div v-if="hasCreator" class="goes"><span class="k">Author goes to</span>
+                <div v-if="hasCreator" class="goes"><span class="flabel">Author goes to</span>
                   <button v-for="f in peopleFields" :key="f.id" class="chip tog" :class="{ on: profile.creatorTo.includes(f.id) }"
                           @click="toggleCreatorTo(f.id)">{{ f.label }}</button></div>
                 <div v-else-if="scan" class="hint">No author from folders — type one in Metadata, or tick AUTHOR on the level
@@ -550,12 +550,12 @@ onMounted(async () => {
               <div class="rsec">
                 <div class="lbl">WORK TITLE<span>{{ shape ? 'the ticked names, in order' : 'a template' }}</span></div>
                 <div v-if="shape" class="row2">
-                  <span class="k">Text before</span>
+                  <span class="flabel">Text before</span>
                   <input class="in" :value="shape.before" placeholder="nothing" spellcheck="false"
                          @input="setBefore(($event.target as HTMLInputElement).value)" />
-                  <span class="k">Separator</span>
+                  <span class="flabel">Separator</span>
                   <input class="in mono sep" :value="shape.sep" spellcheck="false" @input="setSep(($event.target as HTMLInputElement).value)" />
-                  <span class="k">Gives</span>
+                  <span class="flabel">Gives</span>
                   <div class="result">
                     <template v-for="(p, i) in titleParts" :key="i"><span v-if="i" class="s">{{ shape.sep }}</span><span :class="p.fixed ? 'x' : 'p'">{{ p.text }}</span></template>
                     <span v-if="!titleParts.length" class="s">choose a folder to see it</span>
@@ -575,7 +575,7 @@ onMounted(async () => {
                           :title="`Cut out ${f.replace('*', 'anything')}`" @click="toggleCut(f)">{{ f.replace('*', '…') }}</button>
                   <span v-for="f in ownCuts" :key="f" class="chip mono own">{{ f }}<button class="x" title="Cut it no more"
                                                                                          @click="toggleCut(f)">×</button></span>
-                  <input v-model="cutDraft" class="in mono cutin" placeholder="text to cut, then Enter" spellcheck="false"
+                  <input v-model="cutDraft" class="in small mono cutin" placeholder="text to cut, then Enter" spellcheck="false"
                          @keydown.enter="addCut" />
                 </div>
                 <div class="hint">Wherever it is in a name, in any case — <span class="mono">*</span> is any text:
@@ -586,14 +586,14 @@ onMounted(async () => {
               <div class="rsec">
                 <div class="lbl">ENTRIES</div>
                 <div class="row2">
-                  <span class="k">Name</span>
+                  <span class="flabel">Name</span>
                   <div class="line">
                     <span v-if="profile.entryTitle === '{file}'" class="out">the file's name</span>
                     <span v-else class="out mono" title="A template — change it under Advanced">{{ profile.entryTitle }}</span>
                     <button class="check" @click="profile.underscores = !profile.underscores">
                       <span class="fbox" :class="{ on: profile.underscores }"><Icon v-if="profile.underscores" name="check" :size="10" /></span>_ → space</button>
                   </div>
-                  <span class="k">Number</span>
+                  <span class="flabel">Number</span>
                   <div class="stack">
                     <div class="line">
                       <div class="seg small">
@@ -641,8 +641,8 @@ onMounted(async () => {
                 <div class="rsec">
                   <div class="lbl">TEMPLATES</div>
                   <div class="row2">
-                    <span class="k">Work title</span><input v-model="profile.workTitle" class="in mono" spellcheck="false" />
-                    <span class="k">Entry name</span><input v-model="profile.entryTitle" class="in mono" spellcheck="false" />
+                    <span class="flabel">Work title</span><input v-model="profile.workTitle" class="in mono" spellcheck="false" />
+                    <span class="flabel">Entry name</span><input v-model="profile.entryTitle" class="in mono" spellcheck="false" />
                   </div>
                   <div class="hint">Tokens: <span class="mono">{L0} {L1}… {folder} {creator}</span>, a pattern's parts,
                     <span class="mono">{file}</span> when every file is a work, and for entries
@@ -701,7 +701,7 @@ onMounted(async () => {
               <div class="rsec">
                 <div class="lbl">FILES &amp; WHAT EXISTS</div>
                 <div class="row2">
-                  <span class="k">Files</span>
+                  <span class="flabel">Files</span>
                   <div class="stack">
                     <div class="seg small">
                       <button class="opt" :class="{ on: profile.files === 'copy' }" @click="profile.files = 'copy'">Copy</button>
@@ -711,13 +711,13 @@ onMounted(async () => {
                       ? 'the library gets its own copy; the originals stay where they are'
                       : 'each original goes once its entry is stored; on the library\'s own drive nothing is copied' }}</div>
                   </div>
-                  <span class="k">Work exists</span>
+                  <span class="flabel">Work exists</span>
                   <div class="seg small">
                     <button class="opt" :class="{ on: profile.workExists === 'add' }" @click="profile.workExists = 'add'">Add what's missing</button>
                     <button class="opt" :class="{ on: profile.workExists === 'separate' }" @click="profile.workExists = 'separate'">Separate work</button>
                     <button class="opt" :class="{ on: profile.workExists === 'skip' }" @click="profile.workExists = 'skip'">Skip</button>
                   </div>
-                  <span class="k">Entry exists</span>
+                  <span class="flabel">Entry exists</span>
                   <div class="seg small">
                     <button class="opt" :class="{ on: profile.entryExists === 'skip' }" @click="profile.entryExists = 'skip'">Skip</button>
                     <button class="opt" :class="{ on: profile.entryExists === 'replace' }" @click="profile.entryExists = 'replace'">Replace media</button>
@@ -790,10 +790,10 @@ onMounted(async () => {
 
             <template v-for="w in plan?.works ?? []" :key="w.key">
               <div class="wrow" :class="{ sel: scope === w.key }">
-                <button class="box fold" :title="folded[w.key] ? 'Show its entries' : 'Hide its entries'"
+                <button class="fold" :title="folded[w.key] ? 'Show its entries' : 'Hide its entries'"
                         @click="fold(w.key, !folded[w.key])">
                   <Icon name="chevron" :size="10" :style="{ transform: folded[w.key] ? 'rotate(-90deg)' : '' }" /></button>
-                <button class="box" :title="w.action === 'off' ? 'Bring this work back into the run' : 'Leave this work out of the run'"
+                <button class="check" :title="w.action === 'off' ? 'Bring this work back into the run' : 'Leave this work out of the run'"
                         @click="toggleWork(w.key)"><span class="fbox" :class="{ on: w.action !== 'off' }">
                   <Icon v-if="w.action !== 'off'" name="check" :size="10" /></span></button>
                 <div class="tt">
@@ -809,7 +809,7 @@ onMounted(async () => {
               <template v-for="(e, i) in folded[w.key] ? [] : w.entries" :key="e.path">
                 <div v-if="opensSection(w, i) && shown(e)" class="secrow mono">SECTION <b>{{ e.section }}</b></div>
                 <div v-if="shown(e)" class="erow" :class="{ out: e.state === 'off', dim: ['exists', 'skip'].includes(e.state) }" :title="e.reason || e.path">
-                  <button class="box" :disabled="!canToggle(e)" @click="toggleOff(e.path)">
+                  <button class="check" :disabled="!canToggle(e)" @click="toggleOff(e.path)">
                     <span class="fbox" :class="{ on: e.state === 'new' || e.state === 'replace' }">
                       <Icon v-if="e.state === 'new' || e.state === 'replace'" name="check" :size="10" /></span></button>
                   <span class="num mono">{{ e.title ? e.num : '—' }}</span>
@@ -855,7 +855,7 @@ onMounted(async () => {
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 16px 0 24px; }
 .path { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--tx2); }
-.pname { width: 190px; height: 30px; padding: 0 10px; }
+.pname { width: 190px; }
 .dim { color: var(--tx3); }
 .errline { padding: 9px 24px; font: 500 12px/1.45 system-ui; color: var(--adult); border-bottom: 1px solid var(--line); }
 .warnline { padding: 6px 24px; font: 400 11.5px/1.45 system-ui; color: var(--warn); }
@@ -890,22 +890,17 @@ onMounted(async () => {
 .frow.last .nm.span { grid-column: 2 / -1; }
 .tw { color: var(--tx3); font-size: 11px; flex: none; }
 .tag { font: 700 8.5px/1 ui-monospace, monospace; letter-spacing: .1em; color: var(--warn); }
-.fbox.au.on { background: var(--fav); border-color: var(--fav); }
-.rdot { width: 14px; height: 14px; border-radius: 999px; border: 1.5px solid var(--tx3); display: inline-flex; align-items: center; justify-content: center; }
-.rdot.on { border-color: var(--accent); }
-.rdot.on::after { content: ''; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
 .goes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cuts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cuts .own { white-space: pre; }
 .cuts .x { border: none; background: transparent; color: var(--tx3); cursor: pointer; padding: 0 0 0 6px; font: inherit; }
 .cuts .x:hover { color: var(--tx); }
-.cuts .cutin { flex: 1; min-width: 170px; height: 26px; }
-.goes .k { font: 600 11px/1 system-ui; color: var(--tx3); margin-right: 2px; }
+.cutin { flex: 1; min-width: 170px; }
 .result { display: flex; align-items: center; flex-wrap: wrap; min-height: 30px; min-width: 0; padding: 4px 10px; border-radius: 6px; background: var(--panel); border: 1px dashed var(--line); font: 600 12.5px/1.4 system-ui; }
 .result .p { color: var(--good); }
 .result .s { color: var(--tx3); white-space: pre; }
 .result .x { color: var(--tx2); }
-.in.sep { width: 80px; }
+.sep { width: 80px; }
 .fit { width: fit-content; }
 .adv { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 16px; border: none; border-bottom: 1px solid var(--line); background: transparent; font: 600 12px/1 system-ui; color: var(--tx2); cursor: pointer; text-align: left; }
 .adv small { font: 400 11px/1 system-ui; color: var(--tx3); }
@@ -913,9 +908,7 @@ onMounted(async () => {
 .prow .d { font-size: 10px; font-weight: 700; color: var(--tx3); }
 .prow .pn { font: 500 12px/1 system-ui; color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pgives { padding-left: 30px; }
-.row2 .k { font: 600 11px/1.2 system-ui; color: var(--tx3); }
 .row2 { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
-.row2 .k { color: var(--tx2); }
 .stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .out { font: 500 11.5px/1.35 system-ui; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -925,9 +918,6 @@ onMounted(async () => {
 .chip .ck { font: 500 9.5px/1 ui-monospace, monospace; color: var(--tx3); }
 .chip.tog { cursor: pointer; color: var(--tx3); }
 .chip.tog.on { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); }
-.check { display: flex; gap: 8px; align-items: center; border: none; background: transparent; padding: 0; text-align: left; font: 500 12px/1.3 system-ui; color: var(--tx2); cursor: pointer; }
-.box { border: none; background: transparent; padding: 0; display: inline-flex; cursor: pointer; }
-.box:disabled { cursor: default; opacity: .45; }
 .miss { font: 500 11px/1.3 system-ui; color: var(--warn); }
 .scopebar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .scope { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font: 500 11.5px/1 system-ui; color: var(--tx2); cursor: pointer; }
@@ -946,7 +936,7 @@ onMounted(async () => {
 .pbody { flex: 1; min-height: 0; overflow-y: auto; }
 .wrow { display: grid; grid-template-columns: 14px 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--bg2); }
 .wrow.sel { background: var(--accentSoft); }
-.fold { justify-content: center; color: var(--tx3); }
+.fold { display: inline-flex; justify-content: center; padding: 0; border: 0; background: none; color: var(--tx3); cursor: pointer; }
 .fold:hover { color: var(--tx); }
 .tt { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .name { border: none; background: transparent; padding: 0; font: 600 13px/1 system-ui; color: var(--tx); white-space: nowrap; cursor: pointer; }

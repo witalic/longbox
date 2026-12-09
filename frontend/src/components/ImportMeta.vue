@@ -90,7 +90,7 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
 
           <Combo v-else-if="f.control === 'vocab'" :model-value="one(f.id)" :suggestions="suggestions(f)" wide lazy
                  :placeholder="placeholder(f)" @update:model-value="setOne(f.id, $event)" />
-          <textarea v-else-if="f.control === 'multiline'" :value="one(f.id)" class="in area ta" :placeholder="placeholder(f)"
+          <textarea v-else-if="f.control === 'multiline'" :value="one(f.id)" class="in area" :placeholder="placeholder(f)"
                     @input="setOne(f.id, ($event.target as HTMLTextAreaElement).value)"></textarea>
           <input v-else :value="one(f.id)" class="in" :placeholder="placeholder(f)" spellcheck="false"
                  @input="setOne(f.id, ($event.target as HTMLInputElement).value)" />
@@ -111,9 +111,6 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
 .lbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
 .pbadge { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; color: var(--tx3); background: var(--panel2); }
 .pbadge.own { color: var(--accent); background: var(--accentSoft); }
-.in { font: 500 12.5px/1.3 system-ui; color: var(--tx); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; outline: none; width: 100%; }
-.in:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accentSoft); }
-.ta { min-height: 64px; resize: vertical; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 .chip { display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px/1 system-ui; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); padding: 5px 9px; border-radius: 6px; max-width: 100%; }
 .chip.tok { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 11px; border-style: dashed; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }

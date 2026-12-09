@@ -324,7 +324,7 @@ async function toMetadata() {
                         @click="clearField(f)">Clear</button>
               </template>
               <div v-if="setting === f.id" v-focus class="setin">
-                <input v-if="f.control === 'date' || f.control === 'number'" class="in" :type="f.control"
+                <input v-if="f.control === 'date' || f.control === 'number'" class="in setval" :type="f.control"
                        @change="setValue(f, ($event.target as HTMLInputElement).value)" @keydown.esc="setting = ''" />
                 <Combo v-else wide lazy :suggestions="store.vocab[f.id] ?? []" :placeholder="f.placeholder"
                        @update:model-value="setValue(f, $event)" />
@@ -400,7 +400,7 @@ button.chip { cursor: pointer; }
 .chip.rm:disabled { cursor: default; }
 .addin { height: 24px; min-width: 96px; border: 1px dashed var(--line); border-radius: 999px; padding: 0 9px; display: inline-flex; align-items: center; }
 .addin:focus-within { border: 1px solid var(--accent); box-shadow: 0 0 0 2px var(--accentSoft); }
-.addin :deep(.comboin) { min-width: 80px; width: 100px; font: 500 11.5px/1 system-ui; padding: 0; }
+.addin :deep(.chipadd) { min-width: 80px; width: 100px; font: 500 11.5px/1 system-ui; padding: 0; }
 
 .single { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px/1 system-ui; color: var(--tx2); min-height: 26px; }
 .single .v { color: var(--tx); }
@@ -410,8 +410,7 @@ button.chip { cursor: pointer; }
 .single .dot { color: var(--tx3); }
 .single .to { color: var(--accent); font-weight: 600; }
 .setin { flex-basis: 100%; display: flex; align-items: center; gap: 8px; }
-.setin .in { flex: 1; height: 30px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--tx); padding: 0 10px; font: 500 12px/1 system-ui; }
-.setin .in:focus { outline: none; border-color: var(--accent); }
+.setval { flex: 1; }
 
 .flags { display: flex; gap: 6px; flex-wrap: wrap; }
 .flag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--line); background: none; cursor: pointer; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; color: var(--tx3); }

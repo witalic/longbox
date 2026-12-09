@@ -244,7 +244,7 @@ async function undoApplied() {
           <CoverArt class="cover" :covers="t.covers" :id="t.id" :title="t.title">
             <span v-if="!t.covers.length" class="mono let">{{ t.title[0] }}</span>
             <span v-if="t.unread && !selMode" class="badge">{{ t.unread }} new</span>
-            <span v-if="selMode" class="selbox" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="12" /></span>
+            <span v-if="selMode" class="fbox media coversel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
             <button v-if="!selMode" class="favbtn iconbtn media" :class="{ on: t.fav }" @click.stop="toggleFav(t)">
               <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
             </button>
@@ -262,7 +262,7 @@ async function undoApplied() {
       <!-- DENSE -->
       <div v-else-if="lib.density === 'dense'" class="dense">
         <div class="drow head">
-          <span v-if="selMode" style="width:22px"></span>
+          <span v-if="selMode" style="width:14px"></span>
           <span style="width:34px"></span><span style="flex:1.4;min-width:0">TITLE</span>
           <span style="flex:1;min-width:0">AUTHOR</span>
           <span style="width:118px">TYPE · STATUS</span>
@@ -273,7 +273,7 @@ async function undoApplied() {
         </div>
         <div v-for="t in shown" :key="t.id" class="drow" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <span v-if="selMode" class="selbox row" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
+          <span v-if="selMode" class="fbox rowsel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
           <span class="thumb" :style="coverStyle(t, 96)"></span>
           <div style="flex:1.4;min-width:0">
             <div class="dt">{{ t.title }}</div>
@@ -303,7 +303,7 @@ async function undoApplied() {
       <div v-else class="exp">
         <div v-for="t in shown" :key="t.id" class="ecard" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <span v-if="selMode" class="selbox row" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
+          <span v-if="selMode" class="fbox rowsel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
           <CoverArt class="ecover" :covers="t.covers" :id="t.id" :title="t.title" :w="320">
             <span v-if="!t.covers.length" class="mono elet">{{ t.title[0] }}</span>
           </CoverArt>
@@ -452,10 +452,8 @@ async function undoApplied() {
 
 /* select mode */
 .selinfo { font-size: 11px; color: var(--accent); }
-.selbox { position: absolute; top: 8px; left: 8px; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #fff; background: rgba(10,10,14,.55); backdrop-filter: blur(6px); display: inline-flex; align-items: center; justify-content: center; color: #fff; z-index: 2; }
-.selbox.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.selbox.row { position: static; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--line); background: var(--panel2); color: var(--accent-ink); align-self: center; }
-.selbox.row.on { background: var(--accent); border-color: var(--accent); }
+.coversel { position: absolute; top: 8px; left: 8px; z-index: 2; }
+.rowsel { align-self: center; }
 .gcard.selon .cover, .ecard.selon { outline: 2px solid var(--accent); outline-offset: 1px; }
 .drow.selon { background: var(--accentSoft); }
 .ecounts { font-size: 11px; color: var(--tx3); }

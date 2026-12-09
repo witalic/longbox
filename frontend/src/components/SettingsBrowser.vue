@@ -139,7 +139,7 @@ async function clearBrowsing(what: 'cookies' | 'cache') {
         <div class="label">Homepage</div>
         <div class="hint">The page a fresh Browse tab opens.</div>
       </div>
-      <input v-model="homepage" class="hpin mono" placeholder="https://www.google.com"
+      <input v-model="homepage" class="in mono hpin" placeholder="https://www.google.com"
              @blur="saveHomepage" @keydown.enter="saveHomepage" />
     </div>
     <div class="row">

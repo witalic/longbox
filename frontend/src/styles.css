@@ -177,11 +177,37 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .in::placeholder { color: var(--tx3); font-weight: 400; }
 .in.bad { border-color: var(--danger); }
 .in.small { height: var(--h-ctl-s); padding: 0 8px; font-size: var(--fs-small); }
+/* .in's font shorthand would otherwise take the family back from .mono */
+.in.mono { font-family: var(--mono); }
 /* longer text: grows with the rows it is given, never below three lines' worth */
 .in.area { height: auto; min-height: 64px; padding: 7px 10px; line-height: 1.45; font-weight: 400; resize: vertical; }
+/* a field with a leading icon (a search), and room for an inline clear button */
+.inbox { position: relative; display: flex; align-items: center; }
+.inbox > svg { position: absolute; left: 10px; color: var(--tx3); pointer-events: none; }
+.inbox > .in { padding-left: 30px; padding-right: 28px; }
+.inbox > .iconbtn { position: absolute; right: 5px; }
+/* a field and its label: the label above (.field), or beside it in a grid (.form) */
+.field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.flabel { font: 500 var(--fs-small)/1.2 var(--sans); color: var(--tx2); }
+.form { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px var(--sp-5); align-items: center; }
+.form > .hint { grid-column: 2; margin-top: -4px; }
+/* a checkbox or a radio with its label; a button carries one as well as a label does */
+.check {
+  display: inline-flex; align-items: center; gap: var(--sp-3); padding: 0; border: 0; background: none;
+  color: var(--tx); font: 500 var(--fs-ui)/1.2 var(--sans); text-align: left; cursor: pointer;
+}
+.check.dis, .check:disabled { opacity: .45; cursor: default; }
 /* a checkbox — the app draws its own, so it looks the same in every panel */
 .fbox { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: var(--r-in); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-ink); }
 .fbox.on { background: var(--accent); border-color: var(--accent); }
+/* ruled out: a filter's value excluded */
+.fbox.exc { background: var(--danger); border-color: var(--danger); }
+/* over a cover or a page */
+.fbox.media { width: 20px; height: 20px; border-radius: var(--r-ctl); border-color: var(--on-media); background: var(--shade); }
+.fbox.media.on { background: var(--accent); border-color: var(--accent); }
+.radio { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.radio.on { border-color: var(--accent); }
+.radio.on::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 /* an on/off switch (a rule enabled, a site shown in the browser) */
 .toggle { width: 26px; height: 15px; border-radius: var(--r-pill); background: var(--line); position: relative; flex: none; cursor: pointer; }
 .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--tx3); transition: left .12s ease; }
@@ -212,8 +238,6 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .viewscroll { flex: 1; min-height: 0; overflow-y: auto; }
 .lfoot { flex: none; height: var(--h-band); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5) 0 var(--edge); border-top: 1px solid var(--line); background: var(--bg2); }
 .lfinfo { font-size: var(--fs-small); color: var(--tx3); }
-.pgin { width: 44px; height: var(--h-ctl-s); text-align: center; font-size: var(--fs-ui); color: var(--tx); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-ctl); outline: none; }
-.pgin:focus { border-color: var(--accent); }
 .pgof { font-size: var(--fs-small); color: var(--tx3); }
 
 /* ---- frameless chrome (desktop shell only; html gets .frameless) ----

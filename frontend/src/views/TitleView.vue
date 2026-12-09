@@ -1169,10 +1169,10 @@ async function removeRow(c: Chapter) {
                 </template>
                 <div v-if="!newFromSel" class="mvrow new" @click.stop="newFromSel = true">+ New entry from selection…</div>
                 <div v-else class="mvform" @click.stop>
-                  <input v-model="nLabel" class="iin" placeholder="Label *" />
+                  <input v-model="nLabel" class="in" placeholder="Label *" />
                   <div style="display:flex;gap:6px">
-                    <input v-model="nLang" class="iin" style="width:64px" placeholder="EN" />
-                    <input v-model="nGroup" class="iin" style="flex:1;min-width:0" placeholder="group" />
+                    <input v-model="nLang" class="in" style="width:64px" placeholder="EN" />
+                    <input v-model="nGroup" class="in" style="flex:1;min-width:0" placeholder="group" />
                   </div>
                   <button class="btn accent small" :disabled="!nLabel.trim()" @click="createEntryFromSelection">Create + move {{ selPages.length }}</button>
                 </div>
@@ -1207,7 +1207,7 @@ async function removeRow(c: Chapter) {
                @click="onTileClick(pos, srcIdx, $event)">
             <img :src="pageSrc(openChapter.id, srcIdx, openChapter.v)" loading="lazy" alt="" />
             <span class="pnum mono">{{ pos + 1 }}</span>
-            <span v-if="editMode" class="pcheck" :class="{ on: selPages.includes(srcIdx) }">
+            <span v-if="editMode" class="fbox media pcheck" :class="{ on: selPages.includes(srcIdx) }">
               <Icon v-if="selPages.includes(srcIdx)" name="check" :size="10" />
             </span>
           </div>
@@ -1632,7 +1632,7 @@ async function removeRow(c: Chapter) {
 .entryform { margin: 2px 0 4px 26px; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); display: flex; flex-direction: column; gap: 7px; }
 /* the field rows render inside EntryFields (a child component) — style them
    from here via :deep so the form grammar keeps ONE CSS source */
-.entryform :deep(.flabel) { flex: none; width: 46px; font: 700 8.5px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--tx3); }
+.entryform :deep(.elabel) { flex: none; width: 46px; font: 700 8.5px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--tx3); }
 .emptychapters { margin-top: 14px; padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; color: var(--tx3); font: 400 12.5px/1 system-ui; }
 /* the Move-to menu (pages pane) */
 .movewrap { position: relative; display: inline-flex; }
@@ -1658,8 +1658,6 @@ async function removeRow(c: Chapter) {
 .entryform.drophot { border-color: var(--accent); background: var(--accentSoft); }
 .drophint { font-size: 9.5px; color: var(--tx3); }
 .irow, .entryform :deep(.irow) { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.iin, .entryform :deep(.iin) { font: 500 12.5px/1.3 system-ui; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; outline: none; }
-.iin:focus, .entryform :deep(.iin:focus) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accentSoft); }
 .trcount { font-size: 10px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); padding: 3px 7px; border-radius: 5px; flex: none; }
 .chrow.openable { cursor: pointer; }
 .chrow.open { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
@@ -1699,6 +1697,5 @@ async function removeRow(c: Chapter) {
 .pgend { flex: 1 1 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; font: 600 11px/1 system-ui; color: var(--tx3); }
 .pgend.hot { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
 .pnum { position: absolute; bottom: 4px; right: 5px; font: 700 9px/1 ui-monospace, monospace; color: #fff; background: rgba(0,0,0,.55); padding: 2px 5px; border-radius: 4px; }
-.pcheck { position: absolute; top: 5px; left: 5px; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #fff; background: rgba(0,0,0,.45); display: inline-flex; align-items: center; justify-content: center; color: #fff; }
-.pcheck.on { background: var(--adult); border-color: var(--adult); }
+.pcheck { position: absolute; top: 5px; left: 5px; }
 </style>

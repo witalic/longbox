@@ -144,23 +144,23 @@ function ago(iso?: string): string {
         <div class="wbody">
           <h1>Create a new vault</h1>
           <div class="field">
-            <label>In</label>
+            <label class="flabel">In</label>
             <div class="row">
               <div class="path"><Icon name="folder" :size="14" /><span>{{ s.create.parent }}</span></div>
               <button class="btn" @click="act('create-parent')">Change…</button>
             </div>
           </div>
           <div class="field">
-            <label for="vault-name">Name</label>
-            <input id="vault-name" class="input" :value="typed" spellcheck="false"
+            <label for="vault-name" class="flabel">Name</label>
+            <input id="vault-name" class="in" :value="typed" spellcheck="false"
                    @input="typeName(($event.target as HTMLInputElement).value)"
                    @keydown.enter="canCreate && act('create-go')" />
           </div>
           <div class="field">
-            <label>Will be made</label>
+            <label class="flabel">Will be made</label>
             <div class="path"><Icon name="folder" :size="14" /><span>{{ check?.path || '—' }}</span></div>
           </div>
-          <div v-if="check" class="check" :class="canCreate ? 'ok' : 'no'">
+          <div v-if="check" class="verdict" :class="canCreate ? 'ok' : 'no'">
             <Icon :name="canCreate ? 'check' : 'x'" :size="14" />
             <span v-if="check.state === 'new'">A new, empty folder — nothing there yet.</span>
             <span v-else-if="check.state === 'empty'">An empty folder — the vault is made in it.</span>
@@ -387,17 +387,13 @@ function ago(iso?: string): string {
 .card h3 { font: 600 15px/1.2 system-ui; margin: 0; }
 .card p { font: 400 12px/1.5 system-ui; }
 .card .btn { margin-top: auto; align-self: flex-start; }
-.field { display: flex; flex-direction: column; gap: 6px; }
-.field label { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
 .field .row { display: flex; gap: 8px; }
 .field .row .path { flex: 1; }
-.input { height: 30px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--tx); padding: 0 10px; font: 400 13px/1 system-ui; outline: none; }
-.input:focus { border-color: var(--accent); }
-.check { display: flex; align-items: flex-start; gap: 8px; font: 400 12px/1.45 system-ui; color: var(--tx2); }
-.check > :first-child { margin-top: 2px; flex: none; }
-.check.ok > :first-child { color: var(--good); }
-.check.no > :first-child { color: var(--adult); }
-.check b { color: var(--tx); font-weight: 600; }
+.verdict { display: flex; align-items: flex-start; gap: 8px; font: 400 12px/1.45 system-ui; color: var(--tx2); }
+.verdict > :first-child { margin-top: 2px; flex: none; }
+.verdict.ok > :first-child { color: var(--good); }
+.verdict.no > :first-child { color: var(--adult); }
+.verdict b { color: var(--tx); font-weight: 600; }
 .err { color: var(--adult) !important; }
 .facts { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font: 400 12px/1.3 system-ui; margin: 0; }
 .facts dt { color: var(--tx3); }

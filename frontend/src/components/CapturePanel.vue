@@ -489,13 +489,13 @@ async function save(asNew: boolean) {
             <div v-if="filterOpen" class="pcfbody">
               <div class="pcfrow">
                 <span class="pcflbl">Minimum size</span>
-                <input class="pcfin mono" type="number" min="0" max="2000" step="10" :value="pageFilter.minPx"
+                <input class="in small mono pcfin" type="number" min="0" max="2000" step="10" :value="pageFilter.minPx"
                        @change="savePageFilter({ minPx: Number(($event.target as HTMLInputElement).value) })" />
                 <span class="pcfunit mono">px</span>
               </div>
               <div class="pcfrow">
                 <span class="pcflbl">Min width share</span>
-                <input v-model.number="ratioPct" class="pcfin mono" type="number" min="0" max="100" step="5" />
+                <input v-model.number="ratioPct" class="in small mono pcfin" type="number" min="0" max="100" step="5" />
                 <span class="pcfunit mono">%</span>
               </div>
               <div class="pcfnote">Smaller than the first rule in either dimension, or narrower than that
@@ -524,7 +524,7 @@ async function save(asNew: boolean) {
           </div>
           <div class="dlrow">
             <label class="dllbl">SOURCE LINK · from this page</label>
-            <input v-model="dUrl" class="dlin mono" style="font-size:11px" placeholder="https://…" @input="onUrlInput" />
+            <input v-model="dUrl" class="in mono" placeholder="https://…" @input="onUrlInput" />
           </div>
           <div class="dlrow2" style="justify-content:flex-end">
             <button class="btn accent" :disabled="!dLabel.trim() || !pageCapture.selector"
@@ -550,13 +550,13 @@ async function save(asNew: boolean) {
                    @update:model-value="dLabel = $event; labelTouched = true" />
           </div>
           <div class="dlchecks">
-            <button class="dlcheck" role="checkbox" :aria-checked="fromFile"
+            <button class="check" role="checkbox" :aria-checked="fromFile"
                     title="The entry takes the name the downloaded file arrives with"
                     @click="fromFile = !fromFile">
               <span class="fbox" :class="{ on: fromFile }"><Icon v-if="fromFile" name="check" :size="10" /></span>
               Name after the downloaded file
             </button>
-            <button v-if="fromFile" class="dlcheck" role="checkbox" :aria-checked="numbered"
+            <button v-if="fromFile" class="check" role="checkbox" :aria-checked="numbered"
                     title="Number the entry too: the number above, the file's name beside it"
                     @click="numbered = !numbered">
               <span class="fbox" :class="{ on: numbered }"><Icon v-if="numbered" name="check" :size="10" /></span>
@@ -577,7 +577,7 @@ async function save(asNew: boolean) {
           </div>
           <div class="dlrow">
             <label class="dllbl">SOURCE LINK · from this page</label>
-            <input v-model="dUrl" class="dlin mono" style="font-size:11px" placeholder="https://…" @input="onUrlInput" />
+            <input v-model="dUrl" class="in mono" placeholder="https://…" @input="onUrlInput" />
           </div>
           <div class="dlrow2" style="justify-content:flex-end">
             <button class="btn ghost" :disabled="fromFile || !dLabel.trim() || props.busy"
@@ -767,15 +767,12 @@ async function save(asNew: boolean) {
 .pcfbody { display: flex; flex-direction: column; gap: 7px; padding: 8px 4px 2px; }
 .pcfrow { display: flex; align-items: center; gap: 8px; }
 .pcflbl { flex: 1; font: 500 11.5px/1.3 system-ui; color: var(--tx2); }
-.pcfin { width: 66px; text-align: right; font-size: 12px; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; height: 26px; padding: 0 7px; outline: none; flex: none; }
-.pcfin:focus { border-color: var(--accent); }
+.pcfin { width: 66px; flex: none; text-align: right; }
 .pcfunit { width: 14px; font-size: 10px; color: var(--tx3); flex: none; }
 .pcfnote { font: 400 10.5px/1.45 system-ui; color: var(--tx3); }
 .dlrow { display: flex; flex-direction: column; gap: 5px; }
 .dlrow2 { display: flex; gap: 8px; }
 .dlchecks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.dlcheck { display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0; border: 0; background: none; color: var(--tx2); font: 500 12px/1 system-ui; cursor: pointer; }
-.dlcheck:hover { color: var(--tx); }
 .armfile { color: var(--tx2); }
 .ghead { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; color: var(--tx3); }
 .vers { margin-left: 15px; padding-left: 7px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; }
@@ -795,8 +792,6 @@ async function save(asNew: boolean) {
 .eacts { display: flex; gap: 4px; flex: none; justify-content: flex-end; }
 .ecount { font-size: 10px; color: var(--tx3); flex: none; }
 .dllbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
-.dlin { font: 500 12.5px/1.3 system-ui; color: var(--tx); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; outline: none; width: 100%; }
-.dlin:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accentSoft); }
 .dllist { border-top: 1px solid var(--line); padding-top: 12px; }
 .dlfail { font-size: 10px; color: var(--adult); flex: none; }
 .bind.linked { cursor: pointer; }

@@ -197,8 +197,7 @@ button.on .tag { color: var(--accent); }
 :deep(.label) { font: 500 13px/1 system-ui; color: var(--tx); }
 :deep(.hint) { margin-top: 5px; font: 400 12px/1.4 system-ui; color: var(--tx3); }
 
-:deep(.hpin) { width: 320px; font: 500 12px/1 ui-monospace, monospace; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; height: 30px; padding: 0 9px; outline: none; }
-:deep(.hpin:focus) { border-color: var(--accent); }
+:deep(.hpin) { width: 320px; }
 :deep(.cnt) { font-size: 11px; color: var(--tx3); flex: none; }
 :deep(.note) { font: 400 11.5px/1.5 system-ui; color: var(--tx3); }
 

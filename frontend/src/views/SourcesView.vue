@@ -632,7 +632,7 @@ async function deleteTicked() {
                @dragover.prevent.stop="dragSite ? overGroupEnd(sec.name) : (groupDrop = dragGroup && sec.name ? sec.name : null)"
                @drop.prevent.stop="dragSite ? dropSite() : onGroupDrop(sec.name)">
             <span class="grip">{{ sec.name ? '⋮⋮' : '' }}</span>
-            <input v-if="renaming === sec.name" v-model="renameTo" v-focus class="in rename"
+            <input v-if="renaming === sec.name" v-model="renameTo" v-focus class="in small rename"
                    @keydown.enter="commitRename" @keydown.esc="renaming = null" @blur="commitRename" />
             <span v-else class="glbl">{{ (sec.name || 'No group').toUpperCase() }} · {{ sec.rows.length }}</span>
             <span class="grule"></span>
@@ -694,14 +694,14 @@ async function deleteTicked() {
             <div class="psec">
               <div class="plbl">SITE</div>
               <div class="form">
-                <span class="k">Homepage</span>
+                <span class="flabel">Homepage</span>
                 <input v-model="home" class="in mono" :placeholder="`https://${site.domain}/`"
                        @keydown.enter="($event.target as HTMLInputElement).blur()" @blur="commitHome" />
-                <span class="k">Group</span>
+                <span class="flabel">Group</span>
                 <Combo :model-value="site.group" :suggestions="groupNames" wide lazy
                        placeholder="No group — type a name to create one"
                        @update:model-value="setGroup(site, $event)" />
-                <span class="k">In browser</span>
+                <span class="flabel">In browser</span>
                 <button class="tg" :disabled="busy" @click="run(() => api.putSourcePrefs(site!.domain, { frozen: !site!.frozen }))">
                   <span class="toggle" :class="{ on: !site.frozen }"></span>
                   <span class="hint">{{ site.frozen ? 'hidden from the rail — kept here' : 'shown in the rail' }}</span>
@@ -713,7 +713,7 @@ async function deleteTicked() {
               <template v-if="site.hasRecipe">
                 <div class="fields">
                   <span class="ver mono">v{{ site.recipeVer }}</span>
-                  <span v-for="f in site.fields" :key="f" class="field">{{ f }}</span>
+                  <span v-for="f in site.fields" :key="f" class="fieldtag">{{ f }}</span>
                 </div>
                 <button class="btn small ghost" :disabled="busy" @click="forgetRecipe(site)">Forget recipe</button>
               </template>
@@ -822,8 +822,8 @@ async function deleteTicked() {
             <Icon v-if="tsel.has(row.key)" name="check" :size="10" />
           </span>
           <template v-if="tEditing === row.key">
-            <input v-model="tName" v-focus class="in cell" @keydown.enter="commitTableEdit(row)" @keydown.esc="tEditing = null" />
-            <input v-model="tUrl" class="in cell mono" @keydown.enter="commitTableEdit(row)" @keydown.esc="tEditing = null" />
+            <input v-model="tName" v-focus class="in small" @keydown.enter="commitTableEdit(row)" @keydown.esc="tEditing = null" />
+            <input v-model="tUrl" class="in small mono" @keydown.enter="commitTableEdit(row)" @keydown.esc="tEditing = null" />
           </template>
           <template v-else>
             <span class="lname" @dblclick="startTableEdit(row)">{{ row.b.name }}
@@ -880,7 +880,7 @@ async function deleteTicked() {
 .grule { flex: 1; height: 1px; background: var(--line); }
 .gact { opacity: 0; }
 .ghead:hover .gact { opacity: 1; }
-.in.rename { width: 220px; height: 26px; }
+.rename { width: 220px; }
 .dropline { height: 2px; background: var(--accent); margin: 0 16px 0 18px; border-radius: 2px; }
 
 .srow { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 16px; cursor: pointer; color: var(--tx2); border-left: 2px solid transparent; }
@@ -912,13 +912,10 @@ async function deleteTicked() {
 .psec { padding: 14px 0 6px; }
 .psec + .psec { border-top: 1px solid var(--line); }
 .plbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); margin-bottom: 10px; }
-.form { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 9px; align-items: center; }
-.form .k { font: 600 11px/1 system-ui; color: var(--tx2); }
-.in.mono { font-family: ui-monospace, monospace; font-size: 11px; }
 .tg { display: inline-flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 0; cursor: pointer; }
 .fields { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
 .ver { font: 600 10px/1 ui-monospace, monospace; color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line)); padding: 5px 7px; border-radius: 6px; }
-.field { font: 500 11px/1 system-ui; color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 5px 8px; border-radius: 6px; }
+.fieldtag { font: 500 11px/1 system-ui; color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 5px 8px; border-radius: 6px; }
 .dataline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .big { font: 600 15px/1 system-ui; color: var(--tx); }
 .acts { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -958,5 +955,4 @@ async function deleteTicked() {
 .tsite:hover { color: var(--accent); }
 .tdim { font: 500 11px/1 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tacts { display: flex; justify-content: flex-end; }
-.in.cell { height: 26px; font-size: 12px; padding: 0 8px; border-color: var(--accent); }
 </style>

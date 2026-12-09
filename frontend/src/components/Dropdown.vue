@@ -41,9 +41,9 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
   <div ref="root" class="dd" :class="{ on: active, block }" style="position:relative" @click="toggle">
     <span v-if="label" class="k">{{ label }}</span><span class="cur">{{ current?.l }}</span><Icon name="chevron" :size="12" class="chev" />
     <div v-if="open" class="menu" :style="{ minWidth: block ? '100%' : '180px' }" @click.stop>
-      <div v-if="useSearch" class="ddsearch">
+      <div v-if="useSearch" class="inbox ddsearch">
         <Icon name="search" :size="14" />
-        <input v-model="q" class="ddsearchin" placeholder="Search…" @click.stop />
+        <input v-model="q" class="in" placeholder="Search…" @click.stop />
       </div>
       <div class="ddlist scroll">
         <template v-for="(o, i) in filtered" :key="String(o.v)">
@@ -59,8 +59,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 </template>
 
 <style scoped>
-.ddsearch { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border-bottom: 1px solid var(--line); color: var(--tx3); margin: -2px -2px 4px; }
-.ddsearchin { border: none; background: transparent; outline: none; color: var(--tx); font: 400 12px/1 system-ui; width: 100%; }
+.ddsearch { margin-bottom: var(--sp-1); }
 .ddlist { max-height: 240px; display: flex; flex-direction: column; gap: 2px; }
 .ddempty { padding: 8px 10px; font: 400 12px/1 system-ui; color: var(--tx3); }
 .ddgroup { padding: 8px 10px 4px; font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }

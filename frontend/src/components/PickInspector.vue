@@ -281,8 +281,8 @@ function use() {
       <div class="isec">
         <span class="ilbl">SCOPE</span>
         <div class="scope">
-          <div class="iradio" :class="{ on: state.scope === 'one' }" @click="state.scope = 'one'"><span class="dot"><span v-if="state.scope === 'one'"></span></span><div><div class="rl">This one</div><div class="rh">single value</div></div></div>
-          <div class="iradio" :class="{ on: state.scope === 'all' }" @click="state.scope = 'all'"><span class="dot"><span v-if="state.scope === 'all'"></span></span><div><div class="rl">All matching</div><div class="rh">list</div></div></div>
+          <div class="scopeopt" :class="{ on: state.scope === 'one' }" @click="state.scope = 'one'"><span class="radio" :class="{ on: state.scope === 'one' }"></span><div><div class="rl">This one</div><div class="rh">single value</div></div></div>
+          <div class="scopeopt" :class="{ on: state.scope === 'all' }" @click="state.scope = 'all'"><span class="radio" :class="{ on: state.scope === 'all' }"></span><div><div class="rl">All matching</div><div class="rh">list</div></div></div>
         </div>
       </div>
 
@@ -304,7 +304,7 @@ function use() {
       <div v-if="joining" class="isec">
         <span class="ilbl">JOIN WITH · {{ props.field }} keeps one value, so the matches are strung together</span>
         <div class="mrow">
-          <input v-model="state.join" class="joinin mono" :placeholder="defaultJoin(props.field)" />
+          <input v-model="state.join" class="in small mono joinin" :placeholder="defaultJoin(props.field)" />
           <button v-for="p in JOIN_PRESETS" :key="p.label" class="tok" :class="{ on: state.join === p.v }"
                   @click="state.join = p.v">{{ p.label }}</button>
         </div>
@@ -322,7 +322,7 @@ function use() {
 
     <div class="ianswer">
       <span class="ilbl">SELECTOR</span>
-      <div class="selbox mono">{{ selector || '—' }}</div>
+      <div class="selout mono">{{ selector || '—' }}</div>
       <div class="matchline" :class="{ warn: !probe.count }">
         {{ state.useAnchor && props.anchor
           ? (probe.count ? `✓ label “${props.anchor}” → ${probe.count} value${probe.count === 1 ? '' : 's'}` : `label “${props.anchor}” not found — selector fallback applies`)
@@ -375,20 +375,16 @@ function use() {
 .seg button.on { background: var(--accentSoft); color: var(--accent); }
 .aval { font-size: 10px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
 .scope { display: flex; gap: 8px; }
-.iradio { flex: 1; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
-.iradio.on { border-color: var(--accent); background: var(--accentSoft); }
-.iradio .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center; }
-.iradio.on .dot { border-color: var(--accent); }
-.iradio .dot span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.scopeopt { flex: 1; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.scopeopt.on { border-color: var(--accent); background: var(--accentSoft); }
 .rl { font: 600 11.5px/1 system-ui; color: var(--tx); }
 .rh { margin-top: 3px; font: 400 10px/1 system-ui; color: var(--tx3); }
 .posrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pnum { font-size: 11px; color: var(--tx2); }
 .pval { font: 400 11px/1.4 system-ui; color: var(--tx2); min-width: 0; }
-.joinin { width: 74px; height: 26px; padding: 0 8px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--line); color: var(--tx); font-size: 11.5px; outline: none; }
-.joinin:focus { border-color: var(--accent); }
+.joinin { width: 74px; }
 .pstore { color: var(--accent); }
-.selbox { font-size: 11px; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; word-break: break-all; }
+.selout { font-size: 11px; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; word-break: break-all; }
 .matchline { font: 600 10.5px/1 system-ui; color: var(--good); }
 .matchline.warn { color: var(--warn); }
 .covprevi { display: flex; gap: 10px; align-items: center; }

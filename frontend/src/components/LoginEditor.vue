@@ -161,22 +161,22 @@ async function remove() {
 <template>
   <div class="led">
     <div class="grid">
-      <span class="k">Site</span>
+      <span class="flabel k">Site</span>
       <input v-if="!login && pickOrigin" v-model="site" class="in mono" spellcheck="false" autocomplete="off"
              title="The address it is saved for — scheme, host and port; it is offered on every address of its site, over the same scheme and port" />
       <div v-else class="origin mono" :title="origin"><Icon name="lock" :size="12" /><span>{{ origin }}</span>
         <span v-if="here !== undefined" class="why">this tab</span></div>
-      <span class="k">Username</span>
+      <span class="flabel k">Username</span>
       <input v-model="username" class="in" spellcheck="false" autocomplete="off" />
-      <span class="k">Password
+      <span class="flabel k">Password
         <b v-if="cur.k === 'new' || (!login && fresh)" class="mark">NEW</b>
         <b v-else-if="cur.k === 'prev'" class="mark">AGAIN</b></span>
       <div class="pw">
-        <input v-if="login" class="in" :class="{ mono: keyOf(cur) in shown || cur.k === 'new' }"
+        <input v-if="login" class="in secret" :class="{ mono: keyOf(cur) in shown || cur.k === 'new' }"
                :type="keyOf(cur) in shown ? 'text' : 'password'" :value="curValue" spellcheck="false" autocomplete="off"
                :placeholder="cur.k === 'new' ? '' : '••••••••••••'"
                @input="typed(($event.target as HTMLInputElement).value)" />
-        <input v-else v-model="fresh" class="in" :class="{ mono: 'fresh' in shown }"
+        <input v-else v-model="fresh" class="in secret" :class="{ mono: 'fresh' in shown }"
                :type="'fresh' in shown ? 'text' : 'password'" spellcheck="false" autocomplete="off" />
         <span class="acts">
           <button v-if="login" class="iconbtn inline" :title="keyOf(cur) in shown ? 'Hide' : 'Show'" @click="reveal(cur)">
@@ -190,8 +190,8 @@ async function remove() {
           <button class="iconbtn inline" title="Generate a new one" @click="generate"><Icon name="wand" :size="10" /></button>
         </span>
       </div>
-      <span class="k top">Note</span>
-      <textarea v-model="note" class="in area note" rows="2" spellcheck="false"></textarea>
+      <span class="flabel k top">Note</span>
+      <textarea v-model="note" class="in area" rows="2" spellcheck="false"></textarea>
     </div>
 
     <div v-if="here !== undefined && here !== origin" class="tell warn"><Icon name="warn" :size="14" />
@@ -234,7 +234,7 @@ async function remove() {
 <style scoped>
 .led { display: flex; flex-direction: column; }
 .grid { padding: 12px 14px 4px; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
-.k { font: 600 11px/1.2 system-ui; color: var(--tx2); display: flex; flex-direction: column; gap: 3px; }
+.k { display: flex; flex-direction: column; gap: 3px; }
 .k.top { align-self: start; padding-top: 8px; }
 .mark { font: 600 9.5px/1 system-ui; letter-spacing: .04em; color: var(--accent); }
 .origin { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 6px; background: var(--panel2); border: 1px dashed var(--line); font-size: 11.5px; color: var(--tx2); white-space: nowrap; overflow: hidden; min-width: 0; }
@@ -242,10 +242,9 @@ async function remove() {
 .origin > span:first-of-type { overflow: hidden; text-overflow: ellipsis; }
 .why { margin-left: auto; font: 400 10.5px/1 system-ui; color: var(--tx3); }
 .pw { position: relative; display: flex; align-items: center; }
-.pw .in { padding-right: 72px; }
+/* room for the buttons drawn over its right end */
+.secret { padding-right: 72px; }
 .pw .acts { position: absolute; right: var(--sp-1); display: flex; gap: 2px; }
-.in.mono { font-family: ui-monospace, monospace; }
-.note { resize: none; }
 .tell { display: flex; gap: 8px; align-items: flex-start; margin: 6px 14px 0; padding: 8px 10px; border-radius: 6px; background: var(--accentSoft); font: 400 11.5px/1.45 system-ui; color: var(--tx2); }
 .tell :deep(svg) { color: var(--accent); margin-top: 1px; }
 .tell.warn { background: color-mix(in srgb, var(--warn) 12%, transparent); }

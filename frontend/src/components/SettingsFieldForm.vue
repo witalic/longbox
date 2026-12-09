@@ -103,8 +103,7 @@ function submit() {
   <div class="fform" @click.stop>
     <div class="fgrid">
       <label class="flabel2">NAME</label>
-      <input v-model="label" class="in" style="height:30px"
-             placeholder="Shelf, Bought on, MAL score…" />
+      <input v-model="label" class="in" placeholder="Shelf, Bought on, MAL score…" />
       <label class="flabel2">ID</label>
       <div class="idfixed mono">
         {{ props.field ? props.field.id : (slug || '—') }} ·
@@ -126,7 +125,7 @@ function submit() {
       <label class="flabel2">JOIN</label>
       <div>
         <div class="joinrow">
-          <input v-model="join" class="in joinin" placeholder=", " spellcheck="false" />
+          <input v-model="join" class="in mono joinin" placeholder=", " spellcheck="false" />
           <button v-for="j in JOINS" :key="j.v" class="btn ghost small"
                   :title="`Use ${j.label}`" @click="join = j.v">{{ j.label }}</button>
         </div>
@@ -138,7 +137,7 @@ function submit() {
       </div>
     </div>
 
-    <div v-if="!prose" class="fcheck" @click="facet = !facet">
+    <div v-if="!prose" class="check" @click="facet = !facet">
       <span class="fbox" :class="{ on: facet }">
         <Icon v-if="facet" name="check" :size="10" />
       </span>Offer it as a library filter
@@ -185,12 +184,10 @@ function submit() {
    every label sits against the first thing in its row. */
 .fgrid { display: grid; grid-template-columns: 62px 1fr; gap: 9px 12px; align-items: start; }
 .joinrow { display: flex; align-items: center; gap: 6px; }
-.joinin { width: 96px; height: 30px; font-family: ui-monospace, monospace; }
+.joinin { width: 96px; }
 .seg .opt.off { opacity: .38; cursor: not-allowed; }
 .flabel2 { font: 700 8.5px/30px ui-monospace, monospace; letter-spacing: .08em; color: var(--tx3); }
 .idfixed { font: 400 11px/30px ui-monospace, monospace; color: var(--tx3); }
-.fcheck { display: inline-flex; align-items: center; gap: 9px; font: 500 12px/1 system-ui; color: var(--tx2); cursor: pointer; user-select: none; }
-.fcheck:hover { color: var(--tx); }
 .fwarn { padding: 9px 11px; border-radius: 8px; font: 400 11.5px/1.5 system-ui; color: var(--tx2); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
 .fwarn.err { border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); background: color-mix(in srgb, var(--adult) 8%, transparent); }
 .frowend { display: flex; align-items: center; gap: 8px; }

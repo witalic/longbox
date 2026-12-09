@@ -240,11 +240,11 @@ function coverBg(preview: string) {
       <!-- one control per shape; the registry says which -->
       <!-- opened: the same textarea a multiline field uses, kept short -->
       <textarea v-if="f.control === 'line' && opened[f.id]" :value="text(f)" class="in area ta open"
-                :class="{ tin: f.id === 'title', needed: f.required && !text(f).trim() }"
+                :class="{ bad: f.required && !text(f).trim() }"
                 :placeholder="f.placeholder"
                 @input="setText(f, ($event.target as HTMLTextAreaElement).value)"></textarea>
       <input v-else-if="f.control === 'line'" :value="text(f)" class="in"
-             :class="{ tin: f.id === 'title', needed: f.required && !text(f).trim(), yearin: f.id === 'year' }"
+             :class="{ bad: f.required && !text(f).trim(), yearin: f.id === 'year' }"
              :placeholder="f.placeholder" @input="setText(f, ($event.target as HTMLInputElement).value)" />
 
       <textarea v-else-if="f.control === 'multiline'" :value="text(f)" class="in area ta"
@@ -288,7 +288,7 @@ function coverBg(preview: string) {
         </div>
       </div>
       <div v-if="f.control === 'cover' && coverUrlOpen" class="urlrow">
-        <input v-model="coverUrl" class="in mono" placeholder="https://… — the image's own address" autofocus
+        <input v-model="coverUrl" class="in mono coverurl" placeholder="https://… — the image's own address" autofocus
                @input="coverUrlBad = false" @keydown.enter="useCoverUrl" @keydown.esc="coverUrlOpen = false" />
         <button class="btn ghost small" @click="coverUrlOpen = false">Cancel</button>
         <button class="btn accent small" :disabled="!coverUrl.trim()" @click="useCoverUrl">Use</button>
@@ -312,7 +312,7 @@ function coverBg(preview: string) {
                   @click="unlinkSource"><Icon name="x" :size="10" /></button>
         </span>
       </div>
-      <div v-if="d.meta.source.url" class="srcline" :title="d.meta.source.url">
+      <div v-if="d.meta.source.url" class="in srcline" :title="d.meta.source.url">
         <span class="srcdom">{{ d.meta.source.domain || d.meta.source.url }}</span>
         <span class="srcurl">{{ d.meta.source.url }}</span>
       </div>
@@ -356,24 +356,20 @@ function coverBg(preview: string) {
 .rulenote b { color: var(--tx2); font-weight: 600; }
 .keep { margin-left: var(--sp-1); }
 
-.in { font: 500 12.5px/1.3 system-ui; color: var(--tx); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; outline: none; width: 100%; }
-.in:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accentSoft); }
-.tin { font-weight: 600; }
-.tin.needed { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
 .yearin { width: 110px; }
 .numin { width: 140px; }
 .datein { width: 170px; }
-.ta { min-height: 76px; resize: vertical; }
+.ta { min-height: 76px; }
 /* an opened one-line field: enough room for a long title, not a description */
-.ta.open { min-height: 58px; line-height: 1.45; }
+.ta.open { min-height: 58px; }
 
 .coverrow { display: flex; gap: 12px; align-items: flex-start; }
 .coverthumb { width: 76px; height: 110px; flex: none; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .coverhint { font: 400 11px/1.5 system-ui; color: var(--tx3); padding-top: 4px; min-width: 0; }
 .urlrow { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
-.urlrow .in { flex: 1; min-width: 0; height: 30px; font: 400 11px/1 ui-monospace, monospace; }
+.coverurl { flex: 1; min-width: 0; }
 .urlbad { margin-top: 5px; font: 400 11px/1.4 system-ui; color: var(--warn); }
-.srcline { display: flex; align-items: baseline; gap: 8px; min-width: 0; font: 500 12.5px/1.3 system-ui; color: var(--tx); padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
+.srcline { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .srcdom { flex: none; }
 .srcurl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--tx3); }
 

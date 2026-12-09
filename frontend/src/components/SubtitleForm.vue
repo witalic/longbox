@@ -2,7 +2,7 @@
 // An episode's subtitles, edited under its row in the contents' edit mode
 // (design/subtitles.md §3): the tracks it has, and one to add — a file dropped
 // or picked, or one waiting in the library's downloads. The host draws the form
-// grammar (`.entryform`, `.flabel`, `.irow`, `.iin`); this holds what is in it.
+// grammar (`.entryform`, `.elabel`, `.irow`); this holds what is in it.
 import { computed, onMounted, ref } from 'vue'
 import Dropdown from './Dropdown.vue'
 import Icon from './Icon.vue'
@@ -111,7 +111,7 @@ async function add() {
 
 <template>
   <div :class="{ drophot: dropHot }" @dragover.prevent="dropHot = true" @dragleave="dropHot = false" @drop.prevent="onDrop">
-    <div class="irow"><span class="flabel">TRACKS</span>
+    <div class="irow"><span class="elabel">TRACKS</span>
       <span class="hint">{{ tracks.length ? 'the player starts with the default' : 'none yet — drop a subtitle file here' }}</span></div>
     <div v-for="s in tracks" :key="s.id" class="track">
       <span class="lang mono">{{ (s.lang || '?').toUpperCase() }}</span>
@@ -122,15 +122,15 @@ async function add() {
       <button class="iconbtn inline" :disabled="busy" title="Remove these subtitles" @click="remove(s)"><Icon name="x" :size="10" /></button>
     </div>
 
-    <div class="irow add"><span class="flabel">ADD</span>
-      <span v-if="file" class="iin chosen mono" :title="file.name">{{ file.name }}</span>
+    <div class="irow add"><span class="elabel">ADD</span>
+      <span v-if="file" class="in mono chosen" :title="file.name">{{ file.name }}</span>
       <Dropdown v-else class="pick" :model-value="picked" :options="options" @update:model-value="choose" />
       <button class="btn ghost small" @click="fileEl?.click()">File…</button>
       <input ref="fileEl" type="file" accept=".srt,.vtt,.ass,.ssa" style="display:none" @change="onFile" />
     </div>
-    <div class="irow"><span class="flabel">LANG</span>
-      <input v-model="lang" class="iin code mono" maxlength="8" placeholder="auto" title="Read off the file's name when left empty" spellcheck="false" />
-      <input v-model="label" class="iin name" placeholder="label" title="The language's own name when left empty" spellcheck="false" />
+    <div class="irow"><span class="elabel">LANG</span>
+      <input v-model="lang" class="in mono code" maxlength="8" placeholder="auto" title="Read off the file's name when left empty" spellcheck="false" />
+      <input v-model="label" class="in name" placeholder="label" title="The language's own name when left empty" spellcheck="false" />
     </div>
     <div class="irow end">
       <label class="defbox"><input v-model="asDefault" type="checkbox" /> start with this one</label>
@@ -149,7 +149,8 @@ async function add() {
 .add { margin-top: 4px; }
 .pick { flex: 1; min-width: 0; }
 .pick :deep(.lbl), .pick :deep(span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chosen { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a span in a field's box: its line box centres the text, as an input does */
+.chosen { flex: 1; min-width: 0; line-height: calc(var(--h-ctl) - 2px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .code { width: 64px; flex: none; }
 .end { justify-content: flex-end; }
 .name { flex: 1; min-width: 0; }

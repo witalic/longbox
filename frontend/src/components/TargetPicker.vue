@@ -332,7 +332,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tp { flex: 1 1 0; align-self: stretch; min-height: 0; display: flex; flex-direction: column; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 /* the switch-target menu: a fixed height, so + Filter always has room to open */
 .tp.switcher { flex: none; height: min(400px, 55vh); margin: 0; padding: 10px 12px 0; border-top: none; border-bottom: 1px solid var(--line); background: var(--panel); }
-.tp.switcher :deep(.sbox), .tp.switcher .tprow.hit { background: var(--bg2); }
+.tp.switcher .tprow.hit { background: var(--bg2); }
 .tp.switcher .tprow.hit:hover { background: var(--hover); }
 .tplbl { flex: none; display: flex; align-items: center; font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); margin-bottom: 8px; }
 .tpcount { margin-left: auto; font-weight: 500; letter-spacing: .04em; }

@@ -1132,9 +1132,9 @@ function onReady(tabId: string) {
         <Icon name="refresh" :size="14" />
       </span>
       <span class="iconbtn plain" title="Home" @click="goHomePage"><Icon name="home" :size="14" /></span>
-      <div class="url">
+      <div class="inbox url">
         <Icon name="lock" :size="12" :style="{ color: isHttps ? 'var(--good)' : 'var(--tx3)' }" />
-        <input ref="addrEl" v-model="addr" class="urlin mono" placeholder="Search or type a URL" @keydown.enter="go" />
+        <input ref="addrEl" v-model="addr" class="in mono" placeholder="Search or type a URL" @keydown.enter="go" />
       </div>
       <ToolbarPopover v-if="isElectron" ref="keyPop" :tone="keyTone" :title="keyTitle" @closed="countLogins">
         <template #button><Icon name="key" :size="14" /><span v-if="keyCount" class="cnt">{{ keyCount }}</span></template>
@@ -1245,7 +1245,7 @@ function onReady(tabId: string) {
         <!-- find in page: over the DOCUMENT, inside the box the page occupies —
              anchored to the view it would otherwise cover the toolbar and rail -->
         <div v-if="findOpen" class="findbar">
-          <input ref="findEl" v-model="findText" class="findin" placeholder="Find in page"
+          <input ref="findEl" v-model="findText" class="in small findin" placeholder="Find in page"
                  @keydown.enter="findNext(!$event.shiftKey)" @keydown.esc="closeFind" />
           <span class="mono fcount">{{ findCount.total ? `${findCount.active}/${findCount.total}` : '0/0' }}</span>
           <span class="fsep"></span>
@@ -1284,8 +1284,7 @@ function onReady(tabId: string) {
 .bw { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 
 .toolbar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); }
-.url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; margin: 0 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-.urlin { flex: 1; min-width: 0; border: none; background: transparent; outline: none; color: var(--tx); font-size: 11.5px; }
+.url { flex: 1; min-width: 0; margin: 0 4px; }
 .rdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .rlbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .n { font: 500 10.5px/1 ui-monospace, monospace; color: var(--tx3); flex: none; }
@@ -1301,8 +1300,8 @@ function onReady(tabId: string) {
    it: a band in the layout would move the page the moment you searched it, and
    anchoring it to the whole view put it over the toolbar and the rail instead
    of over the document it searches. */
-.findbar { position: absolute; top: 10px; right: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.5); color: var(--tx3); }
-.findin { width: 210px; border: none; background: transparent; color: var(--tx); font: 400 12.5px/1 system-ui; padding: 5px 2px; outline: none; }
+.findbar { position: absolute; top: 10px; right: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.5); color: var(--tx3); }
+.findin { width: 210px; }
 .fcount { font-size: 10.5px; color: var(--tx3); min-width: 40px; text-align: center; }
 .fsep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; flex: none; }
 
