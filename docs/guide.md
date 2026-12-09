@@ -243,6 +243,10 @@ stays open to edits meanwhile, and closing the app picks it up again at the next
 says how many files came in that way, how many had to be copied and why, and how many episodes are
 left to that background pass. Profiles keep the answer and travel with the library.
 
+The library's own **downloads** — what the browser saved with nothing armed — can be imported too:
+*or the library's downloads* under *Choose a folder…*. An entry made from one keeps the page it was
+downloaded from.
+
 ## Titles and their contents
 
 A title page shows its metadata, its covers and its entries — as a list, as tiles beside the open

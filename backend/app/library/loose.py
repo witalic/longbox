@@ -22,7 +22,7 @@ from .vault import APP_DIR, DOWNLOADS_DIR, UnreadableDocument, Vault
 
 DIR = DOWNLOADS_DIR
 DOC = f"{APP_DIR}/downloads.json"
-# where a build before 3.7 kept that record, in the folder among the downloads
+# where an older build kept that record, in the folder among the downloads
 OLD_DOC = f"{DIR}/index.json"
 SCHEMA = 1  # the shape index.json is written in (Vault.doc_transaction)
 
@@ -81,9 +81,9 @@ class LooseStore:
         self._adopted = False
 
     def _adopt(self) -> None:
-        """The record a build before 3.7 kept in the folder, taken into the
-        vault's own the first time it is needed — and again whenever an older
-        build wrote one there since: its records join these, then it goes."""
+        """The record an older build kept in the folder, taken into the vault's
+        own the first time it is needed — and again whenever an older build
+        wrote one there since: its records join these, then it goes."""
         if self._adopted:
             return
         self._adopted = True
@@ -104,6 +104,22 @@ class LooseStore:
     @property
     def folder(self) -> Path:
         return self.vault.root / DIR
+
+    def in_library(self, folder: Path) -> bool:
+        """Whether a folder is the library's own: inside the vault, and not its
+        downloads folder — the one place in it that holds none of the
+        library's media, and so the one an import may take files from (and a
+        move delete them in). Asked of where the folder really is: a junction
+        can make the vault look like any folder at all, and one standing at
+        `downloads` that leads to a shelf is not the downloads folder."""
+        root = self.vault.root.resolve()
+        where = folder.resolve()
+        return where.is_relative_to(root) and not where.is_relative_to(root / DIR)
+
+    def holds(self, path: Path) -> bool:
+        """Whether a file sits in the folder itself, where its record says
+        where it came from."""
+        return path.parent.resolve() == self.folder.resolve()
 
     def _arrivals(self) -> dict[str, Arrival]:
         self._adopt()

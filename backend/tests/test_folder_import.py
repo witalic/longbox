@@ -893,3 +893,53 @@ def test_a_copy_reads_what_it_writes_and_a_move_says_why_it_copied(lib, tmp_path
     assert (report.inPlace, report.copied) == (0, 3)
     assert report.copiedWhy == "no hard link: the drive refuses links"
     assert all(side.get("sha256") for side in _sides(lib, "again beach day"))
+
+
+# ---- the library's downloads folder is a source ---------------------------------
+
+def test_the_librarys_downloads_folder_can_be_imported_and_keeps_where_each_file_came_from(lib, tmp_path):
+    """The one place inside the vault an import may read: it holds none of the
+    library's media, only what the browser downloaded with nothing armed."""
+    got = tmp_path / "got.mp4"
+    mp4(got)
+    lib.loose.take(got, "Beach day.mp4", "https://x.site/beach.mp4", "https://x.site/watch/1")
+    folder = lib.loose.folder
+    assert not lib.loose.in_library(folder)
+
+    report = go(lib, folder, fi.Profile(levels=[fi.Level(role="work")], entryWorks=True,
+                                         workTitle="{file}", files="move"))
+    assert (report.imported, report.inPlace) == (1, 1)
+    assert not (folder / "Beach day.mp4").exists()  # moved: it left the downloads
+    [side] = _sides(lib, "Beach day")
+    assert (side["pageUrl"], side["fileUrl"]) == ("https://x.site/watch/1", "https://x.site/beach.mp4")
+
+
+def test_the_rest_of_the_library_is_still_never_a_source(lib, tmp_path):
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+
+    out = lib.create(DraftIn(meta=TitleMeta(title="Kept")))
+    shelf = lib.vault.root / "stray"
+    mp4(shelf / "x.mp4")
+    assert lib.loose.in_library(shelf) and lib.loose.in_library(lib.vault.root)
+    with pytest.raises(ValueError):
+        lib.import_entry(out.id, [shelf / "x.mp4"], num="1", lang="", group="", title="", section="",
+                         date="", sidecar={}, filename="x.mp4", link=True, replace=False)
+    with TestClient(create_app(lib)) as c:
+        assert c.post("/api/import/scan", json={"root": str(shelf)}).status_code == 422
+        lib.loose.folder.mkdir()
+        assert c.post("/api/import/scan", json={"root": str(lib.loose.folder)}).status_code == 200
+
+
+def test_a_link_standing_at_downloads_that_leads_into_the_library_is_not_the_downloads_folder(lib, tmp_path):
+    """A junction (or a symbolic link) named downloads that leads to a shelf
+    would make the library's own media look like downloads, and a move would
+    delete them."""
+    shelf = lib.vault.root / "manga"
+    shelf.mkdir()
+    if os.name == "nt":
+        import _winapi
+        _winapi.CreateJunction(str(shelf), str(lib.loose.folder))
+    else:
+        os.symlink(shelf, lib.loose.folder, target_is_directory=True)
+    assert lib.loose.in_library(lib.loose.folder)

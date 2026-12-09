@@ -1051,8 +1051,11 @@ def _store(lib: Library, s: Scan, tid: str, wp: WorkPlan, ep: EntryPlan, e: _Ent
     name = Path(e.path).name if e.path != "." else s.root.name
     # what the entry ARRIVED as — a folder's name must not read as a video
     filename = f"{name}.zip" if e.kind == "images" and _kind(name) == "video" else name
+    # a file from the library's downloads folder keeps where it was downloaded from, and when
+    came = lib.loose.arrival(sources[0].name) if len(sources) == 1 and lib.loose.holds(sources[0]) else None
     sidecar = {"importedFrom": IMPORTED_FROM, "origDir": wp.where, "origPath": e.rel, "origSize": e.size,
-               "downloadedAt": report.at}
+               "downloadedAt": came.at if came and came.at else report.at,
+               **({"fileUrl": came.fileUrl, "pageUrl": came.pageUrl} if came else {})}
     try:
         outcome, cid, how = lib.import_entry(tid, sources, num=ep.num, lang=ep.lang, group=ep.group,
                                              title=ep.title, section=ep.section, date=ep.date,

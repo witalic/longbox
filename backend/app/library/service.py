@@ -1337,11 +1337,8 @@ class Library:
         turned up meanwhile and `replace` is off — the entry's id, and how it
         came in: `linked`, `why` it was copied otherwise, `later` for an
         episode whose index is left to the background."""
-        root = self.vault.root.resolve()
         for folder in {s.parent for s in sources}:
-            if folder.resolve().is_relative_to(root):
-                # a junction can make the vault look like any folder at all; what
-                # a move would then delete is the library's own media
+            if self.loose.in_library(folder):  # what a move would delete is the library's own media
                 raise ValueError(f"{folder} is inside the library itself")
         with self.vault.title_lock(title_id):
             doc = self.vault.load(title_id)

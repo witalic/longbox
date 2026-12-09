@@ -47,11 +47,6 @@ def _scans(request: Request) -> dict[str, fi.Scan]:
         return request.app.state.import_scans
 
 
-def _inside(a: Path, b: Path) -> bool:
-    a, b = os.path.normcase(str(a)), os.path.normcase(str(b))
-    return a == b or a.startswith(b.rstrip("\\/") + os.sep)
-
-
 class ScanIn(BaseModel):
     # A path from OUR shell's folder picker; the API is loopback-only and guarded
     # by the per-launch token, so the path is trusted input here.
@@ -71,8 +66,9 @@ def scan(request: Request, body: ScanIn) -> ScanOut:
     root = Path(body.root).expanduser()
     if not root.is_dir():
         raise HTTPException(status_code=422, detail="that folder does not exist")
-    vault = _lib(request).root.resolve()
-    if _inside(root.resolve(), vault):
+    lib = _lib(request)
+    vault = lib.root.resolve()
+    if lib.loose.in_library(root):  # its downloads folder is the one place in it an import may read
         raise HTTPException(status_code=422, detail="that folder is inside the library itself")
     try:
         s = fi.scan(root, skip=vault)

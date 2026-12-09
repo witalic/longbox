@@ -121,6 +121,14 @@ async function chooseFolder() {
   const picked = canPick ? await window.longbox!.pickFolder('Choose the folder to import') : typedPath.value.trim()
   if (picked) await scanFolder(picked)
 }
+// what the browser downloaded with nothing armed, filed into works from here
+async function scanDownloads() {
+  try {
+    await scanFolder((await api.looseFolder()).path)
+  } catch (e) {
+    scanErr.value = failed(e)
+  }
+}
 async function scanFolder(root: string) {
   scanning.value = true
   scanErr.value = ''
@@ -774,6 +782,7 @@ onMounted(async () => {
               </div>
               <button class="btn accent" :disabled="scanning" @click="chooseFolder">{{ scanning ? 'Reading…' : 'Choose a folder…' }}</button>
               <button v-if="lastRoot" class="lnk" @click="scanFolder(lastRoot)">or {{ lastRoot }} again</button>
+              <button v-if="store.loose" class="lnk" @click="scanDownloads">or the library's downloads ({{ store.loose }} waiting)</button>
             </div>
 
             <div v-if="planErr" class="errline">{{ planErr }}</div>

@@ -201,7 +201,11 @@ still reads the folder's own name. A token no folder of a work fills (`{site}` w
 pattern did not match) is left out of that work's values, never stored as text.
 
 **Moving is never through a link.** The scan does not follow junctions or symbolic links, never
-enters the library, and an entry refuses any source inside the vault, whatever its path says. A
+enters the library, and an entry refuses any source inside the vault, whatever its path says —
+but for the library's downloads folder (owner, 2026-12-09), the one place in the vault that holds
+none of its media: what the browser downloaded with nothing armed is filed into works from there,
+each entry keeping the page and file it was downloaded from. That folder is asked of where it
+really is, so a junction standing at `downloads` that leads to a shelf is refused like any other. A
 move hard-links a writable original into the vault and deletes it once the entry is stored; a
 read-only one is copied. When the delete fails, the vault's file is copied over itself, so it is
 never one file with something outside.
