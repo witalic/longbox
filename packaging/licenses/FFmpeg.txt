@@ -13,7 +13,7 @@ and it is distributed under the GNU General Public License, version 3 — the fu
 GPL-3.0.txt beside this file (the repository's LICENSE: longbox itself is GPL-3.0-or-later).
 FFmpeg is copyright the FFmpeg developers.
 
-It is the build the imageio-ffmpeg 0.8.1 package carries for each platform
+It is the build the imageio-ffmpeg 0.8.2 package carries for each platform
 (https://github.com/imageio/imageio-ffmpeg, binaries from
 https://github.com/imageio/imageio-binaries/tree/master/ffmpeg):
 
