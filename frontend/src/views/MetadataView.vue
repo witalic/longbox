@@ -14,6 +14,7 @@ import RailSection from '../components/RailSection.vue'
 import FilterBlock from '../components/FilterBlock.vue'
 import HistoryNav from '../components/HistoryNav.vue'
 import PassButton from '../components/PassButton.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { api } from '../api'
 import { activeFilterCount, metaScope, refreshLibrary, runVaultPass, stopVaultPass, store, vaultPass, watchVaultPass } from '../store'
 import { openValuePage, useShown, useTab, type MetadataPlace } from '../nav'
@@ -635,7 +636,7 @@ async function applyRule() {
           </div>
           <!-- pages whose value is gone: kept, because they are the owner's writing -->
           <div v-if="show === 'orphans'" class="vlist scroll">
-            <div v-if="!orphans.length" class="emptyv"><div class="title">Every page belongs to a value titles hold</div></div>
+            <EmptyState v-if="!orphans.length" title="Every page belongs to a value titles hold" />
             <div v-for="o in orphans" :key="o.key" class="orow">
               <span class="v">{{ o.value }}</span>
               <span class="ex">{{ o.excerpt || '—' }}</span>
@@ -646,9 +647,8 @@ async function applyRule() {
           <template v-else>
           <div class="vrow hd"><span></span><span class="eyebrow">VALUE</span><span class="eyebrow">TITLES</span><span class="eyebrow">TYPED</span><span class="eyebrow">RULE</span><span class="eyebrow">{{ withPages ? 'PAGE' : '' }}</span></div>
           <div class="vlist scroll">
-            <div v-if="!loading && !shown.length" class="emptyv">
-              <div class="title">{{ values.length ? 'Nothing matches' : `No ${(field?.label ?? 'values').toLowerCase()} in scope` }}</div>
-            </div>
+            <EmptyState v-if="!loading && !shown.length"
+                        :title="values.length ? 'Nothing matches' : `No ${(field?.label ?? 'values').toLowerCase()} in scope`" />
             <div v-for="v in pageRows" :key="v.value" class="vrow" :class="{ sel: selected.has(v.value) }"
                  @click="clickRow(v, $event)">
               <span class="fbox" :class="{ on: selected.has(v.value) }"><Icon v-if="selected.has(v.value)" name="check" :size="10" /></span>
@@ -762,13 +762,9 @@ async function applyRule() {
         </div>
         <div class="rules scroll">
           <div v-if="rulesErr" class="err pad">{{ rulesErr }}</div>
-          <div v-else-if="!rules.length" class="emptyv">
-            <div class="title">No rules yet</div>
-            <div class="prose es">A rule changes a value on its way into a title — from capture, from your typing, from a chapter list. Make one here, or tick "also make it a rule" on an operation.</div>
-          </div>
-          <div v-else-if="!shownRules.length" class="emptyv">
-            <div class="title">No rule matches the filter</div>
-          </div>
+          <EmptyState v-else-if="!rules.length" title="No rules yet">A rule changes a value on its way into a title — from
+            capture, from your typing, from a chapter list. Make one here, or tick "also make it a rule" on an operation.</EmptyState>
+          <EmptyState v-else-if="!shownRules.length" title="No rule matches the filter" />
           <!-- reordering a filtered list would move rules past ones out of sight -->
           <div v-for="{ r, i } in shownRules" :key="r.id" class="rrow"
                :class="{ on: editing?.id === r.id && editingAt === i, off: !r.enabled, drop: dropRule === i }"
@@ -840,7 +836,7 @@ async function applyRule() {
 
       <!-- ================= HISTORY ================= -->
       <div v-else class="hist scroll">
-        <div v-if="!runs.length" class="emptyv"><div class="title">Nothing has been run yet</div></div>
+        <EmptyState v-if="!runs.length" title="Nothing has been run yet" />
         <template v-else>
           <div class="hrow hd"><span class="eyebrow">WHEN</span><span class="eyebrow">WHAT</span><span class="eyebrow">TITLES</span><span class="eyebrow">TIME</span><span></span></div>
           <div v-for="r in runs" :key="r.id" class="hrow" :class="{ rev: r.revertedAt }">
@@ -871,8 +867,6 @@ async function applyRule() {
 .scopeline { height: 30px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg2); font: 500 11.5px/1 var(--sans); color: var(--tx2); white-space: nowrap; overflow: hidden; }
 .scopeline b { color: var(--tx); font-weight: 600; }
 .work { flex: 1; min-height: 0; display: flex; }
-.emptyv { padding: 70px 30px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.es { max-width: 52ch; }
 .err.pad { padding: 16px 24px; }
 
 /* ---- values ---- */

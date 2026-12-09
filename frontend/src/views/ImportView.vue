@@ -46,6 +46,7 @@ import MenuButton from '../components/MenuButton.vue'
 import PassButton from '../components/PassButton.vue'
 import RailSection from '../components/RailSection.vue'
 import HistoryNav from '../components/HistoryNav.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { api } from '../api'
 import { pauseImport, refreshLibrary, runVaultPass, stopVaultPass, store, vaultPass, watchVaultPass } from '../store'
 import { goLibrary, useShown } from '../nav'
@@ -771,18 +772,18 @@ onMounted(async () => {
                 <span class="hint">{{ report.files === 'copy' ? 'Copy — the originals are where they were.' : 'Move — stored entries left the folder.' }}</span></div>
             </div>
 
-            <div v-if="!scan" class="emptyv">
-              <Icon name="import" :size="20" style="color:var(--tx3)" />
-              <div class="title">Bring in media you already have</div>
-              <div class="prose es">Choose a folder. Each level of it gets a meaning — a collection, a creator, a work —
-                and the preview shows exactly what will be created before anything is written.</div>
-              <div v-if="!canPick" class="pathin">
-                <input v-model="typedPath" class="in mono" placeholder="D:\Media\Collection" spellcheck="false" @keydown.enter="chooseFolder" />
-              </div>
-              <button class="btn accent" :disabled="scanning" @click="chooseFolder">{{ scanning ? 'Reading…' : 'Choose a folder…' }}</button>
-              <button v-if="lastRoot" class="lnk" @click="scanFolder(lastRoot)">or {{ lastRoot }} again</button>
-              <button v-if="store.loose" class="lnk" @click="scanDownloads">or the library's downloads ({{ store.loose }} waiting)</button>
-            </div>
+            <EmptyState v-if="!scan" icon="import" title="Bring in media you already have">
+              Choose a folder. Each level of it gets a meaning — a collection, a creator, a work —
+              and the preview shows exactly what will be created before anything is written.
+              <template #actions><div class="pick">
+                <div v-if="!canPick" class="pathin">
+                  <input v-model="typedPath" class="in mono" placeholder="D:\Media\Collection" spellcheck="false" @keydown.enter="chooseFolder" />
+                </div>
+                <button class="btn accent" :disabled="scanning" @click="chooseFolder">{{ scanning ? 'Reading…' : 'Choose a folder…' }}</button>
+                <button v-if="lastRoot" class="lnk" @click="scanFolder(lastRoot)">or {{ lastRoot }} again</button>
+                <button v-if="store.loose" class="lnk" @click="scanDownloads">or the library's downloads ({{ store.loose }} waiting)</button>
+              </div></template>
+            </EmptyState>
 
             <div v-if="planErr" class="err errline">{{ planErr }}</div>
             <div v-for="w in plan?.warnings ?? []" :key="w" class="warnline">{{ w }}</div>
@@ -944,8 +945,8 @@ onMounted(async () => {
 .st.conflict, .st.unreadable { color: var(--adult); }
 .ignored { padding: 12px 24px 18px; display: flex; flex-direction: column; gap: 4px; }
 .igrow { font-size: var(--fs-small); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.emptyv { padding: 70px 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.es { max-width: 56ch; }
+/* the empty state's ways in: a column, the typed path above the button */
+.pick { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .pathin { width: 360px; }
 .report { margin: 12px 16px; overflow: hidden; }
 .rp1 { padding: 12px 16px; display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--line); }

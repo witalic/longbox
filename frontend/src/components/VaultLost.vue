@@ -45,8 +45,8 @@ const quit = () => void window.longbox?.quit()
 </script>
 
 <template>
-  <div v-if="vault.lost" class="veil">
-    <div class="lost" role="alertdialog" aria-labelledby="vault-lost-h">
+  <div v-if="vault.lost" class="scrim veil">
+    <div class="dialog lost" role="alertdialog" aria-labelledby="vault-lost-h">
       <div class="lbody">
         <div class="lhead">
           <span class="mark"><Icon name="offline" :size="20" /></span>
@@ -79,16 +79,18 @@ const quit = () => void window.longbox?.quit()
 </template>
 
 <style scoped>
-/* below the chrome (its 40px stay usable: the window still moves and closes) */
-.veil { position: fixed; inset: 40px 0 0 0; z-index: 900; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(2px); }
-.lost { width: 500px; max-width: calc(100vw - 32px); border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); box-shadow: 0 18px 50px rgba(0, 0, 0, .4); overflow: hidden; }
+/* below the chrome (its 40px stay usable: the window still moves and closes),
+   over everything else — a fullscreen page included */
+.veil { inset: var(--h-chrome) 0 0 0; z-index: var(--z-veil); }
+/* its own layout on the dialog's surface */
+.lost { width: 500px; padding: 0; overflow: hidden; }
 .lbody { padding: 22px 22px 16px; display: flex; flex-direction: column; gap: 12px; }
 .lhead { display: flex; align-items: center; gap: 12px; }
 .mark { width: 36px; height: 36px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--adult); background: color-mix(in srgb, var(--adult) 16%, transparent); }
 p { margin: 0; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
 p b { color: var(--tx); font-weight: 600; }
 .stopped { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.stopped div { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--panel); font: 400 12px/1.35 var(--sans); color: var(--tx2); }
+.stopped div { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--panel2); font: 400 12px/1.35 var(--sans); color: var(--tx2); }
 .stopped div + div { border-top: 1px solid var(--line); }
 .stopped div > :first-child { color: var(--tx3); flex: none; }
 .stopped b { color: var(--tx); font-weight: 600; }

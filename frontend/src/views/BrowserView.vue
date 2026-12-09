@@ -1310,7 +1310,9 @@ function onReady(tabId: string) {
 .split { flex: 1; min-height: 0; display: flex; }
 .pagearea { flex: 1; min-width: 0; position: relative; display: flex; overflow: hidden; }
 .wv { flex: 1; min-width: 0; border: none; }
-.wv.full { position: fixed; left: 0; top: 0; z-index: 1000; }
+/* over the whole app — a dialog can only be asked from what it covers; the
+   vault-lost veil, later in the DOM on the same layer, still shows over it */
+.wv.full { position: fixed; left: 0; top: 0; z-index: var(--z-veil); }
 .pickhint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); font: 600 12px/1 var(--sans); padding: 9px 14px; border-radius: 9px; box-shadow: 0 8px 24px rgba(0,0,0,.4); pointer-events: none; }
 .dock { width: 344px; flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg2); }
 .dock :deep(.cp) { border-left: none; width: 100%; flex: 1; }

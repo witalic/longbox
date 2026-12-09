@@ -16,6 +16,8 @@ import Dropdown from '../components/Dropdown.vue'
 import Pager from '../components/Pager.vue'
 import BulkEdit from '../components/BulkEdit.vue'
 import HistoryNav from '../components/HistoryNav.vue'
+import EmptyState from '../components/EmptyState.vue'
+import Toast from '../components/Toast.vue'
 import { store, toggleFav, resetFilters, activeFilterCount, setRating, refreshLibrary, runVaultPass, opening, loadTitles } from '../store'
 import { openTitle, openTitleBackground, openReader, deleteTitles, openValuePage, useShown, useTab, type LibraryPlace } from '../nav'
 import { askConfirm } from '../confirm'
@@ -85,7 +87,7 @@ function previewChapter(t: TitleCard): Chapter | undefined {
 // Cutting a frame is the window's job (frames.ts) and it happens once, for the
 // episodes actually on screen.
 // a library tab behind another one cuts no frames for results that are not its own
-const { whenShown } = useShown()
+const { shown: inFront, whenShown } = useShown()
 watch([shown, () => lib.density], () => whenShown(() => void postersNow()), { immediate: true })
 async function postersNow() {
   ensurePostersFor(shown.value)
@@ -226,17 +228,13 @@ async function undoApplied() {
       </div>
 
       <!-- EMPTY -->
-      <div v-else-if="!results.length" class="emptylib">
-        <template v-if="store.total === 0">
-          <div class="title">Your library is empty</div>
-          <div class="prose emptys">Add your first title to get started.</div>
-          <button class="btn accent" @click="startNewTitle()"><Icon name="plus" :size="14" />Add title</button>
-        </template>
-        <template v-else>
-          <div class="title">No titles match these filters</div>
-          <button class="btn ghost" @click="resetFilters()">Clear filters</button>
-        </template>
-      </div>
+      <EmptyState v-else-if="!results.length && store.total === 0" title="Your library is empty">
+        Add your first title to get started.
+        <template #actions><button class="btn accent" @click="startNewTitle()"><Icon name="plus" :size="14" />Add title</button></template>
+      </EmptyState>
+      <EmptyState v-else-if="!results.length" title="No titles match these filters">
+        <template #actions><button class="btn ghost" @click="resetFilters()">Clear filters</button></template>
+      </EmptyState>
 
       <!-- GRID -->
       <div v-else-if="lib.density === 'grid'" class="grid">
@@ -377,11 +375,13 @@ async function undoApplied() {
     <BulkEdit v-if="selMode && bulkOpen" :ids="selIds" @close="bulkOpen = false" @applied="onApplied" />
     <FilterBlock v-else-if="fsideOpen" @close="fsideOpen = false" />
 
-    <div v-if="applied" class="donetoast">
-      <span class="ok"></span>{{ applied.text }}
-      <button class="lnk" @click="undoApplied">Undo</button>
-      <button class="iconbtn small plain" title="Dismiss" @click="applied = null"><Icon name="x" :size="12" /></button>
-    </div>
+    <!-- this tab's own: it shows only while the tab is in front, as the tab's
+         screen would; deferred, because the stack is drawn after the views -->
+    <Teleport defer to="#toasts">
+      <Toast v-if="applied && inFront" icon="undo" @close="applied = null">{{ applied.text }}
+        <template #action><button class="lnk" @click="undoApplied">Undo</button></template>
+      </Toast>
+    </Teleport>
   </div>
 </template>
 
@@ -413,10 +413,6 @@ async function undoApplied() {
 }
 @keyframes skelsweep { to { background-position: -300% 0; } }
 @media (prefers-reduced-motion: reduce) { .skelitem { animation: none; } }
-
-/* empty state */
-.emptylib { padding: 80px 30px; display: flex; flex-direction: column; align-items: center; gap: 9px; }
-.emptys { margin-bottom: 6px; }
 
 /* grid */
 .grid { padding: 20px 24px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 20px; }
@@ -453,11 +449,6 @@ async function undoApplied() {
 .rowsel { align-self: center; }
 .gcard.selon .cover, .ecard.selon { outline: 2px solid var(--accent); outline-offset: 1px; }
 .drow.selon { background: var(--accentSoft); }
-.donetoast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 190;
-  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--panel); box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
-  font: 500 12px/1 var(--sans); color: var(--tx); white-space: nowrap; }
-.donetoast .ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
 
 /* expanded */
 .exp { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px; }

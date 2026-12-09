@@ -19,6 +19,7 @@ import VideoSurface from '../components/VideoSurface.vue'
 import EntryFields from '../components/EntryFields.vue'
 import EntryPreview from '../components/EntryPreview.vue'
 import Dropdown from '../components/Dropdown.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { openInBrowser } from '../browser'
 import { hasValuePage, peekOff, peekOn } from '../peek'
 import {
@@ -1432,10 +1433,8 @@ async function removeRow(c: Chapter) {
             move to the end
           </div>
         </div>
-        <div v-else class="prose emptychapters">
-          No entries yet — capture or download them from the source in the browser,
-          or <a class="lnk" @click="startContentsEdit(); importOpen = true">add them by hand</a> (rows, archives, loose images).
-        </div>
+        <EmptyState v-else inset class="emptychapters">No entries yet — capture or download them from the source in the
+          browser, or <a class="lnk" @click="startContentsEdit(); importOpen = true">add them by hand</a> (rows, archives, loose images).</EmptyState>
       </div>
 
     </div>
@@ -1608,7 +1607,7 @@ async function removeRow(c: Chapter) {
 /* the field rows render inside EntryFields (a child component) — style them
    from here via :deep so the form grammar keeps ONE CSS source */
 .entryform :deep(.elabel) { flex: none; width: 46px; }
-.emptychapters { margin-top: 14px; padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
+.emptychapters { margin-top: 14px; }
 /* the Move-to menu (pages pane) */
 .movewrap { position: relative; display: inline-flex; }
 .movemenu { position: absolute; top: calc(100% + 6px); right: 0; width: 250px; max-height: 300px; overflow: auto; }

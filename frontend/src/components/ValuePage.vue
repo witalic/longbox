@@ -15,6 +15,7 @@ import SearchBox from './SearchBox.vue'
 import Dropdown from './Dropdown.vue'
 import Pager from './Pager.vue'
 import ProgressBar from './ProgressBar.vue'
+import EmptyState from './EmptyState.vue'
 import { api } from '../api'
 import { newTab, searchUrl } from '../browser'
 import { readLocalOne, writeLocalOne } from '../local'
@@ -486,18 +487,14 @@ function lookUp() {
             </p>
           </div>
           <!-- the unknown value: an empty description that says so -->
-          <div v-else-if="!p.links.length" class="empty">
-            <Icon name="search" :size="20" />
-            <div class="msg">
-              <div class="t">Nothing written about “{{ p.value }}” yet</div>
-              <div class="s">{{ p.titles ? 'The works below are the library\'s answer.' : 'No title holds it any more.' }}
-                Add what it means — or look it up first.</div>
-            </div>
-            <div class="acts">
+          <EmptyState v-else-if="!p.links.length" inset class="nodesc" :title="`Nothing written about “${p.value}” yet`">
+            {{ p.titles ? 'The works below are the library\'s answer.' : 'No title holds it any more.' }}
+            Add what it means — or look it up first.
+            <template #actions>
               <button class="btn" @click="lookUp">Look it up</button>
               <button class="btn accent" @click="startEdit">Write what it means</button>
-            </div>
-          </div>
+            </template>
+          </EmptyState>
         </div>
       </div>
 
@@ -639,11 +636,7 @@ function lookUp() {
 .desc { margin-top: 14px; max-width: 74ch; }
 .desc p { margin: 0 0 8px; white-space: pre-line; }
 .desc a { color: var(--accent); cursor: pointer; }
-.empty { margin-top: 14px; max-width: 820px; border: 1px dashed var(--line); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: var(--tx3); }
-.empty .msg { flex: 1; min-width: 0; }
-.empty .t { font: 600 13px/1.3 var(--sans); color: var(--tx); }
-.empty .s { font: 400 12px/1.45 var(--sans); color: var(--tx3); margin-top: 3px; }
-.empty .acts { display: flex; gap: 8px; flex: none; }
+.nodesc { margin: 14px 0 0; max-width: 820px; }
 
 /* edit */
 .facecol { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; flex: none; }

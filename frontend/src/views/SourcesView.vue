@@ -14,6 +14,7 @@ import Icon from '../components/Icon.vue'
 import RailSection from '../components/RailSection.vue'
 import SearchBox from '../components/SearchBox.vue'
 import SourcesLogins from '../components/SourcesLogins.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { sourceGroupNames, sourcesKnown, store } from '../store'
 import { askConfirm } from '../confirm'
 import { newTab } from '../browser'
@@ -615,11 +616,10 @@ async function deleteTicked() {
       </template>
     </div>
 
-    <div v-if="!store.sources.length" class="emptyv">
-      <div class="title">No sources yet</div>
-      <div class="prose es">Sources appear here once your titles reference them, or once you save a link in the browser.</div>
-      <button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" />Open browser</button>
-    </div>
+    <EmptyState v-if="!store.sources.length" title="No sources yet">
+      Sources appear here once your titles reference them, or once you save a link in the browser.
+      <template #actions><button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" />Open browser</button></template>
+    </EmptyState>
 
     <!-- ================= TREE ================= -->
     <div v-else-if="mode === 'tree'" class="work">
@@ -855,8 +855,6 @@ async function deleteTicked() {
 .sel { font: 600 var(--fs-ui)/1 var(--sans); color: var(--accent); margin-right: 4px; white-space: nowrap; }
 .tool .hint { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dim { color: var(--tx3); }
-.emptyv { padding: 66px 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.es { max-width: 48ch; text-align: center; margin-bottom: 4px; }
 .none { padding: 14px 24px; }
 
 .slbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

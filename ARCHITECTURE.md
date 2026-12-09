@@ -395,7 +395,8 @@ frontend/src/
               VideoSurface (preview + player, one per app) · ActivityPanel · PickInspector ·
               CoverArt (covers, rotating on hover) · EntryPreview (an entry card's 16:9 picture:
               poster, a wide first page, or three seeded pages) · EntryFields · FilterBlock · FieldVisibility ·
-              MenuButton · RailSection · SearchBox · Pager · Combo · ConfirmModal · Dropdown ·
+              MenuButton · RailSection · SearchBox · Pager · Combo · Dropdown ·
+              Dialog (under ConfirmModal and MasterDialog) · Toast · EmptyState ·
               Stars · Icon · VaultLost (the cover while the vault does not answer) ·
               UpdateAsk + UpdatePanel (the question asked once, and a release that is out)
   launcher/   LauncherApp (the launch window: a second page of the build, loaded from disk)

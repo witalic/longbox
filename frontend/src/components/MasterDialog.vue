@@ -3,6 +3,7 @@
 // once per app start, set the first time. The app's dialog, over everything —
 // never a page's.
 import { computed, nextTick, ref, watch } from 'vue'
+import Dialog from './Dialog.vue'
 import Icon from './Icon.vue'
 import StrengthMeter from './StrengthMeter.vue'
 import { dropMasterAsk, giveMaster, masterAsk, strength } from '../logins'
@@ -29,43 +30,33 @@ function submit() {
 </script>
 
 <template>
-  <Transition name="fade">
-    <div v-if="masterAsk.mode" class="overlay" data-modal @click.self="dropMasterAsk" @keydown.esc="dropMasterAsk">
-      <form class="card" role="dialog" aria-modal="true" @submit.prevent="submit">
-        <div class="title">{{ setup ? 'Set a master password' : 'Unlock passwords' }}</div>
-        <div class="prose msg">{{ setup
-          ? 'It opens this vault\'s logins, on any computer the vault is opened from. It is never stored.'
-          : 'The master password of this vault\'s logins.' }}</div>
-        <div class="fields">
-          <input ref="input" v-model="first" class="in" type="password" autocomplete="off" spellcheck="false"
-                 :placeholder="setup ? 'Master password' : ''" :disabled="masterAsk.busy" />
-          <template v-if="setup">
-            <StrengthMeter :value="first" />
-            <input v-model="again" class="in" type="password" autocomplete="off" spellcheck="false"
-                   placeholder="The same again" :disabled="masterAsk.busy" />
-            <div v-if="again && again !== first" class="err">The two are not the same.</div>
-          </template>
-          <div v-if="masterAsk.error" class="err">{{ masterAsk.error }}</div>
-        </div>
-        <div v-if="setup" class="callout warn forgot"><Icon name="warn" :size="14" />
-          <span>Forgotten, it cannot be recovered — and the logins are lost with it.</span></div>
-        <div class="actions">
-          <button type="button" class="btn ghost" @click="dropMasterAsk">Cancel</button>
-          <button type="submit" class="btn accent" :disabled="!ready || masterAsk.busy">
-            {{ masterAsk.busy ? (setup ? 'Setting…' : 'Unlocking…') : setup ? 'Set' : 'Unlock' }}</button>
-        </div>
-      </form>
+  <Dialog :open="!!masterAsk.mode" form :title="setup ? 'Set a master password' : 'Unlock passwords'"
+          @close="dropMasterAsk" @submit="submit">
+    <p class="prose">{{ setup
+      ? 'It opens this vault\'s logins, on any computer the vault is opened from. It is never stored.'
+      : 'The master password of this vault\'s logins.' }}</p>
+    <div class="fields">
+      <input ref="input" v-model="first" class="in" type="password" autocomplete="off" spellcheck="false"
+             :placeholder="setup ? 'Master password' : ''" :disabled="masterAsk.busy" />
+      <template v-if="setup">
+        <StrengthMeter :value="first" />
+        <input v-model="again" class="in" type="password" autocomplete="off" spellcheck="false"
+               placeholder="The same again" :disabled="masterAsk.busy" />
+        <div v-if="again && again !== first" class="err">The two are not the same.</div>
+      </template>
+      <div v-if="masterAsk.error" class="err">{{ masterAsk.error }}</div>
     </div>
-  </Transition>
+    <div v-if="setup" class="callout warn forgot"><Icon name="warn" :size="14" />
+      <span>Forgotten, it cannot be recovered — and the logins are lost with it.</span></div>
+    <template #actions>
+      <button type="button" class="btn ghost" @click="dropMasterAsk">Cancel</button>
+      <button type="submit" class="btn accent" :disabled="!ready || masterAsk.busy">
+        {{ masterAsk.busy ? (setup ? 'Setting…' : 'Unlocking…') : setup ? 'Set' : 'Unlock' }}</button>
+    </template>
+  </Dialog>
 </template>
 
 <style scoped>
-.overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(6, 7, 9, .58); backdrop-filter: blur(2px); }
-.card { width: min(400px, calc(100vw - 40px)); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); padding: 20px 22px 18px; }
-.msg { margin-top: 10px; }
 .fields { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
 .forgot { margin-top: 12px; }
-.actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 9px; }
-.fade-enter-active, .fade-leave-active { transition: opacity .14s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>

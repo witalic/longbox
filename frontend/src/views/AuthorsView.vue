@@ -17,6 +17,7 @@ import FilterBlock from '../components/FilterBlock.vue'
 import HistoryNav from '../components/HistoryNav.vue'
 import MenuButton from '../components/MenuButton.vue'
 import FieldVisibility from '../components/FieldVisibility.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { peekOff, peekOn } from '../peek'
 import { api } from '../api'
 import { readLocalOne, writeLocalOne } from '../local'
@@ -169,13 +170,10 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
         </MenuButton>
     </div>
     <div ref="amainEl" class="amain scroll">
-      <div v-if="!list.length" class="emptyv">
-        <!-- the view is generic: it says what it is actually browsing -->
-        <div class="title">No {{ (curAxis?.label ?? 'groups').toLowerCase() }} match</div>
-        <div class="prose">
-          {{ curAxis?.label ?? 'Groups' }} show up here as you fill them in on titles.
-        </div>
-      </div>
+      <!-- the view is generic: it says what it is actually browsing -->
+      <EmptyState v-if="!list.length" :title="`No ${(curAxis?.label ?? 'groups').toLowerCase()} match`">
+        {{ curAxis?.label ?? 'Groups' }} show up here as you fill them in on titles.
+      </EmptyState>
       <div v-else class="list" :class="mode">
         <!-- CARDS: the name leads, three works say what it is -->
         <template v-if="mode === 'cards'">
@@ -303,7 +301,6 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 
 .amain { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 12px; padding: 0 24px; }
-.emptyv { padding: 80px 30px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .list { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 .acard { display: flex; gap: 20px; padding: 16px; align-items: stretch; }

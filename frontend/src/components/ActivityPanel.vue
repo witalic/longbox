@@ -97,8 +97,8 @@ function when(at: string): string {
 </script>
 
 <template>
-  <div class="dlmask" @click.self="emit('close')">
-    <div class="dlpanel">
+  <div class="scrim" @click.self="emit('close')">
+    <div class="dialog dlpanel">
       <div class="dlhead">
         <Icon name="activity" :size="16" />
         <span class="title">Activity</span>
@@ -256,8 +256,8 @@ function when(at: string): string {
 </template>
 
 <style scoped>
-.dlmask { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, #000 55%, transparent); }
-.dlpanel { width: 520px; max-width: calc(100vw - 40px); max-height: calc(100vh - 80px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 30px 70px rgba(0,0,0,.6); }
+/* its own layout on the dialog's surface */
+.dlpanel { width: 520px; max-height: calc(100vh - 80px); padding: 0; display: flex; flex-direction: column; }
 .dlhead { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--tx2); }
 .dlnum { color: var(--accent); }
 .dlrows { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; min-height: 0; }

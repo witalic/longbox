@@ -6,6 +6,7 @@ import {
 import Icon from './components/Icon.vue'
 import ConfirmModal from './components/ConfirmModal.vue'
 import MasterDialog from './components/MasterDialog.vue'
+import Toast from './components/Toast.vue'
 import RailSection from './components/RailSection.vue'
 import { store, init, shownAxes, runningDownloads, unfinishedDownloads, vaultPass, passIcon, passPercent, pausedImports, mediaJobs, copies, DRAFT, HOME } from './store'
 import { closeTab, toggleTabPin, moveTabBefore, activeAppTab, tabById, showTab, showDraft, leaveDraft, goLibrary, goBrowse, newLibraryTab, openSection, showApp, showSources, placeLabel, goBack, goForward, appStripOrder, type AppTab, type LibraryPlace, type Section } from './nav'
@@ -656,18 +657,16 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
       </div>
     </main>
     </div>
-    <!-- Failures used to be written to store.error and never shown: a refused
-         upload, a failed reorder or delete simply did nothing. One toast, one
-         place, dismissable. -->
-    <div v-if="store.notice" class="notetoast">
-      <span class="ok"></span><span class="errmsg">{{ store.notice }}</span>
-      <button class="lnk" @click="actOpen = true; store.notice = null">Show</button>
-      <button class="iconbtn small plain" title="Dismiss" @click="store.notice = null"><Icon name="x" :size="12" /></button>
+    <!-- Every passing answer, one stack; a view's own (LibraryView's Undo) is
+         teleported in. Failures used to be written to store.error and never
+         shown: a refused upload, a failed reorder or delete simply did nothing. -->
+    <div id="toasts" class="toasts">
+      <Toast v-if="store.error" tone="danger" class="failed" @click="store.error = null">{{ store.error }}</Toast>
+      <Toast v-if="store.notice" tone="good" @close="store.notice = null">{{ store.notice }}
+        <template #action><button class="lnk" @click="actOpen = true; store.notice = null">Show</button></template>
+      </Toast>
     </div>
-    <div v-if="store.error" class="errtoast" @click="store.error = null">
-      <Icon name="x" :size="14" />
-      <span class="errmsg">{{ store.error }}</span>
-    </div>
+    <!-- after every panel a question is asked from (Activity's): on one layer, the later is drawn on top -->
     <ConfirmModal />
     <MasterDialog />
     <ValuePeek />
@@ -779,20 +778,13 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* inside the label, so it takes back the label's caps */
 .tabsmenu .mhint { letter-spacing: 0; text-transform: none; margin-left: 6px; opacity: .8; }
 .viewport { flex: 1; min-height: 0; }
-/* the one failure surface: bottom-centred, above everything, click to dismiss */
-.errtoast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 200;
-  display: flex; align-items: center; gap: 9px; max-width: 620px; padding: 10px 14px;
-  border-radius: 10px; border: 1px solid color-mix(in srgb, var(--adult) 55%, var(--line));
-  background: color-mix(in srgb, var(--adult) 14%, var(--panel2)); color: var(--tx);
-  font: 500 12px/1.4 var(--sans); box-shadow: 0 14px 34px rgba(0, 0, 0, .45); cursor: pointer; }
-.errtoast:hover { border-color: var(--adult); }
-/* a word about something done — it goes by itself, above the failure surface's place */
-.notetoast { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 199;
-  display: flex; align-items: center; gap: 12px; max-width: 620px; padding: 8px 8px 8px 14px;
-  border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--tx);
-  font: 500 12px/1.4 var(--sans); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
-.notetoast .ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
-.errmsg { overflow: hidden; text-overflow: ellipsis; }
+/* bottom-centred, over a dialog; the failure keeps the bottom place and the
+   rest stack above it. The gaps beside and between them take no clicks. */
+.toasts { position: fixed; left: 50%; bottom: var(--sp-6); transform: translateX(-50%); z-index: var(--z-toast);
+  display: flex; flex-direction: column-reverse; align-items: center; gap: var(--sp-3); pointer-events: none; }
+.toasts :deep(.toast) { pointer-events: auto; }
+/* a failure goes with a click anywhere on it */
+.failed { cursor: pointer; }
 /* frameless drag regions live in styles.css (GLOBAL — a scoped :global()
    variant once compiled into a rule that made the whole window a drag region
    and killed every click) */

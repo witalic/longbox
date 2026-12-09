@@ -350,7 +350,7 @@ async function toMetadata() {
           <button class="iconbtn inline" title="Take this change back" @click="pending.splice(i, 1)"><Icon name="x" :size="10" /></button>
         </div>
       </div>
-      <div v-else class="hint empty">Nothing to apply yet. Add, remove or set a value above — each change waits
+      <div v-else class="hint nopend">Nothing to apply yet. Add, remove or set a value above — each change waits
         here, and Apply writes them all.</div>
       <div v-if="previewErr" class="err warn">{{ previewErr }}</div>
       <div v-else-if="preview && (preview.conflicts || preview.shelfMoves)" class="hint warn">
@@ -413,7 +413,7 @@ async function toMetadata() {
 .prow .ptxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prow b { color: var(--tx); font-weight: 600; }
 .prow .n { margin-left: auto; }
-.empty { margin-bottom: 8px; }
+.nopend { margin-bottom: 8px; }
 .warn { margin-bottom: 10px; }
 .warn b { color: var(--warn); font-weight: 600; }
 .acts { display: flex; align-items: center; gap: 8px; }
