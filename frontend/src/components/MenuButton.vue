@@ -28,12 +28,5 @@ const { open, root, panel, pos, toggle, close } = usePopover(() => props.width)
 
 <style scoped>
 .mbwrap { position: relative; display: inline-flex; flex: none; }
-.menu { position: fixed; z-index: 200; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 22px 50px rgba(0,0,0,.6); padding: 6px; max-height: calc(100vh - 24px); overflow-y: auto; }
-/* the items are the caller's, but their grammar is this widget's */
-.menu :slotted(button) { width: 100%; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 9px; border: none; background: transparent; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; text-align: left; }
-.menu :slotted(button:hover) { background: var(--hover); color: var(--tx); }
-.menu :slotted(button:disabled) { opacity: .45; cursor: default; }
-.menu :slotted(button:disabled:hover) { background: transparent; color: var(--tx2); }
-.menu :slotted(button.danger) { color: var(--adult); }
-.menu :slotted(hr) { height: 1px; border: none; background: var(--line); margin: 5px 4px; }
+.menu { position: fixed; max-height: calc(100vh - 24px); overflow-y: auto; }
 </style>

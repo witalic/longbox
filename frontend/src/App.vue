@@ -509,35 +509,36 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
       </div>
       <div ref="tabsMenuRoot" class="alltabs">
         <button class="stripbtn" :class="{ on: tabsMenu }" title="All tabs" @click="tabsMenu = !tabsMenu"><Icon name="chevron" :size="12" /></button>
-        <div v-if="tabsMenu" class="tabsmenu scroll">
-          <div class="eyebrow mlbl">APP · {{ appTabs.length }} <span class="hint mhint">drag to reorder</span></div>
-          <div v-for="x in appTabs" :key="x.id" class="mitem"
+        <div v-if="tabsMenu" class="menu tabsmenu scroll">
+          <div class="eyebrow mlabel">APP · {{ appTabs.length }} <span class="hint mhint">drag to reorder</span></div>
+          <div v-for="x in appTabs" :key="x.id" class="item"
                :class="{ on: stripMode === 'app' && !onDraft && store.activeTab === x.id, drag: dragging?.id === x.id }"
                :draggable="x.id !== HOME" @dragstart="dragStart('t', x.id)" @dragover.prevent @drop.prevent="dropOn('t', x.id)"
                @click="jumpTab(x.id)">
             <TabFace :tab="x" />
-            <span class="mname">{{ placeLabel(x.place) }}</span>
+            <span class="v" :title="placeLabel(x.place)">{{ placeLabel(x.place) }}</span>
             <span v-if="x.id !== HOME" class="iconbtn inline" title="Close" @click.stop="closeTab(x.id)"><Icon name="x" :size="10" /></span>
           </div>
           <template v-if="browserTabs.length">
-            <div class="eyebrow mlbl">BROWSER · {{ browserTabs.length }} <span class="hint mhint">drag to reorder</span></div>
-            <div v-for="t in browserTabs" :key="t.id" class="mitem"
+            <div class="eyebrow mlabel">BROWSER · {{ browserTabs.length }} <span class="hint mhint">drag to reorder</span></div>
+            <div v-for="t in browserTabs" :key="t.id" class="item"
                  :class="{ on: store.view === 'browser' && browser.activeId === t.id, drag: dragging?.id === t.id }"
                  draggable="true" @dragstart="dragStart('b', t.id)" @dragover.prevent @drop.prevent="dropOn('b', t.id)"
                  @click="jumpBrowser(t.id)">
               <span class="fav">{{ (t.label[0] || '?').toUpperCase() }}</span>
-              <span class="mname">{{ t.title || t.label }}</span>
+              <span class="v" :title="t.title || t.label">{{ t.title || t.label }}</span>
               <span class="iconbtn inline" title="Close" @click.stop="closeBrowserTab(t.id)"><Icon name="x" :size="10" /></span>
             </div>
           </template>
-          <div class="mnew" @click="tabsMenu = false; newTab()">
+          <div class="sep"></div>
+          <div class="item" @click="tabsMenu = false; newTab()">
             <Icon name="browser" :size="14" /><span>New browser tab</span>
           </div>
           <template v-if="sessionHistory.length">
-            <div class="eyebrow mlbl">RESTORE SESSION</div>
-            <div v-for="(sn, i) in sessionHistory" :key="sn.at + i" class="mitem" title="Reopen these tabs in the background" @click="doRestore(i)">
-              <Icon name="refresh" :size="14" style="color:var(--tx3);flex:none" />
-              <span class="mname mono" style="font-size:var(--fs-small)">{{ sessionLabel(sn) }}</span>
+            <div class="eyebrow mlabel">RESTORE SESSION</div>
+            <div v-for="(sn, i) in sessionHistory" :key="sn.at + i" class="item" title="Reopen these tabs in the background" @click="doRestore(i)">
+              <Icon name="refresh" :size="14" />
+              <span class="v mono" style="font-size:var(--fs-small)">{{ sessionLabel(sn) }}</span>
             </div>
           </template>
         </div>
@@ -773,17 +774,10 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .stripbtn:hover { background: var(--hover); color: var(--tx); }
 .stripbtn.on { background: var(--accentSoft); color: var(--accent); }
 .alltabs { position: relative; align-self: stretch; display: flex; flex: none; }
-.tabsmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 320px; max-height: 60vh; overflow: auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.55); padding: 6px; }
-.tabsmenu .mlbl { padding: 8px 10px 5px; }
-.tabsmenu .mitem { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; font: 500 12.5px/1.3 var(--sans); color: var(--tx2); cursor: pointer; }
-.tabsmenu .mitem:hover { background: var(--hover); color: var(--tx); }
-.tabsmenu .mitem.on { color: var(--tx); background: var(--accentSoft); }
-.tabsmenu .mitem.drag { opacity: .45; }
-.tabsmenu .mname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tabsmenu { position: absolute; top: calc(100% + 6px); right: 0; width: 320px; max-height: 60vh; }
+.tabsmenu .item.drag { opacity: .45; }
 /* inside the label, so it takes back the label's caps */
 .tabsmenu .mhint { letter-spacing: 0; text-transform: none; margin-left: 6px; opacity: .8; }
-.tabsmenu .mnew { display: flex; align-items: center; gap: 9px; margin-top: 6px; padding: 8px 9px; border-top: 1px solid var(--line); font: 600 12px/1 var(--sans); color: var(--accent); cursor: pointer; border-radius: 0 0 7px 7px; }
-.tabsmenu .mnew:hover { background: var(--accentSoft); }
 .viewport { flex: 1; min-height: 0; }
 /* the one failure surface: bottom-centred, above everything, click to dismiss */
 .errtoast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 200;

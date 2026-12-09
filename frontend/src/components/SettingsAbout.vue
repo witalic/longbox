@@ -28,7 +28,7 @@ const status = computed<{ tone: '' | 'good' | 'out' | 'bad'; line: string; hint:
 
 <template>
   <section class="card">
-    <div class="row">
+    <div class="srow">
       <span class="applogo">
         <svg viewBox="0 0 72 72" style="width:34px;height:34px" aria-hidden="true">
           <defs><linearGradient id="lbgrad2" x1="0" y1="0" x2="0" y2="1">
@@ -38,31 +38,31 @@ const status = computed<{ tone: '' | 'good' | 'out' | 'bad'; line: string; hint:
           <path d="M27 19h9v25h13v9H27z" fill="#fff" />
         </svg>
       </span>
-      <div class="text">
-        <div class="label">
+      <div class="what">
+        <b>
           {{ meta.name || 'longbox' }}
           <span class="meta" style="margin-left:6px">v{{ meta.version || '?' }}</span>
-        </div>
-        <div class="hint">{{ meta.description || '' }}</div>
+        </b>
+        <span class="hint">{{ meta.description || '' }}</span>
       </div>
       <span v-if="meta.updated" class="meta">updated {{ meta.updated }}</span>
     </div>
     <!-- the question asked once, answered here any time; only the desktop app can ask -->
-    <div v-if="canCheck" class="row">
-      <div class="text">
-        <div class="label">Check for new versions</div>
-        <div class="hint">{{ updates.check
+    <div v-if="canCheck" class="srow">
+      <div class="what">
+        <b>Check for new versions</b>
+        <span class="hint">{{ updates.check
           ? "Once a day, from GitHub — it sees this computer's address and nothing else."
-          : 'Off — longbox makes no request of its own. Check now asks once.' }}</div>
+          : 'Off — longbox makes no request of its own. Check now asks once.' }}</span>
       </div>
       <span class="toggle" :class="{ on: updates.check }" role="switch" tabindex="0"
             :aria-checked="!!updates.check" aria-label="Check for new versions"
             @click="answer(!updates.check)" @keydown.enter.space.prevent="answer(!updates.check)"></span>
     </div>
-    <div v-if="canCheck" class="row">
-      <div class="text">
-        <div class="label status" :class="status.tone"><span class="d"></span>{{ status.line }}</div>
-        <div class="hint">{{ status.hint }}</div>
+    <div v-if="canCheck" class="srow">
+      <div class="what">
+        <b><span class="status" :class="status.tone"><span class="d"></span>{{ status.line }}</span></b>
+        <span class="hint">{{ status.hint }}</span>
       </div>
       <template v-if="available">
         <button class="btn" @click="openRelease(available.latest)">What's new</button>

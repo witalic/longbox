@@ -76,41 +76,41 @@ function mirror() {
 
 <template>
   <section class="card">
-    <div class="row">
-      <div class="text">
-        <div class="label">Search index</div>
-        <div class="hint">A cache derived from the title files on disk — deleting it never loses
+    <div class="srow">
+      <div class="what">
+        <b>Search index</b>
+        <span class="hint">A cache derived from the title files on disk — deleting it never loses
           content. A launch picks up titles added to or removed from the folder; Rebuild re-reads
           every title and recreates it, which is worth doing when files inside a title were
           changed outside the app or search results look wrong. Your files are never
-          modified.</div>
+          modified.</span>
       </div>
       <span v-if="props.activeOp !== 'rebuild'" class="meta">{{ lastRun('rebuild index') }}</span>
       <PassButton op="rebuild" :active="props.activeOp" :done="props.done" :total="props.total"
                   :running="props.running" label="Rebuild" @run="rebuild" @stop="emit('stop')" />
     </div>
 
-    <div class="row">
-      <div class="text">
-        <div class="label">Convert archives to zip</div>
-        <div class="hint">Every chapter is stored as a plain zip, so its pages can always be read
+    <div class="srow">
+      <div class="what">
+        <b>Convert archives to zip</b>
+        <span class="hint">Every chapter is stored as a plain zip, so its pages can always be read
           and edited. Anything arriving through the app is converted on the way in, so this is a
           one-time pass over content that was already in the folder — it ran when this library was
           first opened. Re-run it after installing an unrar backend, or when archives were added
-          to the folder by hand. It reads every title either way.</div>
+          to the folder by hand. It reads every title either way.</span>
       </div>
       <span v-if="props.activeOp !== 'convert'" class="meta">{{ lastRun('convert archives') }}</span>
       <PassButton op="convert" :active="props.activeOp" :done="props.done" :total="props.total"
                   :running="props.running" label="Convert" @run="convert" @stop="emit('stop')" />
     </div>
 
-    <div class="row">
-      <div class="text">
-        <div class="label">Metadata inside the archives</div>
-        <div class="hint">Every chapter carries a ComicInfo.xml describing the work it belongs to,
+    <div class="srow">
+      <div class="what">
+        <b>Metadata inside the archives</b>
+        <span class="hint">Every chapter carries a ComicInfo.xml describing the work it belongs to,
           so the library reads correctly in Komga, Kavita and anything else that speaks the format
           — and outlives this app. New and edited chapters get it as they are written; this
-          rewrites the rest after metadata changes, and only where it differs.</div>
+          rewrites the rest after metadata changes, and only where it differs.</span>
       </div>
       <span v-if="props.activeOp !== 'mirror'" class="meta">{{ lastRun('update metadata') }}</span>
       <PassButton op="mirror" :active="props.activeOp" :done="props.done" :total="props.total"

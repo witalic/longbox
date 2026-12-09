@@ -502,7 +502,7 @@ onMounted(async () => {
               <div class="rsec">
                 <div class="lbl"><span class="eyebrow">FOLDERS</span><span class="hint">each row is one level of the tree</span></div>
                 <div v-if="!scan" class="hint">Choose a folder: each level of it gets a row here, with the names found at it.</div>
-                <div v-else class="ftab">
+                <div v-else class="card ftab">
                   <div class="fhead eyebrow"><span></span><span>FOLDER</span><span>TITLE</span><span>AUTHOR</span><span>{{ byLevel ? 'WORK' : '' }}</span></div>
                   <div v-for="lv in scan.levels" :key="lv.depth" class="frow"
                        :class="{ wk: lv.depth === workAt, below: byLevel && lv.depth > workAt }">
@@ -745,7 +745,7 @@ onMounted(async () => {
           </div>
 
           <div class="pbody scroll">
-            <div v-if="report" class="report">
+            <div v-if="report" class="card report">
               <div class="rp1">
                 <span class="big">{{ report.imported + report.replaced }}</span><span class="s">stored in {{ report.works.length }} work{{ report.works.length === 1 ? '' : 's' }}</span>
                 <span class="big dim">{{ report.skipped }}</span><span class="s">skipped</span>
@@ -869,7 +869,7 @@ onMounted(async () => {
 .lbl { display: flex; align-items: center; gap: 8px; }
 .lbl .hint { margin-left: auto; }
 .hint b { color: var(--tx2); font-weight: 600; }
-.ftab { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.ftab { overflow: hidden; }
 .fhead, .frow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px 48px 40px; gap: 6px; align-items: center; padding: 0 10px; }
 .fhead { height: 26px; border-bottom: 1px solid var(--line); }
 .fhead span:nth-child(n+3) { text-align: center; }
@@ -947,7 +947,7 @@ onMounted(async () => {
 .emptyv { padding: 70px 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .es { max-width: 56ch; }
 .pathin { width: 360px; }
-.report { margin: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.report { margin: 12px 16px; overflow: hidden; }
 .rp1 { padding: 12px 16px; display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--line); }
 .rp1 .big { font: 600 var(--fs-display)/1 var(--sans); letter-spacing: -.3px; }
 .rp1 .big.bad { color: var(--adult); }

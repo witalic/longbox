@@ -205,10 +205,10 @@ async function undoApplied() {
               <span v-if="activeCount" class="numbadge">{{ activeCount }}</span>
             </button>
             <MenuButton v-slot="{ close }">
-              <button :disabled="!results.length" @click="close(); toggleSelMode()">
+              <button class="item" :disabled="!results.length" @click="close(); toggleSelMode()">
                 <Icon name="check" :size="14" />Select titles…
               </button>
-              <button @click="close(); startNewTitle()">
+              <button class="item" @click="close(); startNewTitle()">
                 <Icon name="plus" :size="14" />Add title
               </button>
             </MenuButton>
@@ -302,7 +302,7 @@ async function undoApplied() {
 
       <!-- EXPANDED -->
       <div v-else class="exp">
-        <div v-for="t in shown" :key="t.id" class="ecard" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
+        <div v-for="t in shown" :key="t.id" class="card ecard" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
           <span v-if="selMode" class="fbox rowsel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
           <CoverArt class="ecover" :covers="t.covers" :id="t.id" :title="t.title" :w="320">
@@ -461,7 +461,7 @@ async function undoApplied() {
 
 /* expanded */
 .exp { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
-.ecard { display: flex; gap: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); cursor: pointer; align-items: stretch; }
+.ecard { display: flex; gap: 20px; padding: 16px; cursor: pointer; align-items: stretch; }
 .ecard:hover { border-color: #3a4150; }
 .ecover { width: 132px; height: 196px; border-radius: 7px; flex: none; display: flex; align-items: center; justify-content: center; }
 .elet { font: 600 34px/1 Georgia, serif; color: rgba(242,237,230,.2); }

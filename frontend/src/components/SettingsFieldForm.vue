@@ -178,7 +178,7 @@ function submit() {
 </template>
 
 <style scoped>
-.fform { display: flex; flex-direction: column; gap: 10px; padding: 12px; margin: 2px 0 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+.fform { display: flex; flex-direction: column; gap: 10px; padding: 12px; margin: 2px 0 6px; }
 /* The label names the CONTROL, not the whole cell: a row whose value is a
    control plus a line of help centres the label between the two, which is the
    crooked TYPE row. Aligned to the top and given the control's own line box,

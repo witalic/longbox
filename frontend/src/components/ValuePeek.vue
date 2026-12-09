@@ -18,7 +18,7 @@ function showInLibrary() {
 </script>
 
 <template>
-  <div v-if="peek.open && peek.data" class="peek" :class="{ above: peek.above }"
+  <div v-if="peek.open && peek.data" class="pop peek" :class="{ above: peek.above }"
        :style="{ left: `${peek.x}px`, top: `${peek.y}px` }" @mouseenter="peekHold" @mouseleave="peekOff">
     <div class="top">
       <span class="kind mono">{{ peek.data.kind }}</span>
@@ -38,7 +38,7 @@ function showInLibrary() {
 </template>
 
 <style scoped>
-.peek { position: fixed; z-index: 60; width: 320px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); padding: 14px; }
+.peek { position: fixed; width: 320px; padding: 14px; }
 .peek.above { transform: translateY(-100%); }
 .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kind { flex: none; height: 20px; display: inline-flex; align-items: center; padding: 0 7px; font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: var(--accent); border: 1px solid var(--accent); border-radius: 5px; text-transform: uppercase; }

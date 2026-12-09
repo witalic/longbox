@@ -47,9 +47,9 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
       </div>
       <div class="ddlist scroll">
         <template v-for="(o, i) in filtered" :key="String(o.v)">
-          <div v-if="o.group && o.group !== filtered[i - 1]?.group" class="eyebrow ddgroup">{{ o.group }}</div>
+          <div v-if="o.group && o.group !== filtered[i - 1]?.group" class="eyebrow mlabel">{{ o.group }}</div>
           <div class="item" :class="{ on: o.v === modelValue }" @click="pick(o)">
-            {{ o.l }}<Icon v-if="o.v === modelValue" name="check" :size="14" style="margin-left:auto;color:var(--accent)" />
+            <span class="v" :title="o.l">{{ o.l }}</span><Icon v-if="o.v === modelValue" name="check" :size="14" class="tick" />
           </div>
         </template>
         <div v-if="!filtered.length" class="hint ddempty">No matches</div>
@@ -59,10 +59,10 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 </template>
 
 <style scoped>
+.menu { position: absolute; top: calc(100% + 6px); left: 0; }
 .ddsearch { margin-bottom: var(--sp-1); }
 .ddlist { max-height: 240px; display: flex; flex-direction: column; gap: 2px; }
 .ddempty { padding: 8px 10px; }
-.ddgroup { padding: 8px 10px 4px; }
 .dd.block { display: flex; width: 100%; min-width: 0; }
 .dd.block .cur { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

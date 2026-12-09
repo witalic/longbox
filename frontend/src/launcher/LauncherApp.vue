@@ -381,7 +381,7 @@ function ago(iso?: string): string {
 .dot.answers { background: var(--good); }
 .dot.silent, .dot.notvault { background: var(--adult); }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
-.card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .card p { font: 400 12px/1.5 var(--sans); color: var(--tx2); }
 .card .btn { margin-top: auto; align-self: flex-start; }
 .field .row { display: flex; gap: 8px; }

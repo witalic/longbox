@@ -84,7 +84,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
            @keydown.esc="cancel"
            @blur="onBlur" />
     <div v-if="open && matches.length" class="menu combomenu scroll">
-      <div v-for="s in matches" :key="s" class="item" @mousedown.prevent="commit(s)">{{ s }}</div>
+      <div v-for="s in matches" :key="s" class="item" @mousedown.prevent="commit(s)"><span class="v" :title="s">{{ s }}</span></div>
     </div>
   </div>
 </template>
@@ -93,5 +93,5 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 .combo { position: relative; display: inline-flex; }
 /* typed into at the end of a row of chips, to add one */
 .chipadd { width: 140px; }
-.combomenu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px; max-height: 220px; overflow: auto; }
+.combomenu { position: absolute; top: calc(100% + 6px); left: 0; max-height: 220px; overflow: auto; }
 </style>

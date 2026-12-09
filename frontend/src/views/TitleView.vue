@@ -1134,7 +1134,7 @@ async function removeRow(c: Chapter) {
     <div v-if="t && !editing" class="lower">
       <!-- the pages pane: what is open, on the left — the reader and the player
            keep their list on the right too. Open by default; the wall has none. -->
-      <div v-if="!paneless && (editMode || t.chapters.some(isReadable))" class="pagespane">
+      <div v-if="!paneless && (editMode || t.chapters.some(isReadable))" class="card pagespane">
         <div class="pghead">
           <span v-if="openChapter" class="meta pglabel">{{ openChapter.num }}<template v-if="openChapter.lang"> · {{ openChapter.lang }}</template> — {{ openChapter.kind === 'video' ? (mediaLabel(openChapter) || 'video') : `${pageCount} pages` }}<template v-if="selPages.length"> · <span style="color:var(--accent)">{{ selPages.length }} selected</span></template></span>
           <div style="flex:1"></div>
@@ -1153,18 +1153,18 @@ async function removeRow(c: Chapter) {
             </template>
             <span ref="moveRoot" class="movewrap">
               <button v-if="selPages.length" class="btn small" title="Move the selected pages into another entry" @click="moveOpen = !moveOpen">Move to…</button>
-              <div v-if="moveOpen" class="movemenu">
+              <div v-if="moveOpen" class="menu movemenu">
                 <template v-for="node in moveTargets" :key="node.num">
-                  <div v-if="node.rows.length > 1" class="eyebrow mvhead">{{ node.num }}</div>
+                  <div v-if="node.rows.length > 1" class="eyebrow mlabel">{{ node.num }}</div>
                   <template v-for="c in node.rows" :key="c.id">
-                    <div v-if="c.id !== openPages" class="mvrow" :class="{ sub: node.rows.length > 1 }" @click="movePagesTo(c.id)">
+                    <div v-if="c.id !== openPages" class="item" :class="{ sub: node.rows.length > 1 }" @click="movePagesTo(c.id)">
                       <span v-if="node.rows.length === 1" class="mono mvnum">{{ c.num }}</span>
                       <span v-if="node.rows.length > 1 || c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
-                      <span class="meta mvpg">{{ mediaLabel(c, '+ creates file') || '+ creates file' }}</span>
+                      <span class="meta">{{ mediaLabel(c, '+ creates file') || '+ creates file' }}</span>
                     </div>
                   </template>
                 </template>
-                <div v-if="!newFromSel" class="mvrow new" @click.stop="newFromSel = true">+ New entry from selection…</div>
+                <div class="sep"></div><div v-if="!newFromSel" class="item" @click.stop="newFromSel = true">+ New entry from selection…</div>
                 <div v-else class="mvform" @click.stop>
                   <input v-model="nLabel" class="in" placeholder="Label *" />
                   <div style="display:flex;gap:6px">
@@ -1246,7 +1246,7 @@ async function removeRow(c: Chapter) {
         <div v-else-if="gapLine" class="hint chhint">missing {{ gapLine }}</div>
 
         <!-- add entry — the SAME form design as the inline edit below -->
-        <div v-if="editMode && importOpen" class="entryform addform" :class="{ drophot: entryDropHot }"
+        <div v-if="editMode && importOpen" class="card entryform addform" :class="{ drophot: entryDropHot }"
              @dragover.prevent="entryDropHot = true" @dragleave="entryDropHot = false" @drop.prevent="onEntryDrop">
           <EntryFields :label="iNum" @update:label="iNum = $event; iTouched = true"
                        v-model:lang="iLang" v-model:group="iGroup" v-model:url="iUrl" v-model:section="iSection"
@@ -1307,7 +1307,7 @@ async function removeRow(c: Chapter) {
             <div v-if="b.lang !== null" class="eyebrow chsec langsec">{{ b.lang || 'No language' }}<span class="n">{{ b.cards.length }}</span></div>
             <template v-for="{ c, title, section } in b.cards" :key="c.id">
             <div v-if="section" class="eyebrow chsec">{{ section }}</div>
-            <div class="card"
+            <div class="card epcard"
                  :class="{ open: cardView === 'tiles' && openPages === c.id, off: !isReadable(c) }"
                  @click="openCard(c)">
               <EntryPreview :title-id="t.id" :chapter="c" />
@@ -1368,8 +1368,8 @@ async function removeRow(c: Chapter) {
                       </span>
                     </span>
                   </div>
-                  <SubtitleForm v-if="editMode && subsRow === c.id && t" class="entryform" :title="t" :chapter="c" />
-                  <div v-if="editMode && editRow === c.id" class="entryform">
+                  <SubtitleForm v-if="editMode && subsRow === c.id && t" class="card entryform" :title="t" :chapter="c" />
+                  <div v-if="editMode && editRow === c.id" class="card entryform">
                     <EntryFields v-model:label="eLabel" v-model:lang="eLang" v-model:group="eGroup" v-model:url="eUrl"
                                  v-model:section="eSection" :section-suggest="sectionSuggest"
                                  :lang-suggest="iLangSuggest.near" :group-suggest="iGroupSuggest.near"
@@ -1412,8 +1412,8 @@ async function removeRow(c: Chapter) {
                   </span>
                 </span>
               </div>
-              <SubtitleForm v-if="editMode && subsRow === node.rows[0].id && t" class="entryform" :title="t" :chapter="node.rows[0]" />
-              <div v-if="editMode && editRow === node.rows[0].id" class="entryform">
+              <SubtitleForm v-if="editMode && subsRow === node.rows[0].id && t" class="card entryform" :title="t" :chapter="node.rows[0]" />
+              <div v-if="editMode && editRow === node.rows[0].id" class="card entryform">
                 <EntryFields v-model:label="eLabel" v-model:lang="eLang" v-model:group="eGroup" v-model:url="eUrl"
                                  v-model:section="eSection" :section-suggest="sectionSuggest"
                              :lang-suggest="iLangSuggest.near" :group-suggest="iGroupSuggest.near"
@@ -1556,11 +1556,11 @@ async function removeRow(c: Chapter) {
 .pwnone { border: 1px dashed var(--line); border-radius: 6px; padding: 12px; }
 /* the entries are a column of their own beside what is open */
 .pagespane + .chapters { border-left: 1px solid var(--line); padding-left: 20px; }
-.card { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; cursor: pointer; }
-.card:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
-.card.open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.card.off { cursor: default; }
-.card.off:hover { border-color: var(--line); }
+.epcard { min-width: 0; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; }
+.epcard:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.epcard.open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.epcard.off { cursor: default; }
+.epcard.off:hover { border-color: var(--line); }
 .cmeta { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .ct1 { display: flex; align-items: baseline; min-width: 0; font: 500 13px/1.3 var(--sans); color: var(--tx); white-space: nowrap; }
 .ct1 .chnum { flex: none; margin-right: .5em; }
@@ -1604,22 +1604,17 @@ async function removeRow(c: Chapter) {
 .pgcol.unsup { color: var(--warn); }
 .chacts { display: inline-flex; gap: 5px; flex: none; }
 /* the inline entry form (LABEL · LANG · GROUP · LINK) */
-.entryform { margin: 2px 0 4px 26px; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); display: flex; flex-direction: column; gap: 7px; }
+.entryform { margin: 2px 0 4px 26px; padding: 11px; display: flex; flex-direction: column; gap: 7px; }
 /* the field rows render inside EntryFields (a child component) — style them
    from here via :deep so the form grammar keeps ONE CSS source */
 .entryform :deep(.elabel) { flex: none; width: 46px; }
 .emptychapters { margin-top: 14px; padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
 /* the Move-to menu (pages pane) */
 .movewrap { position: relative; display: inline-flex; }
-.movemenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: 250px; max-height: 300px; overflow: auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 16px 40px rgba(0,0,0,.55); padding: 5px; }
-.mvhead { padding: 6px 9px 3px; }
-.mvrow { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px; cursor: pointer; font: 500 12px/1.3 var(--sans); color: var(--tx2); }
-.mvrow:hover { background: var(--hover); color: var(--tx); }
-.mvrow.sub { padding-left: 22px; }
-.mvrow.new { color: var(--accent); border-top: 1px solid var(--line); margin-top: 4px; border-radius: 0 0 6px 6px; }
+.movemenu { position: absolute; top: calc(100% + 6px); right: 0; width: 250px; max-height: 300px; overflow: auto; }
+.movemenu .sub { padding-left: 22px; }
 .mvnum { font: 600 12px/1 var(--mono); color: var(--tx); }
-.mvpg { margin-left: auto; flex: none; }
-.mvform { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
+.mvform { display: flex; flex-direction: column; gap: 6px; padding: 8px 6px; }
 
 /* the tree + edit mode + pages */
 .chhint { margin: 8px 0 2px; }
@@ -1643,7 +1638,7 @@ async function removeRow(c: Chapter) {
    past the pane's bottom edge, where a play button and a player's own controls
    would be cut off with it. The same box for the preview and for playback. */
 .panevideo { flex: 1 1 0; min-height: 0; }
-.pagespane { flex: 1 1 0; min-width: 0; align-self: stretch; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; display: flex; flex-direction: column; }
+.pagespane { flex: 1 1 0; min-width: 0; align-self: stretch; overflow: hidden; display: flex; flex-direction: column; }
 .pghead { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); flex: none; flex-wrap: wrap; }
 .pglabel { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* FLEX wrap, not grid: this Chromium mis-sizes auto grid rows under lazy

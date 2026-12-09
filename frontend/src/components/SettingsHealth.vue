@@ -140,14 +140,14 @@ function took(seconds: number): string {
 
 <template>
   <section class="card">
-    <div class="row">
-      <div class="text">
-        <div class="label">Check the vault</div>
+    <div class="srow">
+      <div class="what">
+        <b>Check the vault</b>
         <div class="seg" style="margin-top:8px">
           <button v-for="m in MODES" :key="m.v" class="opt" :class="{ on: mode === m.v }"
                   @click="mode = m.v">{{ m.label }}</button>
         </div>
-        <div class="hint">{{ MODE_HINT[mode] }}</div>
+        <span class="hint">{{ MODE_HINT[mode] }}</span>
       </div>
       <span v-if="report && props.activeOp !== 'check'" class="meta">
         {{ n(report.withDigest) }} of {{ n(report.expected) }} have a checksum
@@ -159,11 +159,11 @@ function took(seconds: number): string {
 
     <!-- A whole library failing at once is a folder that moved, not damage —
          and three thousand identical rows would bury the only useful thing. -->
-    <div v-if="report?.systemic" class="alarm">
-      <span class="adot bad"></span>
-      <div style="flex:1">
-        <div class="aline">Almost nothing can be read — {{ n(report.broken.total) }} of
-          {{ n(report.expected) }} chapters.</div>
+    <div v-if="report?.systemic" class="callout danger alarm">
+      <Icon name="warn" :size="14" />
+      <div>
+        <b>Almost nothing can be read — {{ n(report.broken.total) }} of
+          {{ n(report.expected) }} chapters.</b>
         <div class="awhy">That is not damage to your files. A whole library failing at once almost
           always means the folder is not where the app is looking — a drive that is not mounted,
           a share that went offline, a path that moved.</div>
@@ -210,7 +210,7 @@ function took(seconds: number): string {
         <span class="answer">{{ wasteLine }}</span>
       </button>
       <template v-if="wasteBytes && isOpen('waste')">
-        <div v-if="report.leftovers.files" class="srow">
+        <div v-if="report.leftovers.files" class="wrow">
           <span class="sname">Leftovers</span>
           <span class="meta">{{ n(report.leftovers.files) }} files · {{ bytes(report.leftovers.bytes) }}
             · in {{ n(report.leftovers.titles) }} titles</span>
@@ -232,7 +232,7 @@ function took(seconds: number): string {
             …and {{ n(hidden(report.leftovers.rows.length, report.leftovers.files)) }} more
           </div>
         </div>
-        <div v-if="report.duplicates.sets" class="srow">
+        <div v-if="report.duplicates.sets" class="wrow">
           <span class="sname">Stored twice</span>
           <span class="meta">{{ n(report.duplicates.sets) }} sets · {{ bytes(report.duplicates.bytes) }}</span>
         </div>
@@ -308,7 +308,7 @@ function took(seconds: number): string {
 <style scoped>
 /* One answer per question, in the card's own row rhythm: boxes inside a box is
    what made this read as a jumble. */
-.ahead { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 18px; background: var(--panel2); border: none; border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); cursor: pointer; text-align: left; color: inherit; }
+.ahead { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 16px; background: var(--panel2); border: none; border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); cursor: pointer; text-align: left; color: inherit; }
 .ahead:hover { background: var(--hover); }
 /* nothing under it, nothing to fold — and no hint that there is */
 .ahead.flat { cursor: default; }
@@ -322,35 +322,33 @@ function took(seconds: number): string {
 
 /* thousands of findings scroll inside their answer, never down the page */
 .list { max-height: 306px; overflow-y: auto; }
-.arow { display: flex; align-items: center; gap: 12px; width: 100%; height: 34px; padding: 0 18px; background: none; border: none; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); cursor: pointer; text-align: left; color: inherit; }
+.arow { display: flex; align-items: center; gap: 12px; width: 100%; height: 34px; padding: 0 16px; background: none; border: none; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); cursor: pointer; text-align: left; color: inherit; }
 .arow:hover { background: var(--hover); }
 .aname { font: 500 12px/1 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
 .aentry { flex: none; }
 .awhat { margin-left: auto; font: 400 11px/1 var(--sans); color: var(--tx2); flex: none; }
 .acount { flex: none; min-width: 42px; text-align: right; }
 .ago { color: var(--tx3); flex: none; transform: rotate(-90deg); }
-.amore { padding: 9px 18px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.next { padding: 9px 18px 12px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.amore { padding: 9px 16px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.next { padding: 9px 16px 12px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 
-.srow { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.wrow { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 .sname { font: 500 12px/1 var(--sans); color: var(--tx); }
 .sacts { margin-left: auto; display: flex; align-items: center; gap: 7px; }
 
 /* exactly what would go, before it goes */
-.files { padding: 8px 18px 12px; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.files { padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 .files > div { font: 400 11px/1.5 var(--mono); color: var(--tx3); display: flex; gap: 12px; }
 .files > div span { margin-left: auto; }
 .files .dim { color: var(--tx2); }
 
-.hrow { display: flex; align-items: center; gap: 12px; padding: 0 18px; height: 30px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.hrow { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 30px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 .hop { font: 500 12px/1 var(--sans); color: var(--tx); flex: none; min-width: 132px; }
 .hout { font: 400 11px/1 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .htook, .hago { flex: none; }
 .htook { margin-left: auto; }
 .hago { min-width: 76px; text-align: right; }
 
-.alarm { padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; background: color-mix(in srgb, var(--adult) 9%, transparent); border-top: 1px solid color-mix(in srgb, var(--adult) 35%, var(--line)); }
-.alarm .adot { margin-top: 4px; }
-.aline { font: 600 12px/1.3 var(--sans); color: var(--tx); }
-.awhy { margin-top: 5px; font: 400 11px/1.5 var(--sans); color: var(--tx2); }
+.alarm { margin: 0 var(--sp-5) var(--sp-5); }
+.awhy { margin-top: 5px; }
 </style>

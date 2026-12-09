@@ -179,7 +179,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
       <div v-else class="list" :class="mode">
         <!-- CARDS: the name leads, three works say what it is -->
         <template v-if="mode === 'cards'">
-          <div v-for="a in shown" :key="a.id" class="gcard">
+          <div v-for="a in shown" :key="a.id" class="card gcard">
             <div class="ghead2">
               <span v-if="a.image" class="gface" :style="{ background: `#181a1f url(${coverAt(a.image, 64)}) center/cover no-repeat` }"></span>
               <span class="gname" :title="`${a.value} — its page`"
@@ -204,7 +204,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 
         <!-- WIDE ROWS: the shape this view already had -->
         <template v-else>
-          <div v-for="a in shown" :key="a.id" class="acard">
+          <div v-for="a in shown" :key="a.id" class="card acard">
             <div class="identity">
               <div style="display:flex;align-items:center;gap:13px">
                 <Avatar :name="a.value" :size="40" :src="a.image ? coverAt(a.image, 80) : undefined" :class="{ sq: a.image && !isPeople }" />
@@ -280,7 +280,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 
 /* CARDS: the name leads, three works say what this group is */
 .list.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.gcard { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.gcard { padding: 14px; display: flex; flex-direction: column; gap: 4px; }
 .ghead2 { display: flex; align-items: center; gap: 8px; }
 .gname { flex: 1; min-width: 0; font: 600 14px/1.2 var(--sans); color: var(--tx); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gname:hover { color: var(--accent); text-decoration: underline; }
@@ -306,7 +306,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .emptyv { padding: 80px 30px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .list { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
-.acard { display: flex; gap: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); align-items: stretch; }
+.acard { display: flex; gap: 20px; padding: 16px; align-items: stretch; }
 .identity { flex: 0 1 300px; min-width: 190px; display: flex; flex-direction: column; }
 .aname { cursor: pointer; font: 600 16px/1.15 var(--sans); color: var(--tx); }
 .aname:hover { color: var(--accent); text-decoration: underline; }

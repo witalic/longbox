@@ -186,15 +186,7 @@ const health = ref<CheckReport | null>(null)
 .tag { margin-left: auto; }
 .tag.bad { color: var(--danger); }
 button.on .tag { color: var(--accent); }
-:deep(.row) { padding: 16px 18px; display: flex; align-items: center; gap: 16px; }
-:deep(.row + .row) { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
-:deep(.rowcol) { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-:deep(.rowcol + .row) { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
-
-
-:deep(.text) { flex: 1; }
-:deep(.label) { font: 500 13px/1 var(--sans); color: var(--tx); }
-:deep(.text .hint) { margin-top: 5px; }
+:deep(.rowcol) { padding: var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: 10px; }
 
 :deep(.hpin) { width: 320px; }
 

@@ -31,8 +31,8 @@ function jump(n: number) {
     <button class="iconbtn plain" :disabled="!canForward" title="Forward (Alt+→)"
             @click="goForward()"><Icon name="forward" :size="14" /></button>
     <div v-if="open" class="menu steps scroll">
-      <div class="eyebrow mlbl">BACK</div>
-      <div v-for="(s, i) in steps" :key="i" class="item" @click="jump(i + 1)"><span class="sl">{{ s }}</span></div>
+      <div class="eyebrow mlabel">BACK</div>
+      <div v-for="(s, i) in steps" :key="i" class="item" @click="jump(i + 1)"><span class="v" :title="s">{{ s }}</span></div>
     </div>
   </span>
 </template>
@@ -40,7 +40,5 @@ function jump(n: number) {
 <style scoped>
 /* the band's own padding is the gutter; the arrows sit just inside it */
 .hist { position: relative; display: inline-flex; gap: 2px; flex: none; margin-left: -10px; }
-.steps { width: 290px; max-height: 340px; overflow: auto; z-index: 40; }
-.mlbl { padding: 7px 10px 5px; }
-.sl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.steps { position: absolute; top: calc(100% + 6px); left: 0; width: 290px; max-height: 340px; overflow: auto; }
 </style>

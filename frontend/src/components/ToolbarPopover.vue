@@ -35,7 +35,7 @@ defineExpose({ show })
   <div ref="root" class="tpwrap">
     <span class="tpb iconbtn plain" :class="[tone, { on: open }]" :title="title" @click="toggle"><slot name="button" /></span>
     <Teleport to="body">
-      <div v-if="open" ref="panel" class="tpop" :class="{ above: pos.above }"
+      <div v-if="open" ref="panel" class="pop tpop" :class="{ above: pos.above }"
            :style="{ left: `${pos.left}px`, top: `${pos.top}px` }">
         <span class="caret" :style="{ left: `${pos.caret - 5}px` }"></span>
         <slot :close="close" />
@@ -52,7 +52,8 @@ defineExpose({ show })
 .tpb.lit { color: var(--accent); }
 .tpb.good { color: var(--good); }
 .tpb :deep(.meta) { color: inherit; opacity: .85; }
-.tpop { position: fixed; z-index: 200; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 22px 50px rgba(0,0,0,.6); }
-.caret { position: absolute; top: -6px; width: 10px; height: 10px; background: var(--panel); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+/* the caret stands outside the box */
+.tpop { position: fixed; overflow: visible; }
+.caret { position: absolute; top: -6px; width: 10px; height: 10px; background: var(--panel2); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
 .tpop.above .caret { top: auto; bottom: -6px; transform: rotate(225deg); }
 </style>

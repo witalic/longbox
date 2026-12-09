@@ -35,7 +35,7 @@ function later() {
 </script>
 
 <template>
-  <section v-if="available" ref="root" class="pop" aria-labelledby="updpop-title">
+  <section v-if="available" ref="root" class="pop upd" aria-labelledby="updpop-title">
     <div id="updpop-title" class="title">longbox {{ available.latest }} is out</div>
     <div class="hint s">released {{ ago(available.published) }} · you have {{ store.appMeta.version }}</div>
     <div v-if="available.security" class="callout warn sec">
@@ -52,11 +52,7 @@ function later() {
 </template>
 
 <style scoped>
-.pop {
-  position: fixed; left: 10px; bottom: 52px; z-index: 250; width: 330px;
-  background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, .45); padding: 15px 16px 12px;
-}
+.upd { position: fixed; left: 10px; bottom: 52px; width: 330px; padding: 15px 16px 12px; }
 .s { margin-top: 5px; }
 .sec { margin-top: 11px; }
 .acts { display: flex; gap: 8px; margin-top: 13px; align-items: center; }

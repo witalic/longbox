@@ -70,41 +70,41 @@ async function change() {
 
 <template>
   <section class="card">
-    <div class="row">
-      <div class="text">
-        <div class="label">Logins <span v-if="loginsState.exists" class="where" :class="{ off: !loginsState.unlocked }">
-          {{ loginsState.unlocked ? 'Unlocked' : 'Locked' }}</span></div>
-        <div class="hint">{{ stateHint }}</div>
+    <div class="srow">
+      <div class="what">
+        <b>Logins <span v-if="loginsState.exists" class="where" :class="{ off: !loginsState.unlocked }">
+          {{ loginsState.unlocked ? 'Unlocked' : 'Locked' }}</span></b>
+        <span class="hint">{{ stateHint }}</span>
       </div>
       <button v-if="shell && loginsState.unlocked" class="btn" @click="lockLogins"><Icon name="lock" :size="14" />Lock</button>
       <button v-else-if="shell" class="btn" @click="askMaster">{{ loginsState.exists ? 'Unlock…' : 'Set a master password…' }}</button>
     </div>
-    <div v-if="loginsState.exists" class="row">
-      <div class="text">
-        <div class="label">Lock when idle</div>
-        <div class="hint">After this long with no use of the computer. They lock, too, when it sleeps or its
-          screen is locked, and when the app closes.</div>
+    <div v-if="loginsState.exists" class="srow">
+      <div class="what">
+        <b>Lock when idle</b>
+        <span class="hint">After this long with no use of the computer. They lock, too, when it sleeps or its
+          screen is locked, and when the app closes.</span>
       </div>
       <div class="seg">
         <button v-for="v in IDLE_LOCKS" :key="v" class="opt" :class="{ on: idleLock === v }"
                 @click="idleLock = v">{{ IDLE_LABELS[v] }}</button>
       </div>
     </div>
-    <div v-if="loginsState.exists" class="row">
-      <div class="text">
-        <div class="label">Suggest in sign-in forms</div>
-        <div class="hint">A click in a site's sign-in field shows its logins under it, to fill with one more click.
-          Off, the key in the toolbar alone fills.</div>
+    <div v-if="loginsState.exists" class="srow">
+      <div class="what">
+        <b>Suggest in sign-in forms</b>
+        <span class="hint">A click in a site's sign-in field shows its logins under it, to fill with one more click.
+          Off, the key in the toolbar alone fills.</span>
       </div>
       <button class="toggle" :class="{ on: suggestInForms }" role="switch" :aria-checked="suggestInForms"
               aria-label="Suggest in sign-in forms" @click="suggestInForms = !suggestInForms"></button>
     </div>
-    <div v-if="loginsState.exists" class="row">
-      <div class="text">
-        <div class="label">Master password</div>
-        <div class="hint">It opens this vault's logins on any computer the vault is opened from, and is never stored.
-          Forgotten, it cannot be recovered — and the logins are lost with it.</div>
-        <div v-if="done" class="hint good">The master password is changed.</div>
+    <div v-if="loginsState.exists" class="srow">
+      <div class="what">
+        <b>Master password</b>
+        <span class="hint">It opens this vault's logins on any computer the vault is opened from, and is never stored.
+          Forgotten, it cannot be recovered — and the logins are lost with it.</span>
+        <span v-if="done" class="hint good">The master password is changed.</span>
       </div>
       <button v-if="!changing" class="btn" :disabled="!loginsState.unlocked"
               :title="loginsState.unlocked ? '' : 'Unlock the logins first'" @click="startChange">Change…</button>
@@ -127,8 +127,8 @@ async function change() {
 </template>
 
 <style scoped>
-.label .where { margin-left: 8px; font: 600 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
-.label .where.off { background: var(--panel2); color: var(--tx3); }
+.what .where { margin-left: 8px; font: 600 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
+.what .where.off { background: var(--panel2); color: var(--tx3); }
 .hint.good { color: var(--good); }
 .change { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }

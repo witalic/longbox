@@ -128,7 +128,7 @@ function when(at: string): string {
 
       <div class="dlrows scroll">
         <div class="eyebrow sec">LIBRARY</div>
-        <div v-if="vaultPass.running" class="dlrow pass">
+        <div v-if="vaultPass.running" class="card dlrow pass">
           <div class="dlmain">
             <Icon :name="passIcon(vaultPass.key)" :size="14" class="pic" />
             <span class="dlname">{{ passTitle }}</span>
@@ -147,7 +147,7 @@ function when(at: string): string {
           </div>
           <div v-if="vaultPass.detail" class="dlcur mono" :title="vaultPass.detail"><span>now</span> {{ vaultPass.detail }}</div>
         </div>
-        <div v-for="p in pausedImports" :key="p.id" class="dlrow interrupted">
+        <div v-for="p in pausedImports" :key="p.id" class="card dlrow interrupted">
           <div class="dlmain">
             <Icon name="import" :size="14" class="pic" />
             <span class="dlname" :title="p.root">Import {{ folderName(p.root) }}</span>
@@ -167,7 +167,7 @@ function when(at: string): string {
           </div>
         </div>
         <!-- media given to an entry by hand, one after another -->
-        <div v-for="j in mediaJobs" :key="j.id" class="dlrow" :class="{ failed: j.state === 'failed' }">
+        <div v-for="j in mediaJobs" :key="j.id" class="card dlrow" :class="{ failed: j.state === 'failed' }">
           <div class="dlmain">
             <Icon name="plus" :size="14" class="pic" />
             <span class="dlname">{{ titleOf(j.titleId) }}</span>
@@ -185,7 +185,7 @@ function when(at: string): string {
           </div>
         </div>
         <!-- playable copies of episodes the window cannot show (design/playable-copies.md) -->
-        <div v-for="j in copies.jobs" :key="j.id" class="dlrow" :class="{ failed: j.state === 'failed' }">
+        <div v-for="j in copies.jobs" :key="j.id" class="card dlrow" :class="{ failed: j.state === 'failed' }">
           <div class="dlmain">
             <Icon name="film" :size="14" class="pic" />
             <span class="dlname" :title="j.title">{{ j.title }}</span>
@@ -206,7 +206,7 @@ function when(at: string): string {
 
         <div class="eyebrow sec">DOWNLOADS</div>
         <div v-if="!rows.length" class="hint dlnone">Nothing is downloading.</div>
-        <div v-for="i in rows" :key="i.id" class="dlrow" :class="i.state">
+        <div v-for="i in rows" :key="i.id" class="card dlrow" :class="i.state">
           <div class="dlmain">
             <template v-if="i.loose">
               <span class="dlname mono">{{ i.filename || 'a download' }}</span>
@@ -239,7 +239,7 @@ function when(at: string): string {
 
         <div class="eyebrow sec">IN THE LIBRARY'S DOWNLOADS<template v-if="loose.length"> · {{ loose.length }}</template></div>
         <div v-if="!loose.length" class="hint dlnone">Nothing waiting — a download nobody armed lands here.</div>
-        <div v-for="f in loose" :key="f.name" class="loose">
+        <div v-for="f in loose" :key="f.name" class="card loose">
           <span class="lkind mono" :class="f.kind">{{ ext(f.name) }}</span>
           <div class="lmain">
             <div class="dlname mono" :title="f.name">{{ f.name }}</div>
@@ -264,7 +264,7 @@ function when(at: string): string {
 .sec { display: flex; align-items: center; gap: 10px; padding: 6px 2px 0; }
 .sec::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .dlnone { padding: 2px 2px 4px; }
-.dlrow { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); }
+.dlrow { padding: 10px; }
 .dlrow.pass { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .dlrow.interrupted { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
 .dlrow.failed { border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); }
@@ -282,7 +282,7 @@ function when(at: string): string {
 .wbody { flex: 1; min-width: 0; }
 .wh { margin-top: 6px; }
 .wacts { margin-top: 10px; display: flex; gap: 7px; justify-content: flex-end; }
-.loose { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); }
+.loose { display: flex; align-items: center; gap: 10px; padding: 9px 10px; }
 .lkind { width: 32px; height: 30px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-label); font-weight: 700; color: var(--tx2); background: var(--bg2); border: 1px solid var(--line); }
 .lkind.subtitle { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .lmain { flex: 1; min-width: 0; }

@@ -107,9 +107,9 @@ async function pick(login: LoginSummary, sure = false) {
 
 <template>
   <!-- a press here keeps the page's field focused: the list stays while it is used -->
-  <div v-if="list.length" ref="root" class="ifill"
+  <div v-if="list.length" ref="root" class="pop ifill"
        :style="{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px` }" @mousedown.prevent>
-    <div class="sh"><Icon name="key" :size="12" />longbox · logins for this site<span class="sp"></span>
+    <div class="phead"><Icon name="key" :size="12" />longbox · logins for this site
       <button class="iconbtn inline" title="Not on this page" @click="emit('dismiss')"><Icon name="x" :size="10" /></button></div>
     <div class="rows">
       <template v-for="l in list" :key="l.id">
@@ -128,10 +128,7 @@ async function pick(login: LoginSummary, sure = false) {
 </template>
 
 <style scoped>
-.ifill { position: absolute; z-index: 6; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 22px 50px rgba(0,0,0,.6); overflow: hidden; }
-.sh { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px 0 11px; border-bottom: 1px solid var(--line); font: 500 11px/1 var(--sans); color: var(--tx3); }
-.sh > :first-child { color: var(--accent); }
-.sp { flex: 1; }
+.ifill { position: absolute; }
 .rows { padding: 4px; }
 .srow { width: 100%; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .srow:hover { background: var(--hover); }

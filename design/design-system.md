@@ -79,7 +79,7 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | `.callout` | `.info`, `.warn`, `.danger`, `.good` | A note inside a view |
 | `.bar` (`ProgressBar`), `.spin` | `.done`, `.bad`, `.quiet` (a share of a whole, nothing under way); `.small` | Progress |
 | `.card` + `.srow` | — | A group of settings or facts |
-| `.menu` / `.item` | `.sep`, `.mlabel`, `.on`, `.danger` | Every menu: `MenuButton`, `Dropdown`, the tab list, context menus |
+| `.menu` / `.item` | `.sep`, `.mlabel`, `.on`, `.danger`; `.v` (the label, cut when long), `.meta`, `.tick` inside | Every menu: `MenuButton`, `Dropdown`, the tab list, context menus |
 | `.pop` | — | A popover with a head; same surface as a menu |
 | `Dialog` | — | Every modal question: one component, from `ConfirmModal` and `MasterDialog` |
 | toast host | note, good, danger | Every passing answer |

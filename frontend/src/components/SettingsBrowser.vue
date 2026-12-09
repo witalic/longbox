@@ -125,36 +125,36 @@ async function clearBrowsing(what: 'cookies' | 'cache') {
 
 <template>
   <section class="card">
-    <div v-if="signins || signinsError" class="row">
-      <div class="text">
-        <div class="label">Sign-ins and site data <span v-if="signins" class="where">{{ PLACE[signins.here] }}</span></div>
-        <div class="hint">{{ signinsHint }}</div>
+    <div v-if="signins || signinsError" class="srow">
+      <div class="what">
+        <b>Sign-ins and site data <span v-if="signins" class="where">{{ PLACE[signins.here] }}</span></b>
+        <span class="hint">{{ signinsHint }}</span>
         <div v-if="signinsError" class="err">{{ signinsError }}</div>
       </div>
       <button v-if="signins" class="btn" :disabled="signinsBusy || (!signins.owe && (!signins.writable || !!signins.shared))"
               @click="changeSignins">{{ signins.owe ? 'Keep them where they are' : 'Change…' }}</button>
     </div>
-    <div class="row">
-      <div class="text">
-        <div class="label">Homepage</div>
-        <div class="hint">The page a fresh Browse tab opens.</div>
+    <div class="srow">
+      <div class="what">
+        <b>Homepage</b>
+        <span class="hint">The page a fresh Browse tab opens.</span>
       </div>
       <input v-model="homepage" class="in mono hpin" placeholder="https://www.google.com"
              @blur="saveHomepage" @keydown.enter="saveHomepage" />
     </div>
-    <div class="row">
-      <div class="text">
-        <div class="label">Site cookies</div>
-        <div class="hint">Every site in the embedded browser — signs you out of the sources.
-          The app's own session is kept.</div>
+    <div class="srow">
+      <div class="what">
+        <b>Site cookies</b>
+        <span class="hint">Every site in the embedded browser — signs you out of the sources.
+          The app's own session is kept.</span>
       </div>
       <span v-if="flash" class="hint" style="color:var(--good)">{{ flash }}</span>
       <button class="btn" :disabled="!canBridge" @click="clearBrowsing('cookies')">Clear cookies</button>
     </div>
-    <div class="row">
-      <div class="text">
-        <div class="label">HTTP cache</div>
-        <div class="hint">Cached pages and images of the embedded browser.</div>
+    <div class="srow">
+      <div class="what">
+        <b>HTTP cache</b>
+        <span class="hint">Cached pages and images of the embedded browser.</span>
       </div>
       <button class="btn" :disabled="!canBridge" @click="clearBrowsing('cache')">Clear cache</button>
     </div>
@@ -166,5 +166,5 @@ async function clearBrowsing(what: 'cookies' | 'cache') {
 
 <style scoped>
 .err { margin-top: 5px; }
-.label .where { margin-left: 8px; font: 600 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
+.what .where { margin-left: 8px; font: 600 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
 </style>

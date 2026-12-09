@@ -1171,9 +1171,9 @@ function onReady(tabId: string) {
             <span class="meta zlevel" title="Reset zoom" @click="zoomReset">{{ Math.round((active?.zoom ?? 1) * 100) }}%</span>
             <span class="iconbtn plain" title="Zoom in" @click="zoomStep(1)"><Icon name="plus" :size="14" /></span>
           </div>
-          <hr />
-          <button @click="close(); openFind()"><Icon name="search" :size="14" />Find in page<span class="kbd">Ctrl+F</span></button>
-          <button @click="close(); devtools()"><Icon name="code" :size="14" />Open DevTools</button>
+          <div class="sep"></div>
+          <button class="item" @click="close(); openFind()"><Icon name="search" :size="14" />Find in page<span class="kbd">Ctrl+F</span></button>
+          <button class="item" @click="close(); devtools()"><Icon name="code" :size="14" />Open DevTools</button>
         </template>
       </MenuButton>
     </div>

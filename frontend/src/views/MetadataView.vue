@@ -719,7 +719,7 @@ async function applyRule() {
             </label>
 
             <div v-if="previewErr" class="err">{{ previewErr }}</div>
-            <div v-else-if="preview" class="preview">
+            <div v-else-if="preview" class="card preview">
               <div class="pv1"><span class="big">{{ preview.titles.toLocaleString() }}</span><span class="s">titles change</span></div>
               <div v-if="preview.manual" class="pvl"><span class="d w"></span><span><b>{{ preview.manual.toLocaleString() }}</b> of these values were typed by you — they change too.</span></div>
               <div v-if="preview.auto" class="pvl"><span class="d i"></span><span><b>{{ preview.auto.toLocaleString() }}</b> came from capture{{ canRemember && remember ? '; the new rule keeps the next capture from bringing them back' : ' — the next capture may bring them back' }}.</span></div>
@@ -729,7 +729,7 @@ async function applyRule() {
               <div v-else-if="preview.shelfMoves" class="pvl"><span class="d i"></span><span><b>{{ preview.shelfMoves.toLocaleString() }}</b> titles move to another shelf (a rename within the vault — nothing is copied).</span></div>
               <div v-if="preview.chapterTwins" class="pvl"><span class="d w"></span><span><b>{{ preview.chapterTwins }}</b> chapter rows will share number, language and group with another — each keeps its own file.</span></div>
               <div v-if="preview.sample.length" class="sample">
-                <div v-for="s in preview.sample" :key="s.titleId + s.field" class="srow">
+                <div v-for="s in preview.sample" :key="s.titleId + s.field" class="smp">
                   <span class="tt">{{ s.title }}</span><span class="ch"><s>{{ s.before }}</s> → <i>{{ s.after }}</i></span>
                 </div>
               </div>
@@ -908,7 +908,7 @@ async function applyRule() {
 /* the box stays with the first line; the hint under it is part of the label */
 .remember { align-items: flex-start; }
 .remember .hint { display: block; margin-top: 2px; }
-.preview { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.preview { overflow: hidden; }
 .pv1 { padding: 12px 14px; display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); }
 .pv1 .big { font: 600 var(--fs-display)/1 var(--sans); letter-spacing: -.3px; }
 .pv1 .s { font: 500 12px/1 var(--sans); color: var(--tx2); }
@@ -918,11 +918,11 @@ async function applyRule() {
 .d.w { background: var(--warn); }
 .d.i { background: var(--accent); }
 .sample { padding: 8px 14px 10px; }
-.srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; height: 24px; align-items: center; font: 500 11.5px/1 var(--sans); }
-.srow .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); }
-.srow .ch { font: 500 10.5px/1 var(--mono); color: var(--tx3); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.srow .ch s { color: var(--adult); text-decoration: none; }
-.srow .ch i { color: var(--good); font-style: normal; }
+.smp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; height: 24px; align-items: center; font: 500 11.5px/1 var(--sans); }
+.smp .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); }
+.smp .ch { font: 500 10.5px/1 var(--mono); color: var(--tx3); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.smp .ch s { color: var(--adult); text-decoration: none; }
+.smp .ch i { color: var(--good); font-style: normal; }
 .afoot { height: 44px; flex: none; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 16px; }
 .cost { margin-left: auto; }
 

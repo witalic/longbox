@@ -65,7 +65,7 @@ async function offerAgain(origin: string) {
           {{ loginsState.exists ? 'Unlock…' : 'Set a master password…' }}</button>
       </template>
       <template v-else>
-        <div v-for="l in list" :key="l.id" class="lcard" :class="{ open: open === l.id }">
+        <div v-for="l in list" :key="l.id" class="card lcard" :class="{ open: open === l.id }">
           <div class="lrow">
             <Avatar :name="l.username || '?'" />
             <span class="hint who"><b>{{ l.username || '(no username)' }}</b>
@@ -82,7 +82,7 @@ async function offerAgain(origin: string) {
           <LoginEditor v-if="open === l.id" :login="l" :origin="l.origin" @saved="done" @deleted="done"
                        @cancel="open = null" />
         </div>
-        <div v-if="open === 'new'" class="lcard open">
+        <div v-if="open === 'new'" class="card lcard open">
           <div class="lrow"><span class="newav"><Icon name="plus" :size="12" /></span>
             <span class="who"><b>New login</b></span></div>
           <LoginEditor :login="null" :origin="homeOrigin" pick-origin @saved="done" @cancel="open = null" />
@@ -111,7 +111,7 @@ async function offerAgain(origin: string) {
 <style scoped>
 .slog { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .body { flex: 1; min-height: 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
-.lcard { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); flex: none; }
+.lcard { flex: none; }
 .lcard.open { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .lrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 12px; }
 .newav { width: 28px; height: 28px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--tx2); flex: none; }

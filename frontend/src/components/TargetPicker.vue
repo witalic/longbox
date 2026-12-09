@@ -285,7 +285,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
       </div>
 
       <div v-if="popOpen" ref="scrimEl" class="tpscrim" @click="closePop"></div>
-      <div v-if="popOpen" ref="popEl" class="fpop" @keydown.esc.stop="closePop">
+      <div v-if="popOpen" ref="popEl" class="pop fpop" @keydown.esc.stop="closePop">
         <div class="fhead">
           <template v-if="popField">
             <button class="iconbtn small plain" title="All fields" @click="openPop()"><Icon name="back" :size="12" /></button>
@@ -365,7 +365,7 @@ mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: va
 .tpnone { padding: 8px 6px; }
 
 .tpscrim { position: absolute; inset: 0; z-index: 4; }
-.fpop { position: absolute; top: 0; left: 0; right: 0; max-height: calc(100% - 8px); z-index: 5; display: flex; flex-direction: column; padding: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 18px 44px rgba(0, 0, 0, .55); }
+.fpop { position: absolute; top: 0; left: 0; right: 0; max-height: calc(100% - 8px); display: flex; flex-direction: column; padding: 6px; }
 .fhead { display: flex; align-items: center; gap: 6px; padding: 2px 2px 6px; flex: none; }
 .solo { padding: 7px 6px; }
 .fsearch { margin: 0 2px 6px; }
