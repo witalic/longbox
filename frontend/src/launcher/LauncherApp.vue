@@ -58,7 +58,7 @@ function ago(iso?: string): string {
 
 <template>
   <div class="win">
-    <div class="tb"><span class="logo" /><span class="name">longbox</span></div>
+    <div class="chrome tb"><span class="logo" /><span class="name">longbox</span></div>
 
     <template v-if="s">
       <!-- the vault does not answer (yet) -->
@@ -76,7 +76,7 @@ function ago(iso?: string): string {
           <p v-if="s.screen === 'opening'" class="prose">A network drive that has just woken up can take a few seconds. The app opens as soon as it answers.</p>
           <div v-if="s.screen === 'starting' && s.notice" class="callout info"><Icon name="info" :size="14" /><span>{{ s.notice }}</span></div>
         </div>
-        <div class="wfoot">
+        <div class="lfoot">
           <button v-if="s.screen === 'opening'" class="btn" @click="act('choose')">Choose another vault…</button>
           <span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button>
         </div>
@@ -101,7 +101,7 @@ function ago(iso?: string): string {
             </div>
           </template>
         </div>
-        <div class="wfoot">
+        <div class="lfoot">
           <button class="btn accent" @click="act('retry')">Try again</button>
           <button class="btn" @click="act('choose')">Choose another…</button>
           <span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button>
@@ -138,7 +138,7 @@ function ago(iso?: string): string {
             </div>
           </div>
         </div>
-        <div class="wfoot"><span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button></div>
+        <div class="lfoot"><span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button></div>
       </template>
 
       <template v-else-if="s.screen === 'create' && s.create">
@@ -175,7 +175,7 @@ function ago(iso?: string): string {
           </div>
           <p v-if="s.error" class="err">{{ s.error }}</p>
         </div>
-        <div class="wfoot">
+        <div class="lfoot">
           <button class="btn ghost" @click="act('back')">Back</button><span class="sp" />
           <button class="btn accent" :disabled="!canCreate" @click="act('create-go')">Create vault</button>
         </div>
@@ -194,7 +194,7 @@ function ago(iso?: string): string {
             <p class="prose">To bring these files into a vault, open the vault and use <b>Import</b>.</p>
           </template>
         </div>
-        <div class="wfoot">
+        <div class="lfoot">
           <button class="btn ghost" @click="act('back')">Back</button><span class="sp" />
           <button v-if="s.notvault.empty" class="btn accent" @click="act('create', s.notvault.path)">Make it a vault</button>
           <button class="btn" @click="act('choose')">Choose another…</button>
@@ -227,7 +227,7 @@ function ago(iso?: string): string {
           <p v-else class="prose">That computer has not touched the vault for {{ ago(s.lock.seen).replace(' ago', '') }} — the app
             there most likely crashed or lost the drive. Opening it here is safe.</p>
         </div>
-        <div class="wfoot">
+        <div class="lfoot">
           <button v-if="s.screen === 'busy'" class="btn danger" @click="act('anyway')">Open anyway</button>
           <button v-else class="btn accent" @click="act('anyway')">Open {{ name }}</button>
           <button class="btn" @click="act('choose')">Choose another…</button>
@@ -262,7 +262,7 @@ function ago(iso?: string): string {
             </div>
           </div>
         </div>
-        <div class="wfoot"><span class="hint">{{ s.signins.sizes === null ? 'This vault has no sign-ins yet.' : 'Nothing moves until you choose.' }}</span>
+        <div class="lfoot"><span class="hint">{{ s.signins.sizes === null ? 'This vault has no sign-ins yet.' : 'Nothing moves until you choose.' }}</span>
           <span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button></div>
       </template>
 
@@ -283,7 +283,7 @@ function ago(iso?: string): string {
           <p v-else-if="s.move.skip === 'later'" class="prose">Or open the vault now, and leave this for its next start.</p>
           <p v-if="s.error" class="err"><span class="mono">{{ s.error }}</span></p>
         </div>
-        <div class="wfoot">
+        <div class="lfoot">
           <button class="btn accent" @click="act('retry')">Try again</button>
           <button v-if="s.move.skip" class="btn" @click="act('skip')">{{ s.move.skip === 'keep' ? 'Keep them where they are' : 'Open now' }}</button>
           <span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button>
@@ -306,7 +306,7 @@ function ago(iso?: string): string {
             </div>
           </div>
         </div>
-        <div class="wfoot"><span class="hint">The old profile goes only once the copy is whole — stopping now loses nothing.</span>
+        <div class="lfoot"><span class="hint">The old profile goes only once the copy is whole — stopping now loses nothing.</span>
           <span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button></div>
       </template>
 
@@ -318,7 +318,7 @@ function ago(iso?: string): string {
             the copy over.</p>
           <p v-if="s.error" class="err"><span class="mono">{{ s.error }}</span></p>
         </div>
-        <div class="wfoot">
+        <div class="lfoot">
           <button class="btn accent" @click="act('retry')">Try again</button>
           <span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button>
         </div>
@@ -339,7 +339,7 @@ function ago(iso?: string): string {
             </div>
           </div>
         </div>
-        <div class="wfoot"><span class="hint">Copied first, then removed here — stopping now loses nothing.</span>
+        <div class="lfoot"><span class="hint">Copied first, then removed here — stopping now loses nothing.</span>
           <span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button></div>
       </template>
     </template>
@@ -349,14 +349,13 @@ function ago(iso?: string): string {
 <style scoped>
 .win { height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--tx); font: 400 var(--fs-body)/1.45 var(--sans); overflow: hidden; }
 /* the window's own title bar: the OS draws only its buttons, on the right */
-.tb { height: 40px; flex: none; display: flex; align-items: center; gap: 9px; padding: 0 150px 0 14px; background: var(--bg2); border-bottom: 1px solid var(--line); -webkit-app-region: drag; }
+.tb { padding-right: 150px; -webkit-app-region: drag; }
 .tb .logo { width: 16px; height: 16px; border-radius: 4px; background: var(--accent); }
 .tb .name { font: 600 12px/1 var(--sans); color: var(--tx2); }
 .wbody { flex: 1; min-height: 0; padding: 24px 28px 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
 .wbody p { margin: 0; }
 .wbody p b { color: var(--tx); font-weight: 600; }
-.wfoot { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--bg2); border-top: 1px solid var(--line); }
-.wfoot .sp { flex: 1; }
+.sp { flex: 1; }
 .head { display: flex; gap: 12px; align-items: center; }
 .mark { width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex: none; }
 .mark.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }

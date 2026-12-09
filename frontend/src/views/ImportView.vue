@@ -474,7 +474,7 @@ onMounted(async () => {
     </Teleport>
 
     <div class="col">
-      <div class="head">
+      <div class="band">
         <HistoryNav />
         <h1 class="h1">Import</h1>
         <span v-if="scan" class="path mono" :title="scan.root">{{ scan.root }}
@@ -492,11 +492,11 @@ onMounted(async () => {
       <div class="work">
         <!-- the rules, in three tabs -->
         <div class="rcol">
-          <div class="tabs rtabs">
+          <div class="band"><div class="tabs">
             <button class="tab" :class="{ on: tab === 'structure' }" @click="tab = 'structure'">Structure</button>
             <button class="tab" :class="{ on: tab === 'meta' }" @click="tab = 'meta'">Metadata</button>
             <button class="tab" :class="{ on: tab === 'files' }" @click="tab = 'files'">Files</button>
-          </div>
+          </div></div>
 
           <div class="rbody scroll">
             <template v-if="tab === 'structure'">
@@ -612,7 +612,7 @@ onMounted(async () => {
                 </div>
               </div>
 
-              <button class="adv" @click="advOpen = !advOpen">
+              <button class="band adv" @click="advOpen = !advOpen">
                 <Icon name="chevron" :size="10" :style="{ transform: advOpen ? '' : 'rotate(-90deg)' }" />Advanced
                 <small class="hint">· name patterns, templates, uneven depth</small></button>
               <template v-if="advOpen">
@@ -733,7 +733,7 @@ onMounted(async () => {
 
         <!-- the preview -->
         <div class="prev table flush">
-          <div class="ptool">
+          <div class="band">
             <span class="pt">Preview</span>
             <span v-if="plan" class="meta">{{ plan.works.length }} work{{ plan.works.length === 1 ? '' : 's' }}
               · {{ plan.entries }} to import · {{ skippedCount }} skipped · {{ size(plan.bytes) }}</span>
@@ -853,7 +853,6 @@ onMounted(async () => {
 <style scoped>
 .imp { display: flex; height: 100%; overflow: hidden; }
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 16px 0 24px; }
 .path { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); color: var(--tx2); }
 .pname { width: 190px; }
 .dim { color: var(--tx3); }
@@ -863,8 +862,7 @@ onMounted(async () => {
 .work { flex: 1; min-height: 0; display: flex; }
 
 /* ---- the rules ---- */
-.rcol { width: 392px; flex: none; border-right: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; }
-.rtabs { height: var(--h-band); }
+.rcol { width: 392px; flex: none; border-right: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; --edge: var(--sp-5); }
 .rbody { flex: 1; min-height: 0; overflow-y: auto; }
 .rsec { padding: 14px 16px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
 .lbl { display: flex; align-items: center; gap: 8px; }
@@ -892,7 +890,7 @@ onMounted(async () => {
 .result .x { color: var(--tx2); }
 .sep { width: 80px; }
 .fit { width: fit-content; }
-.adv { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 16px; border: none; border-bottom: 1px solid var(--line); background: transparent; font: 600 12px/1 var(--sans); color: var(--tx2); cursor: pointer; text-align: left; }
+.adv { width: 100%; background: transparent; font: 600 var(--fs-ui)/1 var(--sans); color: var(--tx2); cursor: pointer; text-align: left; }
 .prow { display: grid; grid-template-columns: 22px 84px minmax(0, 1fr); gap: 8px; align-items: center; }
 .prow .pn { font: 500 12px/1 var(--sans); color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pgives { padding-left: 30px; }
@@ -912,7 +910,6 @@ onMounted(async () => {
 /* ---- the preview ---- */
 /* what sits under a work starts under its title: past the fold and the tick */
 .prev { flex: 1; min-width: 0; display: flex; flex-direction: column; --indent: calc(var(--edge) + 2 * (14px + var(--sp-4))); }
-.ptool { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); }
 .pt { font: 600 13px/1 var(--sans); }
 .pbody { flex: 1; min-height: 0; overflow-y: auto; }
 .wrow { --cols: 14px 14px minmax(0, 1fr) auto; background: var(--bg2); }
@@ -954,5 +951,5 @@ onMounted(async () => {
 .dot { width: 7px; height: 7px; border-radius: 999px; margin-top: 5px; flex: none; background: var(--good); }
 .dot.b { background: var(--adult); }
 .dot.w { background: var(--warn); }
-.rpfoot { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.rpfoot { height: var(--h-band); display: flex; align-items: center; gap: 10px; padding: 0 16px; }
 </style>

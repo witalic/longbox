@@ -132,7 +132,7 @@ const health = ref<CheckReport | null>(null)
       </RailSection>
     </Teleport>
 
-    <div class="head">
+    <div class="band">
       <HistoryNav />
       <h1 class="h1">{{ secLabel }}</h1>
       <span v-if="headCount" class="count">{{ headCount }}</span>
@@ -179,7 +179,6 @@ const health = ref<CheckReport | null>(null)
 </template>
 
 <style scoped>
-.head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 24px; }
 /* left-aligned like every other view; the cards just cap their width */
 .wrap { max-width: 820px; padding: 20px 24px 40px; }
 /* the rail row's own state, the thing the collapsed card headers used to say */

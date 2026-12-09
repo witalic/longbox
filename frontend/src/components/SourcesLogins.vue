@@ -99,7 +99,7 @@ async function offerAgain(origin: string) {
       </template>
       <div v-if="error" class="err">{{ error }}</div>
     </div>
-    <div class="foot">
+    <div class="lfoot">
       <button class="btn small" :disabled="!loginsState.unlocked || open === 'new'" @click="open = 'new'">
         <Icon name="plus" :size="12" />Add login</button>
       <span class="sp"></span>
@@ -122,6 +122,5 @@ async function offerAgain(origin: string) {
 .plbl { margin-bottom: 6px; }
 .nrow { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 11.5px; color: var(--tx2); }
 .nrow .mono { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.foot { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-top: 1px solid var(--line); }
 .sp { flex: 1; }
 </style>

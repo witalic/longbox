@@ -179,7 +179,7 @@ async function undoApplied() {
 <template>
   <div class="lib">
     <div class="lmaincol">
-    <div class="head">
+    <div class="band">
         <HistoryNav />
         <h1 class="h1">Library</h1>
         <span class="count">{{ results.length }} of {{ total }} titles</span>
@@ -392,7 +392,6 @@ async function undoApplied() {
 
 /* results column */
 .lmain { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
-.head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 12px; padding: 0 24px; }
 .controls { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
 .sdot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 .cap { text-transform: capitalize; }

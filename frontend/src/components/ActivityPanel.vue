@@ -99,7 +99,7 @@ function when(at: string): string {
 <template>
   <div class="scrim" @click.self="emit('close')">
     <div class="dialog dlpanel">
-      <div class="dlhead">
+      <div class="band dlhead">
         <Icon name="activity" :size="16" />
         <span class="title">Activity</span>
         <span v-if="running" class="meta dlnum">{{ running }} running</span>
@@ -257,8 +257,8 @@ function when(at: string): string {
 
 <style scoped>
 /* its own layout on the dialog's surface */
-.dlpanel { width: 520px; max-height: calc(100vh - 80px); padding: 0; display: flex; flex-direction: column; }
-.dlhead { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--tx2); }
+.dlpanel { width: 520px; max-height: calc(100vh - 80px); padding: 0; display: flex; flex-direction: column; --edge: var(--sp-4); }
+.dlhead { color: var(--tx2); }
 .dlnum { color: var(--accent); }
 .dlrows { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; min-height: 0; }
 .sec { display: flex; align-items: center; gap: 10px; padding: 6px 2px 0; }

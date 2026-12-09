@@ -565,7 +565,7 @@ async function applyRule() {
     </Teleport>
 
     <div class="col">
-      <div class="head">
+      <div class="band">
         <HistoryNav />
         <h1 class="h1">{{ tab === 'values' ? field?.label ?? 'Metadata' : tab === 'rules' ? 'Rules' : 'History' }}</h1>
         <span v-if="tab === 'values'" class="count">{{ values.length.toLocaleString() }} values</span>
@@ -602,7 +602,7 @@ async function applyRule() {
       <!-- ================= VALUES ================= -->
       <div v-if="tab === 'values'" class="work">
         <div class="vals table flush">
-          <div class="vtool">
+          <div class="band">
             <SearchBox v-model="search" :width="240" :placeholder="`Filter ${(field?.label ?? '').toLowerCase()}…`" />
             <div class="seg small">
               <button class="opt" :class="{ on: sort === 'count' }" @click="sort = 'count'">Count</button>
@@ -679,7 +679,7 @@ async function applyRule() {
 
         <!-- the action: what will happen, and what it costs, before it happens -->
         <div v-if="mode" class="act">
-          <div class="ahead">{{ panelTitle }}<button class="iconbtn plain" title="Close" @click="closeAction()"><Icon name="x" :size="14" /></button></div>
+          <div class="band ahead">{{ panelTitle }}<button class="iconbtn plain" title="Close" @click="closeAction()"><Icon name="x" :size="14" /></button></div>
           <div class="abody scroll">
             <div v-if="byValue">
               <div class="eyebrow lbl">FROM · {{ (field?.label ?? '').toUpperCase() }}</div>
@@ -736,7 +736,7 @@ async function applyRule() {
             </div>
             <div v-else-if="previewing" class="hint">Working it out from the index…</div>
           </div>
-          <div class="afoot">
+          <div class="lfoot">
             <PassButton :op="PASS" :active="vaultPass.key" :done="vaultPass.done" :total="vaultPass.total"
                         :running="vaultPass.op" :label="runLabel" accent
                         :disabled="!previewIsCurrent || !preview?.titles || previewing"
@@ -750,7 +750,7 @@ async function applyRule() {
       <!-- ================= RULES ================= -->
       <div v-else-if="tab === 'rules'" class="work">
         <div class="vals table flush">
-        <div v-if="rules.length" class="vtool">
+        <div v-if="rules.length" class="band">
           <SearchBox v-model="ruleSearch" :width="240" placeholder="Filter rules — a value, a field, #9…" />
           <div class="seg small">
             <button class="opt" :class="{ on: !ruleKind }" @click="ruleKind = ''">All</button>
@@ -784,7 +784,7 @@ async function applyRule() {
         </div>
         </div>
         <div v-if="editing" class="act">
-          <div class="ahead">{{ editingAt >= 0 ? `Rule ${editingAt + 1}` : 'New rule' }}<button class="iconbtn plain" title="Close" @click="editing = null"><Icon name="x" :size="14" /></button></div>
+          <div class="band ahead">{{ editingAt >= 0 ? `Rule ${editingAt + 1}` : 'New rule' }}<button class="iconbtn plain" title="Close" @click="editing = null"><Icon name="x" :size="14" /></button></div>
           <div class="abody scroll">
             <div class="editor">
               <span class="flabel">Field</span>
@@ -825,7 +825,7 @@ async function applyRule() {
             </div>
             <div class="hint">Applies to capture, to what you type in the editor, and to new chapters' language, group and section. Saving it changes nothing already stored.</div>
           </div>
-          <div class="afoot">
+          <div class="lfoot">
             <button class="btn accent" :class="{ done: ruleSaved }" :disabled="busy" @click="saveRule()">
               <Icon v-if="ruleSaved" name="check" :size="14" />{{ ruleSaved ? 'Saved' : 'Save rule' }}</button>
             <button v-if="editing.id" class="btn" :disabled="busy || !editingSaved"
@@ -863,7 +863,6 @@ async function applyRule() {
 <style scoped>
 .mview { display: flex; height: 100%; overflow: hidden; position: relative; }
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 16px 0 24px; }
 .dim { color: var(--tx3); }
 .kind { margin-right: 6px; }
 .scopeline { height: 30px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg2); font: 500 11.5px/1 var(--sans); color: var(--tx2); white-space: nowrap; overflow: hidden; }
@@ -873,7 +872,6 @@ async function applyRule() {
 
 /* ---- values ---- */
 .vals { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.vtool { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--line); }
 .selc { color: var(--accent); margin-right: 4px; }
 .vlist { flex: 1; min-height: 0; overflow-y: auto; }
 .orow { --cols: minmax(0, 220px) minmax(0, 1fr) auto auto; }
@@ -886,8 +884,8 @@ async function applyRule() {
 .rb { font-size: var(--fs-meta); color: var(--accent); }
 
 /* ---- the action panel ---- */
-.act { width: 330px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; }
-.ahead { height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); font: 600 13px/1 var(--sans); }
+.act { width: 330px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; --edge: var(--sp-5); }
+.ahead { justify-content: space-between; font: 600 var(--fs-body)/1 var(--sans); }
 .abody { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .lbl { margin-bottom: 6px; }
 .abody .hint { margin-top: 6px; }
@@ -912,7 +910,6 @@ async function applyRule() {
 .smp .ch { font: 500 10.5px/1 var(--mono); color: var(--tx3); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .smp .ch s { color: var(--adult); text-decoration: none; }
 .smp .ch i { color: var(--good); font-style: normal; }
-.afoot { height: 44px; flex: none; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 16px; }
 .cost { margin-left: auto; }
 
 /* ---- rules ---- */

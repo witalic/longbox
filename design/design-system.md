@@ -46,7 +46,7 @@ or layers.
 | Type | `--fs-label` 9 and `--fs-meta` 10 (mono only); `--fs-small` 11, `--fs-ui` 12, `--fs-body` 13, `--fs-title` 15, `--fs-display` 22 |
 | Heights | `--h-chrome` 40, `--h-band` 44, `--h-row` 36, `--h-ctl` 30, `--h-ctl-s` 26, `--h-chip` 24, `--h-inline` 20, `--h-badge` 18 |
 | Radii | `--r-in` 4 (inside a control), `--r-ctl` 6 (controls, covers, thumbnails), `--r-box` 10 (every surface), `--r-pill` 999 |
-| Space | `--sp-1` … `--sp-7`: 4, 6, 8, 12, 16, 24, 32; `--edge` 24 (a view's left edge) |
+| Space | `--sp-1` … `--sp-7`: 4, 6, 8, 12, 16, 24, 32; `--edge` 24 (a surface's left edge: a view's; a side panel or popover sets its own) |
 | Elevation | `--sh-1` (a cover), `--sh-2` (menu, popover, toast), `--sh-3` (dialog), `--ring` (focus) |
 | Layers | `--z-sticky` 10, `--z-menu` 100, `--z-dialog` 200, `--z-toast` 300, `--z-veil` 900; a toast stands above a dialog so an error from a dialog's own action is seen |
 | Tiles | `--tile-s` 104, `--tile-m` 158, `--tile-l` 220 |
@@ -85,7 +85,7 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | `Toast` (`.toast`), in App.vue's stack | note, `.good`, `.danger`; an `icon` of its own | Every passing answer: the store's error and notice; a view's own (the library's Undo) is teleported into the stack |
 | `EmptyState` | `.inset` | Nothing here, and what to do about it |
 | `.list` + `.row`, `.navitem`, `.railsec`, `.table` (`.th`, `.tr` on `--cols`) | `.dense` (30), `.two` (44), `.on`, `.link` (says it can be clicked), `.row.add`; `.table.flush` (full-bleed in a view, a line under each row) | Lists. Three heights only; a row never wraps, its `.main` is cut. Actions (`.acts`) at the end, shown on hover. |
-| `.chrome`, `.band`, `.foot` | — | The 40 / 44 / 44 bands: 24 on the left, 16 on the right |
+| `.chrome`, `.band`, `.lfoot` | `.right`; `.tabs` inside a `.band` | The 40 / 44 / 44 bands: the surface's `--edge` on the left, 16 on the right. `.chrome` is the window's own strip (the browser toolbar, the launcher's title bar; the tab strip takes it when it is redrawn); `.band` is every head and tool line, a button included; `.lfoot` closes a view or a panel |
 | `.tile` + `.cover`, `.ptile` | three sizes | Every cover and every page thumbnail |
 | `Avatar` | 20, 28, 40; `src` for their picture | A person, with one hue per name everywhere (`nameColor` in `data.ts`) |
 

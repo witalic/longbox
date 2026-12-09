@@ -924,7 +924,7 @@ async function removeRow(c: Chapter) {
 <template>
   <div class="tv viewcol" v-if="t || editing">
     <!-- ONE band over the record: where you are, and what you can do to it -->
-    <div class="head">
+    <div class="band">
       <template v-if="!editing">
         <HistoryNav />
         <span class="crumb" @click="goLibrary()">Library</span>
@@ -962,7 +962,7 @@ async function removeRow(c: Chapter) {
     </div>
 
     <div class="viewscroll">
-    <div ref="bandEl" class="band" :class="{ open: headOpen, edit: editing, clipped: headClipped && !headOpen && !editing }">
+    <div ref="bandEl" class="hero" :class="{ open: headOpen, edit: editing, clipped: headClipped && !headOpen && !editing }">
       <!-- editing? the cover is a field of the editor like any other -->
       <div v-if="t && !editing" class="coverwrap">
         <div class="cover" :style="coverStyle(t, 480)">
@@ -1443,7 +1443,6 @@ async function removeRow(c: Chapter) {
 </template>
 
 <style scoped>
-.head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 10px; padding: 0 16px 0 24px; }
 .crumb { font: 500 13px/1 var(--sans); color: var(--tx3); cursor: pointer; flex: none; }
 .crumb:hover { color: var(--accent); }
 .csep { color: var(--tx3); flex: none; }
@@ -1459,11 +1458,11 @@ async function removeRow(c: Chapter) {
    small screen opening the head used to make it shrink. Both states shrink the
    same way when the row below claims its minimum, so the two never disagree
    about who gives way. */
-.band { position: relative; display: flex; gap: 28px; padding: 26px 30px 24px; align-items: flex-start; flex: 0 1 auto; min-height: 0; max-height: var(--head-cap, 336px); overflow: hidden; }
-.band.open { max-height: max(var(--head-cap, 336px), 62%); overflow-y: auto; }
+.hero { position: relative; display: flex; gap: 28px; padding: 26px 30px 24px; align-items: flex-start; flex: 0 1 auto; min-height: 0; max-height: var(--head-cap, 336px); overflow: hidden; }
+.hero.open { max-height: max(var(--head-cap, 336px), 62%); overflow-y: auto; }
 /* editing is the whole page: the contents and the pane step aside for it */
-.band.edit { max-height: none; flex: 1 1 auto; overflow-y: auto; }
-.band.clipped::after {
+.hero.edit { max-height: none; flex: 1 1 auto; overflow-y: auto; }
+.hero.clipped::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--bg));
 }

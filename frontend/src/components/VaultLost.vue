@@ -71,8 +71,7 @@ const quit = () => void window.longbox?.quit()
       </div>
       <div class="lfoot">
         <button class="btn" @click="chooseAnother">Choose another vault…</button>
-        <span class="sp" />
-        <button class="btn ghost" @click="quit">Quit</button>
+        <div class="right"><button class="btn ghost" @click="quit">Quit</button></div>
       </div>
     </div>
   </div>
@@ -96,6 +95,4 @@ p b { color: var(--tx); font-weight: 600; }
 .stopped b { color: var(--tx); font-weight: 600; }
 .retry { display: flex; align-items: center; gap: 8px; }
 .retry .spin { color: var(--accent); }
-.lfoot { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-top: 1px solid var(--line); }
-.lfoot .sp { flex: 1; }
 </style>

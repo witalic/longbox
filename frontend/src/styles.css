@@ -10,7 +10,8 @@
   --h-chrome: 40px; --h-band: 44px; --h-row: 36px; --h-ctl: 30px; --h-ctl-s: 26px; --h-chip: 24px; --h-inline: 20px; --h-badge: 18px;
   --r-in: 4px; --r-ctl: 6px; --r-box: 10px; --r-pill: 999px;
   --sp-1: 4px; --sp-2: 6px; --sp-3: 8px; --sp-4: 12px; --sp-5: 16px; --sp-6: 24px; --sp-7: 32px;
-  /* a view's left edge: its bands and its content start here */
+  /* a surface's left edge, where its bands and its content start: a view's;
+     a side panel or a popover sets its own */
   --edge: 24px;
   /* a toast stands above a dialog, so an error from the dialog's own action is seen */
   --z-sticky: 10; --z-menu: 100; --z-dialog: 200; --z-toast: 300; --z-veil: 900;
@@ -316,12 +317,19 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .srow .what > b { display: block; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
 .srow .what > span { display: block; margin-top: 2px; }
 
-/* ---- the chrome line grid ----
-   H2: EVERY in-app view ends with the same 44px bottom band (border-top =
-   the H2 line, continuous with the app sidebar's footer). Browse and the
-   reader are immersive and exempt. */
+/* ---- bands: 40 for the window's chrome, 44 for work ----
+   EVERY in-app view ends with the same 44px foot band (.lfoot; its line runs on
+   into the rail's foot). Browse and the reader are immersive and exempt. */
 .viewcol { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 .viewscroll { flex: 1; min-height: 0; overflow-y: auto; }
+/* the window's own strips: a toolbar over a page, a window's title bar */
+.chrome { display: flex; align-items: center; gap: 9px; flex: none; height: var(--h-chrome); padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+/* a view's head, a panel's head, a tool line: the surface's edge on the left,
+   16 on the right; a button can be one */
+.band { display: flex; align-items: center; gap: 10px; flex: none; height: var(--h-band); padding: 0 var(--sp-5) 0 var(--edge); border: 0; border-bottom: 1px solid var(--line); }
+.band .right, .lfoot .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+/* tabs in a band: the band sets the height and draws the line */
+.band > .tabs { align-self: stretch; height: auto; padding: 0; border: 0; }
 .lfoot { flex: none; height: var(--h-band); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5) 0 var(--edge); border-top: 1px solid var(--line); background: var(--bg2); }
 
 /* ---- frameless chrome (desktop shell only; html gets .frameless) ----

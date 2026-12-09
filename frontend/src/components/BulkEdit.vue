@@ -250,7 +250,7 @@ async function toMetadata() {
 
 <template>
   <aside class="bulk">
-    <div class="bhd">
+    <div class="band">
       <span class="title t">Edit {{ total.toLocaleString() }} title{{ total === 1 ? '' : 's' }}</span>
       <button class="tometa lnk" :disabled="!ids.length" title="Rename, merge or move values across exactly these titles"
               @click="toMetadata"><Icon name="meta" :size="12" />In Metadata</button>
@@ -371,9 +371,8 @@ async function toMetadata() {
 
 <style scoped>
 /* docked right; the grid stays beside it and the selection can still change */
-.bulk { width: 420px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
-.bhd { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--line); }
-.bhd .t { white-space: nowrap; }
+.bulk { width: 420px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; --edge: var(--sp-5); }
+.t { white-space: nowrap; }
 .tometa { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-2); }
 .body { flex: 1; min-height: 0; padding: 4px 0 10px; }
 .state { padding: 18px 16px; }

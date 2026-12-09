@@ -26,7 +26,7 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
 
 <template>
   <div class="ab">
-    <div class="head">
+    <div class="band">
       <Icon name="shield" :size="16" class="si" :class="{ on: state.on }" />
       <span class="t">Ad blocking<small class="hint">ads and trackers, on every site</small></span>
       <button class="toggle" :class="{ on: state.on }" role="switch" :aria-checked="state.on"
@@ -62,7 +62,7 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
         </div>
       </div>
     </template>
-    <div class="foot">
+    <div class="lfoot">
       <span class="hint" :title="state.ready ? `Fetched ${listsAge(state.updatedAt)}` : state.failed">{{
         state.updating ? 'Getting the lists…' : !state.ready ? 'The lists could not be fetched'
         : state.listsAt ? `EasyList from ${listsDate(state.listsAt)}` : `Lists from ${listsAge(state.updatedAt)}` }}</span>
@@ -74,8 +74,7 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
 </template>
 
 <style scoped>
-.ab { width: 360px; }
-.head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); min-height: 44px; }
+.ab { width: 360px; --edge: var(--sp-5); }
 .si { color: var(--tx3); }
 .si.on { color: var(--good); }
 .t { flex: 1; min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--tx); }
@@ -85,6 +84,5 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
 .plbl { margin: var(--sp-1) 10px var(--sp-2); }
 .plbl .n { color: var(--tx2); }
 .toggle { border: none; padding: 0; }
-.foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); min-height: 44px; }
 .sp { flex: 1; }
 </style>

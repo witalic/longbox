@@ -142,7 +142,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 <template>
   <div class="au">
     <div class="lmaincol">
-    <div class="head">
+    <div class="band">
         <HistoryNav />
         <h1 class="h1">{{ curAxis?.label ?? 'Browse' }}</h1>
         <span class="count">{{ list.length }} of {{ groups.length }}</span>
@@ -290,7 +290,6 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .lmaincol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
 .amain { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
-.head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 12px; padding: 0 24px; }
 .groups { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 .acard { display: flex; gap: 20px; padding: 16px; align-items: stretch; }

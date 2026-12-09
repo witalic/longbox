@@ -1124,7 +1124,7 @@ function onReady(tabId: string) {
   <div class="bw">
     <!-- tabs live in the app's single top strip (App.vue) — here only the toolbar -->
     <!-- toolbar -->
-    <div class="toolbar">
+    <div class="chrome toolbar">
       <span class="iconbtn plain" title="Back" @click="nav('back')"><Icon name="back" :size="14" /></span>
       <span class="iconbtn plain" title="Forward" @click="nav('forward')"><Icon name="forward" :size="14" /></span>
       <span class="iconbtn plain" title="Reload (F5) · Shift for a cache bypass"
@@ -1283,7 +1283,7 @@ function onReady(tabId: string) {
 <style scoped>
 .bw { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 
-.toolbar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); }
+.toolbar { gap: var(--sp-1); }
 .url { flex: 1; min-width: 0; margin: 0 4px; }
 .rdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .bsep { width: 1px; height: 20px; background: var(--line); flex: none; margin: 0 4px; }

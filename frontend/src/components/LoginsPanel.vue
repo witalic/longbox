@@ -91,7 +91,7 @@ function inSources() {
 <template>
   <div class="lp" :class="{ wide: editing }">
     <template v-if="editing">
-      <div class="head">
+      <div class="band">
         <button class="iconbtn plain" title="Back to the logins" @click="editing = null"><Icon name="back" :size="14" /></button>
         <span class="t">{{ editing.login ? 'Edit login' : 'New login' }}</span>
         <button class="iconbtn plain" title="Close" @click="emit('close')"><Icon name="x" :size="14" /></button>
@@ -100,7 +100,7 @@ function inSources() {
                    @cancel="editing = null" />
     </template>
     <template v-else>
-      <div class="head">
+      <div class="band">
         <Icon name="key" :size="16" class="ki" />
         <span class="t">Logins for this site<small class="meta">{{ site || 'no site' }}</small></span>
         <span v-if="loginsState.unlocked" class="chip"><Icon name="unlock" :size="12" />Unlocked</span>
@@ -145,10 +145,9 @@ function inSources() {
 </template>
 
 <style scoped>
-.lp { width: 340px; }
+.lp { width: 340px; --edge: var(--sp-5); }
 .lp.wide { width: 430px; }
-.head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--line); min-height: 44px; }
-.head .ki { color: var(--accent); }
+.ki { color: var(--accent); }
 .t { flex: 1; min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--tx); }
 .t small { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
 .chip { flex: none; }

@@ -543,7 +543,7 @@ async function deleteTicked() {
 
 <template>
   <div class="viewcol">
-    <div class="head">
+    <div class="band">
       <h1 class="h1">Sources</h1>
       <span class="count">{{ store.sources.length }} site{{ store.sources.length === 1 ? '' : 's' }} · {{ linkCount }} link{{ linkCount === 1 ? '' : 's' }}</span>
     </div>
@@ -571,7 +571,7 @@ async function deleteTicked() {
 
     <!-- the band above the list: what narrows it — the filters, the view, the
          search — or, with some picked, what to do with them -->
-    <div class="tool" :class="{ bulk: picking }">
+    <div class="band tool" :class="{ bulk: picking }">
       <template v-if="mode === 'tree' && selected.size">
         <span class="sel">{{ selected.size }} site{{ selected.size === 1 ? '' : 's' }} selected</span>
         <Dropdown :model-value="MOVE" :options="moveOptions" @update:model-value="moveSelected(String($event))" />
@@ -673,7 +673,7 @@ async function deleteTicked() {
 
       <!-- the site's panel: what it IS, and what is saved under it -->
       <aside v-if="site && !selected.size" class="pane">
-        <div class="phead">
+        <div class="band">
           <span class="init">
             <img v-if="!noIcon[site.domain]" class="favimg" :src="faviconFor(site.domain)" alt="" @error="noIcon[site.domain] = true" />
             <template v-else>{{ (site.domain.slice(0, 2) || '?').toUpperCase() }}</template>
@@ -733,7 +733,7 @@ async function deleteTicked() {
               <div v-else class="hint">The browser runs in the desktop app.</div>
             </div>
           </div>
-          <div class="pfoot">
+          <div class="lfoot">
             <button class="btn ghost small danger" :disabled="busy" @click="removeSites([site.domain])">Remove source…</button>
             <div style="flex:1"></div>
             <span class="hint">{{ site.titles }} title{{ site.titles === 1 ? '' : 's' }} keep their links</span>
@@ -743,7 +743,7 @@ async function deleteTicked() {
         <SourcesLogins v-else-if="ptab === 'logins'" :domain="site.domain" :homepage="site.homepage"
                        @count="loginCount = $event" />
         <template v-else>
-          <div v-if="lsel.size" class="pbulk">
+          <div v-if="lsel.size" class="band bulk">
             <span class="sel">{{ lsel.size }} selected</span>
             <div style="flex:1"></div>
             <button class="btn small danger" :disabled="busy" @click="dropLinks([...lsel])">Delete</button>
@@ -851,9 +851,7 @@ async function deleteTicked() {
 </template>
 
 <style scoped>
-.head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 16px 0 24px; min-width: 0; }
-.tool { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--line); min-width: 0; }
-.tool.bulk { background: var(--accentSoft); }
+.bulk { background: var(--accentSoft); }
 .sel { font: 600 var(--fs-ui)/1 var(--sans); color: var(--accent); margin-right: 4px; white-space: nowrap; }
 .tool .hint { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dim { color: var(--tx3); }
@@ -890,8 +888,7 @@ async function deleteTicked() {
 .slinks { flex: none; width: 52px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
 .slinks.has { color: var(--tx2); }
 
-.pane { width: 500px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
-.phead { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--line); }
+.pane { width: 500px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; --edge: var(--sp-5); }
 .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pbody { flex: 1; min-height: 0; padding: 4px 16px 16px; }
 .psec { padding: 14px 0 6px; }
@@ -904,9 +901,7 @@ async function deleteTicked() {
 .dataline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .big { font: 600 var(--fs-title)/1 var(--sans); color: var(--tx); }
 .dbtns { display: flex; gap: 6px; flex-wrap: wrap; }
-.pfoot { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-top: 1px solid var(--line); }
 
-.pbulk { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; background: var(--accentSoft); border-bottom: 1px solid var(--line); }
 .ptool { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .tline { display: flex; align-items: center; gap: 8px; }
 .plist { flex: 1; min-height: 0; padding: 4px 6px 8px; }

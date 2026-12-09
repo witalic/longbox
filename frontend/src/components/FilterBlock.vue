@@ -178,7 +178,7 @@ function clearSection(key: FacetKey) {
 <template>
     <!-- FILTERS: one block under its own button, not a docked column -->
     <div ref="panel" class="pop fpop">
-      <div class="fptop">
+      <div class="band">
         <div class="inbox fsearch">
           <Icon name="search" :size="14" />
           <input v-model="fq" class="in" placeholder="Search fields and values…" />
@@ -298,8 +298,7 @@ function clearSection(key: FacetKey) {
 
 <style scoped>
 /* docked in the view, not floating: every menu, the tab list's included, opens above it */
-.fpop { position: absolute; right: 16px; top: 50px; bottom: 52px; width: 380px; display: flex; flex-direction: column; z-index: var(--z-sticky); }
-.fptop { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; }
+.fpop { position: absolute; right: 16px; top: 50px; bottom: 52px; width: 380px; display: flex; flex-direction: column; z-index: var(--z-sticky); --edge: var(--sp-4); }
 .fsearch { flex: 1; min-width: 0; }
 .fgh { display: flex; align-items: center; gap: 8px; height: 30px; flex: none; padding: 0 12px; color: var(--tx3); cursor: pointer; }
 .fgh:hover { color: var(--tx2); }

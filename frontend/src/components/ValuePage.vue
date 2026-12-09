@@ -367,7 +367,7 @@ function lookUp() {
 
 <template>
   <div class="vp">
-    <div class="vhead">
+    <div class="band">
       <HistoryNav />
       <span class="crumb"><span class="cl" :title="`All ${axisLabel.toLowerCase()} — Browse by`" @click="toList">{{ axisLabel }}</span>
         <span class="csep">/</span><b>{{ p?.value ?? at?.value }}</b></span>
@@ -392,7 +392,7 @@ function lookUp() {
 
     <div v-if="p" class="vbody scroll">
       <!-- the head band, in the title page's grammar -->
-      <div class="band">
+      <div class="hero">
         <!-- EDIT: the image is a copy — dropped, pasted, or a cover of its works -->
         <div v-if="editing" class="facecol">
           <div class="drop" :class="{ round: isPerson, has: !!shownImage }" @click="fileEl?.click()"
@@ -605,7 +605,6 @@ function lookUp() {
    closing band ended wherever the works did. Relative: the filter block floats
    over the page, as it does over the library. */
 .vp { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
-.vhead { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 10px; border-bottom: 1px solid var(--line); }
 .crumb { font: 500 12px/1 var(--sans); color: var(--tx3); display: flex; align-items: center; gap: 7px; min-width: 0; }
 .crumb .cl { cursor: pointer; }
 .crumb .cl:hover { color: var(--accent); }
@@ -615,7 +614,7 @@ function lookUp() {
    the side strip runs to the closing band however few works there are. */
 .vbody { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 
-.band { flex: none; display: flex; gap: 24px; padding: 24px 24px 22px; border-bottom: 1px solid var(--line); }
+.hero { flex: none; display: flex; gap: 24px; padding: 24px 24px 22px; border-bottom: 1px solid var(--line); }
 .face { width: 132px; height: 132px; flex: none; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: var(--line); }
 .face.round { border-radius: 50%; }
 .face img { grid-column: 1 / -1; grid-row: 1 / -1; width: 100%; height: 100%; object-fit: cover; }

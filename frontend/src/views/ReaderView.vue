@@ -337,7 +337,7 @@ const WIDTH_PRESETS = [600, 720, 900]
 <template>
   <div v-if="t" class="reader">
     <!-- minimal top bar: back · position · sidebar toggle -->
-    <div class="rtop">
+    <div class="band rtop">
       <button class="rback" title="Back to the title (Esc)" @click="closeReader">
         <Icon name="back" :size="16" />
         <span class="rcover" :style="t.cover ? { background: `#181a1f url('${coverAt(t.cover, 64)}') center/cover` } : { background: hueFor(t.id) }"></span>
@@ -481,7 +481,7 @@ const WIDTH_PRESETS = [600, 720, 900]
 <style scoped>
 .reader { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
-.rtop { flex: none; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.rtop { background: var(--bg2); }
 .rback { display: inline-flex; align-items: center; gap: 9px; min-width: 0; max-width: 40%; border: none; background: transparent; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; padding: 5px 8px; border-radius: 7px; }
 .rback:hover { background: var(--hover); color: var(--tx); }
 .rcover { width: 16px; height: 22px; border-radius: 3px; flex: none; border: 1px solid var(--line); }

@@ -587,9 +587,9 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         </RailSection>
       </div>
 
-      <div class="foot">
+      <div class="lfoot">
         <span class="dot" :style="{ background: 'var(--good)' }"></span>
-        <span class="lib">Local library</span>
+        <span class="hint lib">Local library</span>
         <div style="flex:1"></div>
         <!-- what the app is doing right now, and the way into all of it: a library
              job draws how far it is around its own icon, the transfers their count -->
@@ -677,7 +677,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 <style scoped>
 .app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 .approw { flex: 1; min-height: 0; display: flex; }
-.side { width: 220px; height: 100%; flex: none; background: var(--bg2); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.side { width: 220px; height: 100%; flex: none; background: var(--bg2); border-right: 1px solid var(--line); display: flex; flex-direction: column; --edge: var(--sp-5); }
 /* the brand lives IN the titlebar — no box, no borders (chrome 2b) */
 .brand { display: flex; align-items: center; gap: 9px; padding-right: 18px; flex: none; }
 .brand .logo { width: 24px; height: 24px; flex: none; }
@@ -688,10 +688,8 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .sdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .cap { text-transform: capitalize; }
 .draftdot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
-/* SAME height as the content footers (.lfoot) so the bottom line is one bar */
-.foot { margin-top: auto; height: 44px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 9px; font: 500 11px/1.3 var(--sans); color: var(--tx3); flex: none; }
-.foot .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.foot .lib { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lfoot .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.lfoot .lib { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; }
 /* the count beside the icon widens it; the part has no variant that carries a count */
 .actbtn { width: auto; padding: 0 var(--sp-1); gap: var(--sp-1); white-space: nowrap; }
 .actbtn.hot { color: var(--accent); }
@@ -707,7 +705,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .appmain { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
 
 /* the single, browser-style tab strip */
-.tabbar { height: 40px; flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding-left: 14px; }
+.tabbar { height: var(--h-chrome); flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding-left: 14px; }
 .wdiv { width: 1px; height: 22px; margin: 0 4px; background: var(--line); flex: none; }
 /* The strip ends against the window controls, so the last tab was cut mid-word
    by a hard edge. It dissolves instead — but only on the side that actually
