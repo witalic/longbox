@@ -343,9 +343,9 @@ const WIDTH_PRESETS = [600, 720, 900]
         <span class="rcover" :style="t.cover ? { background: `#181a1f url('${coverAt(t.cover, 64)}') center/cover` } : { background: hueFor(t.id) }"></span>
         <span class="rtitle">{{ t.title }}</span>
       </button>
-      <span v-if="chapter" class="rch mono">ch. {{ chapter.num }}<template v-if="chapter.lang"> · {{ chapter.lang }}</template></span>
+      <span v-if="chapter" class="meta rch">ch. {{ chapter.num }}<template v-if="chapter.lang"> · {{ chapter.lang }}</template></span>
       <div style="flex:1"></div>
-      <span class="rind mono">{{ isVideo
+      <span class="meta rind">{{ isVideo
         ? (chapter?.duration ? formatDuration(chapter.duration) : 'video')
         : (mode === 'pages' ? `${store.reader.page + 1} / ${count}` : `${stripPct}%`) }}</span>
       <button v-if="!isVideo" class="iconbtn rleft" :class="{ on: thumbs }" title="Toggle the page thumbnails" @click="thumbs = !thumbs">
@@ -360,7 +360,7 @@ const WIDTH_PRESETS = [600, 720, 900]
       <!-- LEFT RAIL: the open chapter's pages as thumbnails; click to jump.
            The current page keeps itself in view. -->
       <aside v-if="thumbs && !isVideo" ref="railEl" class="lrail scroll">
-        <div v-if="!count" class="rempty" style="font-size:11px;grid-column:1/-1">No pages</div>
+        <div v-if="!count" class="hint rempty" style="grid-column:1/-1">No pages</div>
         <button v-for="i in count" :key="`th-${chapter?.id}-${i}`" class="lthumb"
                 :class="{ on: store.reader.page === i - 1 }" :title="`Page ${i}`" @click="goToPage(i - 1)">
           <img :src="thumbSrc(i - 1)" loading="lazy" alt="" />
@@ -375,7 +375,7 @@ const WIDTH_PRESETS = [600, 720, 900]
       <div v-else-if="mode === 'pages'" ref="pagesEl" class="stage scroll" :class="{ fith: fit === 'height' }" @click="onStageClick">
         <img v-if="chapter && count" :key="`${chapter.id}-${store.reader.page}`" class="page"
              :style="pageStyle" :src="pageSrc(store.reader.page)" alt="" @load="onPageLoad" />
-        <div v-else class="rempty">No downloaded pages in this chapter.</div>
+        <div v-else class="prose rempty">No downloaded pages in this chapter.</div>
       </div>
 
       <!-- STRIP: every page stacked, an explicit Continue card at the end -->
@@ -385,14 +385,14 @@ const WIDTH_PRESETS = [600, 720, 900]
                :src="pageSrc(i - 1)" :loading="i - 1 <= store.reader.page + 2 ? 'eager' : 'lazy'"
                alt="" @load="onStripImgLoad(i - 1, $event)" />
           <div class="endcard">
-            <div class="endlbl mono">END OF CH. {{ chapter.num }}</div>
+            <div class="eyebrow">END OF CH. {{ chapter.num }}</div>
             <button v-if="chapterAt(1)" class="btn accent" @click="finishAndAdvance">
               Continue — ch. {{ chapterAt(1)!.num }}<template v-if="chapterAt(1)!.lang"> · {{ chapterAt(1)!.lang }}</template>
             </button>
             <button v-else class="btn ghost" @click="markCurrentRead(); closeReader()">Back to the title</button>
           </div>
         </template>
-        <div v-else class="rempty">No downloaded pages in this chapter.</div>
+        <div v-else class="prose rempty">No downloaded pages in this chapter.</div>
       </div>
 
       <!-- SIDEBAR (S): settings (collapsible — hide them and only the chapter
@@ -402,30 +402,30 @@ const WIDTH_PRESETS = [600, 720, 900]
         <div v-if="!isVideo" class="rsec">
           <div class="rhead click" @click="settingsOpen = !settingsOpen">
             <Icon name="chevron" :size="10" class="rchev" :style="{ transform: settingsOpen ? '' : 'rotate(-90deg)' }" />
-            <span class="rlbl">SETTINGS</span>
-            <span v-if="!settingsOpen" class="rmini mono">{{ mode }} · {{ fit }}</span>
+            <span class="eyebrow">SETTINGS</span>
+            <span v-if="!settingsOpen" class="meta rmini">{{ mode }} · {{ fit }}</span>
           </div>
           <template v-if="settingsOpen">
-            <div class="rrowlbl mono">MODE</div>
+            <div class="rrowlbl"><span class="eyebrow">MODE</span></div>
             <div class="seg small rseg">
               <button class="opt" :class="{ on: mode === 'pages' }" @click="mode = 'pages'">Pages</button>
               <button class="opt" :class="{ on: mode === 'strip' }" @click="mode = 'strip'">Strip</button>
             </div>
-            <div class="rrowlbl mono">FIT <span class="rkey">{{ bindingsFor('reader.fit').map(keyLabel).join(' ') }}</span></div>
+            <div class="rrowlbl"><span class="eyebrow">FIT</span><span class="rkey mono">{{ bindingsFor('reader.fit').map(keyLabel).join(' ') }}</span></div>
             <div class="seg small rseg">
               <button class="opt" :class="{ on: fit === 'height' }" :disabled="mode === 'strip'" title="Fit the screen height" @click="fit = 'height'">Height</button>
               <button class="opt" :class="{ on: fit === 'width' }" title="Stretch to the full width (minus margins)" @click="fit = 'width'">Width</button>
               <button class="opt" :class="{ on: fit === 'custom' }" title="A fixed pixel width" @click="fit = 'custom'">Custom</button>
             </div>
             <template v-if="fit === 'custom'">
-              <div class="rrowlbl mono">WIDTH <span class="rval">{{ widthPx }}px</span></div>
+              <div class="rrowlbl"><span class="eyebrow">WIDTH</span><span class="meta rval">{{ widthPx }}px</span></div>
               <div class="seg small rseg rpresets">
                 <button v-for="w in WIDTH_PRESETS" :key="w" class="opt" :class="{ on: widthPx === w }" @click="widthPx = w">{{ w }}</button>
               </div>
               <input v-model.number="widthPx" class="rrange" type="range" min="480" max="1400" step="20" />
             </template>
             <template v-if="fit !== 'height' || mode === 'strip'">
-              <div class="rrowlbl mono">MARGINS <span class="rkey">{{ [...bindingsFor('reader.marginsDec'), ...bindingsFor('reader.marginsInc')].map(keyLabel).join(' ') }}</span><span class="rval">{{ margins }}px</span></div>
+              <div class="rrowlbl"><span class="eyebrow">MARGINS</span><span class="rkey mono">{{ [...bindingsFor('reader.marginsDec'), ...bindingsFor('reader.marginsInc')].map(keyLabel).join(' ') }}</span><span class="meta rval">{{ margins }}px</span></div>
               <input v-model.number="margins" class="rrange" type="range" min="0" max="200" step="4" />
             </template>
           </template>
@@ -433,8 +433,8 @@ const WIDTH_PRESETS = [600, 720, 900]
 
         <div class="rsec grow">
           <div class="rhead">
-            <span class="rlbl">CHAPTERS</span>
-            <span class="rmini mono">{{ flow.length }} readable</span>
+            <span class="eyebrow">CHAPTERS</span>
+            <span class="meta rmini">{{ flow.length }} readable</span>
           </div>
           <div v-if="langOpts.length > 2 || groupOpts.length > 2" class="rfilters">
             <Dropdown v-if="langOpts.length > 2" label="LANG" :model-value="langFilter" :options="langOpts" @update:model-value="langFilter = String($event)" />
@@ -442,7 +442,7 @@ const WIDTH_PRESETS = [600, 720, 900]
           </div>
           <div class="rlist scroll">
             <template v-for="(node, i) in listTree" :key="node.num">
-              <div v-if="opensSection(listTree, i)" class="rpart mono">{{ node.rows[0].section }}</div>
+              <div v-if="opensSection(listTree, i)" class="eyebrow rpart">{{ node.rows[0].section }}</div>
               <!-- one label, several translations → header + guide-lined group -->
               <template v-if="node.rows.length > 1">
                 <div class="rrow rnode">
@@ -454,8 +454,8 @@ const WIDTH_PRESETS = [600, 720, 900]
                        :title="isReadable(c) ? '' : 'Not downloaded'"
                        @click="openChapter(c)">
                     <span class="rdot s" :style="{ background: readColor[c.read] }"></span>
-                    <span class="rtrb"><span class="mono" style="color:var(--accent);font-size:9px">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
-                    <span class="rpg mono">{{ mediaLabel(c, '→') || '→' }}</span>
+                    <span class="rtrb"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
+                    <span class="meta rpg">{{ mediaLabel(c, '→') || '→' }}</span>
                   </div>
                 </div>
               </template>
@@ -465,8 +465,8 @@ const WIDTH_PRESETS = [600, 720, 900]
                    @click="openChapter(node.rows[0])">
                 <span class="rdot" :style="{ background: readColor[node.rows[0].read] }"></span>
                 <span class="rname"><b class="mono">{{ node.rows[0].num || '—' }}</b><template v-if="node.rows[0].title"> {{ node.rows[0].title }}</template></span>
-                <span v-if="node.rows[0].lang || node.rows[0].group" class="rtrb"><span class="mono" style="color:var(--accent);font-size:9px">{{ node.rows[0].lang || '?' }}</span><template v-if="node.rows[0].group">{{ node.rows[0].group }}</template></span>
-                <span class="rpg mono">{{ mediaLabel(node.rows[0], '→') || '→' }}</span>
+                <span v-if="node.rows[0].lang || node.rows[0].group" class="rtrb"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ node.rows[0].lang || '?' }}</span><template v-if="node.rows[0].group">{{ node.rows[0].group }}</template></span>
+                <span class="meta rpg">{{ mediaLabel(node.rows[0], '→') || '→' }}</span>
               </div>
             </template>
           </div>
@@ -486,8 +486,8 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rback:hover { background: var(--hover); color: var(--tx); }
 .rcover { width: 16px; height: 22px; border-radius: 3px; flex: none; border: 1px solid var(--line); }
 .rtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.rch { font-size: 11px; color: var(--tx3); flex: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rind { font-size: 11px; color: var(--tx2); flex: none; }
+.rch { flex: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.rind { flex: none; }
 
 .rbody { flex: 1; min-height: 0; display: flex; }
 
@@ -496,9 +496,8 @@ const WIDTH_PRESETS = [600, 720, 900]
 .stage.fith { overflow: hidden; justify-content: center; }
 .stage .page { display: block; flex: none; }
 .stage.strip { cursor: default; scroll-behavior: auto; }
-.rempty { margin: auto; font: 400 13px/1.5 var(--sans); color: var(--tx3); }
+.rempty { margin: auto; }
 .endcard { width: 100%; padding: 46px 20px 70px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.endlbl { font-size: 10px; letter-spacing: .14em; color: var(--tx3); }
 
 /* the LEFT rail: page thumbnails of the open chapter, two per row — the SAME
    width as the right sidebar so the reader sits symmetrically between them.
@@ -522,11 +521,10 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rhead.click { cursor: pointer; }
 .rhead.click:hover { background: var(--hover); }
 .rchev { color: var(--tx3); transition: transform .12s; flex: none; }
-.rlbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
-.rmini { margin-left: auto; font-size: 9.5px; color: var(--tx3); }
-.rrowlbl { display: flex; align-items: center; gap: 7px; font-size: 9px; letter-spacing: .1em; color: var(--tx3); margin: 9px 2px 5px; }
-.rkey { font-size: 8.5px; color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 1.5px 4px; }
-.rval { margin-left: auto; font-size: 10px; color: var(--accent); }
+.rmini { margin-left: auto; }
+.rrowlbl { display: flex; align-items: center; gap: 7px; margin: 9px 2px 5px; }
+.rkey { font-size: var(--fs-label); color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 1.5px 4px; }
+.rval { margin-left: auto; color: var(--accent); }
 .rseg .opt { flex: 1; }
 .rpresets { margin-bottom: 7px; }
 .rrange { width: 100%; accent-color: var(--accent); }
@@ -543,7 +541,7 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rnode { cursor: default; color: var(--tx2); }
 .rnode:hover { background: transparent; }
 /* a section of the contents — the title page's heading (TitleView .chsec) at the rail's scale */
-.rpart { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 8px 3px; font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
+.rpart { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 8px 3px; }
 .rpart:first-child { padding-top: 2px; }
 .rpart::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .rgrp { margin-left: 10px; padding-left: 9px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
@@ -552,10 +550,10 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rgrp .rrow.on { background: var(--accentSoft); }
 .rdot.s { width: 7px; height: 7px; }
 .rtrb { display: inline-flex; align-items: center; gap: 5px; font: 500 9.5px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; flex: none; }
-.rpg { margin-left: auto; font-size: 9.5px; color: var(--tx3); flex: none; }
+.rpg { margin-left: auto; flex: none; }
 .rrow:not(.dead) .rpg { color: var(--good); }
 
-.rkeys { flex: none; font-size: 8.5px; color: var(--tx3); text-align: center; padding-top: 8px; border-top: 1px solid var(--line); }
+.rkeys { flex: none; font-size: var(--fs-label); color: var(--tx3); text-align: center; padding-top: 8px; border-top: 1px solid var(--line); }
 /* the gap between an entry's number and its name (see TitleView .chnum) */
 .rname > b { margin-right: .5em; }
 </style>

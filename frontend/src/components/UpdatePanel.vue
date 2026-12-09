@@ -36,8 +36,8 @@ function later() {
 
 <template>
   <section v-if="available" ref="root" class="pop" aria-labelledby="updpop-title">
-    <div id="updpop-title" class="v">longbox {{ available.latest }} is out</div>
-    <div class="s">released {{ ago(available.published) }} · you have {{ store.appMeta.version }}</div>
+    <div id="updpop-title" class="title">longbox {{ available.latest }} is out</div>
+    <div class="hint s">released {{ ago(available.published) }} · you have {{ store.appMeta.version }}</div>
     <div v-if="available.security" class="warn">
       <Icon name="shield" :size="14" />
       <span>It fixes security issues — in the built-in browser, among others.</span>
@@ -47,7 +47,7 @@ function later() {
       <button class="btn" @click="openRelease('latest')">Download</button>
       <button class="btn ghost later" @click="later">Not now</button>
     </div>
-    <div class="ext">Both open in your browser. Not now hides this until a newer version.</div>
+    <div class="hint ext">Both open in your browser. Not now hides this until a newer version.</div>
   </section>
 </template>
 
@@ -57,8 +57,7 @@ function later() {
   background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, .45); padding: 15px 16px 12px;
 }
-.v { font: 600 15px/1.2 var(--sans); color: var(--tx); }
-.s { margin-top: 5px; font: 400 12px/1.4 var(--sans); color: var(--tx3); }
+.s { margin-top: 5px; }
 .warn {
   margin-top: 11px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 6px;
   font: 500 12px/1.45 var(--sans); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent);
@@ -66,5 +65,5 @@ function later() {
 .warn :deep(svg) { margin-top: 1px; }
 .acts { display: flex; gap: 8px; margin-top: 13px; align-items: center; }
 .later { margin-left: auto; border-color: transparent; }
-.ext { margin-top: 9px; font: 400 11px/1.4 var(--sans); color: var(--tx3); }
+.ext { margin-top: 9px; }
 </style>

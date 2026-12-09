@@ -183,7 +183,7 @@ async function undoApplied() {
         <span class="count">{{ results.length }} of {{ total }} titles</span>
         <div class="controls">
           <template v-if="selMode">
-            <span class="selinfo mono">{{ selIds.length }} selected</span>
+            <span class="meta selinfo">{{ selIds.length }} selected</span>
             <button class="btn ghost" :disabled="selIds.length === results.length" title="Select everything matching the current filters" @click="selectAllFiltered">All {{ results.length }}</button>
             <button class="btn" :class="bulkOpen ? 'on' : 'accent'" :disabled="!selIds.length && !bulkOpen"
                     title="See what these titles hold and change it on all of them" @click="bulkOpen = !bulkOpen">
@@ -219,7 +219,7 @@ async function undoApplied() {
       <!-- LOADING: a big vault takes a moment to compose — show its shape, not a blank page -->
       <div v-if="(store.loading || opening.active) && !results.length" class="skel"
            :class="lib.density === 'grid' ? 'skelgrid' : 'skelrows'">
-        <div v-if="opening.active" class="skelnote mono">
+        <div v-if="opening.active" class="meta skelnote">
           reading the library{{ opening.total ? ` — ${opening.done} of ${opening.total} titles` : '…' }}
         </div>
         <div v-for="i in (lib.density === 'grid' ? 18 : 9)" :key="i" class="skelitem" />
@@ -228,12 +228,12 @@ async function undoApplied() {
       <!-- EMPTY -->
       <div v-else-if="!results.length" class="emptylib">
         <template v-if="store.total === 0">
-          <div class="emptyt">Your library is empty</div>
-          <div class="emptys">Add your first title to get started.</div>
+          <div class="title">Your library is empty</div>
+          <div class="prose emptys">Add your first title to get started.</div>
           <button class="btn accent" @click="startNewTitle()"><Icon name="plus" :size="14" />Add title</button>
         </template>
         <template v-else>
-          <div class="emptyt">No titles match these filters</div>
+          <div class="title">No titles match these filters</div>
           <button class="btn ghost" @click="resetFilters()">Clear filters</button>
         </template>
       </div>
@@ -254,7 +254,7 @@ async function undoApplied() {
             <div class="gtitle">{{ t.title }}</div>
             <div class="gmeta">
               <Stars :value="t.rating" :size="12" interactive @set="setRating(t, $event)" />
-              <span class="mono type">{{ t.type }}</span>
+              <span class="eyebrow">{{ t.type }}</span>
             </div>
           </div>
         </div>
@@ -262,7 +262,7 @@ async function undoApplied() {
 
       <!-- DENSE -->
       <div v-else-if="lib.density === 'dense'" class="dense">
-        <div class="drow head">
+        <div class="drow head eyebrow">
           <span v-if="selMode" style="width:14px"></span>
           <span style="width:34px"></span><span style="flex:1.4;min-width:0">TITLE</span>
           <span style="flex:1;min-width:0">AUTHOR</span>
@@ -281,13 +281,13 @@ async function undoApplied() {
           </div>
           <span class="dpeople">
             <span v-if="t.authors.length" class="pline">
-              <span class="prole mono">BY</span>
+              <span class="eyebrow prole">BY</span>
               <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><Avatar :name="a" :size="20" /><span class="v">{{ a }}</span></a>
             </span>
             <span v-else style="color:var(--tx3)">—</span>
           </span>
           <span class="dts">
-            <span class="mono type">{{ t.type }}</span>
+            <span class="eyebrow">{{ t.type }}</span>
             <span class="sdot" :style="{ background: statusColor(t.status) }"></span><span class="cap">{{ t.status }}</span>
           </span>
           <span class="mono dnum" :style="{ color: t.chapterCount ? 'var(--tx2)' : 'var(--tx3)' }" style="width:38px">{{ t.chapterCount || '—' }}</span>
@@ -313,7 +313,7 @@ async function undoApplied() {
             <div class="estatus">
               <span class="sdot" :style="{ background: statusColor(t.status) }"></span><span class="cap">{{ t.status }}</span>
               <template v-if="t.authors.length">
-                <span class="edot">·</span><span class="prole mono">BY</span>
+                <span class="edot">·</span><span class="eyebrow prole">BY</span>
                 <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><Avatar :name="a" :size="20" /><span class="v">{{ a }}</span></a>
               </template>
               <template v-if="t.year"><span class="edot">·</span><span style="color:var(--tx3)">{{ t.year }}</span></template>
@@ -328,8 +328,8 @@ async function undoApplied() {
                 <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
               </button>
               <Stars :value="t.rating" :size="15" interactive @set="setRating(t, $event)" />
-              <span class="mono ecounts">{{ t.chapterCount }} ch<template v-if="t.pageCount"> · {{ t.pageCount }} pg</template></span>
-              <span class="mono" :style="{ color: t.unread ? 'var(--accent)' : 'var(--tx3)', fontSize: '11px' }">{{ unreadLabel(t) }}</span>
+              <span class="meta">{{ t.chapterCount }} ch<template v-if="t.pageCount"> · {{ t.pageCount }} pg</template></span>
+              <span class="meta" :style="{ color: t.unread ? 'var(--accent)' : 'var(--tx3)' }">{{ unreadLabel(t) }}</span>
             </div>
           </div>
           <div class="estrip scroll">
@@ -351,7 +351,7 @@ async function undoApplied() {
                 <img v-if="c.poster" :src="api.chapterFramesSrc(t.id, c.id, 'poster', c.stills, 240)" loading="lazy" alt="" />
                 <Icon v-else name="film" :size="20" />
                 <div class="eplbl mono">{{ c.num || '—' }}</div>
-                <div class="eplen mono">{{ mediaLabel(c) }}</div>
+                <div class="meta eplen">{{ mediaLabel(c) }}</div>
                 <span v-if="c.read === 'unread'" class="pgnew"></span>
               </div>
             </template>
@@ -368,7 +368,7 @@ async function undoApplied() {
 
     </div>
     <div class="lfoot">
-      <span class="mono lfinfo">{{ rangeLabel }}</span>
+      <span class="meta">{{ rangeLabel }}</span>
       <div style="flex:1"></div>
       <Pager :page="curPage" :pages="totalPages" @go="goPage" />
     </div>
@@ -397,13 +397,12 @@ async function undoApplied() {
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 12px; padding: 0 24px; }
 .controls { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
 .sdot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
-.type { text-transform: uppercase; letter-spacing: .05em; font-size: 10px; color: var(--tx3); font-weight: 600; }
 .cap { text-transform: capitalize; }
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 
 /* loading state: placeholders in the shape of the density that is coming */
 .skel { padding: 20px 24px 24px; }
-.skelnote { grid-column: 1 / -1; font-size: 12px; color: var(--tx3); padding-bottom: 4px; }
+.skelnote { grid-column: 1 / -1; padding-bottom: 4px; }
 .skelgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 20px; }
 .skelgrid .skelitem { aspect-ratio: 2 / 3; border-radius: 10px; }
 .skelrows { display: flex; flex-direction: column; gap: 8px; }
@@ -417,8 +416,7 @@ async function undoApplied() {
 
 /* empty state */
 .emptylib { padding: 80px 30px; display: flex; flex-direction: column; align-items: center; gap: 9px; }
-.emptyt { font: 600 16px/1 var(--sans); color: var(--tx); }
-.emptys { font: 400 13px/1 var(--sans); color: var(--tx3); margin-bottom: 6px; }
+.emptys { margin-bottom: 6px; }
 
 /* grid */
 .grid { padding: 20px 24px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 20px; }
@@ -435,27 +433,26 @@ async function undoApplied() {
 .dense { padding: 12px 24px 24px; display: flex; flex-direction: column; }
 .drow { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .drow:hover:not(.head) { background: var(--panel); }
-.drow.head { font: 600 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); cursor: default; padding-bottom: 8px; }
+.drow.head { cursor: default; padding-bottom: 8px; }
 .thumb { width: 34px; height: 46px; border-radius: 4px; flex: none; }
 .dt { font: 600 13.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dts { width: 118px; display: flex; align-items: center; gap: 7px; font: 500 11px/1 var(--sans); color: var(--tx2); }
-.dnum { text-align: right; font-size: 11px; flex: none; }
+.dnum { text-align: right; font-size: var(--fs-small); flex: none; }
 
 /* people: every name a proper CHIP (like the title page) — unmistakably
    clickable, opens the Authors tab focused on that person */
 .dpeople { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font: 400 11.5px/1.3 var(--sans); }
 .pline { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
-.prole { font-size: 8px; letter-spacing: .1em; color: var(--tx3); flex: none; }
+.prole { flex: none; }
 .pchip { min-width: 0; }
 .edot { color: var(--tx3); }
 
 /* select mode */
-.selinfo { font-size: 11px; color: var(--accent); }
+.selinfo { color: var(--accent); }
 .coversel { position: absolute; top: 8px; left: 8px; z-index: 2; }
 .rowsel { align-self: center; }
 .gcard.selon .cover, .ecard.selon { outline: 2px solid var(--accent); outline-offset: 1px; }
 .drow.selon { background: var(--accentSoft); }
-.ecounts { font-size: 11px; color: var(--tx3); }
 .donetoast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 190;
   display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--panel); box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
@@ -489,7 +486,6 @@ async function undoApplied() {
 .pagetile.ep.shot .eplbl { color: #fff; }
 .pagetile.ep:hover { color: var(--accent); border-color: var(--accent); }
 .eplbl { font: 600 12px/1 var(--mono); color: var(--tx); }
-.eplen { font-size: 10px; color: var(--tx3); }
 .pgempty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 15px/1 var(--mono); color: var(--tx3); opacity: .6; }
 .pgnew { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(10,11,14,.6); }
 .pgnum { position: absolute; bottom: 4px; right: 5px; font: 700 9px/1 var(--mono); color: #fff; background: rgba(0,0,0,.55); padding: 2px 5px; border-radius: 4px; }

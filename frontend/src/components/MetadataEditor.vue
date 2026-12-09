@@ -210,11 +210,11 @@ function coverBg(preview: string) {
 <template>
   <div v-if="d" class="me" :class="{ wide: props.wide }">
     <template v-for="b in blocks" :key="b.key">
-    <div class="blocklbl"><span>{{ b.label }}</span><i class="rule"></i></div>
+    <div class="eyebrow blocklbl"><span>{{ b.label }}</span><i class="rule"></i></div>
     <div class="blockrows">
     <div v-for="f in b.rows" :key="f.id" class="fieldrow" :class="{ span: spans(f) }">
       <div class="lblrow">
-        <span class="lbl">{{ f.label.toUpperCase() }}<span v-if="f.required" class="req">*</span></span>
+        <span class="eyebrow">{{ f.label.toUpperCase() }}<span v-if="f.required" class="req">*</span></span>
         <span v-if="badge(f.id)" class="badge" :class="badge(f.id) === 'auto' ? 'accent' : 'warn'">{{ badge(f.id) }}</span>
         <span v-if="d.ruled[f.id]" class="badge accent" :title="`Changed by ${d.ruled[f.id]} on its way in`">rule</span>
         <span v-if="f.control !== 'flags'" class="acts">
@@ -283,7 +283,7 @@ function coverBg(preview: string) {
         <div class="coverthumb" :style="coverBg(d.cover.preview)">
           <Icon v-if="!d.cover.preview" name="image" :size="16" style="color:var(--tx3)" />
         </div>
-        <div class="coverhint">
+        <div class="hint coverhint">
           <template v-if="d.cover.kind === 'captured'">Captured from the page — the stored bytes are exactly this image.</template>
           <template v-else-if="d.cover.kind === 'url'">From URL — fetched when you save.</template>
           <template v-else-if="d.cover.kind === 'keep'">Keeping the stored cover.</template>
@@ -296,10 +296,10 @@ function coverBg(preview: string) {
         <button class="btn ghost small" @click="coverUrlOpen = false">Cancel</button>
         <button class="btn accent small" :disabled="!coverUrl.trim()" @click="useCoverUrl">Use</button>
       </div>
-      <div v-if="f.control === 'cover' && coverUrlOpen && coverUrlBad" class="urlbad">An image address starts with http:// or https://.</div>
+      <div v-if="f.control === 'cover' && coverUrlOpen && coverUrlBad" class="err urlbad">An image address starts with http:// or https://.</div>
 
       <!-- what a rule made of something you typed, and the way to keep your spelling -->
-      <div v-if="notes[f.id]" class="rulenote">
+      <div v-if="notes[f.id]" class="hint rulenote">
         You typed <b>{{ notes[f.id].typed }}</b> — stored as <b>{{ notes[f.id].became }}</b> by {{ notes[f.id].by }}.
         <button class="keep lnk" @click="keepTyped(f)">Keep as typed</button>
       </div>
@@ -308,7 +308,7 @@ function coverBg(preview: string) {
          but where a title page unlinks it -->
     <div v-if="b.key === 'identity' && props.surface === 'title'" class="fieldrow">
       <div class="lblrow">
-        <span class="lbl">SOURCE</span>
+        <span class="eyebrow">SOURCE</span>
         <span class="acts">
           <button class="iconbtn inline" :disabled="!d.meta.source.url"
                   title="Unlink — the title and its entries stay; Capture from web no longer opens this page"
@@ -317,9 +317,9 @@ function coverBg(preview: string) {
       </div>
       <div v-if="d.meta.source.url" class="in srcline" :title="d.meta.source.url">
         <span class="srcdom">{{ d.meta.source.domain || d.meta.source.url }}</span>
-        <span class="srcurl">{{ d.meta.source.url }}</span>
+        <span class="meta srcurl">{{ d.meta.source.url }}</span>
       </div>
-      <div v-else class="coverhint">Not linked — capturing from a page links it.</div>
+      <div v-else class="hint coverhint">Not linked — capturing from a page links it.</div>
     </div>
     </div>
     </template>
@@ -331,8 +331,7 @@ function coverBg(preview: string) {
 /* a form is read, not filled edge to edge: two columns of a readable width,
    which shrink together rather than stretching to whatever the window is */
 .me.wide { max-width: 900px; }
-.blocklbl { display: flex; align-items: center; gap: 10px; font: 700 10px/1 var(--mono);
-             letter-spacing: .16em; color: var(--tx2); padding: 22px 0 10px; }
+.blocklbl { display: flex; align-items: center; gap: 10px; padding: 22px 0 10px; }
 .blocklbl:first-child { padding-top: 2px; }
 /* the rule is what makes it a HEADING and not another field label */
 .blocklbl .rule { flex: 1; height: 1px; background: var(--line); }
@@ -342,14 +341,13 @@ function coverBg(preview: string) {
 
 .fieldrow { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .lblrow { display: flex; align-items: center; gap: 7px; min-height: 20px; }
-.lbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
 .req { color: var(--warn); margin-left: 2px; }
 .acts { margin-left: auto; display: flex; gap: 3px; align-items: center; }
 /* a word, not an icon, in an inline button: as wide as the word */
 .wordbtn { width: auto; padding: 0 var(--sp-2); font: 700 var(--fs-label)/1 var(--mono); letter-spacing: .06em; }
 
-.rmark { font: 700 8px/1 var(--mono); letter-spacing: .06em; color: var(--accent); }
-.rulenote { margin-top: 6px; font: 400 11.5px/1.45 var(--sans); color: var(--tx3); }
+.rmark { font: 700 var(--fs-label)/1 var(--mono); letter-spacing: .06em; color: var(--accent); }
+.rulenote { margin-top: 6px; }
 .rulenote b { color: var(--tx2); font-weight: 600; }
 .keep { margin-left: var(--sp-1); }
 
@@ -362,13 +360,13 @@ function coverBg(preview: string) {
 
 .coverrow { display: flex; gap: 12px; align-items: flex-start; }
 .coverthumb { width: 76px; height: 110px; flex: none; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.coverhint { font: 400 11px/1.5 var(--sans); color: var(--tx3); padding-top: 4px; min-width: 0; }
+.coverhint { padding-top: 4px; min-width: 0; }
 .urlrow { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
 .coverurl { flex: 1; min-width: 0; }
-.urlbad { margin-top: 5px; font: 400 11px/1.4 var(--sans); color: var(--warn); }
+.urlbad { margin-top: 5px; }
 .srcline { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .srcdom { flex: none; }
-.srcurl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--tx3); }
+.srcurl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 
 .flagrow { display: flex; gap: 7px; flex-wrap: wrap; }

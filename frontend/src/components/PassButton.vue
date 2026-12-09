@@ -39,7 +39,7 @@ const mine = () => props.active === props.op
   <template v-if="mine()">
     <span v-if="props.running" class="pwhat">{{ props.running }}</span>
     <ProgressBar :done="props.done" :total="props.total" />
-    <span class="pcount">{{ props.total ? `${props.done} / ${props.total}` : 'starting…' }}</span>
+    <span class="meta">{{ props.total ? `${props.done} / ${props.total}` : 'starting…' }}</span>
     <button v-if="props.pausable" class="btn ghost" :class="{ small: props.small }"
             title="Stop at the next entry and keep its place — carry it on from Activity, after a restart too"
             @click="emit('pause')">
@@ -61,5 +61,4 @@ const mine = () => props.active === props.op
 
 <style scoped>
 .pwhat { font: 500 11px/1 var(--sans); color: var(--tx2); white-space: nowrap; }
-.pcount { font: 500 11px/1 var(--mono); color: var(--tx2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 </style>

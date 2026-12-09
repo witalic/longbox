@@ -149,7 +149,7 @@ function took(seconds: number): string {
         </div>
         <div class="hint">{{ MODE_HINT[mode] }}</div>
       </div>
-      <span v-if="report && props.activeOp !== 'check'" class="mini mono">
+      <span v-if="report && props.activeOp !== 'check'" class="meta">
         {{ n(report.withDigest) }} of {{ n(report.expected) }} have a checksum
       </span>
       <PassButton op="check" :active="props.activeOp" :done="props.done"
@@ -179,23 +179,23 @@ function took(seconds: number): string {
         <span v-else class="hchev" style="width:10px"></span>
         <span class="adot" :class="{ bad: report.broken.total }"></span>
         <span class="answer">{{ brokenLine }}</span>
-        <span v-if="report.broken.titles > 1" class="amount">in {{ n(report.broken.titles) }} titles</span>
+        <span v-if="report.broken.titles > 1" class="meta amount">in {{ n(report.broken.titles) }} titles</span>
       </button>
       <template v-if="report.broken.total && isOpen('broken')">
         <div class="list">
           <button v-for="(r, i) in report.broken.rows" :key="`${r.titleId}-${i}`" class="arow"
                   @click="go(r.titleId)">
             <span class="aname">{{ r.title || 'a title that is gone' }}</span>
-            <span v-if="entryOf(r)" class="aentry">{{ entryOf(r) }}</span>
+            <span v-if="entryOf(r)" class="meta aentry">{{ entryOf(r) }}</span>
             <span class="awhat">{{ r.what }}</span>
-            <span v-if="r.count > 1" class="acount">{{ n(r.count) }}</span>
+            <span v-if="r.count > 1" class="meta acount">{{ n(r.count) }}</span>
             <Icon name="chevron" :size="10" class="ago" />
           </button>
         </div>
-        <div v-if="hidden(report.broken.rows.length, report.broken.titles)" class="amore">
+        <div v-if="hidden(report.broken.rows.length, report.broken.titles)" class="hint amore">
           {{ n(hidden(report.broken.rows.length, report.broken.titles)) }} more titles not listed
         </div>
-        <div class="next">One row per title and problem — forty broken chapters in one title are one
+        <div class="hint next">One row per title and problem — forty broken chapters in one title are one
           problem with that title. Open a row to replace a file or remove the entry, with the same
           controls the contents editor already has.</div>
       </template>
@@ -212,7 +212,7 @@ function took(seconds: number): string {
       <template v-if="wasteBytes && isOpen('waste')">
         <div v-if="report.leftovers.files" class="srow">
           <span class="sname">Leftovers</span>
-          <span class="ssize">{{ n(report.leftovers.files) }} files · {{ bytes(report.leftovers.bytes) }}
+          <span class="meta">{{ n(report.leftovers.files) }} files · {{ bytes(report.leftovers.bytes) }}
             · in {{ n(report.leftovers.titles) }} titles</span>
           <div class="sacts">
             <button class="btn ghost small" @click="showFiles = !showFiles">
@@ -234,20 +234,20 @@ function took(seconds: number): string {
         </div>
         <div v-if="report.duplicates.sets" class="srow">
           <span class="sname">Stored twice</span>
-          <span class="ssize">{{ n(report.duplicates.sets) }} sets · {{ bytes(report.duplicates.bytes) }}</span>
+          <span class="meta">{{ n(report.duplicates.sets) }} sets · {{ bytes(report.duplicates.bytes) }}</span>
         </div>
         <div v-if="report.duplicates.sets" class="list">
           <template v-for="g in report.duplicates.groups" :key="g.sha256">
             <button v-for="c in g.copies" :key="`${c.titleId}-${c.num}`" class="arow"
                     @click="go(c.titleId)">
               <span class="aname">{{ c.title }}</span>
-              <span class="aentry">{{ entryOf(c) }}</span>
+              <span class="meta aentry">{{ entryOf(c) }}</span>
               <span class="awhat">{{ bytes(g.size) }}</span>
               <Icon name="chevron" :size="10" class="ago" />
             </button>
           </template>
         </div>
-        <div class="next">Leftovers belong to no entry at all — nothing else in the app can reach
+        <div class="hint next">Leftovers belong to no entry at all — nothing else in the app can reach
           them, which is why they can only go from here. Copies are yours to choose between: open
           each and delete the one you do not want.</div>
       </template>
@@ -260,24 +260,24 @@ function took(seconds: number): string {
         <span v-else class="hchev" style="width:10px"></span>
         <span class="adot" :class="{ idle: report.gaps.titles }"></span>
         <span class="answer">{{ gapLine }}</span>
-        <span v-if="report.gaps.titles > 1" class="amount">most incomplete first</span>
+        <span v-if="report.gaps.titles > 1" class="meta amount">most incomplete first</span>
       </button>
       <template v-if="report.gaps.titles && isOpen('gaps')">
         <div class="list">
           <button v-for="(g, i) in report.gaps.rows" :key="`${g.titleId}-${i}`" class="arow"
                   @click="go(g.titleId)">
             <span class="aname">{{ g.title }}</span>
-            <span v-if="g.lang || g.group" class="aentry">
+            <span v-if="g.lang || g.group" class="meta aentry">
               {{ [g.lang, g.group].filter(Boolean).join(' · ') }}
             </span>
             <span class="awhat">{{ g.what }}</span>
             <Icon name="chevron" :size="10" class="ago" />
           </button>
         </div>
-        <div v-if="hidden(report.gaps.rows.length, report.gaps.titles)" class="amore">
+        <div v-if="hidden(report.gaps.rows.length, report.gaps.titles)" class="hint amore">
           {{ n(hidden(report.gaps.rows.length, report.gaps.titles)) }} more titles not listed
         </div>
-        <div class="next">Nothing is wrong with these — they are what is left to find.</div>
+        <div class="hint next">Nothing is wrong with these — they are what is left to find.</div>
       </template>
     </template>
 
@@ -291,14 +291,14 @@ function took(seconds: number): string {
         <span v-else class="hchev" style="width:10px"></span>
         <span class="adot"></span>
         <span class="answer">Recently done to this library</span>
-        <span class="amount">{{ history.length }}</span>
+        <span class="meta amount">{{ history.length }}</span>
       </button>
       <div v-if="isOpen('log')" class="list">
         <div v-for="(h, i) in history" :key="`${h.at}-${i}`" class="hrow">
           <span class="hop">{{ h.op }}</span>
           <span class="hout">{{ h.outcome }}<template v-if="h.stopped"> · stopped early</template></span>
-          <span v-if="took(h.seconds)" class="htook">{{ took(h.seconds) }}</span>
-          <span class="hago">{{ ago(h.at) }}</span>
+          <span v-if="took(h.seconds)" class="meta htook">{{ took(h.seconds) }}</span>
+          <span class="meta hago">{{ ago(h.at) }}</span>
         </div>
       </div>
     </template>
@@ -318,23 +318,22 @@ function took(seconds: number): string {
 .adot.bad { background: var(--adult); }
 .adot.idle { background: var(--warn); }
 .answer { font: 600 12px/1 var(--sans); color: var(--tx); }
-.amount { margin-left: auto; font: 500 11px/1 var(--mono); color: var(--tx3); }
+.amount { margin-left: auto; }
 
 /* thousands of findings scroll inside their answer, never down the page */
 .list { max-height: 306px; overflow-y: auto; }
 .arow { display: flex; align-items: center; gap: 12px; width: 100%; height: 34px; padding: 0 18px; background: none; border: none; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); cursor: pointer; text-align: left; color: inherit; }
 .arow:hover { background: var(--hover); }
 .aname { font: 500 12px/1 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
-.aentry { font: 500 11px/1 var(--mono); color: var(--tx3); flex: none; }
+.aentry { flex: none; }
 .awhat { margin-left: auto; font: 400 11px/1 var(--sans); color: var(--tx2); flex: none; }
-.acount { font: 600 11px/1 var(--mono); color: var(--tx2); flex: none; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.acount { flex: none; min-width: 42px; text-align: right; }
 .ago { color: var(--tx3); flex: none; transform: rotate(-90deg); }
-.amore { padding: 9px 18px; font: 400 11px/1 var(--sans); color: var(--tx3); border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.next { padding: 9px 18px 12px; font: 400 11px/1.4 var(--sans); color: var(--tx3); border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.amore { padding: 9px 18px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.next { padding: 9px 18px 12px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 
 .srow { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 .sname { font: 500 12px/1 var(--sans); color: var(--tx); }
-.ssize { font: 500 11px/1 var(--mono); color: var(--tx3); }
 .sacts { margin-left: auto; display: flex; align-items: center; gap: 7px; }
 
 /* exactly what would go, before it goes */
@@ -346,7 +345,7 @@ function took(seconds: number): string {
 .hrow { display: flex; align-items: center; gap: 12px; padding: 0 18px; height: 30px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 .hop { font: 500 12px/1 var(--sans); color: var(--tx); flex: none; min-width: 132px; }
 .hout { font: 400 11px/1 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.htook, .hago { font: 500 11px/1 var(--mono); color: var(--tx3); flex: none; }
+.htook, .hago { flex: none; }
 .htook { margin-left: auto; }
 .hago { min-width: 76px; text-align: right; }
 

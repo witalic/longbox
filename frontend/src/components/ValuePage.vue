@@ -369,7 +369,7 @@ function lookUp() {
       <HistoryNav />
       <span class="crumb"><span class="cl" :title="`All ${axisLabel.toLowerCase()} — Browse by`" @click="toList">{{ axisLabel }}</span>
         <span class="csep">/</span><b>{{ p?.value ?? at?.value }}</b></span>
-      <span v-if="editing" class="editing mono">EDITING</span>
+      <span v-if="editing" class="eyebrow editing">EDITING</span>
       <div style="flex:1"></div>
       <template v-if="!editing">
         <button v-if="p && isPerson" class="iconbtn"
@@ -400,7 +400,7 @@ function lookUp() {
           </div>
           <input ref="fileEl" type="file" accept="image/*" style="display:none" @change="onFile" />
           <template v-if="coverPicks.length">
-            <span class="pickl">or a cover of its works:</span>
+            <span class="hint">or a cover of its works:</span>
             <div class="picks">
               <span v-for="w in coverPicks" :key="w.id" class="pick"
                     :class="{ sel: edImage?.kind === 'title' && edImage.titleId === w.id }" :title="w.title"
@@ -465,7 +465,7 @@ function lookUp() {
           <h1 class="pname">{{ p.value }}</h1>
           <div v-if="alsoWritten.length" class="also">{{ isPerson ? 'also known as' : 'also written' }}
             <template v-for="(a, i) in alsoWritten" :key="a.value"><template v-if="i"> · </template>
-              <span class="sp">{{ a.value }}</span> <span class="rl mono">rule {{ a.rules.join(', ') }}</span></template>
+              <span class="sp">{{ a.value }}</span> <span class="meta rl">rule {{ a.rules.join(', ') }}</span></template>
           </div>
           <div class="stats mono">
             <span><b>{{ p.titles }}</b> title{{ p.titles === 1 ? '' : 's' }}</span>
@@ -476,10 +476,10 @@ function lookUp() {
           <div v-if="p.links.length" class="links">
             <a v-for="l in p.links" :key="l.url" class="lk" :title="l.url" @click="newTab(l.url)">
               <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span>
-              {{ l.label || siteOf(l.url).name }}<span class="d mono">{{ siteOf(l.url).host }}</span>
+              {{ l.label || siteOf(l.url).name }}<span class="meta">{{ siteOf(l.url).host }}</span>
             </a>
           </div>
-          <div v-if="paragraphs.length" class="desc">
+          <div v-if="paragraphs.length" class="prose desc">
             <p v-for="(para, i) in paragraphs" :key="i">
               <template v-for="(bit, j) in pieces(para)" :key="j"><a v-if="bit.url" @click="newTab(bit.url)">{{ bit.t }}</a><template v-else>{{ bit.t }}</template></template>
             </p>
@@ -506,7 +506,7 @@ function lookUp() {
           <div v-if="at" ref="worksEl" class="sec">
             <div class="sechead">
               <span class="eyebrow">Works</span>
-              <span class="cnt mono">{{ filtered ? `${results.length} of ${p.titles}` : p.titles }}</span>
+              <span class="meta">{{ filtered ? `${results.length} of ${p.titles}` : p.titles }}</span>
               <div class="right">
                 <SearchBox v-model="at.sel.search" placeholder="Search these works…" :width="220" />
                 <Dropdown :model-value="at.sel.sort" :options="TITLE_SORTS" @update:model-value="at.sel.sort = String($event)" />
@@ -519,10 +519,10 @@ function lookUp() {
                         @click="sideOpen = !sideOpen"><Icon name="panel" :size="14" /></button>
               </div>
             </div>
-            <div v-if="!results.length && worksLoading" class="none">Loading…</div>
-            <div v-else-if="!results.length && !p.titles" class="none">No title holds it now.</div>
+            <div v-if="!results.length && worksLoading" class="hint">Loading…</div>
+            <div v-else-if="!results.length && !p.titles" class="hint">No title holds it now.</div>
             <div v-else-if="!results.length" class="nomatch">
-              <span class="none">No work matches these filters.</span>
+              <span class="hint">No work matches these filters.</span>
               <button class="btn ghost small" @click="clearWorkFilters">Clear filters</button>
             </div>
             <div v-else class="covers">
@@ -534,12 +534,12 @@ function lookUp() {
             </div>
           </div>
           <div v-for="g in p.groups" :key="g.label" class="sec">
-            <div class="sechead"><span class="eyebrow">{{ g.label }}</span><span class="cnt">on the same titles</span></div>
+            <div class="sechead"><span class="eyebrow">{{ g.label }}</span><span class="hint">on the same titles</span></div>
             <div class="chips">
               <button v-for="n in g.items" :key="n.field + n.value" class="chip" :title="n.value" @click="followValue(n.field, n.value)"
                       @mousedown.middle.prevent="openValuePage(n.field, n.value, true)">
                 <Avatar v-if="isPerson && n.field === 'authors'" :name="n.value" :size="20" />
-                <span class="v">{{ n.value }}</span><span class="n mono">{{ n.n }}<template v-if="p.vocab !== n.field"> · {{ labelOf(n.field).toLowerCase() }}</template></span>
+                <span class="v">{{ n.value }}</span><span class="meta">{{ n.n }}<template v-if="p.vocab !== n.field"> · {{ labelOf(n.field).toLowerCase() }}</template></span>
               </button>
             </div>
           </div>
@@ -560,17 +560,17 @@ function lookUp() {
             <div class="sechead"><span class="eyebrow">Came from</span></div>
             <div v-for="s in p.sources" :key="s.source + s.typed" class="src">
               <span class="sname">{{ s.typed ? 'typed by you' : s.source || 'no source' }}</span>
-              <span class="n mono">{{ s.n }}</span>
+              <span class="meta">{{ s.n }}</span>
               <span class="b"><span :style="{ width: `${Math.round(100 * s.n / Math.max(1, p.titles))}%` }"></span></span>
             </div>
           </div>
           <div class="sec">
             <div class="sechead"><span class="eyebrow">Rules</span>
               <div class="right"><a v-if="!editing" class="lnk" @click="startEdit">{{ isPerson ? 'Add a name' : 'Add a spelling' }}</a></div></div>
-            <div v-if="p.rulesError" class="none">{{ p.rulesError }}</div>
-            <div v-else-if="!p.rules.length" class="none">No rule mentions it.</div>
+            <div v-if="p.rulesError" class="err">{{ p.rulesError }}</div>
+            <div v-else-if="!p.rules.length" class="hint">No rule mentions it.</div>
             <div v-for="n in p.rules" :key="n.id" class="rule" :class="{ off: !n.enabled }">
-              <span class="k mono">{{ n.kind === 'spelling' && isPerson ? 'NAME' : RULE_KIND[n.kind] }}</span>
+              <span class="eyebrow k">{{ n.kind === 'spelling' && isPerson ? 'NAME' : RULE_KIND[n.kind] }}</span>
               <span class="rt">
                 <template v-if="n.kind === 'spelling'"><b>{{ n.values.join(', ') }}</b> → {{ p.value }}</template>
                 <template v-else>{{ ruleText(n) }}</template>
@@ -580,17 +580,17 @@ function lookUp() {
                   <br /><span class="held">{{ heldBy(n) }} title{{ heldBy(n) === 1 ? '' : 's' }} still hold it —
                     <a class="lnk" @click="applySpelling(n)">rename them</a></span></template>
               </span>
-              <span class="rn mono">rule {{ n.n }}</span>
+              <span class="meta rn">rule {{ n.n }}</span>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div v-else-if="loading" class="none pad">Loading…</div>
+    <div v-else-if="loading" class="hint pad">Loading…</div>
 
     <!-- the view's closing band: where the works are, page by page -->
     <div v-if="p" class="lfoot">
-      <span class="mono lfinfo">{{ rangeLabel }}</span>
+      <span class="meta">{{ rangeLabel }}</span>
       <div style="flex:1"></div>
       <Pager :page="curPage" :pages="totalPages" @go="goPage" />
     </div>
@@ -612,7 +612,7 @@ function lookUp() {
 .crumb .cl { cursor: pointer; }
 .crumb .cl:hover { color: var(--accent); }
 .crumb b { color: var(--tx); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.editing { font-size: 10px; letter-spacing: .1em; color: var(--warn); font-weight: 600; }
+.editing { color: var(--warn); }
 /* A column, so the body below the band can GROW into what is left of the view:
    the side strip runs to the closing band however few works there are. */
 .vbody { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
@@ -627,7 +627,7 @@ function lookUp() {
 .pname { margin: 0; font: 600 30px/1.08 var(--sans); letter-spacing: -.6px; color: var(--tx); overflow-wrap: anywhere; }
 .also { margin-top: 6px; font: 400 13px/1.4 var(--sans); color: var(--tx3); }
 .also .sp { color: var(--tx2); }
-.also .rl { font-size: 10.5px; color: var(--accent); }
+.also .rl { color: var(--accent); }
 .stats { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--tx2); }
 .stats b { color: var(--tx); font-weight: 600; }
 .links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -635,8 +635,7 @@ function lookUp() {
 .lk:hover { border-color: var(--accent); }
 .g { width: 18px; height: 18px; flex: none; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font: 700 9.5px/1 var(--sans); color: #fff; }
 .g.add { background: var(--line); color: var(--tx3); }
-.lk .d { font-size: 10.5px; color: var(--tx3); }
-.desc { margin-top: 14px; max-width: 74ch; font: 400 13px/1.6 var(--sans); color: var(--tx2); }
+.desc { margin-top: 14px; max-width: 74ch; }
 .desc p { margin: 0 0 8px; white-space: pre-line; }
 .desc a { color: var(--accent); cursor: pointer; }
 .empty { margin-top: 14px; max-width: 820px; border: 1px dashed var(--line); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: var(--tx3); }
@@ -651,7 +650,6 @@ function lookUp() {
 .drop.round { border-radius: 50%; }
 .drop.has { padding: 0; border-style: solid; }
 .drop img { width: 100%; height: 100%; object-fit: cover; }
-.pickl { font: 500 11px/1 var(--sans); color: var(--tx3); }
 .picks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .pick { width: 38px; aspect-ratio: 2 / 3; border-radius: 4px; border: 1px solid var(--line); cursor: pointer; }
 .pick.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -663,9 +661,8 @@ function lookUp() {
 .lrow .grip { color: var(--tx3); font: 700 11px/1 var(--sans); letter-spacing: -1px; cursor: grab; }
 .lrow .g { width: 22px; height: 22px; border-radius: 5px; font-size: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.chip .n { font-size: 10px; color: var(--tx3); }
 .spellin { width: 160px; }
-.hint { font: 400 11.5px/1.45 var(--sans); color: var(--tx3); margin-top: 6px; }
+.chips + .hint { margin-top: 6px; }
 .hint b { color: var(--tx2); font-weight: 600; }
 
 /* below the band */
@@ -675,11 +672,8 @@ function lookUp() {
 .colmain { padding: 18px 24px 24px; min-width: 0; }
 .colside { border-left: 1px solid var(--line); padding: 18px 18px 24px; background: var(--bg2); }
 .sec + .sec { margin-top: 22px; }
-.sechead { display: flex; align-items: center; gap: 10px; min-height: 26px; margin-bottom: 10px; }
-.sechead .cnt { font-size: 10.5px; color: var(--tx3); }
-.sechead .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
-.none { font: 400 12px/1.45 var(--sans); color: var(--tx3); }
-.none.pad { padding: 24px; }
+.sechead { margin-bottom: 10px; }
+.pad { padding: 24px; }
 .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
 .cov { position: relative; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 5px 14px rgba(0, 0, 0, .35); cursor: pointer; }
 .cov:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -692,15 +686,14 @@ function lookUp() {
 .bar span { display: block; height: 100%; background: var(--good); }
 .src { display: flex; align-items: center; gap: 8px; height: 24px; font: 500 12px/1 var(--sans); color: var(--tx2); }
 .src .sname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.src .n { font-size: 10.5px; color: var(--tx3); }
 .src .b { width: 60px; flex: none; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .src .b span { display: block; height: 100%; background: var(--tx3); }
 .rule { display: flex; gap: 9px; align-items: flex-start; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); font: 400 12px/1.4 var(--sans); color: var(--tx2); }
 .rule:first-of-type { border-top: 0; padding-top: 0; }
 .rule.off { opacity: .6; }
-.rule .k { font-size: 9px; line-height: 1.6; letter-spacing: .1em; color: var(--tx3); min-width: 58px; font-weight: 600; }
+.rule .k { line-height: 1.6; min-width: 58px; }
 .rule .rt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .rule b { color: var(--tx); font-weight: 600; }
-.rule .rn { font-size: 10.5px; line-height: 1.5; color: var(--accent); white-space: nowrap; }
+.rule .rn { line-height: 1.5; color: var(--accent); }
 .rule .held { color: var(--warn); font-size: 11.5px; }
 </style>

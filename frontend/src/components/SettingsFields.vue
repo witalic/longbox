@@ -82,19 +82,19 @@ async function remove(f: FieldDef, values: boolean) {
 <template>
   <section class="card">
     <div class="rowcol">
-      <div class="hint" style="margin-top:0">
+      <div class="hint">
         One registry draws the metadata editor, the filters and the capture picker. Add a field
         here and every one of them offers it — no screen has a list of its own.
       </div>
 
-      <div class="flbl">YOURS</div>
+      <div class="eyebrow flbl">YOURS</div>
       <div v-if="!custom.length" class="hint">None yet.</div>
       <template v-for="f in custom" :key="f.id">
         <div class="frow" :class="{ on: editing === f.id }" @click="open(f)">
           <span class="fnm">{{ f.label }}</span>
           <span class="badge ftype">{{ f.type }}</span>
           <span class="fwhere">{{ f.facet ? 'title page · filters' : 'title page' }}</span>
-          <span class="fused mono" title="Titles with a value, among the ones the library currently lists">
+          <span class="meta fused" title="Titles with a value, among the ones the library currently lists">
             {{ usedBy(f) }}
           </span>
         </div>
@@ -110,13 +110,13 @@ async function remove(f: FieldDef, values: boolean) {
                          @save="save" @cancel="editing = null" />
 
       <div class="flbl" style="margin-top:6px">
-        BUILT IN<span class="flblhint">name and type are fixed — hide them where they are in the way</span>
+        <span class="eyebrow">BUILT IN</span><span class="hint">name and type are fixed — hide them where they are in the way</span>
       </div>
       <div v-for="f in builtin" :key="f.id" class="frow locked">
         <span class="fnm">{{ f.label }}</span>
         <span class="badge ftype">{{ f.type }}</span>
         <span class="fwhere">{{ f.facet ? 'title page · filters' : 'title page' }}</span>
-        <span class="fused mono" title="Titles with a value, among the ones the library currently lists">
+        <span class="meta fused" title="Titles with a value, among the ones the library currently lists">
           {{ usedBy(f) }}
         </span>
         <Icon name="lock" :size="12" style="color:var(--tx3);opacity:.5" />
@@ -127,8 +127,7 @@ async function remove(f: FieldDef, values: boolean) {
 
 <style scoped>
 /* the registry list — a row per field, in the settings' own row grammar */
-.flbl { display: flex; align-items: center; gap: 10px; font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); margin-top: 4px; }
-.flblhint { font: 400 10.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.flbl { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .frow { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 8px; border-radius: 7px; color: var(--tx2); cursor: pointer; }
 .frow:hover { background: var(--hover); }
 .frow.on { background: var(--panel2); }
@@ -139,7 +138,7 @@ async function remove(f: FieldDef, values: boolean) {
    "text" and "list" and let "description" run over the column beside it */
 .ftype { width: 92px; justify-content: center; overflow: hidden; }
 .fwhere { flex: 1; min-width: 0; font: 400 11px/1 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fused { flex: none; width: 78px; text-align: right; font-size: 10.5px; color: var(--tx3); }
+.fused { flex: none; width: 78px; text-align: right; }
 .fnew { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px; border-radius: 7px; color: var(--tx3); font: 600 12.5px/1 var(--sans); cursor: pointer; }
 .fnew:hover { background: var(--hover); color: var(--accent); }
 </style>

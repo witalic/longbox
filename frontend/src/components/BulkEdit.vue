@@ -251,33 +251,33 @@ async function toMetadata() {
 <template>
   <aside class="bulk">
     <div class="bhd">
-      <span class="t">Edit {{ total.toLocaleString() }} title{{ total === 1 ? '' : 's' }}</span>
+      <span class="title t">Edit {{ total.toLocaleString() }} title{{ total === 1 ? '' : 's' }}</span>
       <button class="tometa lnk" :disabled="!ids.length" title="Rename, merge or move values across exactly these titles"
               @click="toMetadata"><Icon name="meta" :size="12" />In Metadata</button>
       <button class="iconbtn plain" title="Close" @click="close"><Icon name="x" :size="14" /></button>
     </div>
 
     <div class="body scroll">
-      <div v-if="!ids.length" class="state">Pick titles in the grid — the panel shows what they hold.</div>
-      <div v-else-if="heldErr" class="state err">{{ heldErr }}</div>
-      <div v-else-if="!held" class="state">Reading what they hold…</div>
+      <div v-if="!ids.length" class="hint state">Pick titles in the grid — the panel shows what they hold.</div>
+      <div v-else-if="heldErr" class="err state">{{ heldErr }}</div>
+      <div v-else-if="!held" class="hint state">Reading what they hold…</div>
       <template v-else>
         <div v-for="b in blocks" :key="b.key" class="grp">
-          <div class="gl mono">{{ b.label }}</div>
+          <div class="eyebrow gl">{{ b.label }}</div>
           <div v-for="f in b.rows" :key="f.id" class="frow">
-            <span class="flbl mono">{{ f.label.toUpperCase() }}</span>
+            <span class="eyebrow flbl">{{ f.label.toUpperCase() }}</span>
 
             <!-- a list: every value with how many hold it -->
             <div v-if="kindOf(f) === 'list'" class="chips">
               <template v-for="v in shownValues(f)" :key="v.value">
                 <button v-if="cleared(f) || has(f.id, 'remove', v.value)" class="chip exc"
                         :disabled="cleared(f)" title="Take the change back"
-                        @click="drop(f.id, 'remove', v.value)"><span class="v">{{ v.value }}</span><span class="n mono">{{ v.titles }}</span></button>
+                        @click="drop(f.id, 'remove', v.value)"><span class="v">{{ v.value }}</span><span class="meta">{{ v.titles }}</span></button>
                 <button v-else-if="has(f.id, 'add', v.value)" class="chip inc" title="Take the change back"
-                        @click="drop(f.id, 'add', v.value)"><span class="v">{{ v.value }}</span><span class="n mono">→ {{ total }}</span></button>
+                        @click="drop(f.id, 'add', v.value)"><span class="v">{{ v.value }}</span><span class="meta">→ {{ total }}</span></button>
                 <span v-else class="chip rm" :class="{ dashed: v.titles < total }" :title="v.value">
                   <span class="v">{{ v.value }}</span>
-                  <span class="n mono">{{ v.titles < total ? `${v.titles}/${total}` : v.titles }}</span>
+                  <span class="meta">{{ v.titles < total ? `${v.titles}/${total}` : v.titles }}</span>
                   <button v-if="v.titles < total" class="lnk" :title="`Give ${v.value} to the other ${total - v.titles}`"
                           @click="addValue(f, v.value)">→ all</button>
                   <button class="iconbtn inline" :title="`Take ${v.value} away from the ${v.titles} that hold it`"
@@ -286,7 +286,7 @@ async function toMetadata() {
               </template>
               <button v-if="hiddenCount(f)" class="lnk quiet" @click="opened[f.id] = true">+{{ hiddenCount(f) }} more</button>
               <button v-for="p in newAdds(f)" :key="'+' + p.value" class="chip on" title="Take the change back"
-                      @click="drop(f.id, 'add', p.value)"><span class="sign">+</span><span class="v">{{ p.value }}</span><span class="n mono">→ {{ total }}</span></button>
+                      @click="drop(f.id, 'add', p.value)"><span class="sign">+</span><span class="v">{{ p.value }}</span><span class="meta">→ {{ total }}</span></button>
               <Combo :suggestions="suggestions(f)" add-mode placeholder="+ add…" @add="addValue(f, $event)" />
               <button v-if="cleared(f)" class="lnk quiet" @click="drop(f.id, 'clear')">undo clear</button>
               <button v-else-if="heldIn(f.id).titles" class="lnk quiet" :title="`Empty ${f.label.toLowerCase()} on every selected title`"
@@ -307,12 +307,12 @@ async function toMetadata() {
             <div v-else class="single">
               <template v-for="(v, i) in shownValues(f)" :key="v.value">
                 <span v-if="i" class="dot">·</span>
-                <span class="v" :class="{ struck: singlePending(f) }">{{ v.value }}</span><span class="n mono">{{ v.titles }}</span>
+                <span class="v" :class="{ struck: singlePending(f) }">{{ v.value }}</span><span class="meta">{{ v.titles }}</span>
               </template>
               <button v-if="hiddenCount(f)" class="lnk quiet" @click="opened[f.id] = true">+{{ hiddenCount(f) }} more</button>
               <template v-if="emptyCount(f)">
                 <span v-if="heldIn(f.id).values.length" class="dot">·</span>
-                <span class="v none">empty</span><span class="n mono">{{ emptyCount(f) }}</span>
+                <span class="v none">empty</span><span class="meta">{{ emptyCount(f) }}</span>
               </template>
               <template v-if="singlePending(f)">
                 <span class="to">→ {{ singlePending(f)?.kind === 'clear' ? 'empty' : singlePending(f)?.value }}</span>
@@ -333,7 +333,7 @@ async function toMetadata() {
             </div>
           </div>
         </div>
-        <div class="out">Title, alternative titles, description and cover stay one per title — edit them on the title's page.</div>
+        <div class="hint out">Title, alternative titles, description and cover stay one per title — edit them on the title's page.</div>
       </template>
     </div>
 
@@ -346,18 +346,18 @@ async function toMetadata() {
             <template v-if="p.kind === 'clear'"> emptied</template>
             <template v-else> <b>{{ shownValue(p) }}</b><template v-if="toTheRest(p)"> to the rest</template></template>
           </span>
-          <span class="n mono">{{ touches(p) }} title{{ touches(p) === 1 ? '' : 's' }}</span>
+          <span class="meta n">{{ touches(p) }} title{{ touches(p) === 1 ? '' : 's' }}</span>
           <button class="iconbtn inline" title="Take this change back" @click="pending.splice(i, 1)"><Icon name="x" :size="10" /></button>
         </div>
       </div>
-      <div v-else class="hint">Nothing to apply yet. Add, remove or set a value above — each change waits
+      <div v-else class="hint empty">Nothing to apply yet. Add, remove or set a value above — each change waits
         here, and Apply writes them all.</div>
-      <div v-if="previewErr" class="warn err">{{ previewErr }}</div>
-      <div v-else-if="preview && (preview.conflicts || preview.shelfMoves)" class="warn">
+      <div v-if="previewErr" class="err warn">{{ previewErr }}</div>
+      <div v-else-if="preview && (preview.conflicts || preview.shelfMoves)" class="hint warn">
         <template v-if="preview.shelfMoves">{{ preview.shelfMoves }} title{{ preview.shelfMoves === 1 ? '' : 's' }} move to another shelf. </template>
         <template v-if="preview.conflicts">{{ preview.conflicts }} cannot hold the value they would get — left out.</template>
       </div>
-      <div class="warn">Fields you change here become <b>yours</b>: capture will not overwrite them.</div>
+      <div class="hint warn">Fields you change here become <b>yours</b>: capture will not overwrite them.</div>
       <div class="acts">
         <button class="btn ghost" :disabled="!pending.length || applying" title="Drop every change waiting here"
                 @click="pending = []">Discard</button>
@@ -373,26 +373,22 @@ async function toMetadata() {
 /* docked right; the grid stays beside it and the selection can still change */
 .bulk { width: 420px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
 .bhd { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--line); }
-.bhd .t { font: 600 15px/1 var(--sans); white-space: nowrap; }
+.bhd .t { white-space: nowrap; }
 .tometa { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-2); }
 .body { flex: 1; min-height: 0; padding: 4px 0 10px; }
-.state { padding: 18px 16px; font: 400 12px/1.5 var(--sans); color: var(--tx3); }
-.state.err, .warn.err { color: var(--adult); }
+.state { padding: 18px 16px; }
 
 .grp { padding: 12px 16px 2px; }
-.gl { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; color: var(--tx3); margin-bottom: 10px; }
+.gl { margin-bottom: 10px; }
 .frow { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; align-items: start; margin-bottom: 12px; }
-.flbl { font-size: 9px; font-weight: 600; letter-spacing: .12em; color: var(--tx3); line-height: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flbl { line-height: var(--h-ctl-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-width: 0; }
-.chip .n { font-size: 9.5px; color: var(--tx3); }
-.chip.on .n, .chip.inc .n { color: var(--accent); }
 
 .single { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px/1 var(--sans); color: var(--tx2); min-height: 26px; }
 .single .v { color: var(--tx); }
 .single .v.none { color: var(--tx3); font-style: italic; }
 .single .v.struck { text-decoration: line-through; color: var(--tx3); }
-.single .n { font-size: 10px; color: var(--tx3); }
 .single .dot { color: var(--tx3); }
 .single .to { color: var(--accent); font-weight: 600; }
 .setin { flex-basis: 100%; display: flex; align-items: center; gap: 8px; }
@@ -404,7 +400,7 @@ async function toMetadata() {
 .flag.some { color: var(--tx2); border-style: dashed; }
 .flag.on { color: var(--fc); border-color: var(--fc); }
 .flag.off { text-decoration: line-through; border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); }
-.out { padding: 4px 16px 12px; font: 400 11.5px/1.5 var(--sans); color: var(--tx3); }
+.out { padding: 4px 16px 12px; }
 
 /* the footer: what will happen, before it happens */
 .bft { flex: none; border-top: 1px solid var(--line); background: var(--bg); padding: 12px 16px 14px; }
@@ -416,9 +412,9 @@ async function toMetadata() {
 .prow .op.set { color: var(--accent); }
 .prow .ptxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prow b { color: var(--tx); font-weight: 600; }
-.prow .n { margin-left: auto; font-size: 10.5px; color: var(--tx3); white-space: nowrap; }
-.hint { font: 400 11.5px/1.45 var(--sans); color: var(--tx3); margin-bottom: 8px; }
-.warn { font: 400 11.5px/1.45 var(--sans); color: var(--tx3); margin-bottom: 10px; }
+.prow .n { margin-left: auto; }
+.empty { margin-bottom: 8px; }
+.warn { margin-bottom: 10px; }
 .warn b { color: var(--warn); font-weight: 600; }
 .acts { display: flex; align-items: center; gap: 8px; }
 .acts .sp { flex: 1; }

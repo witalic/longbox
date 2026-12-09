@@ -49,7 +49,7 @@ onDeactivated(() => { capturing.value = null })
         </button>
         <span v-else style="width:var(--h-ctl-s)"></span>
       </div>
-      <div class="note">Shortcuts apply in the reader. Click a binding, press the new key; rebinding
+      <div class="hint">Shortcuts apply in the reader. Click a binding, press the new key; rebinding
         replaces the default.</div>
     </div>
   </section>

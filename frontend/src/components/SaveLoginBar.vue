@@ -45,7 +45,7 @@ async function say(what: 'save' | 'never' | 'dismiss') {
 <template>
   <div class="savebar">
     <Icon name="key" :size="16" class="ki" />
-    <span v-if="error" class="msg err">{{ error }}</span>
+    <span v-if="error" class="msg bad">{{ error }}</span>
     <span v-else-if="offer.kind === 'update'" class="msg">Update the password saved for <b>{{ who || 'this login' }}</b>
       on {{ host }}? The old one is kept among the previous ones.</span>
     <span v-else class="msg">Save the login for <b>{{ who || 'this site' }}</b> on {{ host }}?<template
@@ -62,5 +62,5 @@ async function say(what: 'save' | 'never' | 'dismiss') {
 .ki { color: var(--accent); }
 .msg { flex: 1; min-width: 0; font: 400 12.5px/1.3 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg b { color: var(--tx); font-weight: 600; }
-.msg.err { color: var(--adult); }
+.msg.bad { color: var(--danger); }
 </style>

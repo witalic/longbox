@@ -61,11 +61,11 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
 <template>
   <div class="im">
     <template v-for="b in blocks" :key="b.key">
-      <div class="blocklbl"><span>{{ b.label }}</span><i class="rule"></i></div>
+      <div class="eyebrow blocklbl"><span>{{ b.label }}</span><i class="rule"></i></div>
       <div class="blockrows">
         <div v-for="f in b.rows" :key="f.id" class="fieldrow">
           <div class="lblrow">
-            <span class="lbl">{{ f.label.toUpperCase() }}</span>
+            <span class="eyebrow">{{ f.label.toUpperCase() }}</span>
             <span v-if="inherited[f.id] !== undefined && values[f.id] !== undefined" class="badge accent">this work</span>
             <span v-if="f.id === 'type'" class="badge">decides the shelf</span>
           </div>
@@ -105,15 +105,14 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
 
 <style scoped>
 .im { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.blocklbl { display: flex; align-items: center; gap: 10px; font: 700 10px/1 var(--mono); letter-spacing: .16em; color: var(--tx2); padding: 18px 0 10px; }
+.blocklbl { display: flex; align-items: center; gap: 10px; padding: 18px 0 10px; }
 .blocklbl:first-child { padding-top: 2px; }
 .blocklbl .rule { flex: 1; height: 1px; background: var(--line); }
 .blockrows { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .fieldrow { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .lblrow { display: flex; align-items: center; gap: 7px; min-height: 16px; }
-.lbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
-.src { font: 700 8px/1 var(--mono); letter-spacing: .06em; color: var(--accent); }
+.src { font: 700 var(--fs-label)/1 var(--mono); letter-spacing: .06em; color: var(--accent); }
 .flagrow { display: flex; gap: 7px; flex-wrap: wrap; }
 .flag { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 10.5px/1 var(--sans); border: 1px solid var(--line); color: var(--tx2); background: transparent; padding: 6px 9px; border-radius: 6px; }
 .flag:disabled { cursor: default; opacity: .6; }

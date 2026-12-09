@@ -101,8 +101,8 @@ function when(at: string): string {
     <div class="dlpanel">
       <div class="dlhead">
         <Icon name="activity" :size="16" />
-        <span class="dlt">Activity</span>
-        <span v-if="running" class="dlnum mono">{{ running }} running</span>
+        <span class="title">Activity</span>
+        <span v-if="running" class="meta dlnum">{{ running }} running</span>
         <div style="flex:1"></div>
         <button class="iconbtn" title="Close" @click="emit('close')">
           <Icon name="x" :size="14" />
@@ -124,7 +124,7 @@ function when(at: string): string {
       </div>
 
       <div class="dlrows scroll">
-        <div class="sec">LIBRARY</div>
+        <div class="eyebrow sec">LIBRARY</div>
         <div v-if="vaultPass.running" class="dlrow pass">
           <div class="dlmain">
             <Icon :name="passIcon(vaultPass.key)" :size="14" class="pic" />
@@ -133,8 +133,8 @@ function when(at: string): string {
           <ProgressBar :done="vaultPass.totalBytes ? vaultPass.doneBytes : vaultPass.done"
                        :total="vaultPass.totalBytes || vaultPass.total" wide class="dlbar" />
           <div class="dlfoot">
-            <span class="dlamt mono">{{ jobAmount(vaultPass) }}</span>
-            <span class="dlpct mono">{{ passPercent() }}%</span>
+            <span class="meta">{{ jobAmount(vaultPass) }}</span>
+            <span class="meta">{{ passPercent() }}%</span>
             <div style="flex:1"></div>
             <button class="btn ghost small" @click="openHome">Open {{ HOME[passHome(vaultPass.key)] }}</button>
             <button v-if="vaultPass.key === 'import'" class="btn ghost small"
@@ -148,11 +148,11 @@ function when(at: string): string {
           <div class="dlmain">
             <Icon name="import" :size="14" class="pic" />
             <span class="dlname" :title="p.root">Import {{ folderName(p.root) }}</span>
-            <span v-if="p.profile.name" class="dlch">{{ p.profile.name }}</span>
+            <span v-if="p.profile.name" class="hint dlch">{{ p.profile.name }}</span>
           </div>
           <ProgressBar :done="p.totalBytes ? p.doneBytes : p.done" :total="p.totalBytes || p.total" wide class="dlbar" />
           <div class="dlfoot">
-            <span class="dlamt mono">{{ jobAmount(p) }}</span>
+            <span class="meta">{{ jobAmount(p) }}</span>
             <span class="dlerr">paused</span>
             <div style="flex:1"></div>
             <!-- carried on, it reads the folder again: what is stored already is skipped -->
@@ -168,12 +168,12 @@ function when(at: string): string {
           <div class="dlmain">
             <Icon name="plus" :size="14" class="pic" />
             <span class="dlname">{{ titleOf(j.titleId) }}</span>
-            <span class="dlch mono">{{ j.entry.num }}<template v-if="j.entry.lang"> · {{ j.entry.lang }}</template></span>
+            <span class="meta dlch">{{ j.entry.num }}<template v-if="j.entry.lang"> · {{ j.entry.lang }}</template></span>
           </div>
           <div class="dlfoot">
-            <span class="dlamt mono" :title="mediaWhat(j)">{{ mediaWhat(j) }}</span>
+            <span class="meta" :title="mediaWhat(j)">{{ mediaWhat(j) }}</span>
             <span v-if="j.state === 'failed'" class="dlerr" :title="j.error">{{ j.error }}</span>
-            <span v-else class="dlpct mono">{{ j.state === 'running' ? 'adding…' : 'queued' }}</span>
+            <span v-else class="meta">{{ j.state === 'running' ? 'adding…' : 'queued' }}</span>
             <div style="flex:1"></div>
             <button v-if="j.state === 'failed'" class="btn ghost small" @click="retryMedia(j.id)">Try again</button>
             <button v-if="j.state !== 'running'" class="btn ghost small" @click="dropMedia(j.id)">
@@ -186,40 +186,40 @@ function when(at: string): string {
           <div class="dlmain">
             <Icon name="film" :size="14" class="pic" />
             <span class="dlname" :title="j.title">{{ j.title }}</span>
-            <span class="dlch mono">{{ j.label }}</span>
+            <span class="meta dlch">{{ j.label }}</span>
           </div>
           <ProgressBar v-if="j.state === 'running'" :done="Math.round(j.progress * 1000)" :total="1000" wide class="dlbar" />
           <div class="dlfoot">
-            <span class="dlamt">Playable copy</span>
+            <span class="hint">Playable copy</span>
             <span v-if="j.state === 'failed'" class="dlerr" :title="j.error">{{ j.error }}</span>
-            <span v-else class="dlpct mono">{{ j.state === 'running' ? `${Math.round(j.progress * 100)}%` : 'queued' }}</span>
+            <span v-else class="meta">{{ j.state === 'running' ? `${Math.round(j.progress * 100)}%` : 'queued' }}</span>
             <div style="flex:1"></div>
             <button v-if="j.state === 'failed'" class="btn ghost small" @click="retryCopy(j.id)">Try again</button>
             <button class="btn ghost small" @click="dropCopy(j.id)">{{ j.state === 'failed' ? 'Dismiss' : 'Cancel' }}</button>
           </div>
         </div>
         <div v-if="!vaultPass.running && !pausedImports.length && !mediaJobs.length && !copies.jobs.length"
-             class="dlnone">Nothing is running.</div>
+             class="hint dlnone">Nothing is running.</div>
 
-        <div class="sec">DOWNLOADS</div>
-        <div v-if="!rows.length" class="dlnone">Nothing is downloading.</div>
+        <div class="eyebrow sec">DOWNLOADS</div>
+        <div v-if="!rows.length" class="hint dlnone">Nothing is downloading.</div>
         <div v-for="i in rows" :key="i.id" class="dlrow" :class="i.state">
           <div class="dlmain">
             <template v-if="i.loose">
               <span class="dlname mono">{{ i.filename || 'a download' }}</span>
-              <span class="dlch">to the library's downloads</span>
+              <span class="hint dlch">to the library's downloads</span>
             </template>
             <template v-else>
               <span class="dlname">{{ titleOf(i.titleId) }}</span>
-              <span class="dlch mono">
+              <span class="meta dlch">
                 ch. {{ i.num }}<template v-if="i.lang"> · {{ i.lang }}</template>
               </span>
             </template>
           </div>
           <ProgressBar :done="i.received" :total="i.total" wide class="dlbar" />
           <div class="dlfoot">
-            <span class="dlamt mono">{{ amount(i) }}</span>
-            <span v-if="i.state === 'downloading'" class="dlpct mono">{{ pct(i) }}%</span>
+            <span class="meta">{{ amount(i) }}</span>
+            <span v-if="i.state === 'downloading'" class="meta">{{ pct(i) }}%</span>
             <span v-else class="dlerr">{{ i.error || i.state }}</span>
             <div style="flex:1"></div>
             <button v-if="i.state === 'downloading'" class="btn ghost small"
@@ -234,13 +234,13 @@ function when(at: string): string {
           </div>
         </div>
 
-        <div class="sec">IN THE LIBRARY'S DOWNLOADS<template v-if="loose.length"> · {{ loose.length }}</template></div>
-        <div v-if="!loose.length" class="dlnone">Nothing waiting — a download nobody armed lands here.</div>
+        <div class="eyebrow sec">IN THE LIBRARY'S DOWNLOADS<template v-if="loose.length"> · {{ loose.length }}</template></div>
+        <div v-if="!loose.length" class="hint dlnone">Nothing waiting — a download nobody armed lands here.</div>
         <div v-for="f in loose" :key="f.name" class="loose">
           <span class="lkind mono" :class="f.kind">{{ ext(f.name) }}</span>
           <div class="lmain">
             <div class="dlname mono" :title="f.name">{{ f.name }}</div>
-            <div class="lsub">{{ bytes(f.size) }} · {{ when(f.at) }}<template v-if="f.pageUrl || f.fileUrl"> · from {{ hostOf(f.pageUrl || f.fileUrl) }}</template></div>
+            <div class="meta lsub">{{ bytes(f.size) }} · {{ when(f.at) }}<template v-if="f.pageUrl || f.fileUrl"> · from {{ hostOf(f.pageUrl || f.fileUrl) }}</template></div>
           </div>
           <button v-if="canOpenFolder" class="btn ghost small" title="Open the library's downloads folder" @click="showFolder">
             <Icon name="folder" :size="12" />Show
@@ -256,12 +256,11 @@ function when(at: string): string {
 .dlmask { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, #000 55%, transparent); }
 .dlpanel { width: 520px; max-width: calc(100vw - 40px); max-height: calc(100vh - 80px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 30px 70px rgba(0,0,0,.6); }
 .dlhead { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--tx2); }
-.dlt { font: 600 14px/1 var(--sans); color: var(--tx); }
-.dlnum { font-size: 11px; color: var(--accent); }
+.dlnum { color: var(--accent); }
 .dlrows { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; min-height: 0; }
-.sec { font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); display: flex; align-items: center; gap: 10px; padding: 6px 2px 0; }
+.sec { display: flex; align-items: center; gap: 10px; padding: 6px 2px 0; }
 .sec::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.dlnone { padding: 2px 2px 4px; font: 400 12px/1.4 var(--sans); color: var(--tx3); }
+.dlnone { padding: 2px 2px 4px; }
 .dlrow { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); }
 .dlrow.pass { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .dlrow.interrupted { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
@@ -270,20 +269,19 @@ function when(at: string): string {
 .dlrow.pass .dlmain { align-items: center; }
 .pic { color: var(--accent); }
 .dlname { font: 600 12.5px/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dlch { font-size: 11px; color: var(--tx3); flex: none; }
+.dlch { flex: none; }
 .dlbar { margin: 8px 0 6px; }
 .dlfoot { display: flex; align-items: center; gap: 8px; }
-.dlamt, .dlpct { font-size: 10.5px; color: var(--tx3); }
-.dlerr { font: 500 11px/1.3 var(--sans); color: var(--warn); }
-.dlcur { margin-top: 6px; font-size: 11px; color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dlerr { font: 500 var(--fs-small)/1.3 var(--sans); color: var(--warn); }
+.dlcur { margin-top: 6px; font-size: var(--fs-small); color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dlcur span { color: var(--tx3); }
 .dlwarn { margin: 12px 12px 0; padding: 11px; border-radius: 9px; background: color-mix(in srgb, var(--warn) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); }
 .wt { font: 600 12.5px/1.3 var(--sans); color: var(--tx); }
 .wh { margin-top: 6px; font: 400 11px/1.5 var(--sans); color: var(--tx2); }
 .wacts { margin-top: 10px; display: flex; gap: 7px; justify-content: flex-end; }
 .loose { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); }
-.lkind { width: 32px; height: 30px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: var(--tx2); background: var(--bg2); border: 1px solid var(--line); }
+.lkind { width: 32px; height: 30px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-label); font-weight: 700; color: var(--tx2); background: var(--bg2); border: 1px solid var(--line); }
 .lkind.subtitle { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .lmain { flex: 1; min-width: 0; }
-.lsub { margin-top: 3px; font: 400 10.5px/1.3 var(--sans); color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lsub { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
 </style>

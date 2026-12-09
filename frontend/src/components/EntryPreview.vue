@@ -64,7 +64,7 @@ const progress = computed(() => {
 
 <template>
   <div class="pv" :class="{ none: !isReadable(c) }">
-    <template v-if="!isReadable(c)"><span class="mono">{{ c.dl ? 'nothing to show' : 'not downloaded' }}</span></template>
+    <template v-if="!isReadable(c)"><span class="meta">{{ c.dl ? 'nothing to show' : 'not downloaded' }}</span></template>
     <template v-else-if="c.kind === 'video'">
       <img v-if="c.poster" :src="api.chapterFramesSrc(titleId, c.id, 'poster', c.stills, 960)" loading="lazy" alt="" />
       <Icon v-else name="film" :size="20" class="mark" />
@@ -83,6 +83,5 @@ const progress = computed(() => {
 .pv img.probe { opacity: 0; }
 .pv .mark { margin: auto; color: var(--tx3); }
 .pv.none { align-items: center; justify-content: center; background: transparent; border-bottom: 1px dashed var(--line); }
-.pv.none span { font-size: 11px; color: var(--tx3); }
 .prog { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--warn); }
 </style>

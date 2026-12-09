@@ -1137,7 +1137,7 @@ function onReady(tabId: string) {
         <input ref="addrEl" v-model="addr" class="in mono" placeholder="Search or type a URL" @keydown.enter="go" />
       </div>
       <ToolbarPopover v-if="isElectron" ref="keyPop" :tone="keyTone" :title="keyTitle" @closed="countLogins">
-        <template #button><Icon name="key" :size="14" /><span v-if="keyCount" class="cnt">{{ keyCount }}</span></template>
+        <template #button><Icon name="key" :size="14" /><span v-if="keyCount" class="meta">{{ keyCount }}</span></template>
         <template #default="{ close }">
           <LoginsPanel :origin="pageOrigin" :guest="guestNow" @close="close" @changed="countLogins" />
         </template>
@@ -1153,7 +1153,7 @@ function onReady(tabId: string) {
       </span>
       <!-- what ad blocking does on this page, and its switches -->
       <ToolbarPopover v-if="adblock" :tone="shieldOn ? 'good' : 'quiet'" :title="shieldTitle">
-        <template #button><Icon name="shield" :size="14" /><span v-if="shieldOn && blockedHere" class="cnt">{{
+        <template #button><Icon name="shield" :size="14" /><span v-if="shieldOn && blockedHere" class="meta">{{
           blockedHere > 999 ? '999+' : blockedHere }}</span></template>
         <AdblockPanel :state="adblock" :domain="domain" :paused="pausedEntry" :blocked="blockedHere"
                       @set="setAdblock" @update="updateLists" />
@@ -1168,7 +1168,7 @@ function onReady(tabId: string) {
             <span class="zlbl">Zoom</span>
             <div style="flex:1"></div>
             <span class="iconbtn plain" title="Zoom out" @click="zoomStep(-1)"><Icon name="minus" :size="14" /></span>
-            <span class="zlevel mono" title="Reset zoom" @click="zoomReset">{{ Math.round((active?.zoom ?? 1) * 100) }}%</span>
+            <span class="meta zlevel" title="Reset zoom" @click="zoomReset">{{ Math.round((active?.zoom ?? 1) * 100) }}%</span>
             <span class="iconbtn plain" title="Zoom in" @click="zoomStep(1)"><Icon name="plus" :size="14" /></span>
           </div>
           <hr />
@@ -1189,7 +1189,7 @@ function onReady(tabId: string) {
                     @click="newTab(src.homepage)">
               <span class="rdot" :style="{ background: src.hasRecipe ? 'var(--good)' : 'transparent' }"></span>
               <span class="rlbl">{{ src.domain }}</span>
-              <span class="n mono">{{ src.titles }}</span>
+              <span class="meta n">{{ src.titles }}</span>
               <span v-if="src.bookmarks.length" class="iconbtn inline"
                     @click.stop="railOpen[src.domain] = !railOpen[src.domain]">
                 <Icon name="chevron" :size="10"
@@ -1206,11 +1206,11 @@ function onReady(tabId: string) {
     </Teleport>
 
     <div v-if="!isElectron" class="notice">
-      <div class="nt">The browser runs in the desktop app</div>
-      <div class="ns">The embedded browser and visual picker need Electron. Launch with <span class="mono">python run.py</span>.</div>
+      <div class="title">The browser runs in the desktop app</div>
+      <div class="prose">The embedded browser and visual picker need Electron. Launch with <span class="mono">python run.py</span>.</div>
     </div>
     <div v-else-if="!active" class="notice">
-      <div class="nt">No open tabs</div>
+      <div class="title">No open tabs</div>
       <button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" />New tab</button>
     </div>
 
@@ -1247,7 +1247,7 @@ function onReady(tabId: string) {
         <div v-if="findOpen" class="findbar">
           <input ref="findEl" v-model="findText" class="in small findin" placeholder="Find in page"
                  @keydown.enter="findNext(!$event.shiftKey)" @keydown.esc="closeFind" />
-          <span class="mono fcount">{{ findCount.total ? `${findCount.active}/${findCount.total}` : '0/0' }}</span>
+          <span class="meta fcount">{{ findCount.total ? `${findCount.active}/${findCount.total}` : '0/0' }}</span>
           <span class="fsep"></span>
           <span class="iconbtn small plain" @click="findNext(false)"><Icon name="back" :size="12" style="transform:rotate(90deg)" /></span>
           <span class="iconbtn small plain" @click="findNext(true)"><Icon name="forward" :size="12" style="transform:rotate(90deg)" /></span>
@@ -1287,13 +1287,13 @@ function onReady(tabId: string) {
 .url { flex: 1; min-width: 0; margin: 0 4px; }
 .rdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .rlbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.n { font: 500 10.5px/1 var(--mono); color: var(--tx3); flex: none; }
+.n { flex: none; }
 .bsep { width: 1px; height: 20px; background: var(--line); flex: none; margin: 0 4px; }
 /* the overflow's own rows: a zoom stepper is not a menu command */
 .zrow { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 9px; color: var(--tx2); }
 .zlbl { font: 500 12.5px/1 var(--sans); }
-.kbd { margin-left: auto; font: 500 10px/1 var(--mono); color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; }
-.zlevel { font-size: 10px; color: var(--tx3); width: 38px; text-align: center; cursor: pointer; }
+.kbd { margin-left: auto; font: 500 var(--fs-meta)/1 var(--mono); color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; }
+.zlevel { width: 38px; text-align: center; cursor: pointer; }
 .zlevel:hover { color: var(--tx); }
 
 /* Top-right of the PAGE AREA and floating over it, the way every browser puts
@@ -1302,12 +1302,10 @@ function onReady(tabId: string) {
    of over the document it searches. */
 .findbar { position: absolute; top: 10px; right: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.5); color: var(--tx3); }
 .findin { width: 210px; }
-.fcount { font-size: 10.5px; color: var(--tx3); min-width: 40px; text-align: center; }
+.fcount { min-width: 40px; text-align: center; }
 .fsep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; flex: none; }
 
 .notice { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-.nt { font: 600 15px/1 var(--sans); color: var(--tx); }
-.ns { font: 400 12.5px/1.5 var(--sans); color: var(--tx3); }
 
 .split { flex: 1; min-height: 0; display: flex; }
 .pagearea { flex: 1; min-width: 0; position: relative; display: flex; overflow: hidden; }

@@ -59,7 +59,7 @@ async function offerAgain(origin: string) {
   <div class="slog">
     <div class="body scroll">
       <template v-if="!loginsState.unlocked">
-        <div class="say">{{ loginsState.exists ? 'The logins open with the master password.'
+        <div class="hint">{{ loginsState.exists ? 'The logins open with the master password.'
           : 'Logins are kept in the vault, encrypted under a master password of yours.' }}</div>
         <button class="btn small" @click="askMaster"><Icon name="lock" :size="12" />
           {{ loginsState.exists ? 'Unlock…' : 'Set a master password…' }}</button>
@@ -68,7 +68,7 @@ async function offerAgain(origin: string) {
         <div v-for="l in list" :key="l.id" class="lcard" :class="{ open: open === l.id }">
           <div class="lrow">
             <Avatar :name="l.username || '?'" />
-            <span class="who"><b>{{ l.username || '(no username)' }}</b>
+            <span class="hint who"><b>{{ l.username || '(no username)' }}</b>
               <span class="mono">{{ l.origin }}</span><span> · {{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
             <span v-if="l.previous.length" class="chip"><Icon name="clock" :size="12" />{{ l.previous.length }} previous</span>
             <template v-if="open !== l.id">
@@ -87,10 +87,10 @@ async function offerAgain(origin: string) {
             <span class="who"><b>New login</b></span></div>
           <LoginEditor :login="null" :origin="homeOrigin" pick-origin @saved="done" @cancel="open = null" />
         </div>
-        <div v-if="!list.length && open !== 'new'" class="say">Nothing saved for this site yet. A sign-in in the
+        <div v-if="!list.length && open !== 'new'" class="hint">Nothing saved for this site yet. A sign-in in the
           browser offers to save it.</div>
         <div v-if="nevers.length" class="never">
-          <div class="plbl">SAVING NEVER OFFERED</div>
+          <div class="eyebrow plbl">SAVING NEVER OFFERED</div>
           <div v-for="o in nevers" :key="o" class="nrow">
             <span class="mono">{{ o }}</span>
             <button class="btn small ghost" @click="offerAgain(o)">Offer again</button>
@@ -103,7 +103,7 @@ async function offerAgain(origin: string) {
       <button class="btn small" :disabled="!loginsState.unlocked || open === 'new'" @click="open = 'new'">
         <Icon name="plus" :size="12" />Add login</button>
       <span class="sp"></span>
-      <span class="mini">filled on click, in the browser</span>
+      <span class="hint">filled on click, in the browser</span>
     </div>
   </div>
 </template>
@@ -115,17 +115,13 @@ async function offerAgain(origin: string) {
 .lcard.open { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .lrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 12px; }
 .newav { width: 28px; height: 28px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--tx2); flex: none; }
-.who { flex: 1; min-width: 0; font: 400 11px/1.4 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who b { display: block; font: 500 12.5px/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; }
-.who .mono { font-size: 11px; }
 .chip { flex: none; }
-.say { font: 400 12px/1.5 var(--sans); color: var(--tx3); }
 .never { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
-.plbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); margin-bottom: 6px; }
+.plbl { margin-bottom: 6px; }
 .nrow { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 11.5px; color: var(--tx2); }
 .nrow .mono { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.err { font: 400 12px/1.4 var(--sans); color: var(--adult); }
 .foot { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-top: 1px solid var(--line); }
 .sp { flex: 1; }
-.mini { font: 400 11px/1 var(--sans); color: var(--tx3); }
 </style>

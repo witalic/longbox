@@ -510,7 +510,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
       <div ref="tabsMenuRoot" class="alltabs">
         <button class="stripbtn" :class="{ on: tabsMenu }" title="All tabs" @click="tabsMenu = !tabsMenu"><Icon name="chevron" :size="12" /></button>
         <div v-if="tabsMenu" class="tabsmenu scroll">
-          <div class="mlbl">APP · {{ appTabs.length }} <span class="mhint">drag to reorder</span></div>
+          <div class="eyebrow mlbl">APP · {{ appTabs.length }} <span class="hint mhint">drag to reorder</span></div>
           <div v-for="x in appTabs" :key="x.id" class="mitem"
                :class="{ on: stripMode === 'app' && !onDraft && store.activeTab === x.id, drag: dragging?.id === x.id }"
                :draggable="x.id !== HOME" @dragstart="dragStart('t', x.id)" @dragover.prevent @drop.prevent="dropOn('t', x.id)"
@@ -520,7 +520,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
             <span v-if="x.id !== HOME" class="iconbtn inline" title="Close" @click.stop="closeTab(x.id)"><Icon name="x" :size="10" /></span>
           </div>
           <template v-if="browserTabs.length">
-            <div class="mlbl">BROWSER · {{ browserTabs.length }} <span class="mhint">drag to reorder</span></div>
+            <div class="eyebrow mlbl">BROWSER · {{ browserTabs.length }} <span class="hint mhint">drag to reorder</span></div>
             <div v-for="t in browserTabs" :key="t.id" class="mitem"
                  :class="{ on: store.view === 'browser' && browser.activeId === t.id, drag: dragging?.id === t.id }"
                  draggable="true" @dragstart="dragStart('b', t.id)" @dragover.prevent @drop.prevent="dropOn('b', t.id)"
@@ -534,10 +534,10 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
             <Icon name="browser" :size="14" /><span>New browser tab</span>
           </div>
           <template v-if="sessionHistory.length">
-            <div class="mlbl">RESTORE SESSION</div>
+            <div class="eyebrow mlbl">RESTORE SESSION</div>
             <div v-for="(sn, i) in sessionHistory" :key="sn.at + i" class="mitem" title="Reopen these tabs in the background" @click="doRestore(i)">
               <Icon name="refresh" :size="14" style="color:var(--tx3);flex:none" />
-              <span class="mname mono" style="font-size:11px">{{ sessionLabel(sn) }}</span>
+              <span class="mname mono" style="font-size:var(--fs-small)">{{ sessionLabel(sn) }}</span>
             </div>
           </template>
         </div>
@@ -564,13 +564,13 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
           <button :class="{ on: !shelfPicked }" @click="pickShelf('')">
             <span class="sdot" style="background: transparent"></span>
             <span class="slbl">All types</span>
-            <span class="sn mono">{{ store.total }}</span>
+            <span class="meta sn">{{ store.total }}</span>
           </button>
           <button v-for="sh in shelves" :key="sh.v" :class="{ on: sh.on }" @click="pickShelf(sh.v)"
                   @auxclick.prevent="$event.button === 1 && newLibraryTab({ shelf: sh.v }, true)">
             <span class="sdot" :style="{ background: hueFor(sh.v) }"></span>
             <span class="slbl">{{ sh.v }}</span>
-            <span class="sn mono">{{ sh.n }}</span>
+            <span class="meta sn">{{ sh.n }}</span>
           </button>
         </RailSection>
         <!-- the same axes the browse view groups by, as navigation into it -->
@@ -597,28 +597,28 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
             <span class="ring"><svg class="rs" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" class="track" />
               <circle cx="10" cy="10" r="8.5" class="arc" :style="{ strokeDasharray: RING, strokeDashoffset: RING * (1 - passPercent() / 100) }" /></svg>
               <Icon :name="passIcon(vaultPass.key)" :size="10" /></span>
-            <span class="actnum mono">{{ passPercent() }}%<template v-if="unfinished.length"> · {{ unfinished.length }}</template></span>
+            <span class="meta actnum">{{ passPercent() }}%<template v-if="unfinished.length"> · {{ unfinished.length }}</template></span>
           </template>
           <template v-else-if="unfinished.length">
             <Icon name="download" :size="12" />
-            <span class="actnum mono">{{ unfinished.length }}</span>
+            <span class="meta actnum">{{ unfinished.length }}</span>
           </template>
           <template v-else-if="mediaJobs.length">
             <Icon name="plus" :size="12" />
-            <span class="actnum mono">{{ mediaJobs.length }}</span>
+            <span class="meta actnum">{{ mediaJobs.length }}</span>
           </template>
           <template v-else-if="copies.jobs.length">
             <Icon name="film" :size="12" />
-            <span class="actnum mono">{{ copies.jobs.length }}</span>
+            <span class="meta actnum">{{ copies.jobs.length }}</span>
           </template>
           <template v-else-if="pausedImports.length">
             <Icon name="import" :size="12" />
-            <span class="actnum mono">{{ pausedImports.length }}</span>
+            <span class="meta actnum">{{ pausedImports.length }}</span>
           </template>
           <!-- nothing moving: the files waiting in the library's downloads -->
           <template v-else>
             <Icon name="folder" :size="12" />
-            <span class="actnum mono">{{ store.loose }}</span>
+            <span class="meta actnum">{{ store.loose }}</span>
           </template>
         </button>
         <!-- a release is out (design/update-check.md): one quiet arrow, the warning
@@ -687,7 +687,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .siderail { flex: 1; min-height: 0; overflow-y: auto; }
 .sdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .slbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
-.sn { font: 500 10.5px/1 var(--mono); color: var(--tx3); flex: none; }
+.sn { flex: none; }
 .navitem { height: 36px; }
 .navitem { display: flex; align-items: center; gap: 11px; padding: 0 12px; border-radius: 8px; border: none; background: transparent; color: var(--tx2); font: 500 13px/1 var(--sans); cursor: pointer; text-align: left; }
 .navitem:hover { background: var(--hover); color: var(--tx); }
@@ -700,7 +700,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* the count beside the icon widens it; the part has no variant that carries a count */
 .actbtn { width: auto; padding: 0 var(--sp-1); gap: var(--sp-1); white-space: nowrap; }
 .actbtn.hot { color: var(--accent); }
-.actnum { font-size: 10.5px; }
+.actnum { color: inherit; }
 .ring { position: relative; width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .ring .rs { position: absolute; inset: 0; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 2; }
@@ -777,13 +777,14 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .stripbtn.on { background: var(--accentSoft); color: var(--accent); }
 .alltabs { position: relative; align-self: stretch; display: flex; flex: none; }
 .tabsmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 320px; max-height: 60vh; overflow: auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.55); padding: 6px; }
-.tabsmenu .mlbl { font: 700 8.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); padding: 8px 10px 5px; }
+.tabsmenu .mlbl { padding: 8px 10px 5px; }
 .tabsmenu .mitem { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; font: 500 12.5px/1.3 var(--sans); color: var(--tx2); cursor: pointer; }
 .tabsmenu .mitem:hover { background: var(--hover); color: var(--tx); }
 .tabsmenu .mitem.on { color: var(--tx); background: var(--accentSoft); }
 .tabsmenu .mitem.drag { opacity: .45; }
 .tabsmenu .mname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.tabsmenu .mhint { font: 400 8.5px/1 var(--sans); letter-spacing: 0; color: var(--tx3); text-transform: none; margin-left: 6px; opacity: .8; }
+/* inside the label, so it takes back the label's caps */
+.tabsmenu .mhint { letter-spacing: 0; text-transform: none; margin-left: 6px; opacity: .8; }
 .tabsmenu .mnew { display: flex; align-items: center; gap: 9px; margin-top: 6px; padding: 8px 9px; border-top: 1px solid var(--line); font: 600 12px/1 var(--sans); color: var(--accent); cursor: pointer; border-radius: 0 0 7px 7px; }
 .tabsmenu .mnew:hover { background: var(--accentSoft); }
 .viewport { flex: 1; min-height: 0; }

@@ -544,13 +544,13 @@ async function applyRule() {
 </script>
 
 <template>
-  <div class="meta">
+  <div class="mview">
     <Teleport v-if="inFront" to="#siderail">
       <RailSection label="TITLE" hint="values">
         <button v-for="f in titleFields" :key="f.id" :class="{ on: tab === 'values' && field?.id === f.id }"
                 @click="fieldId = f.id; tab = 'values'">
           <span class="slbl">{{ f.label }}</span>
-          <span v-if="!f.builtin" class="kind mono">YOURS</span>
+          <span v-if="!f.builtin" class="eyebrow kind">YOURS</span>
           <span class="n mono">{{ f.distinct.toLocaleString() }}</span>
         </button>
       </RailSection>
@@ -622,7 +622,7 @@ async function applyRule() {
             <button v-if="show !== 'orphans' && shown.length > 1 && !allShownSelected" class="btn small ghost"
                     :title="search.trim() || show !== 'all' ? 'Every value the search and the filter leave' : 'Every value of this field in scope'"
                     @click="selectShown">Select all {{ shown.length.toLocaleString() }}</button>
-            <span v-if="selected.size" class="selc mono">{{ selected.size }} selected</span>
+            <span v-if="selected.size" class="meta selc">{{ selected.size }} selected</span>
             <template v-if="selected.size">
               <button v-for="m in valueModes" :key="m.k" class="btn small" :class="{ on: mode === m.k }"
                       @click="openMode(m.k)">{{ m.label }}</button>
@@ -635,7 +635,7 @@ async function applyRule() {
           </div>
           <!-- pages whose value is gone: kept, because they are the owner's writing -->
           <div v-if="show === 'orphans'" class="vlist scroll">
-            <div v-if="!orphans.length" class="emptyv"><div class="et">Every page belongs to a value titles hold</div></div>
+            <div v-if="!orphans.length" class="emptyv"><div class="title">Every page belongs to a value titles hold</div></div>
             <div v-for="o in orphans" :key="o.key" class="orow">
               <span class="v">{{ o.value }}</span>
               <span class="ex">{{ o.excerpt || '—' }}</span>
@@ -644,10 +644,10 @@ async function applyRule() {
             </div>
           </div>
           <template v-else>
-          <div class="vrow hd"><span></span><span>VALUE</span><span>TITLES</span><span>TYPED</span><span>RULE</span><span>{{ withPages ? 'PAGE' : '' }}</span></div>
+          <div class="vrow hd"><span></span><span class="eyebrow">VALUE</span><span class="eyebrow">TITLES</span><span class="eyebrow">TYPED</span><span class="eyebrow">RULE</span><span class="eyebrow">{{ withPages ? 'PAGE' : '' }}</span></div>
           <div class="vlist scroll">
             <div v-if="!loading && !shown.length" class="emptyv">
-              <div class="et">{{ values.length ? 'Nothing matches' : `No ${(field?.label ?? 'values').toLowerCase()} in scope` }}</div>
+              <div class="title">{{ values.length ? 'Nothing matches' : `No ${(field?.label ?? 'values').toLowerCase()} in scope` }}</div>
             </div>
             <div v-for="v in pageRows" :key="v.value" class="vrow" :class="{ sel: selected.has(v.value) }"
                  @click="clickRow(v, $event)">
@@ -667,11 +667,11 @@ async function applyRule() {
           </template>
           <div class="lfoot">
             <template v-if="lastRun">
-              <span class="lfinfo">Last run: <b>{{ lastRun.summary }}</b> · {{ lastRun.titles.toLocaleString() }} titles · {{ lastRun.seconds }} s</span>
-              <span v-if="lastRun.revertedAt" class="lfinfo">· reverted</span>
+              <span class="hint">Last run: <b>{{ lastRun.summary }}</b> · {{ lastRun.titles.toLocaleString() }} titles · {{ lastRun.seconds }} s</span>
+              <span v-if="lastRun.revertedAt" class="hint">· reverted</span>
               <button v-else class="lnk" :disabled="busy" @click="revert(lastRun)">Revert</button>
             </template>
-            <span v-else class="lfinfo">⇧-click selects a range</span>
+            <span v-else class="hint">⇧-click selects a range</span>
             <div style="flex:1"></div>
             <Pager v-if="pages > 1" :page="curPage" :pages="pages" @go="(p) => (page = p)" />
           </div>
@@ -682,16 +682,16 @@ async function applyRule() {
           <div class="ahead">{{ panelTitle }}<button class="iconbtn plain" title="Close" @click="closeAction()"><Icon name="x" :size="14" /></button></div>
           <div class="abody scroll">
             <div v-if="byValue">
-              <div class="lbl">FROM · {{ (field?.label ?? '').toUpperCase() }}</div>
+              <div class="eyebrow lbl">FROM · {{ (field?.label ?? '').toUpperCase() }}</div>
               <div class="chips"><span v-for="v in selectedList" :key="v" class="chip" :title="v"><span class="v">{{ v }}</span></span></div>
             </div>
             <div v-if="mode === 'rename'">
-              <div class="lbl">INTO</div>
+              <div class="eyebrow lbl">INTO</div>
               <input v-model="to" class="in" placeholder="the value they become" />
               <div class="hint">Any value works — an existing one merges, a new one renames.</div>
             </div>
             <div v-if="mode === 'move'">
-              <div class="lbl">INTO</div>
+              <div class="eyebrow lbl">INTO</div>
               <div class="two">
                 <Dropdown block :model-value="toField" :options="fieldOpts(moveTargets)"
                           @update:model-value="toField = String($event)" />
@@ -700,13 +700,13 @@ async function applyRule() {
               <div class="hint">A single-value field is filled only where it is empty.</div>
             </div>
             <div v-if="mode === 'add' || mode === 'set'">
-              <div class="lbl">{{ mode === 'add' ? 'ADD' : 'SET TO' }}</div>
+              <div class="eyebrow lbl">{{ mode === 'add' ? 'ADD' : 'SET TO' }}</div>
               <Dropdown v-if="shape === 'flags'" block :model-value="to" :options="FLAG_OPTS"
                         @update:model-value="to = String($event)" />
               <input v-else v-model="to" class="in" placeholder="the value" />
             </div>
             <div v-if="mode === 'replace'">
-              <div class="lbl">FIND · REPLACE WITH</div>
+              <div class="eyebrow lbl">FIND · REPLACE WITH</div>
               <div class="two"><input v-model="find" class="in" placeholder="text to find" /><input v-model="to" class="in" placeholder="nothing" /></div>
             </div>
             <div v-if="mode === 'clear'" class="hint">Empties {{ (field?.label ?? '').toLowerCase() }} on every title in scope.</div>
@@ -742,7 +742,7 @@ async function applyRule() {
                         :disabled="!previewIsCurrent || !preview?.titles || previewing"
                         @run="runAction()" @stop="stopVaultPass()" />
             <button v-if="!busy" class="btn ghost" @click="closeAction()">Cancel</button>
-            <span v-if="preview?.titles && !busy" class="cost mono">{{ preview.titles.toLocaleString() }} writes</span>
+            <span v-if="preview?.titles && !busy" class="meta cost">{{ preview.titles.toLocaleString() }} writes</span>
           </div>
         </div>
       </div>
@@ -763,11 +763,11 @@ async function applyRule() {
         <div class="rules scroll">
           <div v-if="rulesErr" class="err pad">{{ rulesErr }}</div>
           <div v-else-if="!rules.length" class="emptyv">
-            <div class="et">No rules yet</div>
-            <div class="es">A rule changes a value on its way into a title — from capture, from your typing, from a chapter list. Make one here, or tick "also make it a rule" on an operation.</div>
+            <div class="title">No rules yet</div>
+            <div class="prose es">A rule changes a value on its way into a title — from capture, from your typing, from a chapter list. Make one here, or tick "also make it a rule" on an operation.</div>
           </div>
           <div v-else-if="!shownRules.length" class="emptyv">
-            <div class="et">No rule matches the filter</div>
+            <div class="title">No rule matches the filter</div>
           </div>
           <!-- reordering a filtered list would move rules past ones out of sight -->
           <div v-for="{ r, i } in shownRules" :key="r.id" class="rrow"
@@ -776,12 +776,12 @@ async function applyRule() {
                @drop.prevent="onRuleDrop(i)" @dragend="dragRule = dropRule = -1" @click="editRule(i)">
             <span class="grip" :class="{ held: filteringRules }"
                   :title="filteringRules ? 'Clear the filter to reorder' : 'Drag to reorder'">⋮⋮</span>
-            <span class="rnum mono">{{ i + 1 }}</span>
+            <span class="meta rnum">{{ i + 1 }}</span>
             <span class="toggle" :class="{ on: r.enabled }" :title="r.enabled ? 'Disable' : 'Enable'" @click.stop="toggleRule(i)"></span>
             <span class="fld mono">{{ labelOf(r.field).toLowerCase() }}</span>
             <span class="rdesc">{{ r.match.join(', ') || 'always' }}<span class="arrow">→</span><b>{{ ruleText(r) }}</b>
-              <span v-if="ruleCond(r)" class="cond">{{ ruleCond(r) }}</span></span>
-            <span class="rhits mono">{{ stats[r.id] ? `fired ${stats[r.id].fired.toLocaleString()}×` : 'not fired yet' }}</span>
+              <span v-if="ruleCond(r)" class="hint cond">{{ ruleCond(r) }}</span></span>
+            <span class="meta rhits">{{ stats[r.id] ? `fired ${stats[r.id].fired.toLocaleString()}×` : 'not fired yet' }}</span>
           </div>
         </div>
         </div>
@@ -817,7 +817,7 @@ async function applyRule() {
               <input v-model="domainsText" class="in" placeholder="any site — or domains, comma-separated" />
             </div>
             <div class="try">
-              <div class="lbl">TRY A VALUE</div>
+              <div class="eyebrow lbl">TRY A VALUE</div>
               <input v-model="tryValue" class="in" placeholder="as it would arrive" />
               <div v-if="tryErr" class="err">{{ tryErr }}</div>
               <div v-else-if="tryOut" class="tryout">
@@ -840,9 +840,9 @@ async function applyRule() {
 
       <!-- ================= HISTORY ================= -->
       <div v-else class="hist scroll">
-        <div v-if="!runs.length" class="emptyv"><div class="et">Nothing has been run yet</div></div>
+        <div v-if="!runs.length" class="emptyv"><div class="title">Nothing has been run yet</div></div>
         <template v-else>
-          <div class="hrow hd"><span>WHEN</span><span>WHAT</span><span>TITLES</span><span>TIME</span><span></span></div>
+          <div class="hrow hd"><span class="eyebrow">WHEN</span><span class="eyebrow">WHAT</span><span class="eyebrow">TITLES</span><span class="eyebrow">TIME</span><span></span></div>
           <div v-for="r in runs" :key="r.id" class="hrow" :class="{ rev: r.revertedAt }">
             <span class="when mono">{{ when(r.at) }}</span>
             <span class="what" :title="r.summary">{{ r.summary }}<span v-if="r.stopped" class="dim"> · stopped early</span></span>
@@ -854,7 +854,7 @@ async function applyRule() {
         </template>
       </div>
       <div v-if="tab === 'history'" class="lfoot">
-        <span class="lfinfo">Revert restores only values that still hold what the run wrote — a later edit is never rolled back.</span>
+        <span class="hint">Revert restores only values that still hold what the run wrote — a later edit is never rolled back.</span>
       </div>
     </div>
 
@@ -863,24 +863,22 @@ async function applyRule() {
 </template>
 
 <style scoped>
-.meta { display: flex; height: 100%; overflow: hidden; position: relative; }
+.mview { display: flex; height: 100%; overflow: hidden; position: relative; }
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 16px 0 24px; }
 .dim { color: var(--tx3); }
-.kind { font-size: 9px; color: var(--tx3); letter-spacing: .06em; margin-right: 6px; }
+.kind { margin-right: 6px; }
 .scopeline { height: 30px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg2); font: 500 11.5px/1 var(--sans); color: var(--tx2); white-space: nowrap; overflow: hidden; }
 .scopeline b { color: var(--tx); font-weight: 600; }
 .work { flex: 1; min-height: 0; display: flex; }
 .emptyv { padding: 70px 30px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.emptyv .et { font: 600 14px/1.3 var(--sans); color: var(--tx2); }
-.emptyv .es { font: 400 12px/1.5 var(--sans); color: var(--tx3); max-width: 52ch; }
-.err { font: 500 12px/1.45 var(--sans); color: var(--adult); }
+.es { max-width: 52ch; }
 .err.pad { padding: 16px 24px; }
 
 /* ---- values ---- */
 .vals { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .vtool { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--line); }
-.selc { font-size: 11px; color: var(--accent); margin-right: 4px; }
+.selc { color: var(--accent); margin-right: 4px; }
 .vlist { flex: 1; min-height: 0; overflow-y: auto; }
 .vrow .pg { text-align: right; }
 .orow { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto auto; align-items: center; gap: 14px; height: 40px; padding: 0 16px 0 24px; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font: 500 12.5px/1 var(--sans); color: var(--tx); }
@@ -888,15 +886,15 @@ async function applyRule() {
 .orow .ex { font: 400 12px/1.3 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vrow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 150px 56px minmax(0, 190px) 64px; align-items: center; gap: 10px; height: 34px; padding: 0 16px 0 24px; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font: 500 12.5px/1 var(--sans); color: var(--tx); cursor: pointer; user-select: none; }
 .vrow:hover { background: var(--hover); }
-.vrow.hd { height: 30px; flex: none; font: 700 9.5px/1 var(--mono); letter-spacing: .1em; color: var(--tx3); cursor: default; }
+.vrow.hd { height: 30px; flex: none; cursor: default; }
 .vrow.hd:hover { background: transparent; }
 .vrow.sel { background: var(--accentSoft); }
 .vrow .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cnt { display: flex; align-items: center; gap: 8px; font: 500 11px/1 var(--mono); color: var(--tx2); }
+.cnt { display: flex; align-items: center; gap: 8px; font: 500 var(--fs-small)/1 var(--mono); color: var(--tx2); }
 .bar { flex: 1; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--tx3); }
 .vrow.sel .bar span { background: var(--accent); }
-.typed { font-size: 11px; color: var(--tx3); }
+.typed { font-size: var(--fs-small); color: var(--tx3); }
 .typed.w { color: var(--warn); }
 .rb { font-size: 10.5px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -904,8 +902,8 @@ async function applyRule() {
 .act { width: 330px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; }
 .ahead { height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); font: 600 13px/1 var(--sans); }
 .abody { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
-.lbl { font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); margin-bottom: 6px; }
-.hint { font: 400 11.5px/1.45 var(--sans); color: var(--tx3); margin-top: 6px; }
+.lbl { margin-bottom: 6px; }
+.abody .hint { margin-top: 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chipin { flex: 1; min-width: 90px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -914,7 +912,7 @@ async function applyRule() {
 .remember .hint { display: block; margin-top: 2px; }
 .preview { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
 .pv1 { padding: 12px 14px; display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); }
-.pv1 .big { font: 600 22px/1 var(--sans); letter-spacing: -.3px; }
+.pv1 .big { font: 600 var(--fs-display)/1 var(--sans); letter-spacing: -.3px; }
 .pv1 .s { font: 500 12px/1 var(--sans); color: var(--tx2); }
 .pvl { padding: 8px 14px; display: flex; gap: 8px; align-items: flex-start; font: 400 11.5px/1.45 var(--sans); color: var(--tx2); border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 .pvl b { color: var(--tx); font-weight: 600; }
@@ -928,7 +926,7 @@ async function applyRule() {
 .srow .ch s { color: var(--adult); text-decoration: none; }
 .srow .ch i { color: var(--good); font-style: normal; }
 .afoot { height: 44px; flex: none; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 16px; }
-.cost { margin-left: auto; font-size: 10.5px; color: var(--tx3); }
+.cost { margin-left: auto; }
 
 /* ---- rules ---- */
 .rules { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
@@ -940,12 +938,12 @@ async function applyRule() {
 .grip { color: var(--tx3); font: 700 11px/1 var(--sans); letter-spacing: -2px; cursor: grab; }
 .grip.held { opacity: .35; cursor: default; }
 /* the number the editor's notes name a rule by */
-.rnum { font-size: 11px; color: var(--tx3); text-align: right; }
+.rnum { text-align: right; }
 .fld { font-size: 11px; color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; height: 22px; display: inline-flex; align-items: center; padding: 0 7px; width: fit-content; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rdesc { font: 500 12.5px/1.45 var(--sans); min-width: 0; overflow-wrap: anywhere; }
 .rdesc .arrow { color: var(--tx3); margin: 0 5px; }
-.rdesc .cond { display: block; font: 400 11px/1.4 var(--sans); color: var(--tx3); }
-.rhits { font-size: 11px; color: var(--tx3); text-align: right; }
+.rdesc .cond { display: block; }
+.rhits { text-align: right; }
 .editor { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: center; }
 .try { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .try .lbl { margin: 0; }
@@ -954,10 +952,10 @@ async function applyRule() {
 /* ---- history ---- */
 .hist { flex: 1; min-height: 0; overflow-y: auto; }
 .hrow { display: grid; grid-template-columns: 120px minmax(0, 1fr) 90px 70px 120px; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 24px; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font: 500 12.5px/1 var(--sans); }
-.hrow.hd { height: 30px; font: 700 9.5px/1 var(--mono); letter-spacing: .1em; color: var(--tx3); }
-.hrow .when { font-size: 11px; color: var(--tx3); }
+.hrow.hd { height: 30px; }
+.hrow .when { font-size: var(--fs-small); color: var(--tx3); }
 .hrow .what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hrow .num { font-size: 11px; color: var(--tx2); }
-.hrow .state { font-size: 11px; color: var(--tx3); }
+.hrow .num { font-size: var(--fs-small); color: var(--tx2); }
+.hrow .state { font-size: var(--fs-small); color: var(--tx3); }
 .hrow.rev .what { color: var(--tx3); text-decoration: line-through; }
 </style>

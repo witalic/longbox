@@ -131,6 +131,5 @@ async function change() {
 .label .where.off { background: var(--panel2); color: var(--tx3); }
 .hint.good { color: var(--good); }
 .change { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
-.err { font: 400 12px/1.4 var(--sans); color: var(--adult); }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }
 </style>

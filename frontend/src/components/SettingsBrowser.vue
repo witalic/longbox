@@ -129,7 +129,7 @@ async function clearBrowsing(what: 'cookies' | 'cache') {
       <div class="text">
         <div class="label">Sign-ins and site data <span v-if="signins" class="where">{{ PLACE[signins.here] }}</span></div>
         <div class="hint">{{ signinsHint }}</div>
-        <div v-if="signinsError" class="hint err">{{ signinsError }}</div>
+        <div v-if="signinsError" class="err">{{ signinsError }}</div>
       </div>
       <button v-if="signins" class="btn" :disabled="signinsBusy || (!signins.owe && (!signins.writable || !!signins.shared))"
               @click="changeSignins">{{ signins.owe ? 'Keep them where they are' : 'Change…' }}</button>
@@ -148,7 +148,7 @@ async function clearBrowsing(what: 'cookies' | 'cache') {
         <div class="hint">Every site in the embedded browser — signs you out of the sources.
           The app's own session is kept.</div>
       </div>
-      <span v-if="flash" class="mini" style="color:var(--good)">{{ flash }}</span>
+      <span v-if="flash" class="hint" style="color:var(--good)">{{ flash }}</span>
       <button class="btn" :disabled="!canBridge" @click="clearBrowsing('cookies')">Clear cookies</button>
     </div>
     <div class="row">
@@ -159,12 +159,12 @@ async function clearBrowsing(what: 'cookies' | 'cache') {
       <button class="btn" :disabled="!canBridge" @click="clearBrowsing('cache')">Clear cache</button>
     </div>
     <div v-if="!canBridge" class="rowcol" style="padding-top:0">
-      <div class="note">Clearing needs the desktop shell — not available in a plain dev browser.</div>
+      <div class="hint">Clearing needs the desktop shell — not available in a plain dev browser.</div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.hint.err { color: var(--warn); }
+.err { margin-top: 5px; }
 .label .where { margin-left: 8px; font: 600 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; background: var(--accentSoft); color: var(--accent); vertical-align: 1px; }
 </style>

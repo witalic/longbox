@@ -18,14 +18,14 @@ const open = defineModel<boolean>('open', { default: true })
 
 <template>
   <div class="railsec">
-    <component :is="props.collapsible ? 'button' : 'div'" class="navlbl"
+    <component :is="props.collapsible ? 'button' : 'div'" class="eyebrow navlbl"
                :class="{ fold: props.collapsible }"
                :title="props.collapsible ? (open ? `Hide ${label}` : `Show ${label}`) : undefined"
                @click="props.collapsible && (open = !open)">
       <Icon v-if="props.collapsible" name="chevron" :size="10" class="secchev"
             :style="open ? '' : 'transform: rotate(-90deg)'" />
       <span>{{ label }}</span>
-      <span v-if="hint" class="navhint">{{ hint }}</span>
+      <span v-if="hint" class="hint navhint">{{ hint }}</span>
     </component>
     <div v-show="open" class="navsec"><slot /></div>
   </div>
@@ -33,11 +33,12 @@ const open = defineModel<boolean>('open', { default: true })
 
 <style scoped>
 .railsec { display: block; }
-.navlbl { display: flex; align-items: center; gap: 6px; font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); padding: 14px 12px 6px; }
+.navlbl { display: flex; align-items: center; gap: 6px; padding: 14px 12px 6px; }
 .navlbl.fold { width: 100%; border: none; background: transparent; cursor: pointer; text-align: left; }
 .navlbl.fold:hover { color: var(--tx2); }
 .secchev { flex: none; transition: transform .12s ease; }
-.navhint { margin-left: auto; font: 400 10px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+/* inside the label, so it takes back the label's caps */
+.navhint { margin-left: auto; letter-spacing: 0; text-transform: none; }
 .navsec { padding: 0 10px; display: flex; flex-direction: column; gap: 1px; }
 
 /* the rows are the caller's markup; their grammar is this widget's */

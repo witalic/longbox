@@ -30,22 +30,22 @@ const section = defineModel<string>('section', { required: true })
 
 <template>
   <div class="irow">
-    <span class="elabel">LABEL *</span>
+    <span class="eyebrow elabel">LABEL *</span>
     <Combo v-model="label" :suggestions="labelSuggest" wide
            :placeholder="labelPlaceholder" style="flex:1" />
   </div>
   <div class="irow">
-    <span class="elabel">LANG</span>
+    <span class="eyebrow elabel">LANG</span>
     <Combo v-model="lang" :suggestions="langSuggest" :more-suggestions="langMore" wide
            placeholder="EN" style="width:96px;flex:none" />
-    <span class="elabel">GROUP</span>
+    <span class="eyebrow elabel">GROUP</span>
     <Combo v-model="group" :suggestions="groupSuggest" :more-suggestions="groupMore" wide
            placeholder="translator / site" style="flex:1;min-width:0" />
   </div>
   <div class="irow">
-    <span class="elabel">SECTION</span>
+    <span class="eyebrow elabel">SECTION</span>
     <Combo v-model="section" :suggestions="sectionSuggest" wide
            placeholder="Vol. 01 / Season 2 / 2025 — none groups nothing" style="flex:1" />
   </div>
-  <div class="irow"><span class="elabel">LINK</span><input v-model="url" class="in mono" style="flex:1" placeholder="https://…" /></div>
+  <div class="irow"><span class="eyebrow elabel">LINK</span><input v-model="url" class="in mono" style="flex:1" placeholder="https://…" /></div>
 </template>

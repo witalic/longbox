@@ -63,16 +63,16 @@ function ago(iso?: string): string {
       <!-- the vault does not answer (yet) -->
       <template v-if="s.screen === 'opening' || s.screen === 'starting'">
         <div class="wbody">
-          <h1>Opening {{ name }}</h1>
+          <h1 class="h1">Opening {{ name }}</h1>
           <div v-if="v" class="path"><Icon name="folder" :size="14" /><span>{{ v.path }}</span></div>
           <div class="status">
             <span class="spin" />
             <template v-if="s.screen === 'starting'">Starting…</template>
             <template v-else-if="v?.share">Waiting for the network drive <span class="mono">{{ v.share }}</span></template>
             <template v-else>Waiting for the folder to answer</template>
-            <span v-if="s.screen === 'opening' && s.waited" class="t mono">{{ s.waited }} s</span>
+            <span v-if="s.screen === 'opening' && s.waited" class="meta t">{{ s.waited }} s</span>
           </div>
-          <p v-if="s.screen === 'opening'">A network drive that has just woken up can take a few seconds. The app opens as soon as it answers.</p>
+          <p v-if="s.screen === 'opening'" class="prose">A network drive that has just woken up can take a few seconds. The app opens as soon as it answers.</p>
           <p v-if="s.screen === 'starting' && s.notice" class="notice">{{ s.notice }}</p>
         </div>
         <div class="wfoot">
@@ -83,18 +83,18 @@ function ago(iso?: string): string {
 
       <template v-else-if="s.screen === 'unreachable'">
         <div class="wbody">
-          <div class="head"><span class="mark bad"><Icon name="offline" :size="20" /></span><h1>{{ name }} can't be reached</h1></div>
+          <div class="head"><span class="mark bad"><Icon name="offline" :size="20" /></span><h1 class="h1">{{ name }} can't be reached</h1></div>
           <div v-if="v" class="path"><Icon name="folder" :size="14" /><span>{{ v.path }}</span></div>
-          <p v-if="drive && v?.share"><b>{{ drive }}</b> is the network drive <span class="mono">{{ v.share }}</span>, and it did not answer.</p>
-          <p v-else>The folder is not there, or did not answer.</p>
+          <p v-if="drive && v?.share" class="prose"><b>{{ drive }}</b> is the network drive <span class="mono">{{ v.share }}</span>, and it did not answer.</p>
+          <p v-else class="prose">The folder is not there, or did not answer.</p>
           <p v-if="s.error" class="err">{{ s.error }}</p>
-          <div class="retry"><span class="spin" />Still trying — it opens by itself the moment it is back.</div>
+          <div class="hint retry"><span class="spin" />Still trying — it opens by itself the moment it is back.</div>
           <template v-if="others.length">
-            <div class="sub">Other vaults</div>
+            <div class="eyebrow sub">Other vaults</div>
             <div class="list scroll">
               <div v-for="o in others" :key="o.path" class="vrow">
-                <div class="who"><b>{{ o.name }}</b><span>{{ o.path }}</span></div>
-                <span class="st"><span class="dot" :class="o.state" />{{ o.state === 'answers' ? 'answers' : o.state === 'checking' ? 'asking…' : o.state === 'notvault' ? 'not a vault' : 'no answer' }}</span>
+                <div class="who"><b>{{ o.name }}</b><span class="meta">{{ o.path }}</span></div>
+                <span class="hint st"><span class="dot" :class="o.state" />{{ o.state === 'answers' ? 'answers' : o.state === 'checking' ? 'asking…' : o.state === 'notvault' ? 'not a vault' : 'no answer' }}</span>
                 <button class="btn small" :disabled="o.state !== 'answers'" @click="act('open', o.path)">Open</button>
               </div>
             </div>
@@ -110,28 +110,28 @@ function ago(iso?: string): string {
       <!-- no vault yet, or another one asked for -->
       <template v-else-if="s.screen === 'first'">
         <div class="wbody">
-          <h1>Where should longbox keep your library?</h1>
+          <h1 class="h1">Where should longbox keep your library?</h1>
           <p v-if="s.error" class="err">{{ s.error }}</p>
-          <p>Everything longbox keeps lives in one folder — the <b>vault</b>: your titles and their files, recipes
+          <p class="prose">Everything longbox keeps lives in one folder — the <b>vault</b>: your titles and their files, recipes
             and rules, your settings, and the browser's sign-ins unless you keep them on each computer. This computer
             remembers where the vault is.</p>
           <div v-if="others.length" class="list scroll">
             <div v-for="o in others" :key="o.path" class="vrow">
-              <div class="who"><b>{{ o.name }}</b><span>{{ o.path }}</span></div>
-              <span class="st"><span class="dot" :class="o.state" />{{ o.state === 'answers' ? 'answers' : o.state === 'checking' ? 'asking…' : o.state === 'notvault' ? 'not a vault' : 'no answer' }}</span>
+              <div class="who"><b>{{ o.name }}</b><span class="meta">{{ o.path }}</span></div>
+              <span class="hint st"><span class="dot" :class="o.state" />{{ o.state === 'answers' ? 'answers' : o.state === 'checking' ? 'asking…' : o.state === 'notvault' ? 'not a vault' : 'no answer' }}</span>
               <button class="btn small" @click="act('open', o.path)">Open</button>
             </div>
           </div>
           <div class="cards">
             <div class="card">
               <span class="mark acc"><Icon name="plus" :size="20" /></span>
-              <h3>Create a new vault</h3>
+              <h3 class="title">Create a new vault</h3>
               <p>In an empty folder, or a new one made where you choose. A network drive works.</p>
               <button class="btn accent" @click="act('create')">Choose a place…</button>
             </div>
             <div class="card">
               <span class="mark acc"><Icon name="folder" :size="20" /></span>
-              <h3>Open an existing vault</h3>
+              <h3 class="title">Open an existing vault</h3>
               <p>One that another computer, or an earlier install, already made.</p>
               <button class="btn" @click="act('choose')">Choose a vault…</button>
             </div>
@@ -142,7 +142,7 @@ function ago(iso?: string): string {
 
       <template v-else-if="s.screen === 'create' && s.create">
         <div class="wbody">
-          <h1>Create a new vault</h1>
+          <h1 class="h1">Create a new vault</h1>
           <div class="field">
             <label class="flabel">In</label>
             <div class="row">
@@ -182,15 +182,15 @@ function ago(iso?: string): string {
 
       <template v-else-if="s.screen === 'notvault' && s.notvault">
         <div class="wbody">
-          <div class="head"><span class="mark warn"><Icon name="folder" :size="20" /></span><h1>That folder is not a vault</h1></div>
+          <div class="head"><span class="mark warn"><Icon name="folder" :size="20" /></span><h1 class="h1">That folder is not a vault</h1></div>
           <div class="path"><Icon name="folder" :size="14" /><span>{{ s.notvault.path }}</span></div>
           <template v-if="s.notvault.empty">
-            <p>It is empty. It can become a new vault — or choose the folder of an existing one.</p>
+            <p class="prose">It is empty. It can become a new vault — or choose the folder of an existing one.</p>
           </template>
           <template v-else>
-            <p>A vault has a <span class="mono">vault.json</span> at its top, which this folder does not. Opening it as
+            <p class="prose">A vault has a <span class="mono">vault.json</span> at its top, which this folder does not. Opening it as
               one would start writing an index and shelves among your files, so it is not opened.</p>
-            <p>To bring these files into a vault, open the vault and use <b>Import</b>.</p>
+            <p class="prose">To bring these files into a vault, open the vault and use <b>Import</b>.</p>
           </template>
         </div>
         <div class="wfoot">
@@ -205,9 +205,9 @@ function ago(iso?: string): string {
         <div class="wbody">
           <div class="head">
             <span class="mark warn"><Icon name="lock" :size="20" /></span>
-            <h1 v-if="s.screen === 'busy' && s.lock.here">{{ name }} is open in another longbox</h1>
-            <h1 v-else-if="s.screen === 'busy'">{{ name }} is open on another computer</h1>
-            <h1 v-else>{{ name }} was not closed properly</h1>
+            <h1 v-if="s.screen === 'busy' && s.lock.here" class="h1">{{ name }} is open in another longbox</h1>
+            <h1 v-else-if="s.screen === 'busy'" class="h1">{{ name }} is open on another computer</h1>
+            <h1 v-else class="h1">{{ name }} was not closed properly</h1>
           </div>
           <dl class="facts">
             <dt>Computer</dt><dd class="mono">{{ s.lock.computer || '—' }}</dd>
@@ -219,9 +219,9 @@ function ago(iso?: string): string {
               writing to one vault can damage its index and the browser data in it — close the other one first.</p>
             <p v-else class="caution">Two apps writing to one vault can damage its index and the browser data in it. Open it
               here only if longbox on that computer is closed — or the computer is off.</p>
-            <div class="retry"><span class="spin" />Opens by itself when that computer lets go of it.</div>
+            <div class="hint retry"><span class="spin" />Opens by itself when that computer lets go of it.</div>
           </template>
-          <p v-else>That computer has not touched the vault for {{ ago(s.lock.seen).replace(' ago', '') }} — the app
+          <p v-else class="prose">That computer has not touched the vault for {{ ago(s.lock.seen).replace(' ago', '') }} — the app
             there most likely crashed or lost the drive. Opening it here is safe.</p>
         </div>
         <div class="wfoot">
@@ -236,24 +236,24 @@ function ago(iso?: string): string {
       <template v-else-if="s.screen === 'signins' && s.signins">
         <div class="wbody">
           <div class="head"><span class="mark acc"><Icon name="lock" :size="20" /></span>
-            <h1>Where should this vault keep its sign-ins?</h1></div>
-          <div class="path"><Icon name="folder" :size="14" /><b class="vname">{{ s.signins.name }}</b><span class="vpath mono">{{ s.signins.path }}</span></div>
-          <p>The built-in browser keeps your <b>sign-ins to sites</b>, and what sites store, in a profile.
+            <h1 class="h1">Where should this vault keep its sign-ins?</h1></div>
+          <div class="path"><Icon name="folder" :size="14" /><b class="vname">{{ s.signins.name }}</b><span class="meta vpath">{{ s.signins.path }}</span></div>
+          <p class="prose">The built-in browser keeps your <b>sign-ins to sites</b>, and what sites store, in a profile.
             Settings → Browser changes where it lives later, either way.</p>
           <div class="cards ask">
             <div class="card">
-              <h3>In the vault</h3>
+              <h3 class="title">In the vault</h3>
               <p>They travel with the vault to every computer that opens it. Whoever can read the vault's folder can use
                 them — on a network share, a backup or a synced copy too.</p>
-              <span v-if="s.signins.sizes" class="size mono">Stays where it is.</span>
+              <span v-if="s.signins.sizes" class="hint">Stays where it is.</span>
               <button class="btn" @click="act('signins-vault')">Keep them in the vault</button>
             </div>
             <div class="card">
-              <h3>On this computer</h3>
+              <h3 class="title">On this computer</h3>
               <p>Kept in longbox's folder on this computer; the vault holds none of them. Another computer signs in on its
                 own.</p>
-              <span v-if="s.signins.sizes === undefined" class="size mono">Measuring what would move…</span>
-              <span v-else-if="s.signins.sizes" class="size mono">Moves {{ bytes(s.signins.sizes.data) }} · deletes the
+              <span v-if="s.signins.sizes === undefined" class="hint">Measuring what would move…</span>
+              <span v-else-if="s.signins.sizes" class="hint">Moves {{ bytes(s.signins.sizes.data) }} · deletes the
                 {{ bytes(s.signins.sizes.cache) }} cache, which refills.</span>
               <button class="btn" @click="act('signins-computer')">Keep them on this computer</button>
             </div>
@@ -266,19 +266,19 @@ function ago(iso?: string): string {
       <template v-else-if="s.screen === 'movefailed' && s.move && s.move.kind !== 'legacy'">
         <div class="wbody">
           <div class="head"><span class="mark bad"><Icon name="x" :size="20" /></span>
-            <h1>{{ s.move.kind === 'drop' ? 'Removing the old profile did not finish'
+            <h1 class="h1">{{ s.move.kind === 'drop' ? 'Removing the old profile did not finish'
               : s.move.kind === 'save' ? `Saving where ${s.move.name}'s sign-ins live did not finish`
               : s.move.kind === 'look' ? `Finding ${s.move.name}'s sign-ins did not finish`
               : `Moving ${s.move.name}'s sign-ins did not finish` }}</h1></div>
-          <p v-if="s.move.kind === 'drop'">Trying again picks up where it stopped.</p>
-          <p v-else-if="s.move.kind === 'save' || s.move.kind === 'look'">The browser does not open until it is done.
+          <p v-if="s.move.kind === 'drop'" class="prose">Trying again picks up where it stopped.</p>
+          <p v-else-if="s.move.kind === 'save' || s.move.kind === 'look'" class="prose">The browser does not open until it is done.
             Trying again picks up where it stopped.</p>
-          <p v-else>The sign-ins stay in use where they were until the copy is whole and in place, and the browser does
+          <p v-else class="prose">The sign-ins stay in use where they were until the copy is whole and in place, and the browser does
             not open half-moved. Trying again picks up where it stopped.</p>
-          <p v-if="s.move.skip === 'keep'">Or keep them where they are: the vault opens as it was, and the change is
+          <p v-if="s.move.skip === 'keep'" class="prose">Or keep them where they are: the vault opens as it was, and the change is
             not made.</p>
-          <p v-else-if="s.move.skip === 'later'">Or open the vault now, and leave this for its next start.</p>
-          <p v-if="s.error" class="err mono">{{ s.error }}</p>
+          <p v-else-if="s.move.skip === 'later'" class="prose">Or open the vault now, and leave this for its next start.</p>
+          <p v-if="s.error" class="err"><span class="mono">{{ s.error }}</span></p>
         </div>
         <div class="wfoot">
           <button class="btn accent" @click="act('retry')">Try again</button>
@@ -289,16 +289,16 @@ function ago(iso?: string): string {
       <template v-else-if="s.screen === 'moving' && s.move && s.move.kind !== 'legacy'">
         <div class="wbody">
           <div class="head"><span class="mark acc"><Icon name="forward" :size="20" /></span>
-            <h1>{{ s.move.kind === 'computer' ? `Moving ${s.move.name}'s sign-ins to this computer` : `Moving ${s.move.name}'s sign-ins into the vault` }}</h1></div>
-          <p v-if="s.move.kind === 'computer'">From now on they live in longbox's folder here, and the vault keeps none of them.</p>
-          <p v-else>From now on they live in the vault, and travel with it to every computer that opens it.</p>
+            <h1 class="h1">{{ s.move.kind === 'computer' ? `Moving ${s.move.name}'s sign-ins to this computer` : `Moving ${s.move.name}'s sign-ins into the vault` }}</h1></div>
+          <p v-if="s.move.kind === 'computer'" class="prose">From now on they live in longbox's folder here, and the vault keeps none of them.</p>
+          <p v-else class="prose">From now on they live in the vault, and travel with it to every computer that opens it.</p>
           <div class="parts">
             <div v-for="(p, i) in s.move.parts" :key="p.what" class="part" :class="{ wait: i === 1 && !p.total }">
               <Icon v-if="p.total && p.done >= p.total" name="check" :size="14" class="ok" />
               <span v-else-if="p.total" class="spin" />
               <span v-else class="ring" />
               <span class="what">{{ p.what }}</span>
-              <span class="size mono">{{ i === 0 && p.done && p.done < p.total ? `${bytes(p.done)} of ${bytes(p.total)}` : bytes(p.total) }}</span>
+              <span class="meta">{{ i === 0 && p.done && p.done < p.total ? `${bytes(p.done)} of ${bytes(p.total)}` : bytes(p.total) }}</span>
               <span v-if="i === 0 && p.done && p.done < p.total" class="pbar"><span :style="{ width: `${(p.done / p.total) * 100}%` }" /></span>
             </div>
           </div>
@@ -310,10 +310,10 @@ function ago(iso?: string): string {
       <!-- the one-time move of this computer's data (3.0) -->
       <template v-else-if="s.screen === 'movefailed'">
         <div class="wbody">
-          <div class="head"><span class="mark bad"><Icon name="x" :size="20" /></span><h1>Moving this computer's data did not finish</h1></div>
-          <p>Nothing was removed from this computer, and {{ name }} was not opened half-moved into. Trying again starts
+          <div class="head"><span class="mark bad"><Icon name="x" :size="20" /></span><h1 class="h1">Moving this computer's data did not finish</h1></div>
+          <p class="prose">Nothing was removed from this computer, and {{ name }} was not opened half-moved into. Trying again starts
             the copy over.</p>
-          <p v-if="s.error" class="err mono">{{ s.error }}</p>
+          <p v-if="s.error" class="err"><span class="mono">{{ s.error }}</span></p>
         </div>
         <div class="wfoot">
           <button class="btn accent" @click="act('retry')">Try again</button>
@@ -322,8 +322,8 @@ function ago(iso?: string): string {
       </template>
       <template v-else-if="s.screen === 'moving' && s.move">
         <div class="wbody">
-          <div class="head"><span class="mark acc"><Icon name="download" :size="20" /></span><h1>Moving this computer's data into {{ name }}</h1></div>
-          <p>From now on everything lives in the vault — the browser's sign-ins where the vault keeps them. This happens
+          <div class="head"><span class="mark acc"><Icon name="download" :size="20" /></span><h1 class="h1">Moving this computer's data into {{ name }}</h1></div>
+          <p class="prose">From now on everything lives in the vault — the browser's sign-ins where the vault keeps them. This happens
             once.</p>
           <div class="parts">
             <div v-for="p in s.move.parts" :key="p.what" class="part" :class="{ wait: !p.done && p.total }">
@@ -331,7 +331,7 @@ function ago(iso?: string): string {
               <span v-else-if="p.done" class="spin" />
               <span v-else class="ring" />
               <span class="what">{{ p.what }}</span>
-              <span class="size mono">{{ p.done && p.done < p.total ? `${bytes(p.done)} of ${bytes(p.total)}` : bytes(p.total) }}</span>
+              <span class="meta">{{ p.done && p.done < p.total ? `${bytes(p.done)} of ${bytes(p.total)}` : bytes(p.total) }}</span>
               <span v-if="p.done && p.done < p.total" class="pbar"><span :style="{ width: `${(p.done / p.total) * 100}%` }" /></span>
             </div>
           </div>
@@ -344,18 +344,16 @@ function ago(iso?: string): string {
 </template>
 
 <style scoped>
-.win { height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--tx); font: 400 13px/1.45 var(--sans); overflow: hidden; }
+.win { height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--tx); font: 400 var(--fs-body)/1.45 var(--sans); overflow: hidden; }
 /* the window's own title bar: the OS draws only its buttons, on the right */
 .tb { height: 40px; flex: none; display: flex; align-items: center; gap: 9px; padding: 0 150px 0 14px; background: var(--bg2); border-bottom: 1px solid var(--line); -webkit-app-region: drag; }
 .tb .logo { width: 16px; height: 16px; border-radius: 4px; background: var(--accent); }
 .tb .name { font: 600 12px/1 var(--sans); color: var(--tx2); }
 .wbody { flex: 1; min-height: 0; padding: 24px 28px 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
-.wbody h1 { font: 700 22px/1.15 var(--sans); margin: 0; letter-spacing: -.3px; }
-.wbody p { margin: 0; color: var(--tx2); }
+.wbody p { margin: 0; }
 .wbody p b { color: var(--tx); font-weight: 600; }
 .wfoot { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--bg2); border-top: 1px solid var(--line); }
 .wfoot .sp { flex: 1; }
-.wfoot .hint { font: 400 11px/1.3 var(--sans); color: var(--tx3); }
 .head { display: flex; gap: 12px; align-items: center; }
 .mark { width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex: none; }
 .mark.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
@@ -365,27 +363,26 @@ function ago(iso?: string): string {
 .path > :first-child { color: var(--tx3); flex: none; }
 .path span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { display: flex; align-items: center; gap: 9px; font: 400 12px/1.4 var(--sans); color: var(--tx2); }
-.status .t { margin-left: auto; font-size: 11px; color: var(--tx3); }
+.status .t { margin-left: auto; }
 .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); flex: none; animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
-.retry { display: flex; align-items: center; gap: 8px; font: 400 12px/1.4 var(--sans); color: var(--tx3); }
+.retry { display: flex; align-items: center; gap: 8px; }
 .retry .spin { width: 12px; height: 12px; }
-.sub { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; margin-top: 4px; }
+.sub { margin-top: 4px; }
 .list { border: 1px solid var(--line); border-radius: 10px; overflow: auto; max-height: 160px; flex: none; }
 .vrow { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--panel); }
 .vrow + .vrow { border-top: 1px solid var(--line); }
 .who { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .who b { font: 600 13px/1 var(--sans); }
-.who span { font: 400 11px/1 var(--mono); color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st { display: flex; align-items: center; gap: 6px; font: 400 11px/1 var(--sans); color: var(--tx3); white-space: nowrap; }
+.who span { overflow: hidden; text-overflow: ellipsis; }
+.st { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--tx3); }
 .dot.answers { background: var(--good); }
 .dot.silent, .dot.notvault { background: var(--adult); }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
 .card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.card h3 { font: 600 15px/1.2 var(--sans); margin: 0; }
-.card p { font: 400 12px/1.5 var(--sans); }
+.card p { font: 400 12px/1.5 var(--sans); color: var(--tx2); }
 .card .btn { margin-top: auto; align-self: flex-start; }
 .field .row { display: flex; gap: 8px; }
 .field .row .path { flex: 1; }
@@ -394,24 +391,21 @@ function ago(iso?: string): string {
 .verdict.ok > :first-child { color: var(--good); }
 .verdict.no > :first-child { color: var(--adult); }
 .verdict b { color: var(--tx); font-weight: 600; }
-.err { color: var(--adult) !important; }
 .facts { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font: 400 12px/1.3 var(--sans); margin: 0; }
 .facts dt { color: var(--tx3); }
 .facts dd { margin: 0; color: var(--tx); }
-.caution { border-left: 2px solid var(--warn); padding: 2px 0 2px 10px; font-size: 12px; }
+.caution { border-left: 2px solid var(--warn); padding: 2px 0 2px 10px; font-size: 12px; color: var(--tx2); }
 .parts { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .part { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 4px 10px; }
 .part .ok { color: var(--good); }
 .part .what { font: 500 13px/1.2 var(--sans); }
-.part .size { font-size: 11px; color: var(--tx3); }
 .part .pbar { grid-column: 2 / 4; display: block; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .part .pbar > span { display: block; height: 100%; background: var(--accent); }
 .part.wait .what { color: var(--tx3); }
 .part .spin { width: 12px; height: 12px; }
-.card .size { font-size: 11px; color: var(--tx3); }
 .cards.ask .card .btn { align-self: stretch; }
 .path .vname { color: var(--tx); font: 600 12px/1 var(--sans); flex: none; }
-.path .vpath { margin-left: auto; color: var(--tx3); font-size: 11px; }
-.notice { border-left: 2px solid var(--accent); padding: 2px 0 2px 10px; font-size: 12px; }
+.path .vpath { margin-left: auto; }
+.notice { border-left: 2px solid var(--accent); padding: 2px 0 2px 10px; font-size: 12px; color: var(--tx2); }
 .part .ring { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); }
 </style>

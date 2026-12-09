@@ -467,7 +467,7 @@ onMounted(async () => {
         <button v-for="r in runs" :key="r.at + r.root" :class="{ on: report === r }"
                 :title="`${r.root} — ${r.at.slice(0, 10)}`" @click="report = r">
           <span class="slbl">{{ baseName(r.root) }}</span>
-          <span class="n mono">{{ r.imported + r.replaced }}<template v-if="r.failed.length"> · {{ r.failed.length }}✕</template></span>
+          <span class="meta n">{{ r.imported + r.replaced }}<template v-if="r.failed.length"> · {{ r.failed.length }}✕</template></span>
         </button>
       </RailSection>
     </Teleport>
@@ -486,7 +486,7 @@ onMounted(async () => {
           <Icon v-if="profileSaved" name="check" :size="14" />{{ profileSaved ? 'Saved' : 'Save profile' }}</button>
         <button v-if="profile.id" class="btn ghost" title="Delete this profile from the library" @click="deleteProfile">Delete</button>
       </div>
-      <div v-if="profileErr || scanErr" class="errline">{{ profileErr || scanErr }}</div>
+      <div v-if="profileErr || scanErr" class="err errline">{{ profileErr || scanErr }}</div>
 
       <div class="work">
         <!-- the rules, in three tabs -->
@@ -500,14 +500,14 @@ onMounted(async () => {
           <div class="rbody scroll">
             <template v-if="tab === 'structure'">
               <div class="rsec">
-                <div class="lbl">FOLDERS<span>each row is one level of the tree</span></div>
+                <div class="lbl"><span class="eyebrow">FOLDERS</span><span class="hint">each row is one level of the tree</span></div>
                 <div v-if="!scan" class="hint">Choose a folder: each level of it gets a row here, with the names found at it.</div>
                 <div v-else class="ftab">
-                  <div class="fhead"><span></span><span>FOLDER</span><span>TITLE</span><span>AUTHOR</span><span>{{ byLevel ? 'WORK' : '' }}</span></div>
+                  <div class="fhead eyebrow"><span></span><span>FOLDER</span><span>TITLE</span><span>AUTHOR</span><span>{{ byLevel ? 'WORK' : '' }}</span></div>
                   <div v-for="lv in scan.levels" :key="lv.depth" class="frow"
                        :class="{ wk: lv.depth === workAt, below: byLevel && lv.depth > workAt }">
-                    <span class="d mono">L{{ lv.depth }}</span>
-                    <span class="nm" :title="lv.names.join(' · ')"><span class="tw mono">{{ branch(lv.depth) }}</span><b>{{ lv.names[0] }}</b><small v-if="lv.folders > 1">· {{ lv.folders - 1 }} more</small></span>
+                    <span class="eyebrow">L{{ lv.depth }}</span>
+                    <span class="nm" :title="lv.names.join(' · ')"><span class="tw mono">{{ branch(lv.depth) }}</span><b>{{ lv.names[0] }}</b><small v-if="lv.folders > 1" class="meta">· {{ lv.folders - 1 }} more</small></span>
                     <span class="c"><button v-if="!byLevel || lv.depth <= workAt" class="check" title="Its name goes into the work's title"
                                             @click="toggleTitle(tickName(lv.depth))">
                       <span class="fbox" :class="{ on: ticked(tickName(lv.depth)) }"><Icon v-if="ticked(tickName(lv.depth))" name="check" :size="10" /></span></button></span>
@@ -522,9 +522,9 @@ onMounted(async () => {
                     <span></span>
                     <span class="nm" :class="{ span: byLevel && !profile.entryWorks }"><span class="tw mono">{{ branch(byLevel ? workAt + 1 : scan.levels.length) }}</span>
                       <template v-if="profile.entryWorks">each file in {{ byLevel ? 'it' : 'the folder holding them' }} →
-                        <span class="tag">A WORK</span></template>
-                      <template v-else-if="!byLevel">the folder holding the files → <span class="tag">THE WORK</span></template>
-                      <template v-else-if="deeper">folders inside a work → its <span class="tag">SECTIONS</span>; a folder of images is one entry</template>
+                        <span class="eyebrow tag">A WORK</span></template>
+                      <template v-else-if="!byLevel">the folder holding the files → <span class="eyebrow tag">THE WORK</span></template>
+                      <template v-else-if="deeper">folders inside a work → its <span class="eyebrow tag">SECTIONS</span>; a folder of images is one entry</template>
                       <template v-else>files inside a work → its entries</template></span>
                     <span v-if="!byLevel || profile.entryWorks" class="c"><button class="check" title="Its name goes into the work's title"
                                             @click="toggleTitle(profile.entryWorks ? 'file' : 'folder')">
@@ -546,7 +546,7 @@ onMounted(async () => {
               </div>
 
               <div class="rsec">
-                <div class="lbl">WORK TITLE<span>{{ shape ? 'the ticked names, in order' : 'a template' }}</span></div>
+                <div class="lbl"><span class="eyebrow">WORK TITLE</span><span class="hint">{{ shape ? 'the ticked names, in order' : 'a template' }}</span></div>
                 <div v-if="shape" class="row2">
                   <span class="flabel">Text before</span>
                   <input class="in" :value="shape.before" placeholder="nothing" spellcheck="false"
@@ -561,13 +561,13 @@ onMounted(async () => {
                 </div>
                 <template v-else>
                   <div class="hint">The title is a template — <span class="mono">{{ profile.workTitle }}</span> — written under Advanced.</div>
-                  <div v-if="plan?.works.length" class="out">→ <b>{{ plan.works[0].title }}</b></div>
+                  <div v-if="plan?.works.length" class="hint out">→ <b>{{ plan.works[0].title }}</b></div>
                   <button class="btn small fit" @click="buildTitle">Build it from the folder names</button>
                 </template>
               </div>
 
               <div class="rsec">
-                <div class="lbl">CUT FROM NAMES<span>the titles of works and entries</span></div>
+                <div class="lbl"><span class="eyebrow">CUT FROM NAMES</span><span class="hint">the titles of works and entries</span></div>
                 <div class="cuts">
                   <button v-for="f in BRACKETS" :key="f" class="chip mono" :class="{ on: profile.remove.includes(f) }"
                           :title="`Cut out ${f.replace('*', 'anything')}`" @click="toggleCut(f)">{{ f.replace('*', '…') }}</button>
@@ -582,12 +582,12 @@ onMounted(async () => {
               </div>
 
               <div class="rsec">
-                <div class="lbl">ENTRIES</div>
+                <div class="eyebrow lbl">ENTRIES</div>
                 <div class="row2">
                   <span class="flabel">Name</span>
                   <div class="line">
-                    <span v-if="profile.entryTitle === '{file}'" class="out">the file's name</span>
-                    <span v-else class="out mono" title="A template — change it under Advanced">{{ profile.entryTitle }}</span>
+                    <span v-if="profile.entryTitle === '{file}'" class="hint out">the file's name</span>
+                    <span v-else class="hint out" title="A template — change it under Advanced"><span class="mono">{{ profile.entryTitle }}</span></span>
                     <button class="check" @click="profile.underscores = !profile.underscores">
                       <span class="fbox" :class="{ on: profile.underscores }"><Icon v-if="profile.underscores" name="check" :size="10" /></span>_ → space</button>
                   </div>
@@ -606,26 +606,26 @@ onMounted(async () => {
                     </div>
                     <input v-if="profile.numbering === 'name'" v-model="profile.numPattern" class="in mono"
                            placeholder="Ch. {n}" spellcheck="false" />
-                    <div class="out">{{ numberHint }}</div>
+                    <div class="hint out">{{ numberHint }}</div>
                   </div>
                 </div>
               </div>
 
               <button class="adv" @click="advOpen = !advOpen">
                 <Icon name="chevron" :size="10" :style="{ transform: advOpen ? '' : 'rotate(-90deg)' }" />Advanced
-                <small>· name patterns, templates, uneven depth</small></button>
+                <small class="hint">· name patterns, templates, uneven depth</small></button>
               <template v-if="advOpen">
                 <div class="rsec">
-                  <div class="lbl">THE WORK IS</div>
+                  <div class="eyebrow lbl">THE WORK IS</div>
                   <div class="seg small">
                     <button class="opt" :class="{ on: byLevel }" @click="setAnchor('level')">a level (above)</button>
                     <button class="opt" :class="{ on: !byLevel }" @click="setAnchor('media')">the folder holding the files, at any depth</button>
                   </div>
                 </div>
                 <div class="rsec">
-                  <div class="lbl">NAME PATTERNS<span>cut a folder name into parts</span></div>
+                  <div class="lbl"><span class="eyebrow">NAME PATTERNS</span><span class="hint">cut a folder name into parts</span></div>
                   <template v-for="lv in patternLevels" :key="lv.depth">
-                    <div class="prow"><span class="d mono">L{{ lv.depth }}</span><span class="pn" :title="lv.names[0]">{{ lv.names[0] }}</span>
+                    <div class="prow"><span class="eyebrow">L{{ lv.depth }}</span><span class="pn" :title="lv.names[0]">{{ lv.names[0] }}</span>
                       <input class="in mono" :value="profile.levels[lv.depth]?.pattern ?? ''" spellcheck="false"
                              placeholder="none — the whole name" @input="setPattern(lv.depth, ($event.target as HTMLInputElement).value)" /></div>
                     <div v-if="patternTokens(lv.depth).length" class="chips pgives">
@@ -637,7 +637,7 @@ onMounted(async () => {
                     between them must be in the name; the last one takes the rest.</div>
                 </div>
                 <div class="rsec">
-                  <div class="lbl">TEMPLATES</div>
+                  <div class="eyebrow lbl">TEMPLATES</div>
                   <div class="row2">
                     <span class="flabel">Work title</span><input v-model="profile.workTitle" class="in mono" spellcheck="false" />
                     <span class="flabel">Entry name</span><input v-model="profile.entryTitle" class="in mono" spellcheck="false" />
@@ -651,7 +651,7 @@ onMounted(async () => {
 
             <template v-else-if="tab === 'meta'">
               <div class="rsec">
-                <div class="lbl">APPLIES TO</div>
+                <div class="eyebrow lbl">APPLIES TO</div>
                 <div class="scopebar">
                   <button class="chip" :class="{ on: !scoped }" @click="scope = null">Every work
                     <span class="mono dim">{{ plan?.works.length ?? 0 }}</span></button>
@@ -669,7 +669,7 @@ onMounted(async () => {
                   ? 'Values for every work show dim. What you add here is this work\'s own: a list gains it, a single field is replaced.'
                   : 'A filled field goes to every work; an empty one is left alone. Click a work\'s name in the preview to give it values of its own.' }}</div>
                 <div v-if="scoped" class="fieldrow">
-                  <span class="flbl">TITLE · THIS WORK</span>
+                  <span class="eyebrow">TITLE · THIS WORK</span>
                   <input v-model="ownTitle" class="in" :placeholder="scoped.title" spellcheck="false" />
                 </div>
               </div>
@@ -678,12 +678,12 @@ onMounted(async () => {
                             :fields="offered" :inherited="profile.meta" :locked="locked" />
                 <ImportMeta v-else v-model="profile.meta" :fields="offered" :locked="locked" />
                 <template v-if="!scoped">
-                  <div class="blocklbl"><span>EVERY ENTRY</span><i class="rule"></i></div>
-                  <div class="fieldrow"><span class="flbl">LANGUAGE</span>
+                  <div class="eyebrow blocklbl"><span>EVERY ENTRY</span><i class="rule"></i></div>
+                  <div class="fieldrow"><span class="eyebrow">LANGUAGE</span>
                     <Combo v-model="profile.language" :suggestions="store.vocab.language ?? []" wide placeholder="leave as it is" /></div>
-                  <div class="fieldrow"><span class="flbl">GROUP</span>
+                  <div class="fieldrow"><span class="eyebrow">GROUP</span>
                     <Combo v-model="profile.group" :suggestions="store.vocab.group ?? []" wide placeholder="leave as it is" /></div>
-                  <div class="fieldrow"><span class="flbl">DATE</span>
+                  <div class="fieldrow"><span class="eyebrow">DATE</span>
                     <div class="seg small">
                       <button class="opt" :class="{ on: profile.entryDate }" @click="profile.entryDate = true">the file's date</button>
                       <button class="opt" :class="{ on: !profile.entryDate }" @click="profile.entryDate = false">none</button>
@@ -698,7 +698,7 @@ onMounted(async () => {
 
             <template v-else>
               <div class="rsec">
-                <div class="lbl">FILES &amp; WHAT EXISTS</div>
+                <div class="eyebrow lbl">FILES &amp; WHAT EXISTS</div>
                 <div class="row2">
                   <span class="flabel">Files</span>
                   <div class="stack">
@@ -706,7 +706,7 @@ onMounted(async () => {
                       <button class="opt" :class="{ on: profile.files === 'copy' }" @click="profile.files = 'copy'">Copy</button>
                       <button class="opt" :class="{ on: profile.files === 'move' }" @click="profile.files = 'move'">Move</button>
                     </div>
-                    <div class="out">{{ profile.files === 'copy'
+                    <div class="hint out">{{ profile.files === 'copy'
                       ? 'the library gets its own copy; the originals stay where they are'
                       : 'each original goes once its entry is stored; on the library\'s own drive nothing is copied' }}</div>
                   </div>
@@ -734,7 +734,7 @@ onMounted(async () => {
         <div class="prev">
           <div class="ptool">
             <span class="pt">Preview</span>
-            <span v-if="plan" class="sum mono">{{ plan.works.length }} work{{ plan.works.length === 1 ? '' : 's' }}
+            <span v-if="plan" class="meta">{{ plan.works.length }} work{{ plan.works.length === 1 ? '' : 's' }}
               · {{ plan.entries }} to import · {{ skippedCount }} skipped · {{ size(plan.bytes) }}</span>
             <div style="flex:1"></div>
             <button v-if="plan?.works.length" class="btn ghost small" @click="foldAll">{{ allFolded ? 'Expand all' : 'Collapse all' }}</button>
@@ -773,8 +773,8 @@ onMounted(async () => {
 
             <div v-if="!scan" class="emptyv">
               <Icon name="import" :size="20" style="color:var(--tx3)" />
-              <div class="et">Bring in media you already have</div>
-              <div class="es">Choose a folder. Each level of it gets a meaning — a collection, a creator, a work —
+              <div class="title">Bring in media you already have</div>
+              <div class="prose es">Choose a folder. Each level of it gets a meaning — a collection, a creator, a work —
                 and the preview shows exactly what will be created before anything is written.</div>
               <div v-if="!canPick" class="pathin">
                 <input v-model="typedPath" class="in mono" placeholder="D:\Media\Collection" spellcheck="false" @keydown.enter="chooseFolder" />
@@ -784,7 +784,7 @@ onMounted(async () => {
               <button v-if="store.loose" class="lnk" @click="scanDownloads">or the library's downloads ({{ store.loose }} waiting)</button>
             </div>
 
-            <div v-if="planErr" class="errline">{{ planErr }}</div>
+            <div v-if="planErr" class="err errline">{{ planErr }}</div>
             <div v-for="w in plan?.warnings ?? []" :key="w" class="warnline">{{ w }}</div>
 
             <template v-for="w in plan?.works ?? []" :key="w.key">
@@ -799,14 +799,14 @@ onMounted(async () => {
                   <button class="name" title="Give this work values of its own" @click="scopeTo(w.key)">{{ w.title }}</button>
                   <span class="badge" :class="badge(w).cls">{{ badge(w).text }}</span>
                   <span v-if="w.own || overrides.titles[w.key]" class="badge accent">OWN VALUES</span>
-                  <span class="meta">{{ metaLine(w) }}</span>
+                  <span class="meta wmeta">{{ metaLine(w) }}</span>
                 </div>
-                <span class="cnt mono">{{ going(w).length }} of {{ w.entries.length }} · {{ size(going(w).reduce((n, e) => n + e.size, 0)) }}</span>
+                <span class="meta">{{ going(w).length }} of {{ w.entries.length }} · {{ size(going(w).reduce((n, e) => n + e.size, 0)) }}</span>
               </div>
               <div v-for="m in w.warnings" :key="m" class="warnline sub">{{ m }}</div>
               <div v-if="w.reason" class="warnline sub">{{ w.reason }}</div>
               <template v-for="(e, i) in folded[w.key] ? [] : w.entries" :key="e.path">
-                <div v-if="opensSection(w, i) && shown(e)" class="secrow mono">SECTION <b>{{ e.section }}</b></div>
+                <div v-if="opensSection(w, i) && shown(e)" class="secrow"><span class="eyebrow">SECTION</span> <b>{{ e.section }}</b></div>
                 <div v-if="shown(e)" class="erow" :class="{ out: e.state === 'off', dim: ['exists', 'skip'].includes(e.state) }" :title="e.reason || e.path">
                   <button class="check" :disabled="!canToggle(e)" @click="toggleOff(e.path)">
                     <span class="fbox" :class="{ on: e.state === 'new' || e.state === 'replace' }">
@@ -834,7 +834,7 @@ onMounted(async () => {
       </div>
 
       <div class="lfoot">
-        <span class="lfinfo">
+        <span class="hint">
           <template v-if="vaultPass.key === PASS && vaultPass.detail">{{ vaultPass.detail }}</template>
           <template v-else-if="plan"><b>{{ profile.files === 'copy' ? 'Copy' : 'Move' }}</b> {{ size(plan.bytes) }} into the library
             · {{ profile.files === 'copy' ? 'the originals stay where they are' : 'each original goes once its entry is stored' }}</template>
@@ -853,10 +853,10 @@ onMounted(async () => {
 .imp { display: flex; height: 100%; overflow: hidden; }
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 16px 0 24px; }
-.path { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--tx2); }
+.path { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); color: var(--tx2); }
 .pname { width: 190px; }
 .dim { color: var(--tx3); }
-.errline { padding: 9px 24px; font: 500 12px/1.45 var(--sans); color: var(--adult); border-bottom: 1px solid var(--line); }
+.errline { padding: 9px 24px; border-bottom: 1px solid var(--line); }
 .warnline { padding: 6px 24px; font: 400 11.5px/1.45 var(--sans); color: var(--warn); }
 .warnline.sub { padding-left: 64px; }
 .work { flex: 1; min-height: 0; display: flex; }
@@ -866,20 +866,18 @@ onMounted(async () => {
 .rtabs { height: var(--h-band); }
 .rbody { flex: 1; min-height: 0; overflow-y: auto; }
 .rsec { padding: 14px 16px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
-.lbl { font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); display: flex; align-items: center; gap: 8px; }
-.lbl span { margin-left: auto; letter-spacing: 0; font-weight: 500; }
-.hint { font: 400 11.5px/1.45 var(--sans); color: var(--tx3); }
+.lbl { display: flex; align-items: center; gap: 8px; }
+.lbl .hint { margin-left: auto; }
 .hint b { color: var(--tx2); font-weight: 600; }
 .ftab { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
 .fhead, .frow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px 48px 40px; gap: 6px; align-items: center; padding: 0 10px; }
-.fhead { height: 26px; border-bottom: 1px solid var(--line); font: 700 8.5px/1 var(--mono); letter-spacing: .1em; color: var(--tx3); }
+.fhead { height: 26px; border-bottom: 1px solid var(--line); }
 .fhead span:nth-child(n+3) { text-align: center; }
 .frow { height: 36px; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 .frow:last-child { border-bottom: none; }
-.frow .d { font-size: 10px; font-weight: 700; color: var(--tx3); }
 .frow .nm { min-width: 0; display: flex; align-items: baseline; gap: 6px; font: 500 12.5px/1.2 var(--sans); white-space: nowrap; overflow: hidden; }
 .frow .nm b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-.frow .nm small { color: var(--tx3); font-size: 11px; flex: none; }
+.frow .nm small { flex: none; }
 .frow .c { display: flex; justify-content: center; }
 .frow.wk { background: var(--accentSoft); }
 .frow.wk .nm b { color: var(--accent); font-weight: 600; }
@@ -887,8 +885,8 @@ onMounted(async () => {
 .frow.last { height: 32px; }
 .frow.last .nm { color: var(--tx3); font-size: 11.5px; }
 .frow.last .nm.span { grid-column: 2 / -1; }
-.tw { color: var(--tx3); font-size: 11px; flex: none; }
-.tag { font: 700 8.5px/1 var(--mono); letter-spacing: .1em; color: var(--warn); }
+.tw { color: var(--tx3); font-size: var(--fs-small); flex: none; }
+.tag { color: var(--warn); }
 .goes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cuts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cuts .own { white-space: pre; }
@@ -900,30 +898,26 @@ onMounted(async () => {
 .sep { width: 80px; }
 .fit { width: fit-content; }
 .adv { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 16px; border: none; border-bottom: 1px solid var(--line); background: transparent; font: 600 12px/1 var(--sans); color: var(--tx2); cursor: pointer; text-align: left; }
-.adv small { font: 400 11px/1 var(--sans); color: var(--tx3); }
 .prow { display: grid; grid-template-columns: 22px 84px minmax(0, 1fr); gap: 8px; align-items: center; }
-.prow .d { font-size: 10px; font-weight: 700; color: var(--tx3); }
 .prow .pn { font: 500 12px/1 var(--sans); color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pgives { padding-left: 30px; }
 .row2 { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
 .stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.out { font: 500 11.5px/1.35 var(--sans); color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.out { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .out b { color: var(--good); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .ck { font: 500 9.5px/1 var(--mono); color: var(--tx3); }
-.miss { font: 500 11px/1.3 var(--sans); color: var(--warn); }
+.miss { font: 500 var(--fs-small)/1.3 var(--sans); color: var(--warn); }
 .scopebar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .fieldrow { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin-top: 12px; }
-.flbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
-.blocklbl { display: flex; align-items: center; gap: 10px; font: 700 10px/1 var(--mono); letter-spacing: .16em; color: var(--tx2); padding: 18px 0 0; }
+.blocklbl { display: flex; align-items: center; gap: 10px; padding: 18px 0 0; }
 .blocklbl .rule { flex: 1; height: 1px; background: var(--line); }
 
 /* ---- the preview ---- */
 .prev { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ptool { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); }
 .pt { font: 600 13px/1 var(--sans); }
-.sum { font-size: 11px; color: var(--tx3); }
 .pbody { flex: 1; min-height: 0; overflow-y: auto; }
 .wrow { display: grid; grid-template-columns: 14px 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--bg2); }
 .wrow.sel { background: var(--accentSoft); }
@@ -932,13 +926,12 @@ onMounted(async () => {
 .tt { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .name { border: none; background: transparent; padding: 0; font: 600 13px/1 var(--sans); color: var(--tx); white-space: nowrap; cursor: pointer; }
 .name:hover { color: var(--accent); }
-.meta { font: 500 11px/1 var(--sans); color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cnt { font-size: 11px; color: var(--tx2); white-space: nowrap; }
-.secrow { height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 64px; font-size: 9.5px; font-weight: 700; letter-spacing: .12em; color: var(--tx3); }
+.wmeta { overflow: hidden; text-overflow: ellipsis; }
+.secrow { height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 64px; }
 .secrow::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.secrow b { color: var(--tx2); letter-spacing: .02em; font-weight: 600; font-size: 11px; font-family: var(--sans); }
+.secrow b { font: 600 var(--fs-small)/1 var(--sans); letter-spacing: .02em; color: var(--tx2); }
 .erow { display: grid; grid-template-columns: 14px 34px 14px minmax(0, 1fr) 82px 58px 92px; gap: 10px; align-items: center; height: 30px; padding: 0 16px 0 64px; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font: 500 12px/1 var(--sans); }
-.erow .num { font-size: 11px; font-weight: 600; color: var(--tx2); text-align: right; }
+.erow .num { font-size: var(--fs-small); font-weight: 600; color: var(--tx2); text-align: right; }
 .erow .kind { color: var(--tx3); }
 .erow .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .erow .dt, .erow .sz { font-size: 10.5px; color: var(--tx3); text-align: right; white-space: nowrap; }
@@ -950,14 +943,13 @@ onMounted(async () => {
 .st.replace { color: var(--warn); }
 .st.conflict, .st.unreadable { color: var(--adult); }
 .ignored { padding: 12px 24px 18px; display: flex; flex-direction: column; gap: 4px; }
-.igrow { font-size: 11px; color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.igrow { font-size: var(--fs-small); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emptyv { padding: 70px 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.emptyv .et { font: 600 15px/1.3 var(--sans); color: var(--tx2); }
-.emptyv .es { font: 400 12px/1.5 var(--sans); color: var(--tx3); max-width: 56ch; }
+.es { max-width: 56ch; }
 .pathin { width: 360px; }
 .report { margin: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
 .rp1 { padding: 12px 16px; display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--line); }
-.rp1 .big { font: 600 22px/1 var(--sans); letter-spacing: -.3px; }
+.rp1 .big { font: 600 var(--fs-display)/1 var(--sans); letter-spacing: -.3px; }
 .rp1 .big.bad { color: var(--adult); }
 .rp1 .s { font: 500 12px/1 var(--sans); color: var(--tx2); margin-right: 8px; }
 .rp1 .warn { color: var(--warn); }
@@ -971,5 +963,5 @@ onMounted(async () => {
 
 /* the rail rows this view teleports */
 .slbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.n { font: 500 10.5px/1 var(--mono); color: var(--tx3); flex: none; }
+.n { flex: none; }
 </style>

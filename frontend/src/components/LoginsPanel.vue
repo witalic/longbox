@@ -102,24 +102,24 @@ function inSources() {
     <template v-else>
       <div class="head">
         <Icon name="key" :size="16" class="ki" />
-        <span class="t">Logins for this site<small class="mono">{{ site || 'no site' }}</small></span>
+        <span class="t">Logins for this site<small class="meta">{{ site || 'no site' }}</small></span>
         <span v-if="loginsState.unlocked" class="chip"><Icon name="unlock" :size="12" />Unlocked</span>
       </div>
       <div class="rows">
-        <div v-if="!site" class="say">Logins belong to a site — this page is not one.</div>
+        <div v-if="!site" class="hint say">Logins belong to a site — this page is not one.</div>
         <template v-else-if="!loginsState.unlocked">
           <button class="mi" @click="unlock"><Icon name="lock" :size="14" />
             {{ loginsState.exists ? 'Unlock…' : 'Set a master password…' }}</button>
-          <div class="say">{{ loginsState.exists ? 'The logins open with the master password.'
+          <div class="hint say">{{ loginsState.exists ? 'The logins open with the master password.'
             : 'Logins are kept in the vault, encrypted under a master password of yours.' }}</div>
         </template>
         <template v-else>
-          <div v-if="loginsState.restored" class="say warn">The logins file did not read, so its second copy was
+          <div v-if="loginsState.restored" class="hint say warn">The logins file did not read, so its second copy was
             opened; the next change writes the file again.</div>
           <template v-for="l in list" :key="l.id">
             <div class="acct">
               <Avatar class="lav" :name="l.username || '?'" />
-              <span class="who"><b>{{ l.username || '(no username)' }}</b><span><template v-if="l.origin !== site"><span
+              <span class="who"><b>{{ l.username || '(no username)' }}</b><span class="hint"><template v-if="l.origin !== site"><span
                 class="mono">{{ addressOf(l.origin) }}</span> · </template>{{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
               <button class="btn small accent" @click="fill(l)">Fill</button>
               <button class="iconbtn plain" title="Copy the username" :disabled="!l.username" @click="copy(l, 'username')">
@@ -131,14 +131,14 @@ function inSources() {
             </div>
             <CrossFillAsk v-if="asking === l.id" :from="l.origin" :here="site" @yes="fill(l, true)" @no="asking = null" />
           </template>
-          <div v-if="!list.length" class="say">Nothing saved for this site yet.</div>
+          <div v-if="!list.length" class="hint say">Nothing saved for this site yet.</div>
           <hr />
           <button class="mi" @click="editing = { login: null, origin: site, bound: true }"><Icon name="plus" :size="14" />Add a login for this site</button>
           <button v-if="sourceSite" class="mi" @click="inSources"><Icon name="sources" :size="14" />All of this site's logins — Sources</button>
           <button class="mi" @click="lock"><Icon name="lock" :size="14" />Lock passwords</button>
         </template>
         <div v-if="error" class="err">{{ error }}</div>
-        <div v-else-if="note" class="say">{{ note }}</div>
+        <div v-else-if="note" class="hint say">{{ note }}</div>
       </div>
     </template>
   </div>
@@ -150,7 +150,7 @@ function inSources() {
 .head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--line); min-height: 44px; }
 .head .ki { color: var(--accent); }
 .t { flex: 1; min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--tx); }
-.t small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t small { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
 .chip { flex: none; }
 .rows { padding: 6px; }
 .acct { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 4px 0 9px; border-radius: 6px; }
@@ -158,11 +158,11 @@ function inSources() {
 .lav { margin-right: 4px; }
 .who { flex: 1; min-width: 0; }
 .who b { display: block; font: 500 12.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who > span { display: block; font: 400 11px/1.3 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mi { width: 100%; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 9px; border: none; background: transparent; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; text-align: left; }
 .mi:hover { background: var(--hover); color: var(--tx); }
 hr { height: 1px; border: none; background: var(--line); margin: 5px 4px; }
-.say { padding: 8px 9px; font: 400 12px/1.45 var(--sans); color: var(--tx3); }
+.say { padding: 8px 9px; }
 .say.warn { color: var(--warn); }
-.err { padding: 6px 9px; font: 400 12px/1.4 var(--sans); color: var(--adult); }
+.err { padding: 6px 9px; }
 </style>

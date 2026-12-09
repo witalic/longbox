@@ -22,8 +22,8 @@ function showInLibrary() {
        :style="{ left: `${peek.x}px`, top: `${peek.y}px` }" @mouseenter="peekHold" @mouseleave="peekOff">
     <div class="top">
       <span class="kind mono">{{ peek.data.kind }}</span>
-      <span class="nm">{{ peek.data.value }}</span>
-      <span class="ct mono">{{ peek.data.titles }} title{{ peek.data.titles === 1 ? '' : 's' }}</span>
+      <span class="title nm">{{ peek.data.value }}</span>
+      <span class="meta ct">{{ peek.data.titles }} title{{ peek.data.titles === 1 ? '' : 's' }}</span>
     </div>
     <div class="tx" :class="{ none: !peek.data.excerpt }">{{ peek.data.excerpt || 'Nothing written yet.' }}</div>
     <div v-if="peek.data.covers.length" class="mini">
@@ -42,8 +42,8 @@ function showInLibrary() {
 .peek.above { transform: translateY(-100%); }
 .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kind { flex: none; height: 20px; display: inline-flex; align-items: center; padding: 0 7px; font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: var(--accent); border: 1px solid var(--accent); border-radius: 5px; text-transform: uppercase; }
-.nm { min-width: 0; font: 600 15px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ct { margin-left: auto; flex: none; font-size: 10.5px; color: var(--tx3); }
+.nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct { margin-left: auto; flex: none; }
 .tx { margin-top: 8px; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
 .tx.none { color: var(--tx3); font-style: italic; }
 .mini { display: flex; gap: 6px; margin-top: 10px; }

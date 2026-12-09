@@ -59,7 +59,7 @@ async function forget(p: string) {
         <div v-for="p in props.libraries" :key="p" class="librow" :class="{ on: p === props.path }">
           <span class="ldot" :class="{ on: p === props.path }"><span v-if="p === props.path"></span></span>
           <span class="mono lpath" :title="p">{{ p }}</span>
-          <span v-if="p === props.path" class="cnt mono">{{ props.titleCount }} titles · open</span>
+          <span v-if="p === props.path" class="meta">{{ props.titleCount }} titles · open</span>
           <template v-else>
             <button v-if="canOpen" class="btn ghost small" @click="open(p)">Open</button>
             <button class="iconbtn small danger" title="Forget this vault (files stay on disk)" @click="forget(p)">
@@ -72,8 +72,8 @@ async function forget(p: string) {
         <button class="btn small" @click="add('create')"><Icon name="plus" :size="12" />Create a vault…</button>
         <button class="btn small" @click="add('open')">Add an existing vault…</button>
       </div>
-      <div v-if="error" class="note" style="color:var(--warn)">{{ error }}</div>
-      <div class="note">Each vault is a folder of its own: its titles, recipes and settings, and the
+      <div v-if="error" class="err">{{ error }}</div>
+      <div class="hint">Each vault is a folder of its own: its titles, recipes and settings, and the
         browser's sign-ins and cache — unless it keeps those on each computer. Opening another restarts
         the app into it; forgetting one removes it from this list, with any sign-ins it kept on this
         computer — the vault's own files are never touched.

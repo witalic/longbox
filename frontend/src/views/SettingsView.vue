@@ -127,7 +127,7 @@ const health = ref<CheckReport | null>(null)
       <RailSection v-for="g in SECTIONS" :key="g.group" :label="g.group">
         <button v-for="i in g.items" :key="i.id" :class="{ on: sec === i.id }" @click="sec = i.id">
           {{ i.label }}
-          <span v-if="railTag(i.id)" class="tag mono" :class="{ bad: railBad(i.id) }">{{ railTag(i.id) }}</span>
+          <span v-if="railTag(i.id)" class="meta tag" :class="{ bad: railBad(i.id) }">{{ railTag(i.id) }}</span>
         </button>
       </RailSection>
     </Teleport>
@@ -183,10 +183,9 @@ const health = ref<CheckReport | null>(null)
 /* left-aligned like every other view; the cards just cap their width */
 .wrap { max-width: 820px; padding: 20px 24px 40px; }
 /* the rail row's own state, the thing the collapsed card headers used to say */
-.tag { margin-left: auto; font-size: 10px; color: var(--tx3); }
-.tag.bad { color: var(--adult); }
+.tag { margin-left: auto; }
+.tag.bad { color: var(--danger); }
 button.on .tag { color: var(--accent); }
-:deep(.mini) { font-size: 10px; color: var(--tx3); font-weight: 500; }
 :deep(.row) { padding: 16px 18px; display: flex; align-items: center; gap: 16px; }
 :deep(.row + .row) { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 :deep(.rowcol) { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
@@ -195,11 +194,9 @@ button.on .tag { color: var(--accent); }
 
 :deep(.text) { flex: 1; }
 :deep(.label) { font: 500 13px/1 var(--sans); color: var(--tx); }
-:deep(.hint) { margin-top: 5px; font: 400 12px/1.4 var(--sans); color: var(--tx3); }
+:deep(.text .hint) { margin-top: 5px; }
 
 :deep(.hpin) { width: 320px; }
-:deep(.cnt) { font-size: 11px; color: var(--tx3); flex: none; }
-:deep(.note) { font: 400 11.5px/1.5 var(--sans); color: var(--tx3); }
 
 :deep(.applogo) { width: 34px; height: 34px; display: inline-flex; flex: none; }
 

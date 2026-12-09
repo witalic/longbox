@@ -218,7 +218,7 @@ function use() {
     <div class="ibody scroll">
       <!-- breadcrumb -->
       <div class="isec">
-        <span class="ilbl">DOM PATH · click a level to target it</span>
+        <span class="hint"><span class="eyebrow">DOM PATH</span> · click a level to target it</span>
         <div class="crumbs">
           <template v-for="(c, i) in crumbs" :key="c.idx">
             <span class="crumb" :class="{ cur: c.idx === state.target }" @click="retarget(c.idx)">{{ c.label }}</span>
@@ -229,40 +229,40 @@ function use() {
 
       <!-- match-on toggles -->
       <div v-if="node" class="isec">
-        <span class="ilbl">MATCH ON</span>
+        <span class="eyebrow">MATCH ON</span>
         <div class="mrow">
-          <span class="mk">tag</span>
+          <span class="meta mk">tag</span>
           <button class="chip mono" :class="{ on: state.useTag }" @click="state.useTag = !state.useTag">
             <span class="fbox" :class="{ on: state.useTag }"><Icon v-if="state.useTag" name="check" :size="10" /></span>{{ node.tag }}</button>
         </div>
         <div v-if="node.classes.length" class="mrow">
-          <span class="mk">classes</span>
+          <span class="meta mk">classes</span>
           <button v-for="c in node.classes" :key="c.n" class="chip mono" :class="{ on: state.classOn[c.n], dyn: c.dyn }" :title="c.n"
                   @click="state.classOn[c.n] = !state.classOn[c.n]">
             <span class="fbox" :class="{ on: state.classOn[c.n] }"><Icon v-if="state.classOn[c.n]" name="check" :size="10" /></span><span class="v">{{ c.n }}</span><span v-if="c.dyn" class="why">· dynamic</span>
           </button>
         </div>
         <div v-if="node.id" class="mrow">
-          <span class="mk">id</span>
+          <span class="meta mk">id</span>
           <button class="chip mono" :class="{ on: state.useId }" @click="state.useId = !state.useId">
             <span class="fbox" :class="{ on: state.useId }"><Icon v-if="state.useId" name="check" :size="10" /></span>#{{ node.id }}</button>
         </div>
         <div v-for="a in node.attrs" :key="a.n" class="mrow">
-          <span class="mk">{{ a.n }}</span>
+          <span class="meta mk">{{ a.n }}</span>
           <template v-if="a.url">
             <div class="seg small">
               <button class="opt" :class="{ on: state.attrOp[a.n] === 'off' }" @click="state.attrOp[a.n] = 'off'">off</button>
               <button v-if="a.prefix" class="opt" :class="{ on: state.attrOp[a.n] === 'prefix' }" @click="state.attrOp[a.n] = 'prefix'">starts with</button>
               <button class="opt" :class="{ on: state.attrOp[a.n] === 'exact' }" @click="state.attrOp[a.n] = 'exact'">exact</button>
             </div>
-            <span class="aval mono">{{ state.attrOp[a.n] === 'prefix' ? a.prefix : a.v }}</span>
+            <span class="meta aval">{{ state.attrOp[a.n] === 'prefix' ? a.prefix : a.v }}</span>
           </template>
           <button v-else class="chip mono" :class="{ on: state.attrOp[a.n] === 'exact' }" @click="state.attrOp[a.n] = state.attrOp[a.n] === 'exact' ? 'off' : 'exact'">
             <span class="fbox" :class="{ on: state.attrOp[a.n] === 'exact' }"><Icon v-if="state.attrOp[a.n] === 'exact'" name="check" :size="10" /></span>{{ a.v.slice(0, 28) }}
           </button>
         </div>
         <div v-if="ctxLevels.length" class="mrow">
-          <span class="mk">inside</span>
+          <span class="meta mk">inside</span>
           <button v-for="l in ctxLevels" :key="l.idx" class="chip mono" :class="{ on: state.ctxOn[l.idx] }"
                   title="Scope the match under this ancestor"
                   @click="state.ctxOn[l.idx] = !state.ctxOn[l.idx]">
@@ -273,40 +273,40 @@ function use() {
 
       <!-- row-label anchor: the position-independent way to find this value -->
       <div v-if="props.anchor && !isImage" class="isec">
-        <span class="ilbl">ROW LABEL</span>
+        <span class="eyebrow">ROW LABEL</span>
         <button class="chip mono anchor" :class="{ on: state.useAnchor }" :title="`value next to “${props.anchor}”`"
                 @click="state.useAnchor = !state.useAnchor">
           <span class="fbox" :class="{ on: state.useAnchor }"><Icon v-if="state.useAnchor" name="check" :size="10" /></span><span class="v">value next to “{{ props.anchor }}”</span>
         </button>
-        <span class="anote">Matches by the label, not by class or position — survives reordered info rows on other pages. Tried first; the selector below stays as a fallback.</span>
+        <span class="hint">Matches by the label, not by class or position — survives reordered info rows on other pages. Tried first; the selector below stays as a fallback.</span>
       </div>
 
       <!-- scope -->
       <div class="isec">
-        <span class="ilbl">SCOPE</span>
+        <span class="eyebrow">SCOPE</span>
         <div class="scope">
-          <div class="scopeopt" :class="{ on: state.scope === 'one' }" @click="state.scope = 'one'"><span class="radio" :class="{ on: state.scope === 'one' }"></span><div><div class="rl">This one</div><div class="rh">single value</div></div></div>
-          <div class="scopeopt" :class="{ on: state.scope === 'all' }" @click="state.scope = 'all'"><span class="radio" :class="{ on: state.scope === 'all' }"></span><div><div class="rl">All matching</div><div class="rh">list</div></div></div>
+          <div class="scopeopt" :class="{ on: state.scope === 'one' }" @click="state.scope = 'one'"><span class="radio" :class="{ on: state.scope === 'one' }"></span><div><div class="rl">This one</div><div class="hint rh">single value</div></div></div>
+          <div class="scopeopt" :class="{ on: state.scope === 'all' }" @click="state.scope = 'all'"><span class="radio" :class="{ on: state.scope === 'all' }"></span><div><div class="rl">All matching</div><div class="hint rh">list</div></div></div>
         </div>
       </div>
 
       <!-- position — ALWAYS shown when the selector matches more than one.
            It starts on the element the user clicked; stepping is a correction. -->
       <div v-if="probe.count > 1" class="isec">
-        <span class="ilbl">POSITION · which of the {{ probe.count }} to take</span>
+        <span class="hint"><span class="eyebrow">POSITION</span> · which of the {{ probe.count }} to take</span>
         <div class="posrow">
           <button class="iconbtn small" :disabled="state.scope === 'all' || state.index <= 0" @click="state.scope = 'one'; stepIndex(-1)"><Icon name="back" :size="12" /></button>
-          <span class="pnum mono">{{ state.scope === 'all' ? 'all' : `${state.index + 1} / ${probe.count}` }}</span>
+          <span class="meta">{{ state.scope === 'all' ? 'all' : `${state.index + 1} / ${probe.count}` }}</span>
           <button class="iconbtn small" :disabled="state.scope === 'all' || state.index >= probe.count - 1" @click="state.scope = 'one'; stepIndex(1)"><Icon name="forward" :size="12" /></button>
           <span v-if="state.scope === 'one' && state.index === probe.pickedIndex" class="badge good">✓ your click</span>
           <span v-if="state.scope === 'one'" class="pval">{{ probe.values[state.index] || '—' }}<span v-if="cleanView(probe.values[state.index]) !== probe.values[state.index]" class="pstore"> → {{ cleanView(probe.values[state.index]) || '∅' }}</span></span>
         </div>
-        <span v-if="state.scope === 'one' && probe.count > 12" class="anote">Loose match — enable an “inside” ancestor or a class above instead of relying on position.</span>
+        <span v-if="state.scope === 'one' && probe.count > 12" class="hint">Loose match — enable an “inside” ancestor or a class above instead of relying on position.</span>
       </div>
 
       <!-- how several matches become one value (text fields only) -->
       <div v-if="joining" class="isec">
-        <span class="ilbl">JOIN WITH · {{ props.field }} keeps one value, so the matches are strung together</span>
+        <span class="hint"><span class="eyebrow">JOIN WITH</span> · {{ props.field }} keeps one value, so the matches are strung together</span>
         <div class="mrow">
           <input v-model="state.join" class="in small mono joinin" :placeholder="defaultJoin(props.field)" />
           <button v-for="p in JOIN_PRESETS" :key="p.label" class="chip mono" :class="{ on: state.join === p.v }"
@@ -316,7 +316,7 @@ function use() {
 
       <!-- cleanup flags (per field) -->
       <div v-if="!isImage" class="isec">
-        <span class="ilbl">CLEANUP</span>
+        <span class="eyebrow">CLEANUP</span>
         <div class="mrow">
           <button class="chip mono" :class="{ on: state.stripCounts }" @click="state.stripCounts = !state.stripCounts">
             <span class="fbox" :class="{ on: state.stripCounts }"><Icon v-if="state.stripCounts" name="check" :size="10" /></span>strip counts</button>
@@ -327,7 +327,7 @@ function use() {
     </div>
 
     <div class="ianswer">
-      <span class="ilbl">SELECTOR</span>
+      <span class="eyebrow">SELECTOR</span>
       <div class="selout mono">{{ selector || '—' }}</div>
       <div class="matchline" :class="{ warn: !probe.count }">
         {{ state.useAnchor && props.anchor
@@ -360,39 +360,36 @@ function use() {
 .ifield { font: 600 13px/1 var(--sans); color: var(--tx); }
 .ibody { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; }
 .isec { display: flex; flex-direction: column; gap: 7px; }
-.ilbl { font: 700 9px/1 var(--mono); letter-spacing: .1em; color: var(--tx3); }
 .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .crumb { font: 500 11px/1 var(--mono); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 4px 7px; border-radius: 5px; cursor: pointer; }
 .crumb:hover { color: var(--tx); border-color: var(--tx3); }
 .crumb.cur { color: var(--accent); border-color: var(--accent); background: var(--accentSoft); }
 .sep { color: var(--tx3); font-size: 10px; }
 .mrow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.mk { font: 600 9.5px/1 var(--mono); color: var(--tx3); width: 52px; flex: none; }
+.mk { width: 52px; flex: none; }
 .dyn { opacity: .75; }
-.why { color: var(--warn); font-size: 9px; }
+.why { color: var(--warn); font-size: var(--fs-label); }
 .anchor { align-self: flex-start; }
-.aval { font-size: 10px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+.aval { overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
 .scope { display: flex; gap: 8px; }
 .scopeopt { flex: 1; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
 .scopeopt.on { border-color: var(--accent); background: var(--accentSoft); }
 .rl { font: 600 11.5px/1 var(--sans); color: var(--tx); }
-.rh { margin-top: 3px; font: 400 10px/1 var(--sans); color: var(--tx3); }
+.rh { margin-top: 3px; }
 .posrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pnum { font-size: 11px; color: var(--tx2); }
-.pval { font: 400 11px/1.4 var(--sans); color: var(--tx2); min-width: 0; }
+.pval { font: 400 var(--fs-small)/1.4 var(--sans); color: var(--tx2); min-width: 0; }
 .joinin { width: 74px; }
 .pstore { color: var(--accent); }
-.selout { font-size: 11px; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; word-break: break-all; }
+.selout { font-size: var(--fs-small); color: var(--tx); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; word-break: break-all; }
 .matchline { font: 600 10.5px/1 var(--sans); color: var(--good); }
 .matchline.warn { color: var(--warn); }
 .covprevi { display: flex; gap: 10px; align-items: center; }
 .thumb { width: 52px; height: 74px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel2) center/cover no-repeat; flex: none; }
-.curl { font-size: 10px; color: var(--tx3); word-break: break-all; }
+.curl { font-size: var(--fs-meta); color: var(--tx3); word-break: break-all; }
 .pvv { display: flex; flex-wrap: wrap; gap: 5px; }
 .pvchip { font: 500 10.5px/1.3 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 4px 7px; border-radius: 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pvchip.more { color: var(--tx3); }
 .pvchip.joined { white-space: normal; overflow: visible; text-overflow: clip; }
-.anote { font: 400 10px/1.5 var(--sans); color: var(--tx3); }
 .ianswer { flex: none; border-top: 1px solid var(--line); background: var(--panel); padding: 11px 14px; display: flex; flex-direction: column; gap: 8px; }
 .ifoot { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 14px; border-top: 1px solid var(--line); }
 </style>

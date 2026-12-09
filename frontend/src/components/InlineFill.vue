@@ -115,7 +115,7 @@ async function pick(login: LoginSummary, sure = false) {
       <template v-for="l in list" :key="l.id">
         <button class="srow" @click="pick(l)">
           <Avatar :name="l.username || '?'" />
-          <span class="who"><b>{{ l.username || '(no username)' }}</b><span><template v-if="l.origin !== origin"><span
+          <span class="who"><b>{{ l.username || '(no username)' }}</b><span class="hint"><template v-if="l.origin !== origin"><span
             class="mono">{{ addressOf(l.origin) }}</span> · </template>{{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
           <span class="go">Fill</span>
         </button>
@@ -137,10 +137,10 @@ async function pick(login: LoginSummary, sure = false) {
 .srow:hover { background: var(--hover); }
 .who { flex: 1; min-width: 0; }
 .who b { display: block; font: 500 12.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who > span { display: block; font: 400 11px/1.3 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .go { font: 600 11px/1 var(--sans); color: var(--accent); opacity: 0; }
 .srow:hover .go { opacity: 1; }
-.err { padding: 4px 11px 8px; font: 400 12px/1.4 var(--sans); color: var(--adult); }
+.err { padding: 4px 11px 8px; }
 .sf { width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border: none; border-top: 1px solid var(--line); background: transparent; color: var(--tx2); font: 500 11.5px/1 var(--sans); cursor: pointer; }
 .sf:hover { background: var(--hover); color: var(--tx); }
 </style>

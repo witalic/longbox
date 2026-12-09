@@ -41,11 +41,11 @@ const status = computed<{ tone: '' | 'good' | 'out' | 'bad'; line: string; hint:
       <div class="text">
         <div class="label">
           {{ meta.name || 'longbox' }}
-          <span class="mini mono" style="margin-left:6px">v{{ meta.version || '?' }}</span>
+          <span class="meta" style="margin-left:6px">v{{ meta.version || '?' }}</span>
         </div>
         <div class="hint">{{ meta.description || '' }}</div>
       </div>
-      <span v-if="meta.updated" class="mini mono">updated {{ meta.updated }}</span>
+      <span v-if="meta.updated" class="meta">updated {{ meta.updated }}</span>
     </div>
     <!-- the question asked once, answered here any time; only the desktop app can ask -->
     <div v-if="canCheck" class="row">

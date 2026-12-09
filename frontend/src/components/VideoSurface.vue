@@ -319,16 +319,16 @@ onBeforeUnmount(() => {
           <span class="vplayring"><Icon name="play" :size="20" fill="currentColor" /></span>
           <span class="vplaylbl">{{ chapter.position > 1 ? `Resume ${formatDuration(chapter.position)}` : 'Play' }}</span>
         </button>
-        <div v-if="isCutting(title, chapter)" class="vprenote">Cutting a preview from the episode…</div>
+        <div v-if="isCutting(title, chapter)" class="hint vprenote">Cutting a preview from the episode…</div>
       </div>
 
       <!-- stored, listed, catalogued — and on its way to a copy the window can play -->
       <div v-else class="vunplayable">
         <Icon name="film" :size="20" />
-        <div class="vtitle">{{ copyJob
+        <div class="title">{{ copyJob
           ? (copyJob.state === 'failed' ? 'A playable copy could not be made' : 'Making a playable copy')
           : unsupportedTitle(chapter) }}</div>
-        <div class="vhint">
+        <div class="hint vhint">
           {{ chapter.num }}<template v-if="chapter.lang"> · {{ chapter.lang }}</template>
           <template v-if="chapter.duration"> · {{ formatDuration(chapter.duration) }}</template>
           — {{ copyJob ? copyNote(copyJob) : UNSUPPORTED_HINT }}
@@ -369,7 +369,6 @@ onBeforeUnmount(() => {
   color: var(--tx2); padding: 40px 30px; text-align: center; background: var(--bg);
   width: 100%; height: 100%; justify-content: center;
 }
-.vtitle { font: 600 15px/1.3 var(--sans); color: var(--tx); }
 .vcaveat {
   flex: none; padding: 8px 14px; font: 400 11px/1.4 var(--sans);
   color: var(--tx2); background: var(--bg); border-top: 1px solid var(--line);
@@ -381,7 +380,7 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   border: 1px solid var(--line);
 }
-.vhint { font: 400 12px/1.5 var(--sans); color: var(--tx3); max-width: 420px; }
+.vhint { max-width: 420px; }
 .vacts { display: flex; gap: 8px; }
 
 /* the pre-play surface: the sheet, its cells, and the one button that starts it */
@@ -421,6 +420,6 @@ onBeforeUnmount(() => {
 .vplay:hover .vplayring { background: color-mix(in srgb, var(--accent) 78%, transparent); border-color: #fff; }
 .vprenote {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  font: 400 12px/1.4 var(--sans); color: var(--tx3); text-align: center; padding: 0 20px;
+  text-align: center; padding: 0 20px;
 }
 </style>

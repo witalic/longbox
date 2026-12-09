@@ -149,7 +149,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
         <div class="seg small" title="Values with nothing written on their page, most-used first">
           <button class="opt" :class="{ on: !undescribed }" @click="undescribed = false">All</button>
           <button class="opt" :class="{ on: undescribed }" @click="undescribed = true">Not described
-            <span class="mono" style="color:var(--tx3);font-size:10px">{{ undescribedCount }}</span></button>
+            <span class="meta">{{ undescribedCount }}</span></button>
         </div>
         <SearchBox v-model="search" :width="280"
                    :placeholder="`Search ${(curAxis?.label ?? '').toLowerCase()}…`" />
@@ -171,8 +171,8 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
     <div ref="amainEl" class="amain scroll">
       <div v-if="!list.length" class="emptyv">
         <!-- the view is generic: it says what it is actually browsing -->
-        <div class="et">No {{ (curAxis?.label ?? 'groups').toLowerCase() }} match</div>
-        <div class="es">
+        <div class="title">No {{ (curAxis?.label ?? 'groups').toLowerCase() }} match</div>
+        <div class="prose">
           {{ curAxis?.label ?? 'Groups' }} show up here as you fill them in on titles.
         </div>
       </div>
@@ -190,7 +190,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
                 <Icon name="star" :size="14" :fill="a.fav ? 'var(--fav)' : 'none'" />
               </button>
             </div>
-            <div class="gsub mono">{{ a.titles }} title{{ a.titles === 1 ? '' : 's' }} · {{ a.chapters }} ch.</div>
+            <div class="meta">{{ a.titles }} title{{ a.titles === 1 ? '' : 's' }} · {{ a.chapters }} ch.</div>
             <div class="gex" :class="{ none: !a.excerpt }">{{ a.excerpt || 'Nothing written yet' }}</div>
             <div class="gworks">
               <div v-for="w in a.works.slice(0, 3)" :key="w.id" class="gwork" @click="openTitle(w.id)"
@@ -216,7 +216,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
               </div>
               <div v-if="a.excerpt" class="aex">{{ a.excerpt }}</div>
               <div v-if="a.topTags.length" class="atags">
-                <span class="tlabel">TOP TAGS</span>
+                <span class="eyebrow tlabel">TOP TAGS</span>
                 <span v-for="tg in a.topTags" :key="tg" class="chip link" :title="`${tg} — open the page`" @click="openValuePage('tags', tg)"
                       @mouseenter="peekOn($event, 'tags', tg)" @mouseleave="peekOff"><span class="v">{{ tg }}</span></span>
               </div>
@@ -225,7 +225,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
                         :style="{ color: a.fav ? 'var(--fav)' : 'var(--tx3)' }" @click="toggleAuthorFav(a)">
                   <Icon name="star" :size="14" :fill="a.fav ? 'var(--fav)' : 'none'" />
                 </button>
-                <span class="mono" style="font-size:11px;letter-spacing:.05em;color:var(--tx3)">{{ a.titles }} titles · {{ a.chapters }} ch.</span>
+                <span class="meta">{{ a.titles }} titles · {{ a.chapters }} ch.</span>
               </div>
             </div>
             <div class="works">
@@ -246,7 +246,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
       </div>
     </div>
     <div class="lfoot">
-      <span class="mono lfinfo">{{ rangeLabel }}</span>
+      <span class="meta">{{ rangeLabel }}</span>
       <div style="flex:1"></div>
       <Pager :page="curPage" :pages="totalPages" @go="goPage" />
     </div>
@@ -258,7 +258,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
           <div class="urow" @click="favOnly = !favOnly">
             <span class="fbox" :class="{ on: favOnly }"><Icon v-if="favOnly" name="check" :size="10" /></span>
             <span class="uname">Only favourite people</span>
-            <span class="fcount mono">{{ favCount }}</span>
+            <span class="meta fcount">{{ favCount }}</span>
           </div>
         </template>
       </template>
@@ -284,7 +284,6 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .ghead2 { display: flex; align-items: center; gap: 8px; }
 .gname { flex: 1; min-width: 0; font: 600 14px/1.2 var(--sans); color: var(--tx); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gname:hover { color: var(--accent); text-decoration: underline; }
-.gsub { font-size: 10.5px; color: var(--tx3); }
 .gface { width: 22px; height: 22px; flex: none; border-radius: 5px; border: 1px solid var(--line); }
 .gex { font: 400 11.5px/1.4 var(--sans); color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
 .gex.none { color: var(--tx3); font-style: italic; }
@@ -300,13 +299,11 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .lmaincol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
 /* the same sidebar shell as the Library, docked right */
-.fcount { font-size: 10px; color: var(--tx3); flex: none; }
+.fcount { flex: none; }
 
 .amain { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 12px; padding: 0 24px; }
 .emptyv { padding: 80px 30px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.et { font: 600 16px/1 var(--sans); color: var(--tx); }
-.es { font: 400 13px/1 var(--sans); color: var(--tx3); }
 .list { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 .acard { display: flex; gap: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); align-items: stretch; }
@@ -314,7 +311,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .aname { cursor: pointer; font: 600 16px/1.15 var(--sans); color: var(--tx); }
 .aname:hover { color: var(--accent); text-decoration: underline; }
 .atags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.atags .tlabel { font: 700 8.5px/1 var(--mono); letter-spacing: .1em; color: var(--tx3); margin-right: 2px; }
+.atags .tlabel { margin-right: 2px; }
 .afoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 12px; }
 .works { flex: 1; min-width: 0; }
 /* breathing room for the hover ring (outline would clip at the box edge),

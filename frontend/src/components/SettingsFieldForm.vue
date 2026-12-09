@@ -102,14 +102,14 @@ function submit() {
 <template>
   <div class="fform" @click.stop>
     <div class="fgrid">
-      <label class="flabel2">NAME</label>
+      <label class="eyebrow flabel2">NAME</label>
       <input v-model="label" class="in" placeholder="Shelf, Bought on, MAL score…" />
-      <label class="flabel2">ID</label>
-      <div class="idfixed mono">
+      <label class="eyebrow flabel2">ID</label>
+      <div class="meta idfixed">
         {{ props.field ? props.field.id : (slug || '—') }} ·
         {{ props.field ? 'fixed, every stored value hangs on it' : 'derived from the name, then fixed' }}
       </div>
-      <label class="flabel2">TYPE</label>
+      <label class="eyebrow flabel2">TYPE</label>
       <div>
         <div class="seg">
           <button v-for="t in FIELD_TYPES" :key="t.v" class="opt"
@@ -122,7 +122,7 @@ function submit() {
     </div>
 
     <div v-if="needsJoin" class="fgrid">
-      <label class="flabel2">JOIN</label>
+      <label class="eyebrow flabel2">JOIN</label>
       <div>
         <div class="joinrow">
           <input v-model="join" class="in mono joinin" placeholder=", " spellcheck="false" />
@@ -148,7 +148,7 @@ function submit() {
       {{ props.usedCount }} title(s) already hold a value here. Changing the type converts what
       converts and leaves the rest in the vault untouched.
     </div>
-    <div v-if="props.error" class="fwarn err">{{ props.error }}</div>
+    <div v-if="props.error" class="fwarn bad">{{ props.error }}</div>
 
     <div class="frowend">
       <!-- two different intentions, and only one of them touches the data -->
@@ -185,9 +185,9 @@ function submit() {
 .fgrid { display: grid; grid-template-columns: 62px 1fr; gap: 9px 12px; align-items: start; }
 .joinrow { display: flex; align-items: center; gap: 6px; }
 .joinin { width: 96px; }
-.flabel2 { font: 700 8.5px/30px var(--mono); letter-spacing: .08em; color: var(--tx3); }
-.idfixed { font: 400 11px/30px var(--mono); color: var(--tx3); }
+.flabel2, .idfixed { line-height: var(--h-ctl); }
 .fwarn { padding: 9px 11px; border-radius: 8px; font: 400 11.5px/1.5 var(--sans); color: var(--tx2); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
-.fwarn.err { border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); background: color-mix(in srgb, var(--adult) 8%, transparent); }
+.fwarn.bad { border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); background: color-mix(in srgb, var(--adult) 8%, transparent); }
 .frowend { display: flex; align-items: center; gap: 8px; }
+.hint { margin-top: 5px; }
 </style>

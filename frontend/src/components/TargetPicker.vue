@@ -238,13 +238,13 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 <template>
   <div class="tp" :class="{ switcher: menu }">
     <div v-if="!menu" class="tplbl">
-      EDIT EXISTING<span class="tpcount">{{ rows.length === total ? total : `${rows.length} OF ${total}` }}</span>
+      <span class="eyebrow">EDIT EXISTING</span><span class="meta tpcount">{{ rows.length === total ? total : `${rows.length} OF ${total}` }}</span>
     </div>
     <div class="tpline"><SearchBox v-model="q" placeholder="Search title, alt name, author…" /></div>
     <div v-if="typeRows.length > 1" class="tpchips">
       <button v-for="r in typeRows" :key="r.v" class="chip" :class="{ on: sel.shelf === r.v, zero: !r.n }"
               @click="pickType(r.v)">
-        <span class="cap">{{ r.v }}</span><span class="n">{{ r.n }}</span>
+        <span class="cap">{{ r.v }}</span><span class="meta">{{ r.n }}</span>
       </button>
     </div>
     <div class="tpchips">
@@ -280,8 +280,8 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
             <Icon name="library" :size="12" />
           </button>
         </div>
-        <div v-if="hiddenCount" class="tpnone">+ {{ hiddenCount }} more — search or filter to narrow down.</div>
-        <div v-if="!rows.length" class="tpnone">No titles match.</div>
+        <div v-if="hiddenCount" class="hint tpnone">+ {{ hiddenCount }} more — search or filter to narrow down.</div>
+        <div v-if="!rows.length" class="hint tpnone">No titles match.</div>
       </div>
 
       <div v-if="popOpen" ref="scrimEl" class="tpscrim" @click="closePop"></div>
@@ -289,9 +289,9 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
         <div class="fhead">
           <template v-if="popField">
             <button class="iconbtn small plain" title="All fields" @click="openPop()"><Icon name="back" :size="12" /></button>
-            <span class="fttl">{{ fieldLabel(popField).toUpperCase() }}</span>
+            <span class="eyebrow">{{ fieldLabel(popField).toUpperCase() }}</span>
           </template>
-          <span v-else class="fttl solo">FILTER BY</span>
+          <span v-else class="eyebrow solo">FILTER BY</span>
         </div>
         <div class="tpline fsearch">
           <SearchBox v-model="popQ" :placeholder="popField ? `Search ${fieldLabel(popField).toLowerCase()}…` : 'Search fields and values…'" />
@@ -299,26 +299,26 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
         <div class="flist scroll">
           <template v-if="!popField">
             <div v-for="r in fieldRows" :key="r.f.id" class="frow" @click="openPop(r.f.id)">
-              {{ r.f.label }}<span class="n">{{ r.n }}</span><Icon name="forward" :size="12" />
+              {{ r.f.label }}<span class="meta n">{{ r.n }}</span><Icon name="forward" :size="12" />
             </div>
             <template v-if="valueHits.length">
-              <div class="fsec">VALUES</div>
+              <div class="eyebrow fsec">VALUES</div>
               <div v-for="h in valueHits" :key="`${h.field}:${h.v}`" class="frow" :class="{ on: picked(h.field, h.v) }"
                    @click="togglePick(h.field, h.v)">
-                <span class="k">{{ h.label }}</span>
+                <span class="eyebrow k">{{ h.label }}</span>
                 <span class="fval" :class="{ cap: folded(h.field) }"><template v-for="(p, i) in parts(valueLabel(h.field, h.v), popQ.trim())" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
-                <span class="n">{{ h.n }}</span>
+                <span class="meta n">{{ h.n }}</span>
               </div>
             </template>
-            <div v-if="!fieldRows.length && !valueHits.length" class="tpnone">Nothing matches.</div>
+            <div v-if="!fieldRows.length && !valueHits.length" class="hint tpnone">Nothing matches.</div>
           </template>
           <template v-else>
             <div v-for="x in valueRows" :key="x.v" class="frow" :class="{ on: picked(popField, x.v) }"
                  @click="togglePick(popField, x.v)">
               <span class="fval" :class="{ cap: folded(popField) }"><template v-for="(p, i) in parts(valueLabel(popField, x.v), popQ.trim())" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
-              <span class="n">{{ x.n }}</span>
+              <span class="meta n">{{ x.n }}</span>
             </div>
-            <div v-if="!valueRows.length" class="tpnone">No values.</div>
+            <div v-if="!valueRows.length" class="hint tpnone">No values.</div>
           </template>
         </div>
       </div>
@@ -334,14 +334,12 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tp.switcher { flex: none; height: min(400px, 55vh); margin: 0; padding: 10px 12px 0; border-top: none; border-bottom: 1px solid var(--line); background: var(--panel); }
 .tp.switcher .tprow.hit { background: var(--bg2); }
 .tp.switcher .tprow.hit:hover { background: var(--hover); }
-.tplbl { flex: none; display: flex; align-items: center; font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); margin-bottom: 8px; }
-.tpcount { margin-left: auto; font-weight: 500; letter-spacing: .04em; }
+.tplbl { flex: none; display: flex; align-items: center; margin-bottom: 8px; }
+.tpcount { margin-left: auto; }
 .tpline { display: flex; flex: none; }
 .cap { text-transform: capitalize; }
 
 .tpchips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; flex: none; }
-.chip .n { font: 500 11px/1 var(--mono); color: var(--tx3); }
-.chip.on .n { color: var(--accent); }
 .zero:not(.on) { opacity: .45; }
 
 /* the list and the popover share one box: the popover never outgrows it */
@@ -359,26 +357,25 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tpl2 { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 28px; font: 400 12px/1.2 var(--sans); color: var(--tx2); }
 .tpwho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tpwho.none { color: var(--tx3); font-style: italic; }
-.tpl3 { font: 400 11px/1.2 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 28px; }
+.tpl3 { font: 400 var(--fs-small)/1.2 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 28px; }
 .tpbadge { margin-left: auto; }
 .tpopen { position: absolute; right: 6px; bottom: 6px; display: none; }
 .tprow:hover .tpopen { display: flex; }
 mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--tx); border-radius: 2px; padding: 0 1px; }
-.tpnone { padding: 8px 6px; font: 400 11px/1.4 var(--sans); color: var(--tx3); }
+.tpnone { padding: 8px 6px; }
 
 .tpscrim { position: absolute; inset: 0; z-index: 4; }
 .fpop { position: absolute; top: 0; left: 0; right: 0; max-height: calc(100% - 8px); z-index: 5; display: flex; flex-direction: column; padding: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 18px 44px rgba(0, 0, 0, .55); }
 .fhead { display: flex; align-items: center; gap: 6px; padding: 2px 2px 6px; flex: none; }
-.fttl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
-.fttl.solo { padding: 7px 6px; }
+.solo { padding: 7px 6px; }
 .fsearch { margin: 0 2px 6px; }
 .flist { min-height: 0; }
 .frow { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 8px; border-radius: 6px; font: 500 12px/1.2 var(--sans); color: var(--tx2); cursor: pointer; }
 .frow:hover { background: var(--hover); color: var(--tx); }
 .frow.on { color: var(--accent); }
-.frow .k { flex: none; font: 700 9px/1 var(--mono); letter-spacing: .08em; color: var(--tx3); }
+.frow .k { flex: none; }
 .frow .fval { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.frow .n { margin-left: auto; flex: none; font: 500 11px/1 var(--mono); color: var(--tx3); }
+.frow .n { margin-left: auto; flex: none; }
 .frow > svg { color: var(--tx3); }
-.fsec { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); padding: 8px 8px 5px; }
+.fsec { padding: 8px 8px 5px; }
 </style>

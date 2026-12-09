@@ -29,10 +29,10 @@ const shown = computed(() => props.fields)
 <template>
   <div class="fv">
     <div v-if="title" class="fvhead">
-      <span class="fvtitle">{{ title }}</span>
-      <span class="fvhint">the eye hides one</span>
+      <span class="eyebrow">{{ title }}</span>
+      <span class="hint fvhint">the eye hides one</span>
     </div>
-    <div v-if="note" class="fvnote">{{ note }}</div>
+    <div v-if="note" class="hint fvnote">{{ note }}</div>
     <div class="fvlist scroll">
       <div v-for="f in shown" :key="f.id" class="frow"
            :class="{ pick: props.selected !== undefined, on: props.selected === f.id }"
@@ -49,7 +49,7 @@ const shown = computed(() => props.fields)
       <template v-if="hidden.length">
         <button class="hidrow" @click="openHidden = !openHidden">
           <Icon name="chevron" :size="10" :style="{ transform: openHidden ? '' : 'rotate(-90deg)' }" />
-          <span class="hidlbl">HIDDEN · {{ hidden.length }}</span>
+          <span class="eyebrow hidlbl">HIDDEN · {{ hidden.length }}</span>
         </button>
         <button v-for="f in (openHidden ? hidden : [])" :key="f.id" class="hidrow sub"
                 @click="emit('set', f.id, false)">
@@ -64,9 +64,8 @@ const shown = computed(() => props.fields)
 <style scoped>
 .fv { display: flex; flex-direction: column; min-height: 0; }
 .fvhead { height: 32px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px; }
-.fvtitle { font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx2); }
-.fvhint { margin-left: auto; font: 400 10px/1 var(--sans); color: var(--tx3); }
-.fvnote { padding: 6px; font: 400 10.5px/1.5 var(--sans); color: var(--tx3); border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.fvhint { margin-left: auto; }
+.fvnote { padding: 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 .fvlist { display: flex; flex-direction: column; gap: 1px; max-height: 320px; overflow-y: auto; }
 .frow { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 var(--sans); }
 .frow:hover { background: var(--hover); color: var(--tx); }
@@ -76,6 +75,7 @@ const shown = computed(() => props.fields)
 .hidrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 27px; padding: 0 8px; border: none; background: transparent; border-radius: 6px; color: var(--tx3); font: 500 12px/1 var(--sans); cursor: pointer; text-align: left; }
 .hidrow:hover { background: var(--hover); color: var(--tx2); }
 .hidrow.sub { padding-left: 22px; }
-.hidlbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; }
-.showlbl { font: 500 10px/1 var(--mono); flex: none; }
+/* follows its row's hover */
+.hidlbl { color: inherit; }
+.showlbl { font: 500 var(--fs-meta)/1 var(--mono); flex: none; }
 </style>

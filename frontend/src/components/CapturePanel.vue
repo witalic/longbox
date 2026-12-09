@@ -370,8 +370,8 @@ async function save(asNew: boolean) {
   <aside class="cp">
     <!-- no draft yet: choose one on purpose -->
     <div v-if="!d" class="nodraft">
-      <div class="ndt">No draft open</div>
-      <div class="nds">A draft is what you capture into — it is yours, not the page's. Start a new title or pick one from the library to edit.</div>
+      <div class="title">No draft open</div>
+      <div class="hint">A draft is what you capture into — it is yours, not the page's. Start a new title or pick one from the library to edit.</div>
       <button class="btn accent" @click="startNew"><Icon name="plus" :size="14" />New title</button>
       <TargetPicker v-if="hasTitles" :page-url="props.pageUrl" :page-title="props.pageTitle" @pick="switchTarget" />
     </div>
@@ -385,7 +385,7 @@ async function save(asNew: boolean) {
         <div class="txt">
           <div class="eyebrow">{{ d.targetId ? 'EDITING LIBRARY TITLE' : 'NEW TITLE' }}</div>
           <div class="mname">{{ d.targetId ? d.targetLabel : (d.meta.title || 'Untitled') }}</div>
-          <div class="msub">
+          <div class="hint msub">
             <span v-if="d.meta.source.url" class="srclink" :title="`${d.meta.source.url} — open in a browser tab`"
                   @click.stop="newTab(d.meta.source.url)">
               <span class="srcinit">
@@ -424,7 +424,7 @@ async function save(asNew: boolean) {
             <span class="ndname">{{ cardById(m.id)?.title || m.title }}</span>
             <!-- a name alone cannot answer "is this the same work": the manga and
                  its anime share it, and so do two rips from different sites -->
-            <span class="gmeta">{{ matchLine(m.id) }}</span>
+            <span class="meta gmeta">{{ matchLine(m.id) }}</span>
           </span>
           <span class="badge ndbadge" :class="{ accent: m.score >= 0.99 }">
             {{ m.score >= 0.99 ? 'SAME NAME' : `${Math.round(m.score * 100)}%` }}
@@ -446,7 +446,7 @@ async function save(asNew: boolean) {
 
       <!-- ===== CONTENTS: entries · armed downloads (mockup v3, no list capture) ===== -->
       <div v-if="tab === 'downloads'" class="dlpane scroll">
-        <div v-if="!d.targetId" class="afnote">
+        <div v-if="!d.targetId" class="hint afnote">
           Entries and downloads belong to a saved title — press Create below first.
         </div>
         <template v-else>
@@ -460,7 +460,7 @@ async function save(asNew: boolean) {
         <div v-if="pageMode && pageCapture.active" class="armedbox">
           <div class="armtitle"><Icon name="download" :size="14" />Capturing into ch. {{ pageCapture.label }}</div>
           <div class="armmeta mono">{{ pageCapture.status || 'open the first page…' }}</div>
-          <div v-if="pageCapture.error" class="dlfail" style="font-size:11px">{{ pageCapture.error }}</div>
+          <div v-if="pageCapture.error" class="err">{{ pageCapture.error }}</div>
           <div class="armnote">Read through the chapter — every page you open is added. Pages already
             stored are never fetched again, so going back costs nothing.</div>
           <div class="dlrow2">
@@ -472,9 +472,9 @@ async function save(asNew: boolean) {
         </div>
 
         <div v-else-if="pageMode" class="dlform">
-          <div class="dllbl">CAPTURE INTO A NEW ENTRY</div>
+          <div class="eyebrow">CAPTURE INTO A NEW ENTRY</div>
           <div class="pcrow">
-            <span class="dllbl" style="flex:none;width:78px">PAGES</span>
+            <span class="eyebrow" style="flex:none;width:78px">PAGES</span>
             <span class="pcsel mono" :class="{ unset: !pageCapture.selector }">{{ pageCapture.selector || 'not taught — pick a page image' }}</span>
             <button class="btn ghost pcpick" :disabled="!props.hasPage" title="Click one page image on the site; every image the selector matches becomes a page" @click="emit('capture', 'pages')">Pick</button>
           </div>
@@ -484,46 +484,46 @@ async function save(asNew: boolean) {
             <button class="pcftog" @click="filterOpen = !filterOpen">
               <Icon name="chevron" :size="10" :style="{ transform: filterOpen ? '' : 'rotate(-90deg)' }" />
               <span>What counts as a page</span>
-              <span class="mono pcfsum">≥{{ pageFilter.minPx }}px · ≥{{ ratioPct }}%</span>
+              <span class="meta pcfsum">≥{{ pageFilter.minPx }}px · ≥{{ ratioPct }}%</span>
             </button>
             <div v-if="filterOpen" class="pcfbody">
               <div class="pcfrow">
                 <span class="pcflbl">Minimum size</span>
                 <input class="in small mono pcfin" type="number" min="0" max="2000" step="10" :value="pageFilter.minPx"
                        @change="savePageFilter({ minPx: Number(($event.target as HTMLInputElement).value) })" />
-                <span class="pcfunit mono">px</span>
+                <span class="meta pcfunit">px</span>
               </div>
               <div class="pcfrow">
                 <span class="pcflbl">Min width share</span>
                 <input v-model.number="ratioPct" class="in small mono pcfin" type="number" min="0" max="100" step="5" />
-                <span class="pcfunit mono">%</span>
+                <span class="meta pcfunit">%</span>
               </div>
-              <div class="pcfnote">Smaller than the first rule in either dimension, or narrower than that
+              <div class="hint">Smaller than the first rule in either dimension, or narrower than that
                 share of the widest match on the same view, and it is furniture. Loosen them if real pages
                 are skipped; the pick preview always shows the filtered result.</div>
               <button v-if="filterDirty" class="btn ghost pcpick" style="align-self:flex-start" @click="resetPageFilter()">Reset</button>
             </div>
           </div>
           <div class="dlrow">
-            <label class="dllbl">LABEL *</label>
+            <label class="eyebrow">LABEL *</label>
             <Combo :model-value="dLabel" :suggestions="labelSuggest" wide
                    placeholder="5 / 2024 Artworks / Extra"
                    @update:model-value="dLabel = $event; labelTouched = true" />
           </div>
           <div class="dlrow2">
             <div class="dlrow" style="flex:1;min-width:0">
-              <label class="dllbl">LANGUAGE</label>
+              <label class="eyebrow">LANGUAGE</label>
               <Combo :model-value="dLang" :suggestions="langSuggest.near" :more-suggestions="langSuggest.all" wide placeholder="EN"
                      @update:model-value="dLang = $event" />
             </div>
             <div class="dlrow" style="flex:1.4;min-width:0">
-              <label class="dllbl">GROUP / SOURCE NAME</label>
+              <label class="eyebrow">GROUP / SOURCE NAME</label>
               <Combo :model-value="dGroup" :suggestions="groupSuggest.near" :more-suggestions="groupSuggest.all" wide placeholder="translator / site"
                      @update:model-value="dGroup = $event" />
             </div>
           </div>
           <div class="dlrow">
-            <label class="dllbl">SOURCE LINK · from this page</label>
+            <label class="eyebrow">SOURCE LINK · from this page</label>
             <input v-model="dUrl" class="in mono" placeholder="https://…" @input="onUrlInput" />
           </div>
           <div class="dlrow2" style="justify-content:flex-end">
@@ -542,9 +542,9 @@ async function save(asNew: boolean) {
           <button class="btn ghost" style="align-self:flex-start" @click="disarm">Cancel</button>
         </div>
         <div v-else-if="!pageMode" class="dlform">
-          <div class="dllbl">ADD ENTRY</div>
+          <div class="eyebrow">ADD ENTRY</div>
           <div v-if="!nameOnly" class="dlrow">
-            <label class="dllbl">{{ fromFile ? 'NUMBER *' : 'LABEL *' }}</label>
+            <label class="eyebrow">{{ fromFile ? 'NUMBER *' : 'LABEL *' }}</label>
             <Combo :model-value="dLabel" :suggestions="labelSuggest" wide
                    :placeholder="fromFile ? '5' : '5 / 2024 Artworks / Extra'"
                    @update:model-value="dLabel = $event; labelTouched = true" />
@@ -565,18 +565,18 @@ async function save(asNew: boolean) {
           </div>
           <div class="dlrow2">
             <div class="dlrow" style="flex:1;min-width:0">
-              <label class="dllbl">LANGUAGE</label>
+              <label class="eyebrow">LANGUAGE</label>
               <Combo :model-value="dLang" :suggestions="langSuggest.near" :more-suggestions="langSuggest.all" wide placeholder="EN"
                      @update:model-value="dLang = $event" />
             </div>
             <div class="dlrow" style="flex:1.4;min-width:0">
-              <label class="dllbl">GROUP / SOURCE NAME</label>
+              <label class="eyebrow">GROUP / SOURCE NAME</label>
               <Combo :model-value="dGroup" :suggestions="groupSuggest.near" :more-suggestions="groupSuggest.all" wide placeholder="translator / site"
                      @update:model-value="dGroup = $event" />
             </div>
           </div>
           <div class="dlrow">
-            <label class="dllbl">SOURCE LINK · from this page</label>
+            <label class="eyebrow">SOURCE LINK · from this page</label>
             <input v-model="dUrl" class="in mono" placeholder="https://…" @input="onUrlInput" />
           </div>
           <div class="dlrow2" style="justify-content:flex-end">
@@ -592,8 +592,8 @@ async function save(asNew: boolean) {
         <!-- entries + live downloads merged; the SAME v3 grammar as the title
              page, minus reading state (the dock manages files, not reading) -->
         <div class="dllist">
-          <div class="dllbl" style="margin-bottom:6px">ENTRIES · {{ targetChapters.length }}</div>
-          <div v-if="!panelRows.length" class="afnote">No entries yet.</div>
+          <div class="eyebrow" style="margin-bottom:6px">ENTRIES · {{ targetChapters.length }}</div>
+          <div v-if="!panelRows.length" class="hint afnote">No entries yet.</div>
           <!-- One row per entry: state on the LEFT, one action on the right, and
                the two columns between them never move. A version row fills the
                label column with its language instead of leaving it empty. -->
@@ -602,7 +602,7 @@ async function save(asNew: boolean) {
               <span class="est"></span>
               <span class="elabel">{{ g.num }}</span>
               <span class="ettl">{{ g.rows.find((r) => r.chapter?.title)?.chapter?.title || '' }}</span>
-              <span class="ecount mono">{{ g.rows.length }} versions</span>
+              <span class="meta">{{ g.rows.length }} versions</span>
             </div>
             <div :class="{ vers: g.rows.length > 1 }">
               <template v-for="r in g.rows" :key="r.key">
@@ -619,8 +619,8 @@ async function save(asNew: boolean) {
                   <span class="ettl">
                     {{ g.rows.length > 1 ? (r.group || '') : (r.chapter?.title || '') }}
                   </span>
-                  <span v-if="g.rows.length === 1 && r.lang" class="elang mono">{{ r.lang }}</span>
-                  <span class="ecnt mono" :class="{ run: r.item?.state === 'downloading' }">{{ amountOf(r) }}</span>
+                  <span v-if="g.rows.length === 1 && r.lang" class="meta elang">{{ r.lang }}</span>
+                  <span class="meta ecnt" :class="{ run: r.item?.state === 'downloading' }">{{ amountOf(r) }}</span>
                   <span class="eacts">
                     <button v-if="r.chapter?.dl && r.chapter.dlSource" class="iconbtn small plain"
                             :title="`From ${hostOf(r.chapter.dlSource)} — open it in a tab`"
@@ -677,7 +677,7 @@ async function save(asNew: boolean) {
                              @set="(id, h) => emit('hideField', id, h)" />
           </MenuButton>
         </div>
-        <div class="afnote">Runs the site's recipe + page metadata. Fills only empty or auto fields — your manual edits are untouchable.</div>
+        <div class="hint afnote">Runs the site's recipe + page metadata. Fills only empty or auto fields — your manual edits are untouchable.</div>
       </div>
 
       <!-- the shared editor, capture-enabled -->
@@ -710,15 +710,13 @@ async function save(asNew: boolean) {
 .cp { width: 344px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
 
 .nodraft { flex: 1; padding: 22px 16px 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-height: 0; }
-.ndt { font: 600 14px/1 var(--sans); color: var(--tx); }
-.nds { font: 400 11.5px/1.5 var(--sans); color: var(--tx3); }
 .ndbadge { margin-left: auto; }
 .guard { margin: 10px 12px 0; padding: 10px; border-radius: 9px; background: color-mix(in srgb, var(--warn) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); }
 .gtitle { font: 600 12.5px/1 var(--sans); color: var(--tx); }
 .ghint { margin-top: 5px; font: 400 11px/1.45 var(--sans); color: var(--tx2); }
 .grow { width: 100%; margin-top: 6px; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--tx); cursor: pointer; text-align: left; }
 .gmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.gmeta { font: 400 10px/1.2 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gmeta { overflow: hidden; text-overflow: ellipsis; }
 .grow:hover { border-color: var(--accent); }
 .gacts { margin-top: 9px; display: flex; gap: 7px; justify-content: flex-end; }
 .swatch { width: 20px; height: 28px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); }
@@ -727,10 +725,10 @@ async function save(asNew: boolean) {
 .bind { display: flex; gap: 11px; align-items: center; padding: 13px 14px; border-bottom: 1px solid var(--line); }
 .bind .cov { width: 40px; height: 56px; border-radius: 5px; background: var(--panel2); border: 1px solid var(--line); flex: none; }
 .bind .txt { min-width: 0; flex: 1; }
-.eyebrow { font: 700 8.5px/1 var(--mono); letter-spacing: .12em; color: var(--warn); }
+.bind .eyebrow { color: var(--warn); }
 .bind.newm .eyebrow { color: var(--good); }
 .mname { margin-top: 4px; font: 600 13.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msub { margin-top: 5px; font: 400 10.5px/1.3 var(--sans); color: var(--tx3); display: flex; align-items: center; gap: 5px; min-width: 0; }
+.msub { margin-top: 5px; display: flex; align-items: center; gap: 5px; min-width: 0; }
 .srclink { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); cursor: pointer; }
 .srclink:hover { color: var(--accent); }
 .dirty { color: var(--warn); font-weight: 600; }
@@ -757,13 +755,12 @@ async function save(asNew: boolean) {
 .pcfilter { display: flex; flex-direction: column; }
 .pcftog { display: flex; align-items: center; gap: 6px; padding: 5px 4px; border: none; background: transparent; color: var(--tx3); font: 500 11px/1 var(--sans); cursor: pointer; border-radius: 6px; }
 .pcftog:hover { background: var(--hover); color: var(--tx); }
-.pcfsum { margin-left: auto; font-size: 10px; color: var(--tx3); }
+.pcfsum { margin-left: auto; }
 .pcfbody { display: flex; flex-direction: column; gap: 7px; padding: 8px 4px 2px; }
 .pcfrow { display: flex; align-items: center; gap: 8px; }
 .pcflbl { flex: 1; font: 500 11.5px/1.3 var(--sans); color: var(--tx2); }
 .pcfin { width: 66px; flex: none; text-align: right; }
-.pcfunit { width: 14px; font-size: 10px; color: var(--tx3); flex: none; }
-.pcfnote { font: 400 10.5px/1.45 var(--sans); color: var(--tx3); }
+.pcfunit { width: 14px; flex: none; }
 .dlrow { display: flex; flex-direction: column; gap: 5px; }
 .dlrow2 { display: flex; gap: 8px; }
 .dlchecks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -780,14 +777,11 @@ async function save(asNew: boolean) {
 .elabel { flex: none; max-width: 118px; font: 600 11.5px/1 var(--mono); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .elabel.fresh { color: var(--accent); }
 .ettl { flex: 1; min-width: 0; font: 500 11.5px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.elang { flex: none; font-size: 10px; color: var(--tx3); }
-.ecnt { flex: none; width: 44px; text-align: right; font-size: 10px; color: var(--tx3); }
+.elang { flex: none; }
+.ecnt { flex: none; width: 44px; text-align: right; }
 .ecnt.run { color: var(--accent); }
 .eacts { display: flex; gap: 4px; flex: none; justify-content: flex-end; }
-.ecount { font-size: 10px; color: var(--tx3); flex: none; }
-.dllbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
 .dllist { border-top: 1px solid var(--line); padding-top: 12px; }
-.dlfail { font-size: 10px; color: var(--adult); flex: none; }
 .bind.linked { cursor: pointer; }
 .bind.linked:hover { background: var(--hover); }
 @keyframes dlslide { from { margin-left: -35%; } to { margin-left: 100%; } }
@@ -795,7 +789,7 @@ async function save(asNew: boolean) {
 .afrow { display: flex; align-items: center; gap: 8px; }
 .afrow { display: flex; align-items: center; gap: 8px; }
 .autofill { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-.afnote { margin-top: 7px; font: 400 10.5px/1.45 var(--sans); color: var(--tx3); }
+.afnote { margin-top: 7px; }
 
 .body { flex: 1; min-height: 0; overflow: auto; padding: 14px; }
 

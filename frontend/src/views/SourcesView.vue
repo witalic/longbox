@@ -544,19 +544,19 @@ async function deleteTicked() {
   <div class="viewcol">
     <div class="head">
       <h1 class="h1">Sources</h1>
-      <span class="count mono">{{ store.sources.length }} site{{ store.sources.length === 1 ? '' : 's' }} · {{ linkCount }} link{{ linkCount === 1 ? '' : 's' }}</span>
+      <span class="count">{{ store.sources.length }} site{{ store.sources.length === 1 ? '' : 's' }} · {{ linkCount }} link{{ linkCount === 1 ? '' : 's' }}</span>
     </div>
 
     <Teleport to="#siderail">
       <RailSection label="GROUPS" hint="click to narrow">
         <button :class="{ on: picked === null }" @click="picked = null">
-          <span class="slbl">All sites</span><span class="n mono">{{ store.sources.length }}</span>
+          <span class="slbl">All sites</span><span class="meta n">{{ store.sources.length }}</span>
         </button>
         <button v-for="g in groupNames" :key="g" :class="{ on: picked === g }" @click="picked = picked === g ? null : g">
-          <span class="slbl">{{ g }}</span><span class="n mono">{{ groupCount(g) }}</span>
+          <span class="slbl">{{ g }}</span><span class="meta n">{{ groupCount(g) }}</span>
         </button>
         <button v-if="groupCount('')" :class="{ on: picked === '' }" @click="picked = picked === '' ? null : ''">
-          <span class="slbl">No group</span><span class="n mono">{{ groupCount('') }}</span>
+          <span class="slbl">No group</span><span class="meta n">{{ groupCount('') }}</span>
         </button>
         <div v-if="addingGroup" class="railin">
           <input v-model="newGroup" v-focus class="in" placeholder="Name the group, then Enter"
@@ -616,8 +616,8 @@ async function deleteTicked() {
     </div>
 
     <div v-if="!store.sources.length" class="emptyv">
-      <div class="et">No sources yet</div>
-      <div class="es">Sources appear here once your titles reference them, or once you save a link in the browser.</div>
+      <div class="title">No sources yet</div>
+      <div class="prose es">Sources appear here once your titles reference them, or once you save a link in the browser.</div>
       <button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" />Open browser</button>
     </div>
 
@@ -634,7 +634,7 @@ async function deleteTicked() {
             <span class="grip">{{ sec.name ? '⋮⋮' : '' }}</span>
             <input v-if="renaming === sec.name" v-model="renameTo" v-focus class="in small rename"
                    @keydown.enter="commitRename" @keydown.esc="renaming = null" @blur="commitRename" />
-            <span v-else class="glbl">{{ (sec.name || 'No group').toUpperCase() }} · {{ sec.rows.length }}</span>
+            <span v-else class="eyebrow glbl">{{ (sec.name || 'No group').toUpperCase() }} · {{ sec.rows.length }}</span>
             <span class="grule"></span>
             <template v-if="sec.name && renaming !== sec.name">
               <button class="gact lnk quiet" @click="startRename(sec.name)">Rename</button>
@@ -661,14 +661,14 @@ async function deleteTicked() {
               <span v-if="s.frozen" class="badge" title="Kept here, not offered in the browser">
                 <Icon name="eyeoff" :size="10" />hidden</span>
               <span style="flex:1"></span>
-              <span class="snum mono">{{ s.titles ? `${s.titles} title${s.titles === 1 ? '' : 's'}` : '—' }}</span>
-              <span class="slinks mono" :class="{ has: s.bookmarks.length }">
+              <span class="meta snum">{{ s.titles ? `${s.titles} title${s.titles === 1 ? '' : 's'}` : '—' }}</span>
+              <span class="meta slinks" :class="{ has: s.bookmarks.length }">
                 <Icon name="star" :size="12" />{{ s.bookmarks.length }}</span>
             </div>
           </template>
           <div v-if="dropsAtEnd(sec.name)" class="dropline"></div>
         </template>
-        <div v-if="!sections.length" class="none">Nothing matches.</div>
+        <div v-if="!sections.length" class="hint none">Nothing matches.</div>
       </div>
 
       <!-- the site's panel: what it IS, and what is saved under it -->
@@ -678,21 +678,21 @@ async function deleteTicked() {
             <img v-if="!noIcon[site.domain]" class="favimg" :src="faviconFor(site.domain)" alt="" @error="noIcon[site.domain] = true" />
             <template v-else>{{ (site.domain.slice(0, 2) || '?').toUpperCase() }}</template>
           </span>
-          <span class="pname">{{ site.domain }}</span>
+          <span class="title pname">{{ site.domain }}</span>
           <button class="btn small" @click="newTab(site.homepage)"><Icon name="browser" :size="12" />Open homepage</button>
           <button class="iconbtn plain" title="Close" @click="open = null"><Icon name="x" :size="14" /></button>
         </div>
         <div class="tabs">
           <button class="tab" :class="{ on: ptab === 'settings' }" @click="ptab = 'settings'">Settings</button>
-          <button class="tab" :class="{ on: ptab === 'links' }" @click="ptab = 'links'">Links <span class="n mono">{{ site.bookmarks.length }}</span></button>
+          <button class="tab" :class="{ on: ptab === 'links' }" @click="ptab = 'links'">Links <span class="meta n">{{ site.bookmarks.length }}</span></button>
           <button class="tab" :class="{ on: ptab === 'logins' }" @click="ptab = 'logins'">Logins
-            <span v-if="loginCount" class="n mono">{{ loginCount }}</span></button>
+            <span v-if="loginCount" class="meta n">{{ loginCount }}</span></button>
         </div>
 
         <template v-if="ptab === 'settings'">
           <div class="pbody scroll">
             <div class="psec">
-              <div class="plbl">SITE</div>
+              <div class="eyebrow plbl">SITE</div>
               <div class="form">
                 <span class="flabel">Homepage</span>
                 <input v-model="home" class="in mono" :placeholder="`https://${site.domain}/`"
@@ -709,7 +709,7 @@ async function deleteTicked() {
               </div>
             </div>
             <div class="psec">
-              <div class="plbl">RECIPE</div>
+              <div class="eyebrow plbl">RECIPE</div>
               <template v-if="site.hasRecipe">
                 <div class="fields">
                   <span class="ver mono">v{{ site.recipeVer }}</span>
@@ -720,7 +720,7 @@ async function deleteTicked() {
               <div v-else class="hint">Not learned yet — capture a title from this site.</div>
             </div>
             <div class="psec">
-              <div class="plbl">BROWSER DATA</div>
+              <div class="eyebrow plbl">BROWSER DATA</div>
               <template v-if="hasShell">
                 <div class="dataline">
                   <span class="big">{{ cookies ?? '…' }}</span><span class="hint">cookie{{ cookies === 1 ? '' : 's' }} · plus site storage and cached pages, which Chromium does not measure per site</span>
@@ -802,10 +802,10 @@ async function deleteTicked() {
                  :class="{ drop: linkDrop === site.bookmarks.length }"
                  @dragover.prevent="linkDrop = dragLink === null ? null : site.bookmarks.length"
                  @drop.prevent="onLinkDrop(site.bookmarks.length)"></div>
-            <div v-if="!site.bookmarks.length && editing !== 'new'" class="none">
+            <div v-if="!site.bookmarks.length && editing !== 'new'" class="hint none">
               Nothing saved yet. In the browser, the star in the address bar files the open page here.
             </div>
-            <div v-else-if="!panelLinks.length && editing !== 'new'" class="none">No link matches.</div>
+            <div v-else-if="!panelLinks.length && editing !== 'new'" class="hint none">No link matches.</div>
           </div>
         </template>
       </aside>
@@ -814,7 +814,7 @@ async function deleteTicked() {
     <!-- ================= LINKS ================= -->
     <div v-else class="work">
       <div class="list table scroll">
-        <div class="thead mono">
+        <div class="thead eyebrow">
           <span></span><span>NAME</span><span>ADDRESS</span><span>SITE</span><span>GROUP</span><span>SAVED</span><span></span>
         </div>
         <div v-for="row in allLinks" :key="row.key" class="trow" :class="{ selected: tsel.has(row.key), dup: isDup(row.b) }">
@@ -842,7 +842,7 @@ async function deleteTicked() {
               <Icon name="x" :size="12" /></button>
           </span>
         </div>
-        <div v-if="!allLinks.length" class="none">{{ linkCount ? 'No link matches.' : 'No links saved yet.' }}</div>
+        <div v-if="!allLinks.length" class="hint none">{{ linkCount ? 'No link matches.' : 'No links saved yet.' }}</div>
       </div>
     </div>
   </div>
@@ -850,20 +850,17 @@ async function deleteTicked() {
 
 <style scoped>
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 16px 0 24px; min-width: 0; }
-.count { font: 500 12px/1 var(--mono); color: var(--tx3); white-space: nowrap; flex: none; }
 .tool { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--line); min-width: 0; }
 .tool.bulk { background: var(--accentSoft); }
-.sel { font: 600 12px/1 var(--sans); color: var(--accent); margin-right: 4px; white-space: nowrap; }
+.sel { font: 600 var(--fs-ui)/1 var(--sans); color: var(--accent); margin-right: 4px; white-space: nowrap; }
 .tool .hint { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hint { font: 400 11px/1.4 var(--sans); color: var(--tx3); }
 .dim { color: var(--tx3); }
 .emptyv { padding: 66px 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.et { font: 600 15px/1 var(--sans); color: var(--tx); }
-.es { font: 400 13px/1.5 var(--sans); color: var(--tx3); max-width: 48ch; text-align: center; margin-bottom: 4px; }
-.none { padding: 14px 24px; font: 400 12px/1.5 var(--sans); color: var(--tx3); }
+.es { max-width: 48ch; text-align: center; margin-bottom: 4px; }
+.none { padding: 14px 24px; }
 
 .slbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.n { font: 500 11px/1 var(--mono); color: var(--tx3); flex: none; }
+.n { flex: none; }
 .railin { padding: 2px 8px; }
 
 .work { flex: 1; min-height: 0; display: flex; }
@@ -876,7 +873,8 @@ async function deleteTicked() {
 .ghead:hover .grip { opacity: 1; }
 .ghead.drop { color: var(--accent); }
 .ghead.drop .grule { background: var(--accent); }
-.glbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; white-space: nowrap; }
+/* follows its head: dimmed, or the accent of a drop */
+.glbl { color: inherit; white-space: nowrap; }
 .grule { flex: 1; height: 1px; background: var(--line); }
 .gact { opacity: 0; }
 .ghead:hover .gact { opacity: 1; }
@@ -894,23 +892,23 @@ async function deleteTicked() {
 .init { width: 22px; height: 22px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 9px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
 .favimg { width: 15px; height: 15px; object-fit: contain; }
 .sname { flex: none; font: 600 13px/1 var(--sans); color: var(--tx); }
-.snum { flex: none; width: 76px; text-align: right; font-size: 11px; color: var(--tx3); }
-.slinks { flex: none; width: 52px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 11px; color: var(--tx3); }
+.snum { flex: none; width: 76px; text-align: right; }
+.slinks { flex: none; width: 52px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
 .slinks.has { color: var(--tx2); }
 
 .pane { width: 500px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
 .phead { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--line); }
-.pname { flex: 1; min-width: 0; font: 600 15px/1 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pbody { flex: 1; min-height: 0; padding: 4px 16px 16px; }
 .psec { padding: 14px 0 6px; }
 .psec + .psec { border-top: 1px solid var(--line); }
-.plbl { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); margin-bottom: 10px; }
+.plbl { margin-bottom: 10px; }
 .tg { display: inline-flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 0; cursor: pointer; }
 .fields { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
 .ver { font: 600 10px/1 var(--mono); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line)); padding: 5px 7px; border-radius: 6px; }
 .fieldtag { font: 500 11px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 5px 8px; border-radius: 6px; }
 .dataline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-.big { font: 600 15px/1 var(--sans); color: var(--tx); }
+.big { font: 600 var(--fs-title)/1 var(--sans); color: var(--tx); }
 .acts { display: flex; gap: 6px; flex-wrap: wrap; }
 .pfoot { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-top: 1px solid var(--line); }
 
@@ -936,7 +934,7 @@ async function deleteTicked() {
 
 .thead, .trow { display: grid; grid-template-columns: 22px minmax(150px, 1.1fr) minmax(200px, 1.6fr) minmax(130px, 1fr) 110px 64px 70px; align-items: center; gap: 10px; padding: 0 16px 0 24px; }
 .list.table { padding-top: 0; }
-.thead { height: 32px; font-size: 9px; font-weight: 700; letter-spacing: .12em; color: var(--tx3); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1; }
+.thead { height: 32px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1; }
 .trow { height: 36px; color: var(--tx2); border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 .trow:hover { background: var(--hover); }
 .trow.selected { background: var(--accentSoft); }

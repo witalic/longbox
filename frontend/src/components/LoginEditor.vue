@@ -165,7 +165,7 @@ async function remove() {
       <input v-if="!login && pickOrigin" v-model="site" class="in mono" spellcheck="false" autocomplete="off"
              title="The address it is saved for — scheme, host and port; it is offered on every address of its site, over the same scheme and port" />
       <div v-else class="origin mono" :title="origin"><Icon name="lock" :size="12" /><span>{{ origin }}</span>
-        <span v-if="here !== undefined" class="why">this tab</span></div>
+        <span v-if="here !== undefined" class="hint why">this tab</span></div>
       <span class="flabel k">Username</span>
       <input v-model="username" class="in" spellcheck="false" autocomplete="off" />
       <span class="flabel k">Password
@@ -201,11 +201,11 @@ async function remove() {
         moves to the previous ones.</span></div>
 
     <div v-if="login && (now.prev.length || now.dropped.length)" class="prev">
-      <div class="plbl"><Icon name="clock" :size="12" />PREVIOUS PASSWORDS
+      <div class="eyebrow plbl"><Icon name="clock" :size="12" />PREVIOUS PASSWORDS
         <span class="n">{{ steps.length ? 'ON SAVE: ' : '' }}{{ now.prev.length }} OF {{ KEEP }}</span></div>
       <div v-for="(t, j) in now.prev" :key="keyOf(t)" class="prow" :class="{ fresh: t.k !== 'prev' }">
         <span class="pwv mono" :class="{ shown: keyOf(t) in shown }">{{ shown[keyOf(t)] ?? '••••••••••••' }}</span>
-        <span class="when">{{ whenOf(t) }}</span>
+        <span class="meta when">{{ whenOf(t) }}</span>
         <span class="acts">
           <button class="iconbtn small plain" :title="keyOf(t) in shown ? 'Hide' : 'Show'" @click="reveal(t)">
             <Icon :name="keyOf(t) in shown ? 'eyeoff' : 'eye'" :size="12" /></button>
@@ -217,7 +217,7 @@ async function remove() {
         </span>
       </div>
       <div v-for="t in now.dropped" :key="`d-${keyOf(t)}`" class="prow going">
-        <span class="pwv mono">••••••••••••</span><span class="when">{{ whenOf(t) }} — dropped on Save</span>
+        <span class="pwv mono">••••••••••••</span><span class="meta when">{{ whenOf(t) }} — dropped on Save</span>
       </div>
     </div>
 
@@ -239,7 +239,7 @@ async function remove() {
 .origin { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 6px; background: var(--panel2); border: 1px dashed var(--line); font-size: 11.5px; color: var(--tx2); white-space: nowrap; overflow: hidden; min-width: 0; }
 .origin :deep(svg) { color: var(--good); }
 .origin > span:first-of-type { overflow: hidden; text-overflow: ellipsis; }
-.why { margin-left: auto; font: 400 10.5px/1 var(--sans); color: var(--tx3); }
+.why { margin-left: auto; }
 .pw { position: relative; display: flex; align-items: center; }
 /* room for the buttons drawn over its right end */
 .secret { padding-right: 72px; }
@@ -249,18 +249,17 @@ async function remove() {
 .tell.warn { background: color-mix(in srgb, var(--warn) 12%, transparent); }
 .tell.warn :deep(svg) { color: var(--warn); }
 .prev { margin: 8px 14px 0; padding: 10px 0 2px; border-top: 1px solid var(--line); }
-.plbl { display: flex; align-items: center; gap: 7px; font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); margin-bottom: 4px; }
+.plbl { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
 .plbl .n { color: var(--tx2); }
 .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 32px; }
 .pwv { font-size: 12px; color: var(--tx2); letter-spacing: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pwv.shown { letter-spacing: 0; color: var(--tx); }
-.when { font: 400 11px/1 var(--sans); color: var(--tx3); white-space: nowrap; }
 .prow .acts { display: flex; }
 .prow.fresh .when { color: var(--accent); }
 .prow.going { opacity: .5; grid-template-columns: minmax(0, 1fr) auto; }
 .prow.going .pwv { text-decoration: line-through; }
 .prow.going .when { color: var(--warn); }
-.err { margin: 8px 14px 0; font: 400 12px/1.4 var(--sans); color: var(--adult); }
+.err { margin: 8px 14px 0; }
 .foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin-top: 8px; border-top: 1px solid var(--line); }
 .sp { flex: 1; }
 </style>

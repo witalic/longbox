@@ -191,7 +191,7 @@ function clearSection(key: FacetKey) {
       <!-- ACTIVE: what is switched on, without opening anything -->
       <div class="fgh" @click="toggleSec('active')">
         <Icon name="chevron" :size="10" :style="{ transform: openSec.active ? '' : 'rotate(-90deg)' }" />
-        <span class="fglbl">ACTIVE</span>
+        <span class="eyebrow fglbl">ACTIVE</span>
         <span v-if="activeCount" class="numbadge">{{ activeCount }}</span>
         <div style="flex:1"></div>
         <button v-if="anyFilterActive(lib)" class="lnk quiet" @click.stop="resetFilters(lib)">Clear all</button>
@@ -201,7 +201,7 @@ function clearSection(key: FacetKey) {
           <span v-if="base" class="chip dashed" title="What this page is about — not a filter to drop">
             <span class="v">{{ base }}</span>
           </span>
-          <span v-if="!activeCount" class="fnone">nothing filtered yet</span>
+          <span v-if="!activeCount" class="hint">nothing filtered yet</span>
           <span v-for="c in activeChips" :key="c.key + c.v" class="chip link" :class="c.on"
                 :title="`${c.label} — ${c.on === 'inc' ? 'included' : 'excluded'}, click to drop`"
                 @click="dropValue(c.key, c.v)">
@@ -224,7 +224,7 @@ function clearSection(key: FacetKey) {
       <!-- YOURS: the user layer. Not registry fields, so not in the list below -->
       <div class="fgh" @click="toggleSec('yours')">
         <Icon name="chevron" :size="10" :style="{ transform: openSec.yours ? '' : 'rotate(-90deg)' }" />
-        <span class="fglbl">YOURS</span>
+        <span class="eyebrow fglbl">YOURS</span>
       </div>
       <div v-if="openSec.yours" class="fyours">
         <div class="urow" @click="lib.favOnly = !lib.favOnly">
@@ -243,7 +243,7 @@ function clearSection(key: FacetKey) {
         <div class="urow">
           <span class="uname">Rating</span>
           <Stars :value="lib.minRating" :size="14" interactive @set="lib.minRating = lib.minRating === $event ? 0 : $event" />
-          <span class="frlbl mono">{{ lib.minRating ? `${lib.minRating}+` : 'any' }}</span>
+          <span class="meta frlbl">{{ lib.minRating ? `${lib.minRating}+` : 'any' }}</span>
         </div>
         <!-- a view may own user-layer rows nobody else has (a person's role,
              a favourite person) — they belong in THIS group, not in a second block -->
@@ -253,9 +253,9 @@ function clearSection(key: FacetKey) {
       <!-- FIELDS: the same list that hides them also picks which one you edit -->
       <div class="fgh" @click="toggleSec('fields')">
         <Icon name="chevron" :size="10" :style="{ transform: openSec.fields ? '' : 'rotate(-90deg)' }" />
-        <span class="fglbl">FIELDS</span>
+        <span class="eyebrow fglbl">FIELDS</span>
         <div style="flex:1"></div>
-        <span class="fhint">the eye hides one</span>
+        <span class="hint">the eye hides one</span>
       </div>
       <template v-if="openSec.fields">
         <div class="ffields">
@@ -272,14 +272,14 @@ function clearSection(key: FacetKey) {
       <div v-if="openSec.fields" class="grab" title="Drag to resize the values"
            @pointerdown.prevent="startDrag('values', $event)"></div>
       <div class="fvalhead">
-        <span class="fglbl">{{ curSection?.label ?? '—' }}</span>
-        <span class="fhint">{{ curRows.length }} value{{ curRows.length === 1 ? '' : 's' }}</span>
+        <span class="eyebrow fglbl">{{ curSection?.label ?? '—' }}</span>
+        <span class="hint">{{ curRows.length }} value{{ curRows.length === 1 ? '' : 's' }}</span>
         <div style="flex:1"></div>
         <button v-if="curField && sectionActive(curField)" class="lnk quiet" @click="clearSection(curField)">Clear</button>
       </div>
       <div class="flist scroll" :class="{ sized: openSec.fields }"
            :style="openSec.fields ? { height: `${valuesHeight()}px` } : undefined">
-        <div v-if="!curRows.length" class="fnone" style="padding: 8px 10px">nothing here</div>
+        <div v-if="!curRows.length" class="hint" style="padding: 8px 10px">nothing here</div>
         <div v-for="r in curRows" :key="r.v" class="frow"
              :class="{ inc: facetState(curField, r.v, lib) === 'in', exc: facetState(curField, r.v, lib) === 'out',
                        dead: r.n === 0 && facetState(curField, r.v, lib) === '' }"
@@ -290,7 +290,7 @@ function clearSection(key: FacetKey) {
             <Icon v-else-if="facetState(curField, r.v, lib) === 'out'" name="minus" :size="10" />
           </span>
           <span class="fname" :class="{ cap: curSection?.cap }">{{ curSection?.labels?.[r.v] ?? r.v }}</span>
-          <span class="fcount mono">{{ r.n }}</span>
+          <span class="meta fcount">{{ r.n }}</span>
         </div>
       </div>
     </div>
@@ -304,10 +304,9 @@ function clearSection(key: FacetKey) {
 .fsearch { flex: 1; min-width: 0; }
 .fgh { display: flex; align-items: center; gap: 8px; height: 30px; flex: none; padding: 0 12px; color: var(--tx3); cursor: pointer; }
 .fgh:hover { color: var(--tx2); }
-.fglbl { font: 700 9.5px/1 var(--mono); letter-spacing: .12em; }
-.fhint { font: 400 10px/1 var(--sans); color: var(--tx3); }
+/* follows its head's hover */
+.fglbl { color: inherit; }
 .fchips { flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; padding: 2px 12px 8px; overflow-y: auto; }
-.fnone { font: 400 11px/1.4 var(--sans); color: var(--tx3); }
 .grab { flex: none; height: 7px; cursor: ns-resize; position: relative; }
 .grab::after { content: ''; position: absolute; left: 12px; right: 12px; top: 3px; height: 1px; background: var(--line); }
 .grab:hover::after { background: var(--accent); }
@@ -329,6 +328,6 @@ function clearSection(key: FacetKey) {
 .frow.dead { opacity: .45; }
 .fname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fname.cap { text-transform: capitalize; }
-.fcount { font-size: 10px; color: var(--tx3); flex: none; }
-.frlbl { margin-left: 7px; font-size: 10px; color: var(--tx3); }
+.fcount { flex: none; }
+.frlbl { margin-left: 7px; }
 </style>

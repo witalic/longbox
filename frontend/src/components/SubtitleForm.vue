@@ -111,24 +111,24 @@ async function add() {
 
 <template>
   <div :class="{ drophot: dropHot }" @dragover.prevent="dropHot = true" @dragleave="dropHot = false" @drop.prevent="onDrop">
-    <div class="irow"><span class="elabel">TRACKS</span>
+    <div class="irow"><span class="eyebrow elabel">TRACKS</span>
       <span class="hint">{{ tracks.length ? 'the player starts with the default' : 'none yet — drop a subtitle file here' }}</span></div>
     <div v-for="s in tracks" :key="s.id" class="track">
       <span class="lang mono">{{ (s.lang || '?').toUpperCase() }}</span>
       <span class="lbl">{{ s.label }}</span>
       <span v-if="s.default" class="def mono">DEFAULT</span>
       <button v-else class="iconbtn inline" :disabled="busy" title="Start with this one" @click="makeDefault(s)"><Icon name="star" :size="10" /></button>
-      <span class="from mono" :title="s.origName">{{ s.origName }} · {{ s.format }} → vtt</span>
+      <span class="meta from" :title="s.origName">{{ s.origName }} · {{ s.format }} → vtt</span>
       <button class="iconbtn inline" :disabled="busy" title="Remove these subtitles" @click="remove(s)"><Icon name="x" :size="10" /></button>
     </div>
 
-    <div class="irow add"><span class="elabel">ADD</span>
+    <div class="irow add"><span class="eyebrow elabel">ADD</span>
       <span v-if="file" class="in mono chosen" :title="file.name">{{ file.name }}</span>
       <Dropdown v-else class="pick" :model-value="picked" :options="options" @update:model-value="choose" />
       <button class="btn ghost small" @click="fileEl?.click()">File…</button>
       <input ref="fileEl" type="file" accept=".srt,.vtt,.ass,.ssa" style="display:none" @change="onFile" />
     </div>
-    <div class="irow"><span class="elabel">LANG</span>
+    <div class="irow"><span class="eyebrow elabel">LANG</span>
       <input v-model="lang" class="in mono code" maxlength="8" placeholder="auto" title="Read off the file's name when left empty" spellcheck="false" />
       <input v-model="label" class="in name" placeholder="label" title="The language's own name when left empty" spellcheck="false" />
     </div>
@@ -140,12 +140,11 @@ async function add() {
 </template>
 
 <style scoped>
-.hint { font-size: 10.5px; color: var(--tx3); }
 .track { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); font: 500 12px/1 var(--sans); min-width: 0; }
-.track .lang { width: 26px; flex: none; font-size: 9.5px; font-weight: 700; color: var(--accent); }
+.track .lang { width: 26px; flex: none; font-size: var(--fs-label); font-weight: 700; color: var(--accent); }
 .track .lbl { white-space: nowrap; }
-.track .def { font-size: 9px; font-weight: 600; letter-spacing: .08em; color: var(--good); }
-.track .from { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--tx3); }
+.track .def { font-size: var(--fs-label); font-weight: 600; letter-spacing: .08em; color: var(--good); }
+.track .from { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .add { margin-top: 4px; }
 .pick { flex: 1; min-width: 0; }
 .pick :deep(.lbl), .pick :deep(span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -85,7 +85,7 @@ function mirror() {
           changed outside the app or search results look wrong. Your files are never
           modified.</div>
       </div>
-      <span v-if="props.activeOp !== 'rebuild'" class="mini mono">{{ lastRun('rebuild index') }}</span>
+      <span v-if="props.activeOp !== 'rebuild'" class="meta">{{ lastRun('rebuild index') }}</span>
       <PassButton op="rebuild" :active="props.activeOp" :done="props.done" :total="props.total"
                   :running="props.running" label="Rebuild" @run="rebuild" @stop="emit('stop')" />
     </div>
@@ -99,7 +99,7 @@ function mirror() {
           first opened. Re-run it after installing an unrar backend, or when archives were added
           to the folder by hand. It reads every title either way.</div>
       </div>
-      <span v-if="props.activeOp !== 'convert'" class="mini mono">{{ lastRun('convert archives') }}</span>
+      <span v-if="props.activeOp !== 'convert'" class="meta">{{ lastRun('convert archives') }}</span>
       <PassButton op="convert" :active="props.activeOp" :done="props.done" :total="props.total"
                   :running="props.running" label="Convert" @run="convert" @stop="emit('stop')" />
     </div>
@@ -112,7 +112,7 @@ function mirror() {
           — and outlives this app. New and edited chapters get it as they are written; this
           rewrites the rest after metadata changes, and only where it differs.</div>
       </div>
-      <span v-if="props.activeOp !== 'mirror'" class="mini mono">{{ lastRun('update metadata') }}</span>
+      <span v-if="props.activeOp !== 'mirror'" class="meta">{{ lastRun('update metadata') }}</span>
       <PassButton op="mirror" :active="props.activeOp" :done="props.done" :total="props.total"
                   :running="props.running" label="Update" @run="mirror" @stop="emit('stop')" />
     </div>

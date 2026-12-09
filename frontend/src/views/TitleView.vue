@@ -945,7 +945,7 @@ async function removeRow(c: Chapter) {
       </template>
       <template v-else>
         <span class="editing"><Icon name="edit" :size="14" />{{ creating ? 'New title' : 'Editing metadata' }}</span>
-        <span v-if="isDirty()" class="dirtymark">· unsaved</span>
+        <span v-if="isDirty()" class="meta dirtymark">· unsaved</span>
         <div style="flex:1"></div>
         <MenuButton icon="settings" title="Which fields this page shows" :width="300">
           <FieldVisibility title="FIELDS ON TITLE PAGES" :fields="shownFields" :hidden="hiddenFieldsHere"
@@ -987,8 +987,8 @@ async function removeRow(c: Chapter) {
         <!-- the STORED covers, in the order they rotate in. A title showing a
              stand-in cut from its own media has none, so the strip is just + -->
         <div class="striplbl">
-          <span>COVERS</span>
-          <span v-if="ownCovers.length" class="cnt mono">{{ ownCovers.length }} of {{ MAX_COVERS }}</span>
+          <span class="eyebrow">COVERS</span>
+          <span v-if="ownCovers.length" class="meta">{{ ownCovers.length }} of {{ MAX_COVERS }}</span>
         </div>
         <div class="strip">
           <div v-for="(c, i) in ownCovers" :key="c" class="ctile"
@@ -1019,7 +1019,7 @@ async function removeRow(c: Chapter) {
           <span v-if="t.year" class="badge large">{{ t.year }}</span>
         </div>
 
-        <h1 class="title">{{ t.title }}</h1>
+        <h1 class="tname">{{ t.title }}</h1>
         <div v-if="t.alt" class="alt">{{ t.alt }}</div>
 
         <!-- empty fields simply don't render — the page shows what IS known -->
@@ -1059,7 +1059,7 @@ async function removeRow(c: Chapter) {
                        @error="noIcon[s.domain] = true" />
                   <template v-else>{{ (s.domain.slice(0, 2) || '?').toUpperCase() }}</template>
                 </span><span class="v">{{ s.domain }}</span>
-                <span v-if="s.count" class="srcn mono">{{ s.count }}</span>
+                <span v-if="s.count" class="meta">{{ s.count }}</span>
                 <Icon name="forward" :size="12" style="color:var(--tx3)" />
               </span>
             </template>
@@ -1113,7 +1113,7 @@ async function removeRow(c: Chapter) {
           </div>
         </div>
 
-        <p v-if="t.desc" class="desc">{{ t.desc }}</p>
+        <p v-if="t.desc" class="prose desc">{{ t.desc }}</p>
       </div>
 
       <!-- THE editor — the same component the capture dock renders, with room -->
@@ -1136,7 +1136,7 @@ async function removeRow(c: Chapter) {
            keep their list on the right too. Open by default; the wall has none. -->
       <div v-if="!paneless && (editMode || t.chapters.some(isReadable))" class="pagespane">
         <div class="pghead">
-          <span v-if="openChapter" class="mono pglabel">{{ openChapter.num }}<template v-if="openChapter.lang"> · {{ openChapter.lang }}</template> — {{ openChapter.kind === 'video' ? (mediaLabel(openChapter) || 'video') : `${pageCount} pages` }}<template v-if="selPages.length"> · <span style="color:var(--accent)">{{ selPages.length }} selected</span></template></span>
+          <span v-if="openChapter" class="meta pglabel">{{ openChapter.num }}<template v-if="openChapter.lang"> · {{ openChapter.lang }}</template> — {{ openChapter.kind === 'video' ? (mediaLabel(openChapter) || 'video') : `${pageCount} pages` }}<template v-if="selPages.length"> · <span style="color:var(--accent)">{{ selPages.length }} selected</span></template></span>
           <div style="flex:1"></div>
           <button v-if="openChapter?.kind === 'video' && openChapter.dl" class="btn ghost small"
                   title="Open this episode in the full window — the episode list travels with it. The player's own button is what fills the screen."
@@ -1155,12 +1155,12 @@ async function removeRow(c: Chapter) {
               <button v-if="selPages.length" class="btn small" title="Move the selected pages into another entry" @click="moveOpen = !moveOpen">Move to…</button>
               <div v-if="moveOpen" class="movemenu">
                 <template v-for="node in moveTargets" :key="node.num">
-                  <div v-if="node.rows.length > 1" class="mvhead mono">{{ node.num }}</div>
+                  <div v-if="node.rows.length > 1" class="eyebrow mvhead">{{ node.num }}</div>
                   <template v-for="c in node.rows" :key="c.id">
                     <div v-if="c.id !== openPages" class="mvrow" :class="{ sub: node.rows.length > 1 }" @click="movePagesTo(c.id)">
                       <span v-if="node.rows.length === 1" class="mono mvnum">{{ c.num }}</span>
-                      <span v-if="node.rows.length > 1 || c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
-                      <span class="mvpg mono">{{ mediaLabel(c, '+ creates file') || '+ creates file' }}</span>
+                      <span v-if="node.rows.length > 1 || c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
+                      <span class="meta mvpg">{{ mediaLabel(c, '+ creates file') || '+ creates file' }}</span>
                     </div>
                   </template>
                 </template>
@@ -1189,8 +1189,8 @@ async function removeRow(c: Chapter) {
         </div>
         <VideoSurface v-if="openChapter?.kind === 'video' && openChapter.dl && t"
                       :title="t" :chapter="openChapter" class="panevideo" />
-        <div v-else-if="pagesError" class="pgerror">Could not read the archive's pages: {{ pagesError }}</div>
-        <div v-else-if="openChapter && openChapter.kind !== 'video' && !pageCount" class="pgerror">
+        <div v-else-if="pagesError" class="err pgerror">Could not read the archive's pages: {{ pagesError }}</div>
+        <div v-else-if="openChapter && openChapter.kind !== 'video' && !pageCount" class="hint pgerror">
           {{ openChapter.dl ? "No readable pages in this archive." : "No pages yet — use “Add images” to start this entry." }}
         </div>
         <div v-else-if="openChapter" class="pgrid scroll">
@@ -1214,10 +1214,10 @@ async function removeRow(c: Chapter) {
       </div>
       <div class="chapters" :class="{ wide: paneless }">
         <div class="chhead">
-          <h2>Contents</h2>
-          <span class="mono" style="color:var(--tx3);font-size:12px">{{ t.chapters.length }}</span>
+          <h2 class="title">Contents</h2>
+          <span class="count">{{ t.chapters.length }}</span>
           <!-- media still on its way in, from the add form and the rows alike — Activity has each -->
-          <span v-if="addingHere" class="adding mono" title="Being added in the background — see Activity">+ {{ addingHere }} being added</span>
+          <span v-if="addingHere" class="meta adding" title="Being added in the background — see Activity">+ {{ addingHere }} being added</span>
           <Dropdown v-if="langOpts.length > 2" label="LANG" :model-value="langFilter" :options="langOpts" @update:model-value="setFilter({ lang: String($event) })" />
           <Dropdown v-if="groupOpts.length > 2" label="GROUP" :model-value="groupFilter" :options="groupOpts" @update:model-value="setFilter({ group: String($event) })" />
           <div style="flex:1"></div>
@@ -1239,11 +1239,11 @@ async function removeRow(c: Chapter) {
             <Icon name="edit" :size="14" />
           </button>
         </div>
-        <div v-if="editMode" class="chhint mono">
+        <div v-if="editMode" class="hint chhint">
           drag to reorder{{ filtersActive ? ' (clear the filters first)' : '' }} · drag a translation onto another label to move it there · click pages to select
         </div>
         <!-- only where the labels provably form a run; silent for everything else -->
-        <div v-else-if="gapLine" class="chhint mono">missing {{ gapLine }}</div>
+        <div v-else-if="gapLine" class="hint chhint">missing {{ gapLine }}</div>
 
         <!-- add entry — the SAME form design as the inline edit below -->
         <div v-if="editMode && importOpen" class="entryform addform" :class="{ drophot: entryDropHot }"
@@ -1255,7 +1255,7 @@ async function removeRow(c: Chapter) {
                        :lang-more="iLangSuggest.all" :group-more="iGroupSuggest.all"
                        :label-suggest="iLabelSuggest"
                        label-placeholder="5 / 2024 Artworks / Extra" />
-          <div class="drophint">Drop an archive, a video, images or a whole folder here, or
+          <div class="hint">Drop an archive, a video, images or a whole folder here, or
             <button class="lnk" :disabled="!iNum.trim()" title="Create the entry row without a file — add images later from the pages pane" @click="addRowOnly">add the row only</button></div>
           <div class="irow" style="justify-content:flex-end">
             <button class="btn ghost small" @click="importOpen = false; iUrl = ''">Cancel</button>
@@ -1272,19 +1272,19 @@ async function removeRow(c: Chapter) {
         <!-- PAGES: every page of every entry, under the entry it belongs to -->
         <div v-if="tree.length && shownView === 'pages'" class="pagewall scroll" :style="{ '--cols': cols.pages }">
           <template v-for="b in entryBlocks" :key="b.lang ?? ''">
-            <div v-if="b.lang !== null" class="chsec langsec mono">{{ b.lang || 'No language' }}<span class="n">{{ b.cards.length }}</span></div>
+            <div v-if="b.lang !== null" class="eyebrow chsec langsec">{{ b.lang || 'No language' }}<span class="n">{{ b.cards.length }}</span></div>
             <template v-for="{ c, title, section } in b.cards" :key="c.id">
-            <div v-if="section" class="chsec mono">{{ section }}</div>
+            <div v-if="section" class="eyebrow chsec">{{ section }}</div>
             <div class="pwentry">
               <div class="pwhead">
                 <span class="chdot s" :style="{ background: readColor[c.read] }" :title="`${c.read} — click to change`" @click.stop="cycleRead(c)"></span>
                 <span class="chtitle"><b class="chnum mono">{{ c.num }}</b><template v-if="title"> {{ title }}</template></span>
-                <span v-if="c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
+                <span v-if="c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
                 <span v-if="c.subtitles?.length" class="badge accent" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
                 <span class="pgcol mono" :class="{ unsup: isUnsupported(c) }"
                       :title="isUnsupported(c) ? unsupportedNote(c) : mediaTitle(c)">{{ mediaLabel(c) }}</span>
               </div>
-              <div v-if="!isReadable(c)" class="pwnone mono">{{ c.dl ? 'nothing to show' : 'not downloaded' }}</div>
+              <div v-if="!isReadable(c)" class="meta pwnone">{{ c.dl ? 'nothing to show' : 'not downloaded' }}</div>
               <div v-else class="pwgrid">
                 <!-- an episode among the pages: its poster, two pages wide -->
                 <div v-if="c.kind === 'video'" class="pwep" :title="`Play ${c.num}`" @click="openReader(t.id, c.id, 0)">
@@ -1304,9 +1304,9 @@ async function removeRow(c: Chapter) {
         </div>
         <div v-else-if="tree.length && cardView" class="cards scroll" :class="cardView" :style="{ '--cols': cols[cardView] }">
           <template v-for="b in entryBlocks" :key="b.lang ?? ''">
-            <div v-if="b.lang !== null" class="chsec langsec mono">{{ b.lang || 'No language' }}<span class="n">{{ b.cards.length }}</span></div>
+            <div v-if="b.lang !== null" class="eyebrow chsec langsec">{{ b.lang || 'No language' }}<span class="n">{{ b.cards.length }}</span></div>
             <template v-for="{ c, title, section } in b.cards" :key="c.id">
-            <div v-if="section" class="chsec mono">{{ section }}</div>
+            <div v-if="section" class="eyebrow chsec">{{ section }}</div>
             <div class="card"
                  :class="{ open: cardView === 'tiles' && openPages === c.id, off: !isReadable(c) }"
                  @click="openCard(c)">
@@ -1315,7 +1315,7 @@ async function removeRow(c: Chapter) {
                 <div class="ct1"><b class="chnum mono">{{ c.num }}</b><span class="ctt">{{ title }}</span></div>
                 <div class="ct2">
                   <span class="chdot s" :style="{ background: readColor[c.read] }" :title="`${c.read} — click to change`" @click.stop="cycleRead(c)"></span>
-                  <span v-if="c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
+                  <span v-if="c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
                   <span v-if="c.subtitles?.length" class="badge accent" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
                   <span class="pgcol mono" :class="{ unsup: isUnsupported(c) }"
                         :title="isUnsupported(c) ? unsupportedNote(c) : mediaTitle(c)">{{ mediaLabel(c) }}</span>
@@ -1327,7 +1327,7 @@ async function removeRow(c: Chapter) {
         </div>
         <div v-else-if="tree.length" class="chlist scroll">
           <template v-for="(node, i) in tree" :key="node.num">
-            <div v-if="opensSection(tree, i)" class="chsec mono">{{ node.rows[0].section }}</div>
+            <div v-if="opensSection(tree, i)" class="eyebrow chsec">{{ node.rows[0].section }}</div>
             <!-- GROUP: header row + translations inside a guide-lined block -->
             <template v-if="node.rows.length > 1">
               <div class="chrow node" :class="{ dragging: dragNum === node.num, dropbefore: dropTarget === node.num }"
@@ -1351,7 +1351,7 @@ async function removeRow(c: Chapter) {
                       <span v-if="canDrag" class="grip mono" title="Drag onto another label to move this translation">&#8942;&#8942;</span>
                       <span v-else class="chdot s" :style="{ background: readColor[c.read] }" :title="`${c.read} — click to change`" @click.stop="cycleRead(c)"></span>
                     </span>
-                    <span class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
+                    <span class="trbadge"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
                     <span class="chtitle"></span>
                     <span class="chright">
                       <span v-if="c.subtitles?.length" class="badge accent" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
@@ -1397,7 +1397,7 @@ async function removeRow(c: Chapter) {
                 </span>
                 <span class="chtitle"><b class="chnum mono">{{ node.rows[0].num }}</b><template v-if="node.rows[0].title"> {{ node.rows[0].title }}</template></span>
                 <span class="chright">
-                  <span v-if="node.rows[0].lang || node.rows[0].group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ node.rows[0].lang || '?' }}</span><template v-if="node.rows[0].group">{{ node.rows[0].group }}</template></span>
+                  <span v-if="node.rows[0].lang || node.rows[0].group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ node.rows[0].lang || '?' }}</span><template v-if="node.rows[0].group">{{ node.rows[0].group }}</template></span>
                   <span v-if="node.rows[0].subtitles?.length" class="badge accent" :title="ccTitle(node.rows[0])">CC {{ ccLangs(node.rows[0]) }}</span>
                   <span class="pgcol mono" :class="{ unsup: isUnsupported(node.rows[0]) }"
                     :title="isUnsupported(node.rows[0]) ? unsupportedNote(node.rows[0]) : mediaTitle(node.rows[0])">{{ mediaLabel(node.rows[0]) }}</span>
@@ -1432,7 +1432,7 @@ async function removeRow(c: Chapter) {
             move to the end
           </div>
         </div>
-        <div v-else class="emptychapters">
+        <div v-else class="prose emptychapters">
           No entries yet — capture or download them from the source in the browser,
           or <a class="lnk" @click="startContentsEdit(); importOpen = true">add them by hand</a> (rows, archives, loose images).
         </div>
@@ -1450,7 +1450,7 @@ async function removeRow(c: Chapter) {
 .csep { color: var(--tx3); flex: none; }
 .cnow { font: 600 13px/1 var(--sans); color: var(--tx); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editing { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 var(--sans); color: var(--warn); flex: none; }
-.dirtymark { font: 500 10.5px/1 var(--mono); color: var(--warn); flex: none; }
+.dirtymark { color: var(--warn); flex: none; }
 /* One screen: a head that always fits, a row under it that takes what is left,
    and scrolling only where content genuinely runs long — the entry list and the
    pages. Opening the head is what a long record gets instead of a scrollbar. */
@@ -1470,8 +1470,7 @@ async function removeRow(c: Chapter) {
 }
 .headmore { position: absolute; right: 26px; bottom: 10px; z-index: 2; }
 .coverwrap { flex: none; width: 196px; }
-.striplbl { display: flex; align-items: center; gap: 6px; margin-top: 12px; font: 700 9px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
-.striplbl .cnt { color: var(--tx2); letter-spacing: 0; }
+.striplbl { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
 .strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ctile { position: relative; width: 44px; height: 62px; flex: none; border-radius: 6px; border: 1px solid var(--line); background: #181a1f center/cover no-repeat; cursor: grab; }
 .ctile.first { border-color: var(--accent); }
@@ -1491,8 +1490,8 @@ async function removeRow(c: Chapter) {
 
 .info { flex: 1; min-width: 0; }
 .badges { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.title { margin: 0; font: 600 30px/1.08 var(--sans); letter-spacing: -.6px; color: var(--tx); }
-.alt { margin-top: 6px; font: 400 13px/1.4 var(--sans); color: var(--tx3); }
+.tname { margin: 0; font: 600 30px/1.08 var(--sans); letter-spacing: -.6px; color: var(--tx); }
+.alt { margin-top: 6px; font: 400 var(--fs-body)/1.4 var(--sans); color: var(--tx3); }
 
 .authorlink { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border-radius: 6px; padding: 2px 6px 2px 2px; }
 .authorlink:hover { background: var(--panel2); }
@@ -1516,8 +1515,7 @@ async function removeRow(c: Chapter) {
 .plainval.link:hover { color: var(--accent); }
 .plainval.multi { margin: 0; max-width: 78ch; color: var(--tx2); font-size: 13px; line-height: 1.65; }
 .metarow .wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.desc { margin: 18px 0 0; max-width: 760px; font: 400 13.5px/1.65 var(--sans); color: var(--tx2); }
-.srcn { font-size: 11px; color: var(--tx3); }
+.desc { margin: 18px 0 0; max-width: 760px; }
 .srcinit { margin-left: -6px; width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 600 9px/1 var(--sans); color: #fff; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
 .favimg { width: 14px; height: 14px; object-fit: contain; }
 
@@ -1538,7 +1536,7 @@ async function removeRow(c: Chapter) {
 .cards .chsec { grid-column: 1 / -1; padding: 6px 0 0; }
 .pagewall .chsec { padding: 8px 0 0; }
 /* a language heads its block of cards or pages: louder than the sections inside it */
-.cards .langsec, .pagewall .langsec { font-size: 12px; color: var(--accent); padding-top: 18px; }
+.cards .langsec, .pagewall .langsec { font-size: var(--fs-ui); color: var(--accent); padding-top: 18px; }
 .cards .langsec:first-child, .pagewall .langsec:first-child { padding-top: 2px; }
 .langsec .n { color: var(--tx3); font-weight: 500; letter-spacing: .04em; }
 /* pages: every page of every entry, under the entry it belongs to */
@@ -1555,7 +1553,7 @@ async function removeRow(c: Chapter) {
 .pwtile .n { position: absolute; left: 4px; bottom: 4px; font-size: 9px; font-weight: 600; color: #f2ede6; background: rgba(9, 10, 13, .7); padding: 2px 4px; border-radius: 3px; }
 .pwep { grid-column: span 2; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: pointer; }
 .pwep:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
-.pwnone { border: 1px dashed var(--line); border-radius: 6px; padding: 12px; font-size: 11px; color: var(--tx3); }
+.pwnone { border: 1px dashed var(--line); border-radius: 6px; padding: 12px; }
 /* the entries are a column of their own beside what is open */
 .pagespane + .chapters { border-left: 1px solid var(--line); padding-left: 20px; }
 .card { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; cursor: pointer; }
@@ -1571,10 +1569,9 @@ async function removeRow(c: Chapter) {
 .ct2 .chdot { cursor: pointer; }
 .ct2 .pgcol { margin-left: auto; }
 .chhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.chhead h2 { margin: 0; font: 600 16px/1 var(--sans); color: var(--tx); }
 .chlist { margin-top: 14px; display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .chrow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid transparent; }
-.chsec { display: flex; align-items: center; gap: 10px; padding: 12px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
+.chsec { display: flex; align-items: center; gap: 10px; padding: 12px 12px 4px; }
 .chsec::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .chrow:hover { background: var(--panel2); }
 .chrow.node { color: var(--tx2); cursor: pointer; }
@@ -1590,7 +1587,7 @@ async function removeRow(c: Chapter) {
    is whitespace Vue condenses away, so the gap is the number's own */
 .chtitle .chnum { margin-right: .5em; }
 .chright { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; }
-.pgerror { padding: 12px 14px; font: 400 12px/1.5 var(--sans); color: var(--warn); }
+.pgerror { padding: 12px 14px; }
 .chdot { flex: none; width: 10px; height: 10px; border-radius: 50%; cursor: pointer; }
 .chdot.s { width: 8px; height: 8px; }
 .chdot:hover { outline: 2px solid var(--accentSoft); outline-offset: 2px; }
@@ -1610,23 +1607,23 @@ async function removeRow(c: Chapter) {
 .entryform { margin: 2px 0 4px 26px; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); display: flex; flex-direction: column; gap: 7px; }
 /* the field rows render inside EntryFields (a child component) — style them
    from here via :deep so the form grammar keeps ONE CSS source */
-.entryform :deep(.elabel) { flex: none; width: 46px; font: 700 8.5px/1 var(--mono); letter-spacing: .08em; color: var(--tx3); }
-.emptychapters { margin-top: 14px; padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; color: var(--tx3); font: 400 12.5px/1 var(--sans); }
+.entryform :deep(.elabel) { flex: none; width: 46px; }
+.emptychapters { margin-top: 14px; padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
 /* the Move-to menu (pages pane) */
 .movewrap { position: relative; display: inline-flex; }
 .movemenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: 250px; max-height: 300px; overflow: auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 16px 40px rgba(0,0,0,.55); padding: 5px; }
-.mvhead { padding: 6px 9px 3px; font: 600 10.5px/1 var(--mono); color: var(--tx3); }
+.mvhead { padding: 6px 9px 3px; }
 .mvrow { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px; cursor: pointer; font: 500 12px/1.3 var(--sans); color: var(--tx2); }
 .mvrow:hover { background: var(--hover); color: var(--tx); }
 .mvrow.sub { padding-left: 22px; }
 .mvrow.new { color: var(--accent); border-top: 1px solid var(--line); margin-top: 4px; border-radius: 0 0 6px 6px; }
 .mvnum { font: 600 12px/1 var(--mono); color: var(--tx); }
-.mvpg { margin-left: auto; font-size: 9.5px; color: var(--tx3); flex: none; }
+.mvpg { margin-left: auto; flex: none; }
 .mvform { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
 
 /* the tree + edit mode + pages */
-.chhint { margin: 8px 0 2px; font-size: 10px; color: var(--tx3); }
-.adding { font-size: 10.5px; color: var(--accent); }
+.chhint { margin: 8px 0 2px; }
+.adding { color: var(--accent); }
 .dragging { opacity: .45; }
 /* the landing indicator: an accent line ABOVE the row the drag would land before */
 .dropbefore { box-shadow: 0 -2px 0 var(--accent); border-top-left-radius: 0; border-top-right-radius: 0; }
@@ -1634,7 +1631,6 @@ async function removeRow(c: Chapter) {
 .dropend.hot { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
 .entryform.addform { margin: 10px 0 4px; }
 .entryform.drophot { border-color: var(--accent); background: var(--accentSoft); }
-.drophint { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
 .irow, .entryform :deep(.irow) { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .chrow.openable { cursor: pointer; }
 .chrow.open { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
@@ -1649,8 +1645,7 @@ async function removeRow(c: Chapter) {
 .panevideo { flex: 1 1 0; min-height: 0; }
 .pagespane { flex: 1 1 0; min-width: 0; align-self: stretch; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; display: flex; flex-direction: column; }
 .pghead { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); flex: none; flex-wrap: wrap; }
-.pglabel { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pglabel { font-size: 11px; color: var(--tx2); }
+.pglabel { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* FLEX wrap, not grid: this Chromium mis-sizes auto grid rows under lazy
    images (tracks freeze at line-height and tiles paint over each other on
    resize/зум). Flex lines always grow with their items, and the tile's size is
