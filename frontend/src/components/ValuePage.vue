@@ -371,7 +371,7 @@ function lookUp() {
       <span v-if="editing" class="editing mono">EDITING</span>
       <div style="flex:1"></div>
       <template v-if="!editing">
-        <button v-if="p && isPerson" class="btn" :class="{ favon: p.fav }"
+        <button v-if="p && isPerson" class="iconbtn"
                 :title="p.fav ? 'Unfavourite' : 'Favourite this person'" @click="toggleFav">
           <Icon name="star" :size="14" :fill="p.fav ? 'var(--fav)' : 'none'" />
         </button>
@@ -431,7 +431,7 @@ function lookUp() {
                 <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span>
                 <input v-model="l.url" class="in" spellcheck="false" />
                 <input v-model="l.label" class="in" :placeholder="siteOf(l.url).name" />
-                <button class="iconbtn plain" title="Remove" @click="edLinks.splice(i, 1)"><Icon name="x" :size="12" /></button>
+                <button class="iconbtn plain" title="Remove" @click="edLinks.splice(i, 1)"><Icon name="x" :size="14" /></button>
               </div>
               <div class="lrow">
                 <span class="grip"></span>
@@ -513,7 +513,7 @@ function lookUp() {
                   <Icon name="filter" :size="14" />Filters
                   <span v-if="filterCount" class="numbadge">{{ filterCount }}</span>
                 </button>
-                <button class="btn sidebtn" :class="{ on: sideOpen }"
+                <button class="iconbtn" :class="{ on: sideOpen }"
                         :title="sideOpen ? 'Hide the side strip — the works take the width' : 'Show the side strip'"
                         @click="sideOpen = !sideOpen"><Icon name="panel" :size="14" /></button>
               </div>
@@ -606,14 +606,12 @@ function lookUp() {
    closing band ended wherever the works did. Relative: the filter block floats
    over the page, as it does over the library. */
 .vp { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
-.sidebtn { width: 30px; padding: 0; }
 .vhead { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 10px; border-bottom: 1px solid var(--line); }
 .crumb { font: 500 12px/1 system-ui; color: var(--tx3); display: flex; align-items: center; gap: 7px; min-width: 0; }
 .crumb .cl { cursor: pointer; }
 .crumb .cl:hover { color: var(--accent); }
 .crumb b { color: var(--tx); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editing { font-size: 10px; letter-spacing: .1em; color: var(--warn); font-weight: 600; }
-.btn.favon { color: var(--fav); border-color: color-mix(in srgb, var(--fav) 45%, var(--line)); }
 /* A column, so the body below the band can GROW into what is left of the view:
    the side strip runs to the closing band however few works there are. */
 .vbody { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
@@ -686,7 +684,6 @@ function lookUp() {
 .sechead { display: flex; align-items: center; gap: 10px; min-height: 26px; margin-bottom: 10px; }
 .sechead .cnt { font-size: 10.5px; color: var(--tx3); }
 .sechead .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
-.lnk { font: 600 11.5px/1 system-ui; color: var(--accent); cursor: pointer; }
 .none { font: 400 12px/1.45 system-ui; color: var(--tx3); }
 .none.pad { padding: 24px; }
 .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }

@@ -66,8 +66,8 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | Part | Variants | For |
 |---|---|---|
 | `.btn` | `.accent`, `.ghost`, `.danger`, `.danger.fill`, `.on`, `.done`, `.small` | A labelled action. `.accent` once per area. `.danger.fill` only as the confirming button of a dialog that deletes. `.on` when the button's panel is open. |
-| `.lnk` | `.quiet` | A text action inside prose or a section head |
-| `.iconbtn` | `.small` (26), `.inline` (20), `.plain`, `.on`, `.media` | An action without a word. `.inline` sits inside a chip, field, tab or row. `.media` sits over a cover. |
+| `.lnk` | `.quiet`, `.danger` | A text action inside prose or a section head. `.danger` when it cannot be taken back. |
+| `.iconbtn` | `.small` (26), `.inline` (20), `.plain`, `.on`, `.media`, `.danger` | An action without a word. `.inline` sits inside a chip, field, tab or row. `.media` sits over a cover. `.danger` turns red when pointed at, for an action that removes something. |
 | `.seg` | `.small`; `.opt.ic` | One of a few. The only segmented control. |
 | `.tabs` / `.tab` | — | Panels of one surface |
 | `.in` | `.small`, `.area`, `.bad`; `.inbox` around it for a search | Typed text |

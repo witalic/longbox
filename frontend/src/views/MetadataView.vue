@@ -658,7 +658,7 @@ async function applyRule() {
               <span class="mono rb" :title="v.rule ? `Rule ${v.rule}` : 'No rule handles this value'">
                 {{ v.rule ? `${v.ruleText} · rule ${v.rule}` : '—' }}</span>
               <span class="pg">
-                <button v-if="withPages && field" class="lnk" :class="{ written: v.page }"
+                <button v-if="withPages && field" class="lnk quiet"
                         :title="v.page ? 'Something is written on its page' : 'Nothing written yet'"
                         @click.stop="openValuePage(field.id, v.value)">{{ v.page ? '● page' : 'page' }}</button>
               </span>
@@ -679,7 +679,7 @@ async function applyRule() {
 
         <!-- the action: what will happen, and what it costs, before it happens -->
         <div v-if="mode" class="act">
-          <div class="ahead">{{ panelTitle }}<button class="iconbtn plain" title="Close" @click="closeAction()"><Icon name="x" :size="12" /></button></div>
+          <div class="ahead">{{ panelTitle }}<button class="iconbtn plain" title="Close" @click="closeAction()"><Icon name="x" :size="14" /></button></div>
           <div class="abody scroll">
             <div v-if="byValue">
               <div class="lbl">FROM · {{ (field?.label ?? '').toUpperCase() }}</div>
@@ -786,7 +786,7 @@ async function applyRule() {
         </div>
         </div>
         <div v-if="editing" class="act">
-          <div class="ahead">{{ editingAt >= 0 ? `Rule ${editingAt + 1}` : 'New rule' }}<button class="iconbtn plain" title="Close" @click="editing = null"><Icon name="x" :size="12" /></button></div>
+          <div class="ahead">{{ editingAt >= 0 ? `Rule ${editingAt + 1}` : 'New rule' }}<button class="iconbtn plain" title="Close" @click="editing = null"><Icon name="x" :size="14" /></button></div>
           <div class="abody scroll">
             <div class="editor">
               <span class="k">Field</span>
@@ -869,8 +869,6 @@ async function applyRule() {
 .kind { font-size: 9px; color: var(--tx3); letter-spacing: .06em; margin-right: 6px; }
 .scopeline { height: 30px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg2); font: 500 11.5px/1 system-ui; color: var(--tx2); white-space: nowrap; overflow: hidden; }
 .scopeline b { color: var(--tx); font-weight: 600; }
-.lnk { border: none; background: transparent; padding: 0; color: var(--accent); font: 600 11.5px/1 system-ui; cursor: pointer; }
-.lnk:disabled { color: var(--tx3); cursor: default; }
 .work { flex: 1; min-height: 0; display: flex; }
 .emptyv { padding: 70px 30px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .emptyv .et { font: 600 14px/1.3 system-ui; color: var(--tx2); }
@@ -884,13 +882,9 @@ async function applyRule() {
 .selc { font-size: 11px; color: var(--accent); margin-right: 4px; }
 .vlist { flex: 1; min-height: 0; overflow-y: auto; }
 .vrow .pg { text-align: right; }
-.vrow .pg .lnk { color: var(--tx3); font-weight: 500; }
-.vrow .pg .lnk.written { color: var(--good); font-weight: 600; }
-.vrow:hover .pg .lnk { color: var(--accent); }
 .orow { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto auto; align-items: center; gap: 14px; height: 40px; padding: 0 16px 0 24px; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font: 500 12.5px/1 system-ui; color: var(--tx); }
 .orow .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .orow .ex { font: 400 12px/1.3 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lnk.danger { color: var(--adult); }
 .vrow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 150px 56px minmax(0, 190px) 64px; align-items: center; gap: 10px; height: 34px; padding: 0 16px 0 24px; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font: 500 12.5px/1 system-ui; color: var(--tx); cursor: pointer; user-select: none; }
 .vrow:hover { background: var(--hover); }
 .vrow.hd { height: 30px; flex: none; font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .1em; color: var(--tx3); cursor: default; }

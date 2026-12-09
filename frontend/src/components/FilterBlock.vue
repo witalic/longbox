@@ -193,7 +193,7 @@ function clearSection(key: FacetKey) {
         <span class="fglbl">ACTIVE</span>
         <span v-if="activeCount" class="numbadge">{{ activeCount }}</span>
         <div style="flex:1"></div>
-        <button v-if="anyFilterActive(lib)" class="ftxt" @click.stop="resetFilters(lib)">Clear all</button>
+        <button v-if="anyFilterActive(lib)" class="lnk quiet" @click.stop="resetFilters(lib)">Clear all</button>
       </div>
       <template v-if="openSec.active">
         <div class="fchips scroll" :style="{ height: `${gh.active}px` }">
@@ -279,7 +279,7 @@ function clearSection(key: FacetKey) {
         <span class="fglbl">{{ curSection?.label ?? '—' }}</span>
         <span class="fhint">{{ curRows.length }} value{{ curRows.length === 1 ? '' : 's' }}</span>
         <div style="flex:1"></div>
-        <button v-if="curField && sectionActive(curField)" class="ftxt" @click="clearSection(curField)">Clear</button>
+        <button v-if="curField && sectionActive(curField)" class="lnk quiet" @click="clearSection(curField)">Clear</button>
       </div>
       <div class="flist scroll" :class="{ sized: openSec.fields }"
            :style="openSec.fields ? { height: `${valuesHeight()}px` } : undefined">
@@ -311,8 +311,6 @@ function clearSection(key: FacetKey) {
 .fgh:hover { color: var(--tx2); }
 .fglbl { font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .12em; }
 .fhint { font: 400 10px/1 system-ui; color: var(--tx3); }
-.ftxt { border: none; background: transparent; color: var(--tx3); font: 500 10.5px/1 system-ui; cursor: pointer; padding: 4px 6px; border-radius: 5px; }
-.ftxt:hover { background: var(--hover); color: var(--accent); }
 .fchips { flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; padding: 2px 12px 8px; overflow-y: auto; }
 .fnone { font: 400 11px/1.4 system-ui; color: var(--tx3); }
 .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; cursor: pointer;

@@ -255,7 +255,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
         <span class="k">{{ c.label }}</span><span :class="{ cap: folded(c.field) }">{{ valueLabel(c.field, c.v) }}</span>
         <button class="x" title="Remove" @click="togglePick(c.field, c.v)"><Icon name="x" :size="10" /></button>
       </span>
-      <button v-if="narrowed" class="tpclear" @click="clearSelection">Clear</button>
+      <button v-if="narrowed" class="lnk quiet" @click="clearSelection">Clear</button>
     </div>
 
     <div class="tpbody">
@@ -275,9 +275,9 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
             <div v-if="r.aka" class="tpl3">aka <template v-for="(p, i) in parts(r.aka)" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></div>
             <div v-else class="tpl3">{{ recordLine(r.t, r.t.year) }}</div>
           </div>
-          <button class="tpopen" title="Open in the library — middle-click: in the background"
+          <button class="tpopen iconbtn small" title="Open in the library — middle-click: in the background"
                   @click.stop="openTitle(r.t.id)" @mousedown.middle.prevent.stop="openTitleBackground(r.t.id)">
-            <Icon name="library" :size="14" />
+            <Icon name="library" :size="12" />
           </button>
         </div>
         <div v-if="hiddenCount" class="tpnone">+ {{ hiddenCount }} more — search or filter to narrow down.</div>
@@ -288,7 +288,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
       <div v-if="popOpen" ref="popEl" class="fpop" @keydown.esc.stop="closePop">
         <div class="fhead">
           <template v-if="popField">
-            <button class="fback" title="All fields" @click="openPop()"><Icon name="back" :size="14" /></button>
+            <button class="iconbtn small plain" title="All fields" @click="openPop()"><Icon name="back" :size="12" /></button>
             <span class="fttl">{{ fieldLabel(popField).toUpperCase() }}</span>
           </template>
           <span v-else class="fttl solo">FILTER BY</span>
@@ -352,8 +352,6 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tpchip.f .k { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--accent); }
 .tpchip.f .x { width: 16px; height: 16px; border: none; border-radius: 999px; background: transparent; color: var(--tx3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .tpchip.f .x:hover { background: var(--hover); color: var(--tx); }
-.tpclear { border: none; background: transparent; font: 600 11px/22px system-ui; color: var(--tx3); cursor: pointer; padding: 0 4px; }
-.tpclear:hover { color: var(--accent); }
 
 /* the list and the popover share one box: the popover never outgrows it */
 .tpbody { position: relative; flex: 1 1 0; min-height: 0; display: flex; margin-top: 8px; }
@@ -376,17 +374,14 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tpbadge.page { color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line)); }
 .tpbadge.match { color: var(--accent); background: var(--accentSoft); }
 .tpbadge.near { color: var(--tx2); border: 1px solid var(--line); }
-.tpopen { position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--tx2); display: none; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-.tprow:hover .tpopen { display: inline-flex; }
-.tpopen:hover { color: var(--accent); border-color: var(--accent); }
+.tpopen { position: absolute; right: 6px; bottom: 6px; display: none; }
+.tprow:hover .tpopen { display: flex; }
 mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--tx); border-radius: 2px; padding: 0 1px; }
 .tpnone { padding: 8px 6px; font: 400 11px/1.4 system-ui; color: var(--tx3); }
 
 .tpscrim { position: absolute; inset: 0; z-index: 4; }
 .fpop { position: absolute; top: 0; left: 0; right: 0; max-height: calc(100% - 8px); z-index: 5; display: flex; flex-direction: column; padding: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 18px 44px rgba(0, 0, 0, .55); }
 .fhead { display: flex; align-items: center; gap: 6px; padding: 2px 2px 6px; flex: none; }
-.fback { width: 24px; height: 24px; border-radius: 6px; border: none; background: transparent; color: var(--tx2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-.fback:hover { background: var(--hover); color: var(--tx); }
 .fttl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
 .fttl.solo { padding: 7px 6px; }
 .fsearch { margin: 0 2px 6px; }

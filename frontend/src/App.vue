@@ -453,7 +453,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
              :title="`${draftTab} — unsaved`" @click="showDraft">
           <Icon name="edit" :size="12" />
           <span class="lbl">{{ draftTab }}</span>
-          <span class="tact" title="Discard this draft" @click.stop="closeDraft">
+          <span class="tact iconbtn inline" title="Discard this draft" @click.stop="closeDraft">
             <Icon name="x" :size="10" />
           </span>
         </div>
@@ -470,11 +470,11 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
             <template v-if="!x.pinned">
               <span class="lbl">{{ placeLabel(x.place) }}</span>
               <template v-if="x.id !== HOME">
-                <span class="tact pinbtn" title="Pin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" /></span>
-                <span class="tact" title="Close" @click.stop="closeFromStrip('t', x.id)"><Icon name="x" :size="10" /></span>
+                <span class="tact pinbtn iconbtn inline" title="Pin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" /></span>
+                <span class="tact iconbtn inline" title="Close" @click.stop="closeFromStrip('t', x.id)"><Icon name="x" :size="10" /></span>
               </template>
             </template>
-            <span v-else class="tact unpin" title="Unpin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" /></span>
+            <span v-else class="tact iconbtn inline on" title="Unpin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" /></span>
           </div>
         </TransitionGroup>
         <TransitionGroup v-else-if="stripMode === 'web'" name="tabslide">
@@ -489,17 +489,17 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
             <span v-if="t.loading" class="tabspin" title="Loading…"></span>
             <span v-else class="fav">{{ (t.label[0] || '?').toUpperCase() }}</span>
             <!-- what is making the noise, and the switch that stops it -->
-            <span v-if="t.audible || t.muted" class="tact snd" :class="{ off: t.muted }"
+            <span v-if="t.audible || t.muted" class="tact snd iconbtn inline" :class="{ on: !t.muted }"
                   :title="t.muted ? 'Unmute this tab' : 'Playing — click to mute'"
                   @click.stop="toggleTabMute(t.id)">
-              <Icon :name="t.muted ? 'muted' : 'sound'" :size="12" />
+              <Icon :name="t.muted ? 'muted' : 'sound'" :size="10" />
             </span>
             <template v-if="!t.pinned">
               <span class="lbl">{{ t.title || t.label }}</span>
-              <span class="tact pinbtn" title="Pin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" /></span>
-              <span class="tact" title="Close" @click.stop="closeFromStrip('b', t.id)"><Icon name="x" :size="10" /></span>
+              <span class="tact pinbtn iconbtn inline" title="Pin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" /></span>
+              <span class="tact iconbtn inline" title="Close" @click.stop="closeFromStrip('b', t.id)"><Icon name="x" :size="10" /></span>
             </template>
-            <span v-else class="tact unpin" title="Unpin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" /></span>
+            <span v-else class="tact iconbtn inline on" title="Unpin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" /></span>
           </div>
         </TransitionGroup>
       </div>
@@ -517,7 +517,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
                @click="jumpTab(x.id)">
             <TabFace :tab="x" />
             <span class="mname">{{ placeLabel(x.place) }}</span>
-            <span v-if="x.id !== HOME" class="mx" title="Close" @click.stop="closeTab(x.id)"><Icon name="x" :size="12" /></span>
+            <span v-if="x.id !== HOME" class="iconbtn inline" title="Close" @click.stop="closeTab(x.id)"><Icon name="x" :size="10" /></span>
           </div>
           <template v-if="browserTabs.length">
             <div class="mlbl">BROWSER · {{ browserTabs.length }} <span class="mhint">drag to reorder</span></div>
@@ -527,7 +527,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
                  @click="jumpBrowser(t.id)">
               <span class="fav">{{ (t.label[0] || '?').toUpperCase() }}</span>
               <span class="mname">{{ t.title || t.label }}</span>
-              <span class="mx" title="Close" @click.stop="closeBrowserTab(t.id)"><Icon name="x" :size="12" /></span>
+              <span class="iconbtn inline" title="Close" @click.stop="closeBrowserTab(t.id)"><Icon name="x" :size="10" /></span>
             </div>
           </template>
           <div class="mnew" @click="tabsMenu = false; newTab()">
@@ -592,7 +592,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         <!-- what the app is doing right now, and the way into all of it: a library
              job draws how far it is around its own icon, the transfers their count -->
         <button v-if="vaultPass.running || unfinished.length || mediaJobs.length || copies.jobs.length || pausedImports.length || store.loose"
-                class="themebtn actbtn" :class="{ hot: vaultPass.running || !!runningCount || mediaRunning }" :title="activityTitle" @click="actOpen = true">
+                class="actbtn iconbtn small plain" :class="{ hot: vaultPass.running || !!runningCount || mediaRunning }" :title="activityTitle" @click="actOpen = true">
           <template v-if="vaultPass.running">
             <span class="ring"><svg class="rs" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" class="track" />
               <circle cx="10" cy="10" r="8.5" class="arc" :style="{ strokeDasharray: RING, strokeDashoffset: RING * (1 - passPercent() / 100) }" /></svg>
@@ -600,36 +600,36 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
             <span class="actnum mono">{{ passPercent() }}%<template v-if="unfinished.length"> · {{ unfinished.length }}</template></span>
           </template>
           <template v-else-if="unfinished.length">
-            <Icon name="download" :size="16" />
+            <Icon name="download" :size="12" />
             <span class="actnum mono">{{ unfinished.length }}</span>
           </template>
           <template v-else-if="mediaJobs.length">
-            <Icon name="plus" :size="16" />
+            <Icon name="plus" :size="12" />
             <span class="actnum mono">{{ mediaJobs.length }}</span>
           </template>
           <template v-else-if="copies.jobs.length">
-            <Icon name="film" :size="16" />
+            <Icon name="film" :size="12" />
             <span class="actnum mono">{{ copies.jobs.length }}</span>
           </template>
           <template v-else-if="pausedImports.length">
-            <Icon name="import" :size="16" />
+            <Icon name="import" :size="12" />
             <span class="actnum mono">{{ pausedImports.length }}</span>
           </template>
           <!-- nothing moving: the files waiting in the library's downloads -->
           <template v-else>
-            <Icon name="folder" :size="16" />
+            <Icon name="folder" :size="12" />
             <span class="actnum mono">{{ store.loose }}</span>
           </template>
         </button>
         <!-- a release is out (design/update-check.md): one quiet arrow, the warning
              colour only when it fixes security issues -->
-        <button v-if="noticed && available" class="themebtn updbtn" :class="{ sec: available.security, on: updOpen }"
+        <button v-if="noticed && available" class="updbtn iconbtn small plain" :class="{ sec: available.security, on: updOpen }"
                 :title="`${available.latest} is out${available.security ? ' — it fixes security issues' : ''}`"
                 @click="updOpen = !updOpen">
-          <Icon name="update" :size="16" />
+          <Icon name="update" :size="12" />
         </button>
-        <button class="themebtn" title="Toggle theme" @click="toggleTheme">
-          <Icon name="moon" :size="16" />
+        <button class="iconbtn small plain" title="Toggle theme" @click="toggleTheme">
+          <Icon name="moon" :size="12" />
         </button>
       </div>
     </aside>
@@ -660,8 +660,8 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
          place, dismissable. -->
     <div v-if="store.notice" class="notetoast">
       <span class="ok"></span><span class="errmsg">{{ store.notice }}</span>
-      <button class="show" @click="actOpen = true; store.notice = null">Show</button>
-      <button class="iconbtn plain dx" title="Dismiss" @click="store.notice = null"><Icon name="x" :size="12" /></button>
+      <button class="lnk" @click="actOpen = true; store.notice = null">Show</button>
+      <button class="iconbtn small plain" title="Dismiss" @click="store.notice = null"><Icon name="x" :size="12" /></button>
     </div>
     <div v-if="store.error" class="errtoast" @click="store.error = null">
       <Icon name="x" :size="14" />
@@ -696,11 +696,9 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* SAME height as the content footers (.lfoot) so the bottom line is one bar */
 .foot { margin-top: auto; height: 44px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 9px; font: 500 11px/1.3 system-ui; color: var(--tx3); flex: none; }
 .foot .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-/* the footer decides the spacing now — a spacer div sits between the label and
-   these, so neither button pushes the other around */
-.themebtn { border: none; background: transparent; color: var(--tx2); cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 2px; }
 .foot .lib { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.actbtn { flex: none; white-space: nowrap; }
+/* the count beside the icon widens it; the part has no variant that carries a count */
+.actbtn { width: auto; padding: 0 var(--sp-1); gap: var(--sp-1); white-space: nowrap; }
 .actbtn.hot { color: var(--accent); }
 .actnum { font-size: 10.5px; }
 .ring { position: relative; width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
@@ -708,10 +706,8 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .ring circle { fill: none; stroke-width: 2; }
 .ring .track { stroke: var(--line); }
 .ring .arc { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .3s ease; }
-.themebtn:hover { color: var(--tx); }
-.updbtn { color: var(--accent); border-radius: 6px; }
+.updbtn { color: var(--accent); }
 .updbtn.sec { color: var(--warn); }
-.updbtn.on { background: var(--hover); }
 
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
 
@@ -759,15 +755,8 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .tab.tabslide-enter-active, .tab.tabslide-leave-active { transition: width .18s ease, padding .18s ease; }
 .tab.tabslide-enter-from, .tab.tabslide-leave-to { width: 0; padding-left: 0; padding-right: 0; border-width: 0; }
 .fav { width: 16px; height: 16px; border-radius: 4px; background: var(--panel2); display: inline-flex; align-items: center; justify-content: center; font: 700 8px/1 system-ui; color: var(--tx3); flex: none; }
-.tact { width: 16px; height: 16px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); flex: none; }
-/* the sound mark is a STATE first and a button second: it is there because the
-   tab is making noise, so it holds its place whether or not the row is hovered */
-.tact.snd { color: var(--accent); }
-.tact.snd.off { color: var(--tx3); }
-.tact:hover { background: var(--hover); color: var(--tx); }
 .tab .pinbtn { opacity: 0; }
 .tab:hover .pinbtn { opacity: 1; }
-.tab .unpin { color: var(--accent); }
 /* strip reorder (chrome-style, pointer-based): the tab itself slides along the
    strip — raised above its neighbors, which move aside via the FLIP transition;
    its own transform is driven from JS, so any -move transition must not fight it */
@@ -794,8 +783,6 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .tabsmenu .mitem.on { color: var(--tx); background: var(--accentSoft); }
 .tabsmenu .mitem.drag { opacity: .45; }
 .tabsmenu .mname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.tabsmenu .mx { width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); flex: none; }
-.tabsmenu .mx:hover { background: var(--hover); color: var(--tx); }
 .tabsmenu .mhint { font: 400 8.5px/1 system-ui; letter-spacing: 0; color: var(--tx3); text-transform: none; margin-left: 6px; opacity: .8; }
 .tabsmenu .mnew { display: flex; align-items: center; gap: 9px; margin-top: 6px; padding: 8px 9px; border-top: 1px solid var(--line); font: 600 12px/1 system-ui; color: var(--accent); cursor: pointer; border-radius: 0 0 7px 7px; }
 .tabsmenu .mnew:hover { background: var(--accentSoft); }
@@ -813,8 +800,6 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
   border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--tx);
   font: 500 12px/1.4 system-ui; box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
 .notetoast .ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
-.notetoast .show { border: none; background: none; cursor: pointer; font: 600 12px/1 system-ui; color: var(--accent); padding: 4px; }
-.notetoast .dx { width: 24px; height: 24px; color: var(--tx3); }
 .errmsg { overflow: hidden; text-overflow: ellipsis; }
 /* frameless drag regions live in styles.css (GLOBAL — a scoped :global()
    variant once compiled into a rule that made the whole window a drag region

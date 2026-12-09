@@ -225,7 +225,7 @@ function ago(iso?: string): string {
             there most likely crashed or lost the drive. Opening it here is safe.</p>
         </div>
         <div class="wfoot">
-          <button v-if="s.screen === 'busy'" class="btn warn" @click="act('anyway')">Open anyway</button>
+          <button v-if="s.screen === 'busy'" class="btn danger" @click="act('anyway')">Open anyway</button>
           <button v-else class="btn accent" @click="act('anyway')">Open {{ name }}</button>
           <button class="btn" @click="act('choose')">Choose another…</button>
           <span class="sp" /><button class="btn ghost" @click="act('quit')">Quit</button>
@@ -403,7 +403,6 @@ function ago(iso?: string): string {
 .facts dt { color: var(--tx3); }
 .facts dd { margin: 0; color: var(--tx); }
 .caution { border-left: 2px solid var(--warn); padding: 2px 0 2px 10px; font-size: 12px; }
-.btn.warn { background: transparent; border-color: var(--warn); color: var(--warn); }
 .parts { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .part { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 4px 10px; }
 .part .ok { color: var(--good); }

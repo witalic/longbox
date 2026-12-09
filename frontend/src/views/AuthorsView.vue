@@ -226,7 +226,7 @@ const initials = initialsOf
               <div class="afoot">
                 <button v-if="isPeople" class="iconbtn plain" :title="a.fav ? 'Unfavorite' : 'Favorite this author'"
                         :style="{ color: a.fav ? 'var(--fav)' : 'var(--tx3)' }" @click="toggleAuthorFav(a)">
-                  <Icon name="star" :size="16" :fill="a.fav ? 'var(--fav)' : 'none'" />
+                  <Icon name="star" :size="14" :fill="a.fav ? 'var(--fav)' : 'none'" />
                 </button>
                 <span class="mono" style="font-size:11px;letter-spacing:.05em;color:var(--tx3)">{{ a.titles }} titles · {{ a.chapters }} ch.</span>
               </div>

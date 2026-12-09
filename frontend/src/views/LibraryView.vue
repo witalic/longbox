@@ -188,7 +188,7 @@ async function undoApplied() {
                     title="See what these titles hold and change it on all of them" @click="bulkOpen = !bulkOpen">
               <Icon name="edit" :size="14" />Edit fields
             </button>
-            <button class="btn dangerbtn" :disabled="!selIds.length" @click="deleteSelected"><Icon name="x" :size="12" />Delete</button>
+            <button class="btn danger" :disabled="!selIds.length" @click="deleteSelected"><Icon name="x" :size="14" />Delete</button>
             <button class="btn ghost" @click="toggleSelMode">Cancel</button>
           </template>
           <template v-else>
@@ -245,7 +245,7 @@ async function undoApplied() {
             <span v-if="!t.covers.length" class="mono let">{{ t.title[0] }}</span>
             <span v-if="t.unread && !selMode" class="badge">{{ t.unread }} new</span>
             <span v-if="selMode" class="selbox" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="12" /></span>
-            <button v-if="!selMode" class="favbtn" :style="{ color: t.fav ? 'var(--fav)' : '#cfd3dc' }" @click.stop="toggleFav(t)">
+            <button v-if="!selMode" class="favbtn iconbtn media" :class="{ on: t.fav }" @click.stop="toggleFav(t)">
               <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
             </button>
           </CoverArt>
@@ -293,7 +293,7 @@ async function undoApplied() {
           <span class="mono dnum" :style="{ color: t.pageCount ? 'var(--tx2)' : 'var(--tx3)' }" style="width:56px">{{ t.pageCount || '—' }}</span>
           <span style="width:96px;display:flex;justify-content:flex-end"><Stars :value="t.rating" :size="13" interactive @set="setRating(t, $event)" /></span>
           <span class="mono" :style="{ width: '64px', textAlign: 'right', color: t.unread ? 'var(--accent)' : 'var(--tx3)' }">{{ unreadLabel(t) }}</span>
-          <button class="iconbtn plain" style="width:32px;height:32px" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
+          <button class="iconbtn plain" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
             <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
           </button>
         </div>
@@ -324,7 +324,7 @@ async function undoApplied() {
             </div>
             <div class="efoot">
               <button class="iconbtn plain" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
-                <Icon name="star" :size="16" :fill="t.fav ? 'var(--fav)' : 'none'" />
+                <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
               </button>
               <Stars :value="t.rating" :size="15" interactive @set="setRating(t, $event)" />
               <span class="mono ecounts">{{ t.chapterCount }} ch<template v-if="t.pageCount"> · {{ t.pageCount }} pg</template></span>
@@ -378,8 +378,8 @@ async function undoApplied() {
 
     <div v-if="applied" class="donetoast">
       <span class="ok"></span>{{ applied.text }}
-      <button class="undo" @click="undoApplied">Undo</button>
-      <button class="iconbtn plain dx" title="Dismiss" @click="applied = null"><Icon name="x" :size="12" /></button>
+      <button class="lnk" @click="undoApplied">Undo</button>
+      <button class="iconbtn small plain" title="Dismiss" @click="applied = null"><Icon name="x" :size="12" /></button>
     </div>
   </div>
 </template>
@@ -426,7 +426,7 @@ async function undoApplied() {
 .cover { position: relative; aspect-ratio: 2/3; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
 .cover .let { font: 600 40px/1 Georgia, serif; color: rgba(242,237,230,.22); }
 .badge { position: absolute; top: 8px; left: 8px; font: 700 10px/1 ui-monospace, monospace; color: var(--accent-ink); background: var(--accent); padding: 4px 7px; border-radius: 6px; }
-.favbtn { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: none; border-radius: 7px; background: rgba(10,10,14,.5); backdrop-filter: blur(6px); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.favbtn { position: absolute; top: 6px; right: 6px; }
 .gtitle { font: 600 13px/1.25 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gmeta { margin-top: 4px; display: flex; align-items: center; gap: 7px; }
 
@@ -452,8 +452,6 @@ async function undoApplied() {
 
 /* select mode */
 .selinfo { font-size: 11px; color: var(--accent); }
-.dangerbtn { color: var(--adult); border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); }
-.dangerbtn:hover:not(:disabled) { background: color-mix(in srgb, var(--adult) 12%, transparent); }
 .selbox { position: absolute; top: 8px; left: 8px; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #fff; background: rgba(10,10,14,.55); backdrop-filter: blur(6px); display: inline-flex; align-items: center; justify-content: center; color: #fff; z-index: 2; }
 .selbox.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .selbox.row { position: static; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--line); background: var(--panel2); color: var(--accent-ink); align-self: center; }
@@ -466,9 +464,6 @@ async function undoApplied() {
   border: 1px solid var(--line); background: var(--panel); box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
   font: 500 12px/1 system-ui; color: var(--tx); white-space: nowrap; }
 .donetoast .ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
-.donetoast .undo { border: none; background: none; cursor: pointer; font: 600 12px/1 system-ui; color: var(--accent); padding: 4px; }
-.donetoast .undo:hover { text-decoration: underline; }
-.donetoast .dx { width: 24px; height: 24px; color: var(--tx3); }
 .tagchip { font: 400 10.5px/1 system-ui; color: var(--tx3); border: 1px dashed var(--line); padding: 4px 7px; border-radius: 5px; }
 .tagchip.more { border-style: solid; }
 

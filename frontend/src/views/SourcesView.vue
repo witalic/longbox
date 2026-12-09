@@ -637,8 +637,8 @@ async function deleteTicked() {
             <span v-else class="glbl">{{ (sec.name || 'No group').toUpperCase() }} · {{ sec.rows.length }}</span>
             <span class="grule"></span>
             <template v-if="sec.name && renaming !== sec.name">
-              <button class="gact" @click="startRename(sec.name)">Rename</button>
-              <button class="gact" @click="deleteGroup(sec.name)">Delete group</button>
+              <button class="gact lnk quiet" @click="startRename(sec.name)">Rename</button>
+              <button class="gact lnk quiet" @click="deleteGroup(sec.name)">Delete group</button>
             </template>
           </div>
           <template v-for="s in sec.rows" :key="s.id">
@@ -747,7 +747,7 @@ async function deleteTicked() {
             <span class="sel">{{ lsel.size }} selected</span>
             <div style="flex:1"></div>
             <button class="btn small danger" :disabled="busy" @click="dropLinks([...lsel])">Delete</button>
-            <button class="iconbtn plain" title="Clear selection" @click="lsel.clear()"><Icon name="x" :size="12" /></button>
+            <button class="iconbtn small plain" title="Clear selection" @click="lsel.clear()"><Icon name="x" :size="12" /></button>
           </div>
           <div class="ptool">
             <div class="row">
@@ -793,8 +793,8 @@ async function deleteTicked() {
                 <span class="lname">{{ r.b.name }}</span>
                 <span class="lurl mono">{{ shortUrl(site, r.b.url) }}</span>
                 <span v-if="isDup(r.b)" class="ldup mono" title="The same address is saved more than once">DUP</span>
-                <button class="lact" title="Edit" :disabled="busy" @click.stop="startEdit(r.i)"><Icon name="edit" :size="12" /></button>
-                <button class="lact" title="Delete this link" :disabled="busy" @click.stop="dropLinks([r.i])"><Icon name="x" :size="12" /></button>
+                <button class="lact iconbtn small plain" title="Edit" :disabled="busy" @click.stop="startEdit(r.i)"><Icon name="edit" :size="12" /></button>
+                <button class="lact iconbtn small plain" title="Delete this link" :disabled="busy" @click.stop="dropLinks([r.i])"><Icon name="x" :size="12" /></button>
               </div>
             </template>
             <!-- below the last link: where a link dragged to the end lands -->
@@ -837,7 +837,7 @@ async function deleteTicked() {
             <template v-if="tEditing === row.key">
               <button class="btn accent small" :disabled="busy" @click="commitTableEdit(row)">Save</button>
             </template>
-            <button v-else class="lact" title="Delete this link" :disabled="busy"
+            <button v-else class="lact iconbtn small plain" title="Delete this link" :disabled="busy"
                     @click="saveLinks(row.s, row.s.bookmarks.filter((_, i) => i !== row.i))">
               <Icon name="x" :size="12" /></button>
           </span>
@@ -878,9 +878,8 @@ async function deleteTicked() {
 .ghead.drop .grule { background: var(--accent); }
 .glbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
 .grule { flex: 1; height: 1px; background: var(--line); }
-.gact { opacity: 0; border: none; background: transparent; font: 600 11px/1 system-ui; color: var(--tx3); padding: 5px 7px; border-radius: 6px; cursor: pointer; }
+.gact { opacity: 0; }
 .ghead:hover .gact { opacity: 1; }
-.gact:hover { background: var(--hover); color: var(--tx); }
 .in.rename { width: 220px; height: 26px; }
 .dropline { height: 2px; background: var(--accent); margin: 0 16px 0 18px; border-radius: 2px; }
 
@@ -941,9 +940,8 @@ async function deleteTicked() {
 .lname { flex: none; max-width: 190px; font: 500 12px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lurl { flex: 1; min-width: 0; font-size: 11px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ldup { flex: none; font-size: 9px; font-weight: 700; letter-spacing: .08em; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); padding: 2px 5px; border-radius: 4px; }
-.lact { width: 24px; height: 24px; flex: none; border: none; background: transparent; border-radius: 6px; color: var(--tx3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; }
+.lact { opacity: 0; }
 .prow:hover .lact, .trow:hover .lact { opacity: 1; }
-.lact:hover { background: var(--panel2); color: var(--tx); }
 .pedit { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 4px 2px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); }
 .erow { display: flex; gap: 6px; justify-content: flex-end; }
 

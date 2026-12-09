@@ -179,15 +179,15 @@ async function remove() {
         <input v-else v-model="fresh" class="in" :class="{ mono: 'fresh' in shown }"
                :type="'fresh' in shown ? 'text' : 'password'" spellcheck="false" autocomplete="off" />
         <span class="acts">
-          <button v-if="login" class="iconbtn plain" :title="keyOf(cur) in shown ? 'Hide' : 'Show'" @click="reveal(cur)">
-            <Icon :name="keyOf(cur) in shown ? 'eyeoff' : 'eye'" :size="14" /></button>
-          <button v-else class="iconbtn plain" :title="'fresh' in shown ? 'Hide' : 'Show'"
+          <button v-if="login" class="iconbtn inline" :title="keyOf(cur) in shown ? 'Hide' : 'Show'" @click="reveal(cur)">
+            <Icon :name="keyOf(cur) in shown ? 'eyeoff' : 'eye'" :size="10" /></button>
+          <button v-else class="iconbtn inline" :title="'fresh' in shown ? 'Hide' : 'Show'"
                   @click="'fresh' in shown ? delete shown.fresh : (shown.fresh = fresh)">
-            <Icon :name="'fresh' in shown ? 'eyeoff' : 'eye'" :size="14" /></button>
-          <button class="iconbtn plain" title="Copy — it leaves the clipboard after 30 seconds"
+            <Icon :name="'fresh' in shown ? 'eyeoff' : 'eye'" :size="10" /></button>
+          <button class="iconbtn inline" title="Copy — it leaves the clipboard after 30 seconds"
                   @click="login ? copy(cur) : shell && settled(shell.copyText(fresh))">
-            <Icon name="copy" :size="14" /></button>
-          <button class="iconbtn plain" title="Generate a new one" @click="generate"><Icon name="wand" :size="14" /></button>
+            <Icon name="copy" :size="10" /></button>
+          <button class="iconbtn inline" title="Generate a new one" @click="generate"><Icon name="wand" :size="10" /></button>
         </span>
       </div>
       <span class="k top">Note</span>
@@ -207,13 +207,13 @@ async function remove() {
         <span class="pwv mono" :class="{ shown: keyOf(t) in shown }">{{ shown[keyOf(t)] ?? '••••••••••••' }}</span>
         <span class="when">{{ whenOf(t) }}</span>
         <span class="acts">
-          <button class="iconbtn plain" :title="keyOf(t) in shown ? 'Hide' : 'Show'" @click="reveal(t)">
-            <Icon :name="keyOf(t) in shown ? 'eyeoff' : 'eye'" :size="14" /></button>
-          <button class="iconbtn plain" title="Copy" @click="copy(t)"><Icon name="copy" :size="14" /></button>
-          <button class="iconbtn plain" title="Use again — the password it replaces becomes a previous one"
-                  @click="steps.push({ use: j })"><Icon name="undo" :size="14" /></button>
-          <button class="iconbtn plain" title="Forget this one" @click="steps.push({ forget: j })">
-            <Icon name="x" :size="14" /></button>
+          <button class="iconbtn small plain" :title="keyOf(t) in shown ? 'Hide' : 'Show'" @click="reveal(t)">
+            <Icon :name="keyOf(t) in shown ? 'eyeoff' : 'eye'" :size="12" /></button>
+          <button class="iconbtn small plain" title="Copy" @click="copy(t)"><Icon name="copy" :size="12" /></button>
+          <button class="iconbtn small plain" title="Use again — the password it replaces becomes a previous one"
+                  @click="steps.push({ use: j })"><Icon name="undo" :size="12" /></button>
+          <button class="iconbtn small plain" title="Forget this one" @click="steps.push({ forget: j })">
+            <Icon name="x" :size="12" /></button>
         </span>
       </div>
       <div v-for="t in now.dropped" :key="`d-${keyOf(t)}`" class="prow going">
@@ -223,7 +223,7 @@ async function remove() {
 
     <div v-if="error" class="err">{{ error }}</div>
     <div class="foot">
-      <button v-if="login" class="btn small dghost" @click="remove"><Icon name="trash" :size="14" />Delete</button>
+      <button v-if="login" class="btn small danger" @click="remove"><Icon name="trash" :size="12" />Delete</button>
       <span class="sp"></span>
       <button class="btn small ghost" @click="emit('cancel')">Cancel</button>
       <button class="btn small accent" :disabled="busy || !changed || (!login && !fresh)" @click="save">Save</button>
@@ -242,9 +242,8 @@ async function remove() {
 .origin > span:first-of-type { overflow: hidden; text-overflow: ellipsis; }
 .why { margin-left: auto; font: 400 10.5px/1 system-ui; color: var(--tx3); }
 .pw { position: relative; display: flex; align-items: center; }
-.pw .in { padding-right: 92px; }
-.pw .acts { position: absolute; right: 2px; display: flex; }
-.pw .iconbtn, .prow .iconbtn { width: 28px; height: 26px; color: var(--tx3); }
+.pw .in { padding-right: 72px; }
+.pw .acts { position: absolute; right: var(--sp-1); display: flex; gap: 2px; }
 .in.mono { font-family: ui-monospace, monospace; }
 .note { resize: none; }
 .tell { display: flex; gap: 8px; align-items: flex-start; margin: 6px 14px 0; padding: 8px 10px; border-radius: 6px; background: var(--accentSoft); font: 400 11.5px/1.45 system-ui; color: var(--tx2); }
@@ -266,6 +265,4 @@ async function remove() {
 .err { margin: 8px 14px 0; font: 400 12px/1.4 system-ui; color: var(--adult); }
 .foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin-top: 8px; border-top: 1px solid var(--line); }
 .sp { flex: 1; }
-.btn.dghost { border-color: transparent; background: transparent; color: var(--adult); gap: 6px; }
-.btn.dghost:hover:not(:disabled) { border-color: color-mix(in srgb, var(--adult) 40%, var(--line)); }
 </style>

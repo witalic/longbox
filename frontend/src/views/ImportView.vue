@@ -753,7 +753,7 @@ onMounted(async () => {
                 <span class="big" :class="{ bad: report.failed.length }">{{ report.failed.length }}</span><span class="s">failed</span>
                 <span v-if="report.stopped" class="s warn">{{ report.paused
                   ? 'paused — carry it on from Activity' : 'stopped before the end' }}</span>
-                <button class="x" title="Close the report" @click="report = null">×</button>
+                <button class="rpclose iconbtn small plain" title="Close the report" @click="report = null"><Icon name="x" :size="12" /></button>
               </div>
               <div v-for="w in report.works" :key="w.titleId" class="rpl"><span class="dot"></span>
                 <span><b>{{ w.title }}</b> — {{ w.created ? 'new' : 'already there' }}, {{ w.added }} added</span></div>
@@ -929,7 +929,6 @@ onMounted(async () => {
 .box { border: none; background: transparent; padding: 0; display: inline-flex; cursor: pointer; }
 .box:disabled { cursor: default; opacity: .45; }
 .miss { font: 500 11px/1.3 system-ui; color: var(--warn); }
-.lnk { border: none; background: transparent; padding: 0; color: var(--accent); font: 600 11.5px/1 system-ui; cursor: pointer; }
 .scopebar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .scope { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font: 500 11.5px/1 system-ui; color: var(--tx2); cursor: pointer; }
 .scope.on { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); }
@@ -988,7 +987,7 @@ onMounted(async () => {
 .rp1 .big.bad { color: var(--adult); }
 .rp1 .s { font: 500 12px/1 system-ui; color: var(--tx2); margin-right: 8px; }
 .rp1 .warn { color: var(--warn); }
-.rp1 .x { margin-left: auto; border: none; background: transparent; color: var(--tx3); cursor: pointer; font-size: 15px; }
+.rpclose { margin-left: auto; align-self: center; }
 .rpl { padding: 8px 16px; display: flex; gap: 9px; align-items: flex-start; font: 400 12px/1.45 system-ui; color: var(--tx2); border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 .rpl b { color: var(--tx); font-weight: 600; }
 .dot { width: 7px; height: 7px; border-radius: 999px; margin-top: 5px; flex: none; background: var(--good); }

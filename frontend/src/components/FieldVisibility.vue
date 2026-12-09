@@ -41,8 +41,8 @@ const shown = computed(() => props.fields)
         <span v-if="props.counts?.[f.id]" class="numbadge">{{ props.counts[f.id] }}</span>
         <span v-if="!f.builtin" class="custtag">CUSTOM</span>
         <span v-if="f.required" class="reqtag" title="Required — it cannot be hidden">REQUIRED</span>
-        <button v-else class="eye" title="Hide this field here" @click.stop="emit('set', f.id, true)">
-          <Icon name="eyeoff" :size="14" />
+        <button v-else class="iconbtn inline" title="Hide this field here" @click.stop="emit('set', f.id, true)">
+          <Icon name="eyeoff" :size="10" />
         </button>
       </div>
 
@@ -75,8 +75,6 @@ const shown = computed(() => props.fields)
 .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .custtag { font: 700 7.5px/1 ui-monospace, monospace; letter-spacing: .1em; color: var(--accent); background: var(--accentSoft); padding: 3px 5px; border-radius: 4px; flex: none; }
 .reqtag { font: 700 7.5px/1 ui-monospace, monospace; letter-spacing: .1em; color: var(--tx3); padding: 3px 5px; flex: none; }
-.eye { width: 22px; height: 22px; flex: none; border: none; background: transparent; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); opacity: .55; cursor: pointer; }
-.eye:hover { background: var(--panel2); color: var(--tx); opacity: 1; }
 .hidrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 27px; padding: 0 8px; border: none; background: transparent; border-radius: 6px; color: var(--tx3); font: 500 12px/1 system-ui; cursor: pointer; text-align: left; }
 .hidrow:hover { background: var(--hover); color: var(--tx2); }
 .hidrow.sub { padding-left: 22px; }

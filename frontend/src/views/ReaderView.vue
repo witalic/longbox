@@ -349,10 +349,10 @@ const WIDTH_PRESETS = [600, 720, 900]
         ? (chapter?.duration ? formatDuration(chapter.duration) : 'video')
         : (mode === 'pages' ? `${store.reader.page + 1} / ${count}` : `${stripPct}%`) }}</span>
       <button v-if="!isVideo" class="iconbtn rleft" :class="{ on: thumbs }" title="Toggle the page thumbnails" @click="thumbs = !thumbs">
-        <Icon name="panel" :size="16" />
+        <Icon name="panel" :size="14" />
       </button>
       <button class="iconbtn" :class="{ on: sidebar }" title="Toggle the sidebar (S)" @click="sidebar = !sidebar">
-        <Icon name="panel" :size="16" />
+        <Icon name="panel" :size="14" />
       </button>
     </div>
 
@@ -488,7 +488,6 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .rch { font-size: 11px; color: var(--tx3); flex: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rind { font-size: 11px; color: var(--tx2); flex: none; }
-.iconbtn.on { background: var(--accentSoft); color: var(--accent); }
 
 .rbody { flex: 1; min-height: 0; display: flex; }
 

@@ -31,7 +31,7 @@ watch(() => confirmState.open, async (open) => {
         <div class="actions">
           <button ref="cancelBtn" class="btn ghost" @click="resolveConfirm(false)">Cancel</button>
           <button v-if="confirmState.req.altLabel" class="btn" @click="resolveConfirm('alt')">{{ confirmState.req.altLabel }}</button>
-          <button ref="okBtn" class="btn" :class="confirmState.req.danger ? 'danger' : 'accent'" @click="resolveConfirm(true)">
+          <button ref="okBtn" class="btn" :class="confirmState.req.danger ? 'danger fill' : 'accent'" @click="resolveConfirm(true)">
             {{ confirmState.req.okLabel || 'OK' }}
           </button>
         </div>
@@ -58,8 +58,6 @@ watch(() => confirmState.open, async (open) => {
 .ctext { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .clbl { font: 600 12px/1.2 system-ui; }
 .chint { font: 400 11px/1.3 system-ui; color: var(--tx3); }
-.btn.danger { background: var(--fav); border-color: var(--fav); color: #fff; }
-.btn.danger:hover { filter: brightness(1.06); border-color: var(--fav); }
 
 .fade-enter-active, .fade-leave-active { transition: opacity .14s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }

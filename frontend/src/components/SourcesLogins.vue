@@ -118,7 +118,6 @@ async function offerAgain(origin: string) {
 .who b { display: block; font: 500 12.5px/1.3 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; }
 .who .mono { font-size: 11px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel2); font: 500 11px/1 system-ui; color: var(--tx2); flex: none; }
-.lrow .iconbtn { width: 28px; height: 28px; }
 .say { font: 400 12px/1.5 system-ui; color: var(--tx3); }
 .never { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
 .plbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); margin-bottom: 6px; }

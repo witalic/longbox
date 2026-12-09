@@ -151,7 +151,6 @@ function inSources() {
 .t { flex: 1; min-width: 0; font: 600 13px/1.2 system-ui; color: var(--tx); }
 .t small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel2); font: 500 11px/1 system-ui; color: var(--tx2); flex: none; }
-.head .iconbtn { width: 28px; height: 28px; }
 .rows { padding: 6px; }
 .acct { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 4px 0 9px; border-radius: 6px; }
 .acct:hover { background: var(--hover); }
@@ -159,7 +158,6 @@ function inSources() {
 .who { flex: 1; min-width: 0; }
 .who b { display: block; font: 500 12.5px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who > span { display: block; font: 400 11px/1.3 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.acct .iconbtn { width: 28px; height: 28px; }
 .mi { width: 100%; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 9px; border: none; background: transparent; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 system-ui; cursor: pointer; text-align: left; }
 .mi:hover { background: var(--hover); color: var(--tx); }
 hr { height: 1px; border: none; background: var(--line); margin: 5px 4px; }

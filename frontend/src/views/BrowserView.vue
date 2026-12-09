@@ -1125,51 +1125,51 @@ function onReady(tabId: string) {
     <!-- tabs live in the app's single top strip (App.vue) — here only the toolbar -->
     <!-- toolbar -->
     <div class="toolbar">
-      <span class="nb" title="Back" @click="nav('back')"><Icon name="back" :size="16" /></span>
-      <span class="nb" title="Forward" @click="nav('forward')"><Icon name="forward" :size="16" /></span>
-      <span class="nb" title="Reload (F5) · Shift for a cache bypass"
+      <span class="iconbtn plain" title="Back" @click="nav('back')"><Icon name="back" :size="14" /></span>
+      <span class="iconbtn plain" title="Forward" @click="nav('forward')"><Icon name="forward" :size="14" /></span>
+      <span class="iconbtn plain" title="Reload (F5) · Shift for a cache bypass"
             @click="nav($event.shiftKey ? 'reload-hard' : 'reload')">
         <Icon name="refresh" :size="14" />
       </span>
-      <span class="nb" title="Home" @click="goHomePage"><Icon name="home" :size="16" /></span>
+      <span class="iconbtn plain" title="Home" @click="goHomePage"><Icon name="home" :size="14" /></span>
       <div class="url">
         <Icon name="lock" :size="12" :style="{ color: isHttps ? 'var(--good)' : 'var(--tx3)' }" />
         <input ref="addrEl" v-model="addr" class="urlin mono" placeholder="Search or type a URL" @keydown.enter="go" />
       </div>
       <ToolbarPopover v-if="isElectron" ref="keyPop" :tone="keyTone" :title="keyTitle" @closed="countLogins">
-        <template #button><Icon name="key" :size="16" /><span v-if="keyCount" class="cnt">{{ keyCount }}</span></template>
+        <template #button><Icon name="key" :size="14" /><span v-if="keyCount" class="cnt">{{ keyCount }}</span></template>
         <template #default="{ close }">
           <LoginsPanel :origin="pageOrigin" :guest="guestNow" @close="close" @changed="countLogins" />
         </template>
       </ToolbarPopover>
       <!-- one click saves or unsaves; the LIST of a source's links lives in the
            rail, where you go to open one — a menu here just to hold one verb -->
-      <span class="nb bm" :class="{ saved: bookmarked }"
+      <span class="iconbtn plain"
             :title="!domain ? 'Bookmarks' : bookmarked
               ? `Saved under ${domain} — click to remove`
               : `Save this page under ${domain}`"
             @click="toggleBookmark">
-        <Icon name="star" :size="16" :fill="bookmarked ? 'currentColor' : 'none'" />
+        <Icon name="star" :size="14" :fill="bookmarked ? 'var(--fav)' : 'none'" />
       </span>
       <!-- what ad blocking does on this page, and its switches -->
       <ToolbarPopover v-if="adblock" :tone="shieldOn ? 'good' : 'quiet'" :title="shieldTitle">
-        <template #button><Icon name="shield" :size="16" /><span v-if="shieldOn && blockedHere" class="cnt">{{
+        <template #button><Icon name="shield" :size="14" /><span v-if="shieldOn && blockedHere" class="cnt">{{
           blockedHere > 999 ? '999+' : blockedHere }}</span></template>
         <AdblockPanel :state="adblock" :domain="domain" :paused="pausedEntry" :blocked="blockedHere"
                       @set="setAdblock" @update="updateLists" />
       </ToolbarPopover>
       <span class="bsep"></span>
-      <span class="nb" :class="{ act: browser.panelOpen }" title="Toggle capture panel" @click="browser.panelOpen = !browser.panelOpen"><Icon name="panel" :size="14" /></span>
+      <span class="iconbtn plain" :class="{ on: browser.panelOpen }" title="Toggle capture panel" @click="browser.panelOpen = !browser.panelOpen"><Icon name="panel" :size="14" /></span>
       <!-- what is not worth a permanent slot: zoom (three of them), find (it is
            on Ctrl+F anyway) and devtools -->
-      <MenuButton class="ovbtn" title="More" :width="260">
+      <MenuButton plain title="More" :width="260">
         <template #default="{ close }">
           <div class="zrow">
             <span class="zlbl">Zoom</span>
             <div style="flex:1"></div>
-            <span class="nb" title="Zoom out" @click="zoomStep(-1)"><Icon name="minus" :size="14" /></span>
+            <span class="iconbtn plain" title="Zoom out" @click="zoomStep(-1)"><Icon name="minus" :size="14" /></span>
             <span class="zlevel mono" title="Reset zoom" @click="zoomReset">{{ Math.round((active?.zoom ?? 1) * 100) }}%</span>
-            <span class="nb" title="Zoom in" @click="zoomStep(1)"><Icon name="plus" :size="14" /></span>
+            <span class="iconbtn plain" title="Zoom in" @click="zoomStep(1)"><Icon name="plus" :size="14" /></span>
           </div>
           <hr />
           <button @click="close(); openFind()"><Icon name="search" :size="14" />Find in page<span class="kbd">Ctrl+F</span></button>
@@ -1190,7 +1190,7 @@ function onReady(tabId: string) {
               <span class="rdot" :style="{ background: src.hasRecipe ? 'var(--good)' : 'transparent' }"></span>
               <span class="rlbl">{{ src.domain }}</span>
               <span class="n mono">{{ src.titles }}</span>
-              <span v-if="src.bookmarks.length" class="rchev"
+              <span v-if="src.bookmarks.length" class="iconbtn inline"
                     @click.stop="railOpen[src.domain] = !railOpen[src.domain]">
                 <Icon name="chevron" :size="10"
                       :style="{ transform: railOpen[src.domain] ? '' : 'rotate(-90deg)' }" />
@@ -1249,9 +1249,9 @@ function onReady(tabId: string) {
                  @keydown.enter="findNext(!$event.shiftKey)" @keydown.esc="closeFind" />
           <span class="mono fcount">{{ findCount.total ? `${findCount.active}/${findCount.total}` : '0/0' }}</span>
           <span class="fsep"></span>
-          <span class="nb" @click="findNext(false)"><Icon name="back" :size="14" style="transform:rotate(90deg)" /></span>
-          <span class="nb" @click="findNext(true)"><Icon name="forward" :size="14" style="transform:rotate(90deg)" /></span>
-          <span class="nb" @click="closeFind"><Icon name="x" :size="14" /></span>
+          <span class="iconbtn small plain" @click="findNext(false)"><Icon name="back" :size="12" style="transform:rotate(90deg)" /></span>
+          <span class="iconbtn small plain" @click="findNext(true)"><Icon name="forward" :size="12" style="transform:rotate(90deg)" /></span>
+          <span class="iconbtn small plain" @click="closeFind"><Icon name="x" :size="12" /></span>
         </div>
         <div v-if="pickingField && !inspect" class="pickhint">
           Click the <b>{{ pickingField }}</b> on the page · Esc to cancel
@@ -1284,20 +1284,12 @@ function onReady(tabId: string) {
 .bw { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 
 .toolbar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); }
-.nb { width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; color: var(--tx2); cursor: pointer; flex: none; }
-.nb:hover { background: var(--hover); color: var(--tx); }
-.nb.act { background: var(--accentSoft); color: var(--accent); }
 .url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; margin: 0 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .urlin { flex: 1; min-width: 0; border: none; background: transparent; outline: none; color: var(--tx); font-size: 11.5px; }
 .rdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .rlbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .n { font: 500 10.5px/1 ui-monospace, monospace; color: var(--tx3); flex: none; }
-.rchev { width: 18px; height: 18px; flex: none; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); }
-.rchev:hover { background: var(--panel); color: var(--tx); }
-.nb.bm.saved { color: var(--fav); }
 .bsep { width: 1px; height: 20px; background: var(--line); flex: none; margin: 0 4px; }
-.ovbtn :deep(.iconbtn) { width: 28px; height: 28px; border-radius: 7px; border-color: transparent; background: transparent; }
-.ovbtn :deep(.iconbtn:hover) { background: var(--hover); color: var(--tx); }
 /* the overflow's own rows: a zoom stepper is not a menu command */
 .zrow { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 9px; color: var(--tx2); }
 .zlbl { font: 500 12.5px/1 system-ui; }
@@ -1312,7 +1304,6 @@ function onReady(tabId: string) {
 .findbar { position: absolute; top: 10px; right: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.5); color: var(--tx3); }
 .findin { width: 210px; border: none; background: transparent; color: var(--tx); font: 400 12.5px/1 system-ui; padding: 5px 2px; outline: none; }
 .fcount { font-size: 10.5px; color: var(--tx3); min-width: 40px; text-align: center; }
-.findbar .nb { width: 26px; height: 26px; }
 .fsep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; flex: none; }
 
 .notice { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }

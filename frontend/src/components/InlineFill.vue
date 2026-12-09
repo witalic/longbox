@@ -109,7 +109,7 @@ async function pick(login: LoginSummary, sure = false) {
   <div v-if="list.length" ref="root" class="ifill"
        :style="{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px` }" @mousedown.prevent>
     <div class="sh"><Icon name="key" :size="12" />longbox · logins for this site<span class="sp"></span>
-      <button class="x" title="Not on this page" @click="emit('dismiss')"><Icon name="x" :size="12" /></button></div>
+      <button class="iconbtn inline" title="Not on this page" @click="emit('dismiss')"><Icon name="x" :size="10" /></button></div>
     <div class="rows">
       <template v-for="l in list" :key="l.id">
         <button class="srow" @click="pick(l)">
@@ -131,8 +131,6 @@ async function pick(login: LoginSummary, sure = false) {
 .sh { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px 0 11px; border-bottom: 1px solid var(--line); font: 500 11px/1 system-ui; color: var(--tx3); }
 .sh > :first-child { color: var(--accent); }
 .sp { flex: 1; }
-.x { width: 20px; height: 20px; border: none; border-radius: 6px; background: transparent; color: var(--tx3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.x:hover { background: var(--hover); color: var(--tx); }
 .rows { padding: 4px; }
 .srow { width: 100%; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .srow:hover { background: var(--hover); }

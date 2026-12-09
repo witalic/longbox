@@ -44,10 +44,10 @@ onDeactivated(() => { capturing.value = null })
                 @click="capturing = capturing === a.id ? null : a.id">
           {{ capturing === a.id ? 'press a key…' : bindingsFor(a.id).map(keyLabel).join(' / ') }}
         </button>
-        <button v-if="isOverridden(a.id)" class="iconbtn lx" title="Reset to default" @click="resetKey(a.id)">
+        <button v-if="isOverridden(a.id)" class="iconbtn small danger" title="Reset to default" @click="resetKey(a.id)">
           <Icon name="refresh" :size="12" />
         </button>
-        <span v-else style="width:24px"></span>
+        <span v-else style="width:var(--h-ctl-s)"></span>
       </div>
       <div class="note">Shortcuts apply in the reader. Click a binding, press the new key; rebinding
         replaces the default.</div>

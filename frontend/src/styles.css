@@ -115,6 +115,13 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
   min-width: 16px; height: 16px; padding: 0 5px; border-radius: var(--r-pill);
   background: var(--accent); color: var(--accent-ink); font: 600 var(--fs-label)/1 var(--mono);
 }
+/* a text action, in prose or a section head; .quiet for the lesser one */
+.lnk { border: 0; background: none; padding: 0; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); cursor: pointer; text-align: left; }
+.lnk:disabled { color: var(--tx3); cursor: default; }
+.lnk.quiet { color: var(--tx3); }
+.lnk.quiet:hover:not(:disabled) { color: var(--tx2); }
+/* what it does cannot be taken back */
+.lnk.danger { color: var(--danger); }
 
 .iconbtn {
   width: var(--h-ctl); height: var(--h-ctl); flex: none; padding: 0; border: 1px solid var(--line);
@@ -130,6 +137,9 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .iconbtn.inline { width: var(--h-inline); height: var(--h-inline); border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx3); }
 .iconbtn.inline:hover:not(:disabled) { background: var(--hover); color: var(--tx); }
 .iconbtn.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+/* removes something: says so when pointed at */
+.iconbtn.danger:hover:not(:disabled) { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.iconbtn.plain.danger:hover:not(:disabled), .iconbtn.inline.danger:hover:not(:disabled) { border-color: transparent; }
 /* over a cover or a page */
 .iconbtn.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
 .iconbtn.media.on { background: var(--shade); color: var(--fav); }
@@ -202,9 +212,6 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .viewscroll { flex: 1; min-height: 0; overflow-y: auto; }
 .lfoot { flex: none; height: var(--h-band); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5) 0 var(--edge); border-top: 1px solid var(--line); background: var(--bg2); }
 .lfinfo { font-size: var(--fs-small); color: var(--tx3); }
-.pgbtn { width: var(--h-ctl-s); height: var(--h-ctl-s); border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); color: var(--tx2); cursor: pointer; font: 600 var(--fs-title)/1 var(--sans); display: inline-flex; align-items: center; justify-content: center; }
-.pgbtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.pgbtn:disabled { opacity: .4; cursor: default; }
 .pgin { width: 44px; height: var(--h-ctl-s); text-align: center; font-size: var(--fs-ui); color: var(--tx); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-ctl); outline: none; }
 .pgin:focus { border-color: var(--accent); }
 .pgof { font-size: var(--fs-small); color: var(--tx3); }

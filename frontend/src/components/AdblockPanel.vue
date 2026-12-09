@@ -57,7 +57,7 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
         <div class="plbl">PAUSED ON <span class="n">{{ state.paused.length }}</span></div>
         <div v-for="d in state.paused" :key="d" class="prow">
           <span class="mono dom">{{ d }}</span>
-          <button class="iconbtn plain" :title="`Block ads on ${d} again`" @click="emit('set', { site: d, paused: false })">
+          <button class="iconbtn small plain" :title="`Block ads on ${d} again`" @click="emit('set', { site: d, paused: false })">
             <Icon name="x" :size="12" /></button>
         </div>
       </div>
@@ -91,7 +91,6 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
 .who span { display: block; font: 400 11px/1.35 system-ui; color: var(--tx3); }
 .prow { display: flex; align-items: center; gap: 10px; min-height: 28px; }
 .dom { flex: 1; min-width: 0; font-size: 11.5px; color: var(--tx2); overflow: hidden; text-overflow: ellipsis; }
-.prow .iconbtn { width: 26px; height: 26px; }
 .toggle { border: none; padding: 0; }
 .foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); min-height: 44px; }
 .sp { flex: 1; }

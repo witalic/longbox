@@ -213,7 +213,7 @@ function use() {
     <div class="ihead">
       <span class="ifield">Refine pick</span><span class="ifor">{{ field }}</span>
       <div style="flex:1"></div>
-      <span class="ix" title="Cancel" @click="emit('cancel')"><Icon name="x" :size="14" /></span>
+      <span class="iconbtn inline" title="Cancel" @click="emit('cancel')"><Icon name="x" :size="10" /></span>
     </div>
     <div class="ibody scroll">
       <!-- breadcrumb -->
@@ -291,9 +291,9 @@ function use() {
       <div v-if="probe.count > 1" class="isec">
         <span class="ilbl">POSITION · which of the {{ probe.count }} to take</span>
         <div class="posrow">
-          <button class="pbtn" :disabled="state.scope === 'all' || state.index <= 0" @click="state.scope = 'one'; stepIndex(-1)">‹</button>
+          <button class="iconbtn small" :disabled="state.scope === 'all' || state.index <= 0" @click="state.scope = 'one'; stepIndex(-1)"><Icon name="back" :size="12" /></button>
           <span class="pnum mono">{{ state.scope === 'all' ? 'all' : `${state.index + 1} / ${probe.count}` }}</span>
-          <button class="pbtn" :disabled="state.scope === 'all' || state.index >= probe.count - 1" @click="state.scope = 'one'; stepIndex(1)">›</button>
+          <button class="iconbtn small" :disabled="state.scope === 'all' || state.index >= probe.count - 1" @click="state.scope = 'one'; stepIndex(1)"><Icon name="forward" :size="12" /></button>
           <span v-if="state.scope === 'one' && state.index === probe.pickedIndex" class="pickedmark">✓ your click</span>
           <span v-if="state.scope === 'one'" class="pval">{{ probe.values[state.index] || '—' }}<span v-if="cleanView(probe.values[state.index]) !== probe.values[state.index]" class="pstore"> → {{ cleanView(probe.values[state.index]) || '∅' }}</span></span>
         </div>
@@ -353,8 +353,6 @@ function use() {
 .ihead { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .ifield { font: 600 13px/1 system-ui; color: var(--tx); }
 .ifor { font: 700 10px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--accent); background: var(--accentSoft); padding: 4px 7px; border-radius: 5px; text-transform: uppercase; }
-.ix { cursor: pointer; color: var(--tx3); display: flex; }
-.ix:hover { color: var(--tx); }
 .ibody { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; }
 .isec { display: flex; flex-direction: column; gap: 7px; }
 .ilbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .1em; color: var(--tx3); }
@@ -385,8 +383,6 @@ function use() {
 .rl { font: 600 11.5px/1 system-ui; color: var(--tx); }
 .rh { margin-top: 3px; font: 400 10px/1 system-ui; color: var(--tx3); }
 .posrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pbtn { width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--tx); cursor: pointer; }
-.pbtn:disabled { opacity: .4; cursor: default; }
 .pnum { font-size: 11px; color: var(--tx2); }
 .pval { font: 400 11px/1.4 system-ui; color: var(--tx2); min-width: 0; }
 .joinin { width: 74px; height: 26px; padding: 0 8px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--line); color: var(--tx); font-size: 11.5px; outline: none; }

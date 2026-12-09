@@ -252,9 +252,9 @@ async function toMetadata() {
   <aside class="bulk">
     <div class="bhd">
       <span class="t">Edit {{ total.toLocaleString() }} title{{ total === 1 ? '' : 's' }}</span>
-      <button class="meta" :disabled="!ids.length" title="Rename, merge or move values across exactly these titles"
-              @click="toMetadata"><Icon name="meta" :size="14" />In Metadata</button>
-      <button class="iconbtn plain x" title="Close" @click="close"><Icon name="x" :size="14" /></button>
+      <button class="tometa lnk" :disabled="!ids.length" title="Rename, merge or move values across exactly these titles"
+              @click="toMetadata"><Icon name="meta" :size="12" />In Metadata</button>
+      <button class="iconbtn plain" title="Close" @click="close"><Icon name="x" :size="14" /></button>
     </div>
 
     <div class="body scroll">
@@ -284,12 +284,12 @@ async function toMetadata() {
                           @click="removeValue(f, v.value)">×</button>
                 </span>
               </template>
-              <button v-if="hiddenCount(f)" class="more mono" @click="opened[f.id] = true">+{{ hiddenCount(f) }} more</button>
+              <button v-if="hiddenCount(f)" class="lnk quiet" @click="opened[f.id] = true">+{{ hiddenCount(f) }} more</button>
               <button v-for="p in newAdds(f)" :key="'+' + p.value" class="chip add" title="Take the change back"
                       @click="drop(f.id, 'add', p.value)">+ {{ p.value }} <span class="n mono">→ {{ total }}</span></button>
               <span class="addin"><Combo :suggestions="suggestions(f)" add-mode placeholder="+ add…" @add="addValue(f, $event)" /></span>
-              <button v-if="cleared(f)" class="lnk" @click="drop(f.id, 'clear')">undo clear</button>
-              <button v-else-if="heldIn(f.id).titles" class="lnk" :title="`Empty ${f.label.toLowerCase()} on every selected title`"
+              <button v-if="cleared(f)" class="lnk quiet" @click="drop(f.id, 'clear')">undo clear</button>
+              <button v-else-if="heldIn(f.id).titles" class="lnk quiet" :title="`Empty ${f.label.toLowerCase()} on every selected title`"
                       @click="clearField(f)">Clear</button>
             </div>
 
@@ -309,18 +309,18 @@ async function toMetadata() {
                 <span v-if="i" class="dot">·</span>
                 <span class="v" :class="{ struck: singlePending(f) }">{{ v.value }}</span><span class="n mono">{{ v.titles }}</span>
               </template>
-              <button v-if="hiddenCount(f)" class="more mono" @click="opened[f.id] = true">+{{ hiddenCount(f) }} more</button>
+              <button v-if="hiddenCount(f)" class="lnk quiet" @click="opened[f.id] = true">+{{ hiddenCount(f) }} more</button>
               <template v-if="emptyCount(f)">
                 <span v-if="heldIn(f.id).values.length" class="dot">·</span>
                 <span class="v none">empty</span><span class="n mono">{{ emptyCount(f) }}</span>
               </template>
               <template v-if="singlePending(f)">
                 <span class="to">→ {{ singlePending(f)?.kind === 'clear' ? 'empty' : singlePending(f)?.value }}</span>
-                <button class="lnk" @click="dropField(f.id)">undo</button>
+                <button class="lnk quiet" @click="dropField(f.id)">undo</button>
               </template>
               <template v-else-if="setting !== f.id">
-                <button class="set" @click="setting = f.id">Set…</button>
-                <button v-if="heldIn(f.id).titles" class="lnk" :title="`Empty ${f.label.toLowerCase()} on every selected title`"
+                <button class="lnk" @click="setting = f.id">Set…</button>
+                <button v-if="heldIn(f.id).titles" class="lnk quiet" :title="`Empty ${f.label.toLowerCase()} on every selected title`"
                         @click="clearField(f)">Clear</button>
               </template>
               <div v-if="setting === f.id" v-focus class="setin">
@@ -328,7 +328,7 @@ async function toMetadata() {
                        @change="setValue(f, ($event.target as HTMLInputElement).value)" @keydown.esc="setting = ''" />
                 <Combo v-else wide lazy :suggestions="store.vocab[f.id] ?? []" :placeholder="f.placeholder"
                        @update:model-value="setValue(f, $event)" />
-                <button class="lnk" @mousedown.prevent @click="setting = ''">cancel</button>
+                <button class="lnk quiet" @mousedown.prevent @click="setting = ''">cancel</button>
               </div>
             </div>
           </div>
@@ -347,7 +347,7 @@ async function toMetadata() {
             <template v-else> <b>{{ shownValue(p) }}</b><template v-if="toTheRest(p)"> to the rest</template></template>
           </span>
           <span class="n mono">{{ touches(p) }} title{{ touches(p) === 1 ? '' : 's' }}</span>
-          <button class="iconbtn plain px" title="Take this change back" @click="pending.splice(i, 1)"><Icon name="x" :size="12" /></button>
+          <button class="iconbtn inline" title="Take this change back" @click="pending.splice(i, 1)"><Icon name="x" :size="10" /></button>
         </div>
       </div>
       <div v-else class="hint">Nothing to apply yet. Add, remove or set a value above — each change waits
@@ -374,10 +374,7 @@ async function toMetadata() {
 .bulk { width: 420px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
 .bhd { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--line); }
 .bhd .t { font: 600 15px/1 system-ui; white-space: nowrap; }
-.bhd .meta { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: none; background: none; cursor: pointer; font: 600 11.5px/1 system-ui; color: var(--accent); padding: 6px; border-radius: 6px; }
-.bhd .meta:hover:not(:disabled) { background: var(--accentSoft); }
-.bhd .meta:disabled { color: var(--tx3); cursor: default; }
-.bhd .x { width: 30px; height: 30px; color: var(--tx3); }
+.tometa { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-2); }
 .body { flex: 1; min-height: 0; padding: 4px 0 10px; }
 .state { padding: 18px 16px; font: 400 12px/1.5 system-ui; color: var(--tx3); }
 .state.err, .warn.err { color: var(--adult); }
@@ -401,13 +398,9 @@ button.chip { cursor: pointer; }
 .chip.filled { border-color: var(--accent); }
 .chip.rm { text-decoration: line-through; color: var(--tx3); border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); background: transparent; }
 .chip.rm:disabled { cursor: default; }
-.more { border: none; background: none; cursor: pointer; font-size: 10.5px; color: var(--tx3); padding: 0 4px; height: 24px; }
-.more:hover { color: var(--accent); }
 .addin { height: 24px; min-width: 96px; border: 1px dashed var(--line); border-radius: 999px; padding: 0 9px; display: inline-flex; align-items: center; }
 .addin:focus-within { border: 1px solid var(--accent); box-shadow: 0 0 0 2px var(--accentSoft); }
 .addin :deep(.comboin) { min-width: 80px; width: 100px; font: 500 11.5px/1 system-ui; padding: 0; }
-.lnk { border: none; background: none; cursor: pointer; font: 600 11px/1 system-ui; color: var(--tx3); padding: 4px 2px; }
-.lnk:hover { color: var(--accent); }
 
 .single { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px/1 system-ui; color: var(--tx2); min-height: 26px; }
 .single .v { color: var(--tx); }
@@ -416,7 +409,6 @@ button.chip { cursor: pointer; }
 .single .n { font-size: 10px; color: var(--tx3); }
 .single .dot { color: var(--tx3); }
 .single .to { color: var(--accent); font-weight: 600; }
-.single .set { border: none; background: none; cursor: pointer; padding: 4px 2px; color: var(--accent); font: 600 11.5px/1 system-ui; }
 .setin { flex-basis: 100%; display: flex; align-items: center; gap: 8px; }
 .setin .in { flex: 1; height: 30px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--tx); padding: 0 10px; font: 500 12px/1 system-ui; }
 .setin .in:focus { outline: none; border-color: var(--accent); }
@@ -440,7 +432,6 @@ button.chip { cursor: pointer; }
 .prow .ptxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prow b { color: var(--tx); font-weight: 600; }
 .prow .n { margin-left: auto; font-size: 10.5px; color: var(--tx3); white-space: nowrap; }
-.prow .px { width: 22px; height: 22px; color: var(--tx3); flex: none; }
 .hint { font: 400 11.5px/1.45 system-ui; color: var(--tx3); margin-bottom: 8px; }
 .warn { font: 400 11.5px/1.45 system-ui; color: var(--tx3); margin-bottom: 10px; }
 .warn b { color: var(--warn); font-weight: 600; }

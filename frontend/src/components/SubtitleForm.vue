@@ -117,9 +117,9 @@ async function add() {
       <span class="lang mono">{{ (s.lang || '?').toUpperCase() }}</span>
       <span class="lbl">{{ s.label }}</span>
       <span v-if="s.default" class="def mono">DEFAULT</span>
-      <button v-else class="mk" :disabled="busy" title="Start with this one" @click="makeDefault(s)">☆</button>
+      <button v-else class="iconbtn inline" :disabled="busy" title="Start with this one" @click="makeDefault(s)"><Icon name="star" :size="10" /></button>
       <span class="from mono" :title="s.origName">{{ s.origName }} · {{ s.format }} → vtt</span>
-      <button class="x" :disabled="busy" title="Remove these subtitles" @click="remove(s)"><Icon name="x" :size="12" /></button>
+      <button class="iconbtn inline" :disabled="busy" title="Remove these subtitles" @click="remove(s)"><Icon name="x" :size="10" /></button>
     </div>
 
     <div class="irow add"><span class="flabel">ADD</span>
@@ -145,8 +145,6 @@ async function add() {
 .track .lang { width: 26px; flex: none; font-size: 9.5px; font-weight: 700; color: var(--accent); }
 .track .lbl { white-space: nowrap; }
 .track .def { font-size: 9px; font-weight: 600; letter-spacing: .08em; color: var(--good); }
-.track .mk, .track .x { border: none; background: none; cursor: pointer; color: var(--tx3); padding: 2px; display: inline-flex; }
-.track .mk:hover, .track .x:hover { color: var(--accent); }
 .track .from { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--tx3); }
 .add { margin-top: 4px; }
 .pick { flex: 1; min-width: 0; }

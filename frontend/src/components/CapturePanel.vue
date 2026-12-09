@@ -397,7 +397,7 @@ async function save(asNew: boolean) {
             <span v-if="isDirty()" class="dirty">· unsaved</span>
           </div>
         </div>
-        <button class="hact" title="Switch draft target" @click.stop="pickTarget = !pickTarget"><Icon name="chevron" :size="14" /></button>
+        <button class="iconbtn inline" title="Switch draft target" @click.stop="pickTarget = !pickTarget"><Icon name="chevron" :size="10" /></button>
       </div>
       <!-- starting fresh is a first-class action, not a menu item -->
       <div class="newrow" @click="startNew">
@@ -622,33 +622,33 @@ async function save(asNew: boolean) {
                   <span v-if="g.rows.length === 1 && r.lang" class="elang mono">{{ r.lang }}</span>
                   <span class="ecnt mono" :class="{ run: r.item?.state === 'downloading' }">{{ amountOf(r) }}</span>
                   <span class="eacts">
-                    <button v-if="r.chapter?.dl && r.chapter.dlSource" class="eact"
+                    <button v-if="r.chapter?.dl && r.chapter.dlSource" class="iconbtn small plain"
                             :title="`From ${hostOf(r.chapter.dlSource)} — open it in a tab`"
                             @click="newTab(r.chapter!.dlSource)">
                       <Icon name="forward" :size="12" />
                     </button>
-                    <button v-if="!r.item" class="eact"
+                    <button v-if="!r.item" class="iconbtn small plain"
                             :title="`Arm the next download into ${r.num}${r.lang ? ' · ' + r.lang : ''}`"
                             @click="armRow(r)">
                       <Icon name="download" :size="12" />
                     </button>
-                    <button v-if="r.item?.state === 'downloading'" class="eact"
+                    <button v-if="r.item?.state === 'downloading'" class="iconbtn small plain"
                             title="Pause — keep what came, carry it on any time"
                             @click="pauseDownload(r.item.id)">
                       <Icon name="pause" :size="12" />
                     </button>
-                    <button v-else-if="r.item?.state === 'interrupted'" class="eact"
+                    <button v-else-if="r.item?.state === 'interrupted'" class="iconbtn small plain"
                             title="Carry on from where it stopped" @click="resumeDownload(r.item.id)">
-                      <Icon name="play" :size="10" fill="currentColor" />
+                      <Icon name="play" :size="12" fill="currentColor" />
                     </button>
                     <!-- one X, three jobs: stop what is running, forget what is paused, clear what failed -->
-                    <button v-if="r.item" class="eact danger"
+                    <button v-if="r.item" class="iconbtn small plain danger"
                             :title="r.item.state === 'failed' ? 'Clear this failed download'
                               : r.item.state === 'interrupted' ? 'Forget this paused download' : 'Stop this download'"
                             @click="dropDownload(r.item.id)">
                       <Icon name="x" :size="12" />
                     </button>
-                    <button v-else-if="r.chapter" class="eact danger"
+                    <button v-else-if="r.chapter" class="iconbtn small plain danger"
                             title="Remove this entry and its downloaded file"
                             @click="removeEntry(r)">
                       <Icon name="x" :size="12" />
@@ -736,8 +736,6 @@ async function save(asNew: boolean) {
 .srclink { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); cursor: pointer; }
 .srclink:hover { color: var(--accent); }
 .dirty { color: var(--warn); font-weight: 600; }
-.hact { border: none; background: transparent; color: var(--tx3); cursor: pointer; padding: 4px; border-radius: 5px; }
-.hact:hover { background: var(--hover); color: var(--tx); }
 .newrow { display: flex; align-items: center; gap: 9px; padding: 9px 14px; border-bottom: 1px solid var(--line); font: 600 12px/1 system-ui; color: var(--accent); cursor: pointer; }
 .newrow:hover { background: var(--accentSoft); }
 .srcinit { width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font: 600 8px/1 system-ui; color: #fff; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; flex: none; }
@@ -795,10 +793,6 @@ async function save(asNew: boolean) {
 .ecnt { flex: none; width: 44px; text-align: right; font-size: 10px; color: var(--tx3); }
 .ecnt.run { color: var(--accent); }
 .eacts { display: flex; gap: 4px; flex: none; justify-content: flex-end; }
-.eact { width: 24px; height: 24px; flex: none; border: 1px solid transparent; background: transparent; border-radius: 6px; color: var(--tx3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.erow:hover .eact { border-color: var(--line); }
-.eact.danger:hover { color: var(--adult); border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); }
-.eact:hover { border-color: var(--accent); color: var(--accent); }
 .ecount { font-size: 10px; color: var(--tx3); flex: none; }
 .dllbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
 .dlin { font: 500 12.5px/1.3 system-ui; color: var(--tx); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; outline: none; width: 100%; }

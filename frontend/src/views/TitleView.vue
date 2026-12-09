@@ -967,16 +967,16 @@ async function removeRow(c: Chapter) {
             <div class="ctitle">{{ t.title }}</div>
             <div class="cstory mono">{{ t.authors.join(', ') }}</div>
           </template>
-          <button class="favbtn" :style="{ color: t.fav ? 'var(--fav)' : '#cfd3dc' }" @click="setFavorite(t, !t.fav)">
-            <Icon name="star" :size="16" :fill="t.fav ? 'var(--fav)' : 'none'" />
+          <button class="favbtn iconbtn media" :class="{ on: t.fav }" @click="setFavorite(t, !t.fav)">
+            <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
           </button>
           <div class="covacts">
-            <button class="covbtn" :title="ownCovers.length ? 'Replace the first cover with an image file' : 'Set a cover from an image file'" @click="pickCover(-1)">
+            <button class="iconbtn media" :title="ownCovers.length ? 'Replace the first cover with an image file' : 'Set a cover from an image file'" @click="pickCover(-1)">
               <Icon name="image" :size="14" />
             </button>
-            <button v-if="ownCovers.length" class="covbtn"
+            <button v-if="ownCovers.length" class="iconbtn media"
                     :title="ownCovers.length > 1 ? 'Remove every cover' : 'Remove cover'" @click="removeCover()">
-              <Icon name="x" :size="12" />
+              <Icon name="x" :size="14" />
             </button>
           </div>
           <input ref="coverFileEl" type="file" accept="image/*" style="display:none" @change="onCoverFile" />
@@ -996,7 +996,7 @@ async function removeRow(c: Chapter) {
                :draggable="!reordering" @dragstart="dragCover = i" @dragend="clearCoverDrag"
                @dragover.prevent="coverDrop = i" @drop.prevent="onCoverDrop(i)">
             <span class="no mono">{{ i + 1 }}</span>
-            <button class="kill" title="Remove this cover" :disabled="reordering"
+            <button class="kill iconbtn inline media" title="Remove this cover" :disabled="reordering"
                     @click.stop="removeCover(i)">
               <Icon name="x" :size="10" />
             </button>
@@ -1178,7 +1178,7 @@ async function removeRow(c: Chapter) {
                 </div>
               </div>
             </span>
-            <button v-if="selPages.length" class="btn dangerbtn small" @click="deleteSelectedPages">
+            <button v-if="selPages.length" class="btn danger small" @click="deleteSelectedPages">
               <Icon name="x" :size="12" />Delete {{ selPages.length }}
             </button>
             <input ref="addImgEl" type="file" accept="image/*" multiple style="display:none" @change="onAddImages" />
@@ -1238,7 +1238,7 @@ async function removeRow(c: Chapter) {
             <button v-for="v in views" :key="v.id" class="opt" :class="{ on: shownView === v.id }" :title="v.title"
                     @click="setOfType({ view: v.id })"><Icon :name="v.icon" :size="14" /></button>
           </div>
-          <button v-if="!editMode" class="iconbtn chedit" title="Edit contents: add/edit entries, attach files, drag to reorder" @click="startContentsEdit()">
+          <button v-if="!editMode" class="iconbtn" title="Edit contents: add/edit entries, attach files, drag to reorder" @click="startContentsEdit()">
             <Icon name="edit" :size="14" />
           </button>
         </div>
@@ -1362,13 +1362,13 @@ async function removeRow(c: Chapter) {
                       <span class="pgcol mono" :class="{ unsup: isUnsupported(c) }"
                             :title="isUnsupported(c) ? unsupportedNote(c) : mediaTitle(c)">{{ mediaLabel(c) }}</span>
                       <span v-if="editMode" class="chacts">
-                        <button class="chact" title="Edit entry: label · language · group · source link" @click.stop="openEntryEdit(c)"><Icon name="edit" :size="12" /></button>
-                        <button v-if="c.kind !== 'video'" class="chact" title="Add images to this entry" @click.stop="pickAddImagesRow(c)"><Icon name="image" :size="12" /></button>
-                        <button class="chact" :title="c.dl ? 'Replace the file on this entry' : 'Attach a file — an archive of pages or a video'" @click.stop="pickAttach(c)"><Icon name="download" :size="12" /></button>
-                        <button v-if="c.kind === 'video' && c.dl" class="chact cc mono" :class="{ on: subsRow === c.id }" title="Subtitles"
+                        <button class="iconbtn small" title="Edit entry: label · language · group · source link" @click.stop="openEntryEdit(c)"><Icon name="edit" :size="12" /></button>
+                        <button v-if="c.kind !== 'video'" class="iconbtn small" title="Add images to this entry" @click.stop="pickAddImagesRow(c)"><Icon name="image" :size="12" /></button>
+                        <button class="iconbtn small" :title="c.dl ? 'Replace the file on this entry' : 'Attach a file — an archive of pages or a video'" @click.stop="pickAttach(c)"><Icon name="download" :size="12" /></button>
+                        <button v-if="c.kind === 'video' && c.dl" class="iconbtn small cc mono" :class="{ on: subsRow === c.id }" title="Subtitles"
                                 @click.stop="subsRow = subsRow === c.id ? null : c.id">CC</button>
-                        <button v-if="c.dl" class="chact" title="Remove the file (keep the entry)" @click.stop="removeDownload(c)"><Icon name="minus" :size="12" /></button>
-                        <button class="chact danger" title="Remove the entry AND its file" @click.stop="removeRow(c)"><Icon name="x" :size="12" /></button>
+                        <button v-if="c.dl" class="iconbtn small" title="Remove the file (keep the entry)" @click.stop="removeDownload(c)"><Icon name="minus" :size="12" /></button>
+                        <button class="iconbtn small danger" title="Remove the entry AND its file" @click.stop="removeRow(c)"><Icon name="x" :size="12" /></button>
                       </span>
                     </span>
                   </div>
@@ -1406,13 +1406,13 @@ async function removeRow(c: Chapter) {
                   <span class="pgcol mono" :class="{ unsup: isUnsupported(node.rows[0]) }"
                     :title="isUnsupported(node.rows[0]) ? unsupportedNote(node.rows[0]) : mediaTitle(node.rows[0])">{{ mediaLabel(node.rows[0]) }}</span>
                   <span v-if="editMode" class="chacts">
-                    <button class="chact" title="Edit entry: label · language · group · source link" @click.stop="openEntryEdit(node.rows[0])"><Icon name="edit" :size="12" /></button>
-                    <button v-if="node.rows[0].kind !== 'video'" class="chact" title="Add images to this entry" @click.stop="pickAddImagesRow(node.rows[0])"><Icon name="image" :size="12" /></button>
-                    <button class="chact" :title="node.rows[0].dl ? 'Replace the file on this entry' : 'Attach a file — an archive of pages or a video'" @click.stop="pickAttach(node.rows[0])"><Icon name="download" :size="12" /></button>
-                    <button v-if="node.rows[0].kind === 'video' && node.rows[0].dl" class="chact cc mono" :class="{ on: subsRow === node.rows[0].id }"
+                    <button class="iconbtn small" title="Edit entry: label · language · group · source link" @click.stop="openEntryEdit(node.rows[0])"><Icon name="edit" :size="12" /></button>
+                    <button v-if="node.rows[0].kind !== 'video'" class="iconbtn small" title="Add images to this entry" @click.stop="pickAddImagesRow(node.rows[0])"><Icon name="image" :size="12" /></button>
+                    <button class="iconbtn small" :title="node.rows[0].dl ? 'Replace the file on this entry' : 'Attach a file — an archive of pages or a video'" @click.stop="pickAttach(node.rows[0])"><Icon name="download" :size="12" /></button>
+                    <button v-if="node.rows[0].kind === 'video' && node.rows[0].dl" class="iconbtn small cc mono" :class="{ on: subsRow === node.rows[0].id }"
                             title="Subtitles" @click.stop="subsRow = subsRow === node.rows[0].id ? null : node.rows[0].id">CC</button>
-                    <button v-if="node.rows[0].dl" class="chact" title="Remove the file (keep the entry)" @click.stop="removeDownload(node.rows[0])"><Icon name="minus" :size="12" /></button>
-                    <button class="chact danger" title="Remove the entry AND its file" @click.stop="removeRow(node.rows[0])"><Icon name="x" :size="12" /></button>
+                    <button v-if="node.rows[0].dl" class="iconbtn small" title="Remove the file (keep the entry)" @click.stop="removeDownload(node.rows[0])"><Icon name="minus" :size="12" /></button>
+                    <button class="iconbtn small danger" title="Remove the entry AND its file" @click.stop="removeRow(node.rows[0])"><Icon name="x" :size="12" /></button>
                   </span>
                 </span>
               </div>
@@ -1438,7 +1438,7 @@ async function removeRow(c: Chapter) {
         </div>
         <div v-else class="emptychapters">
           No entries yet — capture or download them from the source in the browser,
-          or <a class="emptyact" @click="startContentsEdit(); importOpen = true">add them by hand</a> (rows, archives, loose images).
+          or <a class="lnk" @click="startContentsEdit(); importOpen = true">add them by hand</a> (rows, archives, loose images).
         </div>
       </div>
 
@@ -1481,7 +1481,7 @@ async function removeRow(c: Chapter) {
 .ctile.first { border-color: var(--accent); }
 .ctile.drop { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ctile .no { position: absolute; left: 3px; top: 3px; font: 700 8.5px/1 ui-monospace, monospace; color: #fff; background: rgba(10,10,14,.62); border-radius: 6px; padding: 2px 4px; }
-.ctile .kill { position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; border: none; border-radius: 6px; background: rgba(10,10,14,.62); color: #e6e8ee; cursor: pointer; display: none; align-items: center; justify-content: center; }
+.ctile .kill { position: absolute; right: 2px; bottom: 2px; display: none; }
 .ctile:hover .kill { display: flex; }
 .ctile .kill:disabled { display: none; }
 .cadd { width: 44px; height: 62px; flex: none; border-radius: 6px; border: 1px dashed var(--line); background: transparent; color: var(--tx3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -1489,12 +1489,9 @@ async function removeRow(c: Chapter) {
 .cover { position: relative; width: 196px; height: 284px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.45); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; }
 .ctitle { font: 600 26px/1.02 Georgia, serif; letter-spacing: -.5px; color: #f2ede6; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
 .cstory { margin-top: 6px; font-size: 10px; letter-spacing: .14em; color: rgba(242,237,230,.6); }
-.favbtn { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: none; border-radius: 8px; background: rgba(10,10,14,.55); backdrop-filter: blur(6px); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.favbtn { position: absolute; top: 8px; right: 8px; }
 .covacts { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .12s; }
 .cover:hover .covacts { opacity: 1; }
-.covbtn { width: 28px; height: 28px; border: none; border-radius: 7px; background: rgba(10,10,14,.55); backdrop-filter: blur(6px); color: #cfd3dc; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.covbtn:hover { color: #fff; background: rgba(10,10,14,.75); }
-.emptyact { color: var(--accent); cursor: pointer; text-decoration: underline; }
 
 .info { flex: 1; min-width: 0; }
 .badges { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -1650,7 +1647,6 @@ async function removeRow(c: Chapter) {
 .mvform { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
 
 /* the tree + edit mode + pages */
-.chedit { width: 28px; height: 28px; }
 .chhint { margin: 8px 0 2px; font-size: 10px; color: var(--tx3); }
 .adding { font-size: 10.5px; color: var(--accent); }
 .dragging { opacity: .45; }
@@ -1667,11 +1663,7 @@ async function removeRow(c: Chapter) {
 .trcount { font-size: 10px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); padding: 3px 7px; border-radius: 5px; flex: none; }
 .chrow.openable { cursor: pointer; }
 .chrow.open { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-.chact { width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.chact:hover { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
-.chact.danger:hover { color: var(--adult); border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); }
-.chact.cc { font-size: 8.5px; font-weight: 700; }
-.chact.on { color: var(--accent); border-color: var(--accent); background: var(--accentSoft); }
+.cc { font-size: var(--fs-label); font-weight: 700; }
 /* an episode's subtitles, by language — the player's CC menu switches them */
 .ccmark { flex: none; font-size: 9px; font-weight: 700; letter-spacing: .04em; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 4px; padding: 3px 5px; }
 
@@ -1689,8 +1681,6 @@ async function removeRow(c: Chapter) {
 .zseg button { border: none; background: transparent; color: var(--tx3); font: 700 9.5px/1 ui-monospace, monospace; padding: 5px 8px; cursor: pointer; }
 .zseg button + button { border-left: 1px solid var(--line); }
 .zseg button.on { background: var(--accentSoft); color: var(--accent); }
-.dangerbtn { color: var(--adult); border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); padding: 5px 10px; font-size: 11.5px; }
-.dangerbtn:hover { background: color-mix(in srgb, var(--adult) 12%, transparent); }
 /* FLEX wrap, not grid: this Chromium mis-sizes auto grid rows under lazy
    images (tracks freeze at line-height and tiles paint over each other on
    resize/зум). Flex lines always grow with their items, and the tile's size is

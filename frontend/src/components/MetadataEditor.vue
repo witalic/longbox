@@ -218,20 +218,20 @@ function coverBg(preview: string) {
         <span v-if="badge(f.id)" class="pbadge" :class="badge(f.id)">{{ badge(f.id) }}</span>
         <span v-if="d.ruled[f.id]" class="pbadge ruled" :title="`Changed by ${d.ruled[f.id]} on its way in`">rule</span>
         <span v-if="f.control !== 'flags'" class="acts">
-          <button v-if="props.capture" class="fact" title="Pick on page" @click="emit('capture', f.id)"><Icon name="pick" :size="12" /></button>
+          <button v-if="props.capture" class="iconbtn inline" title="Pick on page" @click="emit('capture', f.id)"><Icon name="pick" :size="10" /></button>
           <!-- a list can be gathered across pages; a single value can only be replaced -->
-          <button v-if="props.capture && f.type === 'list'" class="fact"
+          <button v-if="props.capture && f.type === 'list'" class="iconbtn inline"
                   title="Merge this page's values in — new ones are added, the ones already here are left alone"
-                  @click="emit('merge', f.id)"><Icon name="plus" :size="12" /></button>
-          <button v-if="canOpen(f)" class="fact"
+                  @click="emit('merge', f.id)"><Icon name="plus" :size="10" /></button>
+          <button v-if="canOpen(f)" class="iconbtn inline"
                   :title="opened[f.id] ? 'Back to one line' : 'Open the field — the value is longer than the row'"
                   @click="opened[f.id] = !opened[f.id]">
-            <Icon name="chevron" :size="12"
+            <Icon name="chevron" :size="10"
                   :style="opened[f.id] ? 'transform:rotate(180deg)' : ''" />
           </button>
-          <button v-if="f.control === 'cover'" class="fact wide" :class="{ on: coverUrlOpen }" title="Use an image URL"
+          <button v-if="f.control === 'cover'" class="iconbtn inline wordbtn" :class="{ on: coverUrlOpen }" title="Use an image URL"
                   @click="openCoverUrl">URL</button>
-          <button class="fact" :disabled="f.control === 'cover' && d.cover.kind === 'none'"
+          <button class="iconbtn inline" :disabled="f.control === 'cover' && d.cover.kind === 'none'"
                   :title="f.required ? 'Clear' : `Clear — ${f.label.toLowerCase()} is optional`"
                   @click="clearField(f.id)"><Icon name="x" :size="10" /></button>
         </span>
@@ -298,7 +298,7 @@ function coverBg(preview: string) {
       <!-- what a rule made of something you typed, and the way to keep your spelling -->
       <div v-if="notes[f.id]" class="rulenote">
         You typed <b>{{ notes[f.id].typed }}</b> — stored as <b>{{ notes[f.id].became }}</b> by {{ notes[f.id].by }}.
-        <button class="keep" @click="keepTyped(f)">Keep as typed</button>
+        <button class="keep lnk" @click="keepTyped(f)">Keep as typed</button>
       </div>
     </div>
     <!-- the page the title is captured from: not a field (library/fields.py),
@@ -307,7 +307,7 @@ function coverBg(preview: string) {
       <div class="lblrow">
         <span class="lbl">SOURCE</span>
         <span class="acts">
-          <button class="fact" :disabled="!d.meta.source.url"
+          <button class="iconbtn inline" :disabled="!d.meta.source.url"
                   title="Unlink — the title and its entries stay; Capture from web no longer opens this page"
                   @click="unlinkSource"><Icon name="x" :size="10" /></button>
         </span>
@@ -342,11 +342,8 @@ function coverBg(preview: string) {
 .lbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
 .req { color: var(--warn); margin-left: 2px; }
 .acts { margin-left: auto; display: flex; gap: 3px; align-items: center; }
-.fact { height: 20px; min-width: 20px; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 5px; background: transparent; color: var(--tx3); cursor: pointer; padding: 0 3px; }
-.fact:hover { background: var(--hover); color: var(--tx); }
-.fact.wide { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .06em; padding: 0 6px; }
-.fact:disabled { opacity: .4; cursor: default; }
-.fact.on { background: var(--accentSoft); color: var(--accent); }
+/* a word, not an icon, in an inline button: as wide as the word */
+.wordbtn { width: auto; padding: 0 var(--sp-2); font: 700 var(--fs-label)/1 var(--mono); letter-spacing: .06em; }
 
 /* provenance badge — the field widget's origin mark */
 .pbadge { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; flex: none; }
@@ -357,7 +354,7 @@ function coverBg(preview: string) {
 .rmark { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); }
 .rulenote { margin-top: 6px; font: 400 11.5px/1.45 system-ui; color: var(--tx3); }
 .rulenote b { color: var(--tx2); font-weight: 600; }
-.keep { border: none; background: transparent; padding: 0; margin-left: 4px; color: var(--accent); font: 600 11.5px/1 system-ui; cursor: pointer; }
+.keep { margin-left: var(--sp-1); }
 
 .in { font: 500 12.5px/1.3 system-ui; color: var(--tx); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; outline: none; width: 100%; }
 .in:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accentSoft); }
