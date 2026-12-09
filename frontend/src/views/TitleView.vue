@@ -427,10 +427,7 @@ function queueEntryArchive(file: File) {
 // the same form, without a file: just create the chapter row
 async function addRowOnly() {
   if (!t.value || !iNum.value.trim()) return
-  if (await addChapterRow(t.value, {
-    num: iNum.value.trim(), lang: iLang.value.trim(), group: iGroup.value.trim(), url: iUrl.value.trim(),
-    section: iSection.value.trim(),
-  })) {
+  if (await addChapterRow(t.value, formEntry())) {
     iNum.value = nextLabel(iNum.value.trim())
     iTouched.value = false
     iUrl.value = ''
@@ -444,10 +441,10 @@ function queueEntryImages(files: File[]) {
   queued()
 }
 // ONE entry point for the entry's media: an archive or a set of images — the
-// branch is decided by what actually arrived. The OS can't put files and a
-// folder into one dialog, so folders come in by DROPPING them onto the form.
-
+// branch is decided by what actually arrived. The OS can't offer files and a
+// folder in one dialog: a folder of images has its own button, or is dropped.
 const filesEl = ref<HTMLInputElement | null>(null)
+const entryDirEl = ref<HTMLInputElement | null>(null)
 async function handleEntryFiles(files: File[]) {
   if (!files.length) return
   // one file becomes the entry's media (an archive of pages, or an episode);
@@ -1266,11 +1263,13 @@ async function removeRow(c: Chapter) {
             <div style="flex:1"></div>
             <button class="btn ghost small" @click="importOpen = false; iUrl = ''">Cancel</button>
             <button class="btn ghost small" :disabled="!iNum.trim()" title="Create the entry row without a file — add images later from the pages pane" @click="addRowOnly">Add row only</button>
-            <button class="btn accent small" :disabled="!iNum.trim()" title="One archive (.zip/.cbz/.rar/.7z) or a set of images (webp converts to a standard format); drop a folder onto the form" @click="filesEl?.click()">
+            <button class="btn small" :disabled="!iNum.trim()" title="A folder of images: its pages, in name order" @click="entryDirEl?.click()">Choose a folder…</button>
+            <button class="btn accent small" :disabled="!iNum.trim()" title="One archive (.zip/.cbz/.rar/.7z), a video, or a set of images (webp converts to a standard format)" @click="filesEl?.click()">
               Choose files…
             </button>
           </div>
           <input ref="filesEl" type="file"   :accept="MEDIA_ACCEPT" multiple style="display:none" @change="onEntryFiles" />
+          <input ref="entryDirEl" type="file" webkitdirectory style="display:none" @change="onEntryFiles" />
         </div>
         <input ref="attachEl" type="file" :accept="FILE_ACCEPT" style="display:none" @change="onAttachFile" />
 

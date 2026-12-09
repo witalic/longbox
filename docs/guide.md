@@ -273,7 +273,8 @@ label, the language and group of a translation, its source link, read state — 
 what differs is how it is stored, previewed and played.
 
 **Getting one in.** Arm the entry and download the file in the built-in browser, drop a file on
-the entry form (or pick one with *Choose files…*; whole folders work too), or replace an entry's
+the entry form (or pick one with *Choose files…*; a folder of images with *Choose a folder…*, or
+dropped), or replace an entry's
 media — its identity, read state and translation rows survive. `mp4 · m4v · webm · mkv · mov · avi
 · ts` are recognised. What you give an entry is queued and added in the background, one after
 another; Activity lists what is still on its way.
