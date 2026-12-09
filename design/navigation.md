@@ -60,7 +60,7 @@ next one its own page opened, else that page.
 | Web, Sources in the rail | the web world, as today — its own strip, on the page you were on |
 | Library in the rail, from the web | back to the app tab you left — whatever it holds |
 | *Edit in Metadata* / *In Metadata* (with a selection or a value) | a Metadata tab of its own for exactly that ("Metadata · 37 titles") |
-| *Show in library* (on a page, a peek card) | the Library tab, filtered to that value — one step, Back returns |
+| *Show in library* (on a page, a peek card) | a new library tab, filtered to that value; the one already open keeps its filters (owner, 2026-12-09) |
 
 Filtering by a value stays one click away: the hover card and the page both carry *Show in
 library*.

@@ -351,20 +351,18 @@ export function goBrowse(axis: string) {
   const open = store.view === 'authors' && libraryTab().place.axis === axis
   openAxis(open ? '' : axis)
 }
-// "Show in library": the library tab in focus, its grid filtered to exactly
-// this value — a step its Back undoes. From a value page it carries the page's
-// own filters along, so the library shows what the page did.
+// "Show in library": a NEW library tab, its grid filtered to exactly this
+// value — the library tab already open keeps its own filters, and closing the
+// new one goes back to where it was opened. From a value page it carries the
+// page's own filters along, so the library shows what the page did.
 export function showInLibrary(field: string, value: string, filters: LibraryFilters | null = null) {
-  const tab = libraryTab()
   const f: LibraryFilters = JSON.parse(JSON.stringify(filters ?? blankLibrary()))
-  Object.assign(tab.place.sel, {
+  newLibraryTab({
     search: f.search, favOnly: f.favOnly, progress: f.progress, minRating: f.minRating, shelf: '',
     include: { ...f.include, [field]: [...new Set([...(f.include[field] ?? []), value])] },
     exclude: f.exclude,
     ...(filters ? { sort: f.sort } : {}),
   })
-  Object.assign(tab.place, { axis: '', page: 1 })
-  showTab(tab.id)
 }
 
 // ---- sections: one tab each; Metadata also opens on exactly what it is handed ----
