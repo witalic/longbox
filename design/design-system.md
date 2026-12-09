@@ -1,0 +1,116 @@
+# Design system
+
+> **Status: approved 2026-12-09, being built.** Mockup:
+> [design-system-mockup.html](design-system-mockup.html). The mockup's stylesheet, down to "the
+> page around the specimens", is the proposed `frontend/src/styles.css`.
+
+## Why
+
+The interface grew screen by screen. Each screen drew its own copy of a part when the shared one
+did not quite fit. An inventory taken before this note found:
+
+- 25 font sizes, 17 radii, 16 z-index values and 19 drop shadows written by hand;
+- 114 literal colours in components, some of which the light theme cannot change;
+- most parts existing in two to eight local versions, for example:
+  - five danger buttons;
+  - icon buttons at eight sizes;
+  - four menu looks;
+  - 15 chip rules;
+  - about 45 section-label rules.
+
+`styles.css` held colour tokens and a few classes, but no tokens for type, size, space, elevation
+or layers.
+
+## The laws
+
+1. **Tokens only.** A component's style never writes a raw font size, radius, colour, shadow or
+   z-index; it names a token. A style lint enforces this.
+2. **One part per job.** Every button is `.btn` and every menu is `.menu`. Where a screen needs
+   something the part does not do, the part grows a variant, in `styles.css`. A local copy is
+   never the answer.
+3. **Content never moves a part's geometry.**
+   - A cover tile keeps two lines for its title whether it needs them or not.
+   - A row, chip, badge, button, tab and meta line never wrap. Overflow is cut with an ellipsis,
+     with the whole text in the part's tooltip.
+   - Only containers (a dialog, a card, a page) grow with what they hold.
+4. **Both themes are the same design.** Anything drawn over media (scrim, shade, text on a cover)
+   and every shadow is a theme token, so the light theme is never handed the dark one's values.
+
+## Tokens
+
+| Group | Tokens |
+|---|---|
+| Colour | the theme set as before (`--bg … --cens`), plus the new tokens below |
+| New colour | `--danger`, `--stand-in` (a cover not loaded, or none), `--scrim` (behind a dialog), `--shade` and `--on-media` (anything over a cover) |
+| Families | `--sans`, `--mono` |
+| Type | `--fs-label` 9 and `--fs-meta` 10 (mono only); `--fs-small` 11, `--fs-ui` 12, `--fs-body` 13, `--fs-title` 15, `--fs-display` 22 |
+| Heights | `--h-chrome` 40, `--h-band` 44, `--h-row` 36, `--h-ctl` 30, `--h-ctl-s` 26, `--h-chip` 24, `--h-inline` 20, `--h-badge` 18 |
+| Radii | `--r-in` 4 (inside a control), `--r-ctl` 6 (controls, covers, thumbnails), `--r-box` 10 (every surface), `--r-pill` 999 |
+| Space | `--sp-1` … `--sp-7`: 4, 6, 8, 12, 16, 24, 32; `--edge` 24 (a view's left edge) |
+| Elevation | `--sh-1` (a cover), `--sh-2` (menu, popover, toast), `--sh-3` (dialog), `--ring` (focus) |
+| Layers | `--z-sticky` 10, `--z-menu` 100, `--z-dialog` 200, `--z-toast` 300, `--z-veil` 900; a toast stands above a dialog so an error from a dialog's own action is seen |
+| Tiles | `--tile-s` 104, `--tile-m` 158, `--tile-l` 220 |
+
+Icons come in five sizes, and `Icon` picks the stroke from the size:
+
+| Size | Stroke | Used for |
+|---|---|---|
+| 10 | 2.4 | an inline button |
+| 12 | 2.1 | compact controls and chips |
+| 14 | 1.9 | controls |
+| 16 | 1.8 | the rail and bands |
+| 20 | 1.6 | an empty state |
+
+## Parts
+
+| Part | Variants | For |
+|---|---|---|
+| `.btn` | `.accent`, `.ghost`, `.danger`, `.danger.fill`, `.on`, `.done`, `.small` | A labelled action. `.accent` once per area. `.danger.fill` only as the confirming button of a dialog that deletes. `.on` when the button's panel is open. |
+| `.lnk` | `.quiet` | A text action inside prose or a section head |
+| `.iconbtn` | `.small` (26), `.inline` (20), `.plain`, `.on`, `.media` | An action without a word. `.inline` sits inside a chip, field, tab or row. `.media` sits over a cover. |
+| `.seg` | `.small`; `.opt.ic` | One of a few. The only segmented control. |
+| `.tabs` / `.tab` | — | Panels of one surface |
+| `.in` | `.small`, `.area`, `.bad`; `.inbox` around it for a search | Typed text |
+| `.dd` | — | A dropdown's trigger (`Dropdown`, `Combo` keep their behaviour) |
+| `.check` + `.fbox` / `.radio`; `.toggle` | `.fbox.media` over a cover | Choices |
+| `.chip` | `.on`, `.inc`, `.exc`, `.dashed`, `.rm` | A value, always a pill |
+| `.badge` | `.large`, tones, `.solid`, `.media`; `.numbadge` | A mark or a count |
+| `.eyebrow`, `.sechead`, `.hint`, `.err`, `.meta`, `.count`, `.h1`, `.title`, `.prose` | — | Text roles |
+| `.callout` | `.info`, `.warn`, `.danger`, `.good` | A note inside a view |
+| `.bar` (`ProgressBar`), `.spin` | `.done`, `.bad`; `.small` | Progress |
+| `.card` + `.srow` | — | A group of settings or facts |
+| `.menu` / `.item` | `.sep`, `.mlabel`, `.on`, `.danger` | Every menu: `MenuButton`, `Dropdown`, the tab list, context menus |
+| `.pop` | — | A popover with a head; same surface as a menu |
+| `Dialog` | — | Every modal question: one component, from `ConfirmModal` and `MasterDialog` |
+| toast host | note, good, danger | Every passing answer |
+| `EmptyState` | `.inset` | Nothing here, and what to do about it |
+| `.row`, `.navitem`, `.railsec`, `.table` | `.dense` (30), `.two` (44), `.on` | Lists. Three heights only. Actions show on hover. |
+| `.chrome`, `.band`, `.foot` | — | The 40 / 44 / 44 bands: 24 on the left, 16 on the right |
+| `.tile` + `.cover`, `.ptile` | three sizes | Every cover and every page thumbnail |
+| `Avatar` | 20, 28, 40 | A person, with one hue per name everywhere |
+
+How the cover grids lay out, and their variants, is the second polishing pass; this one gives them
+one tile.
+
+## How it lands
+
+1. **Tokens and parts go into `styles.css`.** The existing global classes take the token values.
+   No screen's own styles change yet.
+2. **The Vue parts are built:** `Dialog`, the toast host, `EmptyState`, `Avatar` and `Tabs`.
+   `Icon` takes its stroke from its size. `MenuButton`, `Dropdown` and the tab list share `.menu`.
+3. **The screens move over, one commit each,** in this order:
+   1. app chrome and rail
+   2. Library
+   3. Title
+   4. value page and Authors
+   5. Import
+   6. Metadata
+   7. Sources
+   8. Settings
+   9. the browser's panels
+   10. Reader
+   11. the launcher
+
+   Each commit deletes the screen's local copies.
+4. **The guard:** `stylelint` over every component, run with the checks and in CI. It reports first
+   and becomes a failure once the last screen has moved.

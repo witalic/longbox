@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Design system — mockup</title>
+<style>
+/* =====================================================================
+   THE PROPOSED styles.css — tokens and parts. Everything between here and
+   "the page around the specimens" is what the app would carry.
+   ===================================================================== */
+:root {
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  /* type: seven sizes; 9 and 10 are set in mono only */
+  --fs-label: 9px; --fs-meta: 10px; --fs-small: 11px; --fs-ui: 12px; --fs-body: 13px; --fs-title: 15px; --fs-display: 22px;
+  /* heights */
+  --h-chrome: 40px; --h-band: 44px; --h-row: 36px; --h-ctl: 30px; --h-ctl-s: 26px; --h-chip: 24px; --h-inline: 20px; --h-badge: 18px;
+  /* radii */
+  --r-in: 4px; --r-ctl: 6px; --r-box: 10px; --r-pill: 999px;
+  /* space */
+  --sp-1: 4px; --sp-2: 6px; --sp-3: 8px; --sp-4: 12px; --sp-5: 16px; --sp-6: 24px; --sp-7: 32px;
+  --edge: 24px;
+  /* layers */
+  --z-sticky: 10; --z-menu: 100; --z-dialog: 200; --z-toast: 300; --z-veil: 900;
+  /* cover tiles */
+  --tile-s: 104px; --tile-m: 158px; --tile-l: 220px;
+  --ring: 0 0 0 2px var(--accentSoft);
+}
+[data-theme='dark'] {
+  --bg: #0a0b0d; --bg2: #0f1115; --panel: #15171b; --panel2: #1b1e24;
+  --line: #262a31; --hover: #2a2e36;
+  --tx: #e8eaef; --tx2: #9aa1ad; --tx3: #697080;
+  --accent: #7089e6; --accent-ink: #0d0e11; --accentSoft: rgba(112, 137, 230, .14);
+  --fav: #e0687a; --good: #5fb88a; --warn: #d6a44f; --danger: #e0687a;
+  --adult: #e0687a; --ai: #6bb6c4; --cens: #c48fd0;
+  --stand-in: #181a1f; --scrim: rgba(9, 10, 13, .62); --shade: rgba(9, 10, 13, .82); --on-media: #f2ede6;
+  --sh-1: 0 5px 14px rgba(0, 0, 0, .35); --sh-2: 0 14px 34px rgba(0, 0, 0, .5); --sh-3: 0 22px 50px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --bg: #f0eeea; --bg2: #e6e3dd; --panel: #faf9f6; --panel2: #edeae4;
+  --line: #d2cdc2; --hover: #e2ded6;
+  --tx: #2a2c31; --tx2: #575d67; --tx3: #8d95a1;
+  --accent: #5f77d4; --accent-ink: #ffffff; --accentSoft: rgba(95, 119, 212, .15);
+  --fav: #d6516a; --good: #3f9e6f; --warn: #b07d2a; --danger: #d6516a;
+  --adult: #d6516a; --ai: #3d8fa0; --cens: #9a5fb0;
+  --stand-in: #dcd7ce; --scrim: rgba(42, 44, 49, .32); --shade: rgba(9, 10, 13, .72); --on-media: #f2ede6;
+  --sh-1: 0 4px 12px rgba(70, 58, 36, .16); --sh-2: 0 12px 30px rgba(70, 58, 36, .2); --sh-3: 0 20px 48px rgba(70, 58, 36, .26);
+  color-scheme: light;
+}
+[data-theme] { color: var(--tx); font-family: var(--sans); }
+
+/* ---- text ---- */
+.mono { font-family: var(--mono); }
+.h1 { margin: 0; font: 600 var(--fs-display)/1.1 var(--sans); letter-spacing: -.4px; color: var(--tx); }
+.title { margin: 0; font: 600 var(--fs-title)/1.3 var(--sans); color: var(--tx); }
+.prose { font: 400 var(--fs-body)/1.55 var(--sans); color: var(--tx2); }
+.count { font: 500 var(--fs-body)/1 var(--mono); color: var(--tx3); white-space: nowrap; }
+.meta { font: 500 var(--fs-meta)/1 var(--mono); color: var(--tx3); white-space: nowrap; }
+.eyebrow { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+.hint { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
+.err { display: flex; align-items: flex-start; gap: var(--sp-2); font: 500 var(--fs-small)/1.45 var(--sans); color: var(--danger); }
+.sechead { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); }
+.sechead .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+
+/* ---- buttons ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); height: var(--h-ctl); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); color: var(--tx); font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer; }
+.btn:hover:not(:disabled), .btn.hov { border-color: var(--accent); }
+.btn:focus-visible, .btn.foc { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.small { height: var(--h-ctl-s); padding: 0 10px; gap: 5px; font-size: var(--fs-small); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.accent:hover:not(:disabled), .btn.accent.hov { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--tx2); }
+.btn.ghost:hover:not(:disabled), .btn.ghost.hov { color: var(--accent); }
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.btn.danger:hover:not(:disabled), .btn.danger.hov { border-color: var(--danger); }
+.btn.danger.fill { background: var(--danger); border-color: var(--danger); color: var(--accent-ink); }
+.btn.on { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
+.btn.done { background: var(--good); border-color: var(--good); color: var(--bg); }
+.numbadge { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 5px; border-radius: var(--r-pill); background: var(--accent); color: var(--accent-ink); font: 600 var(--fs-label)/1 var(--mono); }
+.lnk { border: 0; background: none; padding: 0; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); cursor: pointer; text-align: left; }
+.lnk.quiet { color: var(--tx3); }
+.lnk.quiet:hover, .lnk.quiet.hov { color: var(--tx2); }
+
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--h-ctl); height: var(--h-ctl); padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); color: var(--tx2); cursor: pointer; }
+.iconbtn:hover:not(:disabled), .iconbtn.hov { border-color: var(--accent); color: var(--accent); }
+.iconbtn:disabled { opacity: .35; cursor: default; }
+.iconbtn.small { width: var(--h-ctl-s); height: var(--h-ctl-s); }
+.iconbtn.plain { border-color: transparent; background: transparent; }
+.iconbtn.plain:hover:not(:disabled), .iconbtn.plain.hov { background: var(--hover); border-color: transparent; color: var(--tx); }
+.iconbtn.inline { width: var(--h-inline); height: var(--h-inline); border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx3); }
+.iconbtn.inline:hover:not(:disabled), .iconbtn.inline.hov { background: var(--hover); color: var(--tx); }
+.iconbtn.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+.iconbtn.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+.iconbtn.media.on { color: var(--fav); background: var(--shade); }
+
+/* ---- choices ---- */
+.seg { display: inline-flex; gap: 2px; height: var(--h-ctl); padding: 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); }
+.seg .opt { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: 24px; padding: 0 10px; border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx2); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; }
+.seg .opt.ic { padding: 0 6px; }
+.seg .opt:hover, .seg .opt.hov { color: var(--tx); }
+.seg .opt.on { background: var(--accentSoft); color: var(--accent); }
+.seg .opt .meta { color: inherit; opacity: .7; }
+.seg.small { height: var(--h-ctl-s); }
+.seg.small .opt { padding: 0 8px; font-size: var(--fs-small); }
+
+.tabs { display: flex; align-items: stretch; gap: 18px; height: var(--h-row); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); }
+.tabs .tab { position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0; border: 0; background: none; color: var(--tx2); font: 600 var(--fs-ui)/1 var(--sans); cursor: pointer; }
+.tabs .tab:hover, .tabs .tab.hov { color: var(--tx); }
+.tabs .tab.on { color: var(--tx); }
+.tabs .tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+
+.chip { display: inline-flex; align-items: center; gap: var(--sp-2); height: var(--h-chip); padding: 0 9px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--panel2); color: var(--tx); font: 500 var(--fs-small)/1 var(--sans); white-space: nowrap; cursor: pointer; }
+.chip:hover, .chip.hov { border-color: var(--accent); }
+.chip.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+.chip.on .meta { color: inherit; opacity: .7; }
+.chip.inc { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.chip.exc { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.chip.exc .v { text-decoration: line-through; color: var(--tx2); }
+.chip.dashed { border-style: dashed; background: transparent; color: var(--tx2); }
+.chip.rm { padding-right: 3px; }
+.chip .iconbtn.inline { width: 18px; height: 18px; border-radius: var(--r-pill); }
+.chip .sign { font: 600 var(--fs-small)/1 var(--mono); }
+.chip.inc .sign { color: var(--accent); }
+.chip.exc .sign { color: var(--danger); }
+
+.badge { display: inline-flex; align-items: center; gap: var(--sp-1); height: var(--h-badge); padding: 0 6px; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--r-in); color: var(--tx3); font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.badge.large { height: 22px; padding: 0 8px; }
+.badge.accent { color: var(--accent); } .badge.good { color: var(--good); } .badge.warn { color: var(--warn); }
+.badge.danger { color: var(--danger); } .badge.ai { color: var(--ai); } .badge.cens { color: var(--cens); }
+.badge.solid { border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+.badge.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+
+.stars { display: inline-flex; gap: 1px; color: var(--line); }
+.stars .on { color: var(--fav); }
+.av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--on-media); font: 600 var(--fs-small)/1 var(--sans); }
+.av.s20 { width: 20px; height: 20px; font-size: var(--fs-label); }
+.av.s40 { width: 40px; height: 40px; font-size: var(--fs-title); }
+
+/* ---- fields ---- */
+.in { width: 100%; height: var(--h-ctl); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); outline: none; }
+.in::placeholder { color: var(--tx3); font-weight: 400; }
+.in:focus, .in.foc { border-color: var(--accent); box-shadow: var(--ring); }
+.in.bad { border-color: var(--danger); }
+.in.small { height: var(--h-ctl-s); padding: 0 8px; font-size: var(--fs-small); }
+.in.area { height: auto; min-height: 64px; padding: 7px 10px; line-height: 1.45; resize: vertical; font-weight: 400; }
+.inbox { position: relative; display: flex; align-items: center; }
+.inbox > svg { position: absolute; left: 10px; color: var(--tx3); pointer-events: none; }
+.inbox > .in { padding-left: 30px; padding-right: 28px; }
+.inbox > .iconbtn { position: absolute; right: 5px; }
+.dd { display: inline-flex; align-items: center; gap: var(--sp-3); height: var(--h-ctl); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer; }
+.dd:hover, .dd.hov { border-color: var(--accent); }
+.dd > svg:last-child { color: var(--tx3); }
+.dd .eyebrow { margin-right: -2px; }
+.field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.flabel { font: 500 var(--fs-small)/1.2 var(--sans); color: var(--tx2); }
+.form { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px var(--sp-5); align-items: center; }
+.form .hint { grid-column: 2; margin-top: -4px; }
+
+.check { display: inline-flex; align-items: center; gap: var(--sp-3); color: var(--tx); font: 500 var(--fs-ui)/1.2 var(--sans); cursor: pointer; }
+.check.dis { opacity: .45; cursor: default; }
+.fbox { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 14px; height: 14px; border: 1.5px solid var(--tx3); border-radius: var(--r-in); color: var(--accent-ink); }
+.fbox.on { background: var(--accent); border-color: var(--accent); }
+.fbox.media { width: 20px; height: 20px; border-radius: var(--r-ctl); border-color: var(--on-media); background: var(--shade); }
+.fbox.media.on { background: var(--accent); border-color: var(--accent); }
+.radio { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 14px; height: 14px; border: 1.5px solid var(--tx3); border-radius: 50%; }
+.radio.on { border-color: var(--accent); }
+.radio.on::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.toggle { position: relative; flex: none; width: 26px; height: 15px; border-radius: var(--r-pill); background: var(--line); cursor: pointer; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--tx3); transition: left .12s ease; }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { left: 13px; background: var(--accent-ink); }
+
+/* ---- status ---- */
+.callout { display: flex; align-items: flex-start; gap: var(--sp-3); padding: 8px 10px; border: 1px solid; border-radius: var(--r-ctl); color: var(--tx2); font: 400 var(--fs-ui)/1.5 var(--sans); }
+.callout > svg { margin-top: 2px; }
+.callout b { color: var(--tx); font-weight: 600; }
+.callout.info { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.callout.info > svg { color: var(--accent); }
+.callout.warn { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.callout.warn > svg { color: var(--warn); }
+.callout.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.callout.danger > svg { color: var(--danger); }
+.callout.good { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); background: color-mix(in srgb, var(--good) 7%, transparent); }
+.callout.good > svg { color: var(--good); }
+.bar { height: 4px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.bar.done > span { background: var(--good); }
+.bar.bad > span { background: var(--danger); }
+.spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
+.spin.small { width: 12px; height: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- surfaces ---- */
+.card { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+.card .srow { display: flex; align-items: center; gap: var(--sp-5); min-height: var(--h-band); padding: 9px var(--sp-5); }
+.card .srow + .srow { border-top: 1px solid var(--line); }
+.srow .what { flex: 1; min-width: 0; }
+.srow .what b { display: block; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
+.srow .what span { display: block; margin-top: 2px; }
+.menu { display: flex; flex-direction: column; gap: 1px; min-width: 200px; padding: var(--sp-1); border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu); }
+.menu .item { display: flex; align-items: center; gap: var(--sp-3); height: var(--h-ctl); padding: 0 10px; border-radius: var(--r-ctl); color: var(--tx2); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; }
+.menu .item > svg { color: var(--tx3); }
+.menu .item:hover, .menu .item.hov { background: var(--hover); color: var(--tx); }
+.menu .item.on { color: var(--tx); }
+.menu .item .meta, .menu .item .tick { margin-left: auto; }
+.menu .item .tick { color: var(--accent); }
+.menu .item.danger, .menu .item.danger > svg { color: var(--danger); }
+.menu .sep { height: 1px; margin: var(--sp-1) calc(-1 * var(--sp-1)); background: var(--line); }
+.menu .mlabel { padding: 8px 10px 5px; }
+.pop { width: 300px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); overflow: hidden; }
+.pop .phead { display: flex; align-items: center; gap: var(--sp-3); height: var(--h-row); padding: 0 6px 0 14px; border-bottom: 1px solid var(--line); font: 600 var(--fs-ui)/1 var(--sans); }
+.pop .phead .iconbtn { margin-left: auto; }
+.pop .pbody { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+.dialog { width: 420px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); box-shadow: var(--sh-3); }
+.dialog .prose { margin: 8px 0 0; }
+.dialog .acts { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: 20px; }
+.toast { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; max-width: 520px; padding: 0 6px 0 12px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); color: var(--tx); font: 500 var(--fs-ui)/1.35 var(--sans); }
+.toast.good > svg { color: var(--good); }
+.toast.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.toast.danger > svg { color: var(--danger); }
+.toast .lnk { font-size: var(--fs-ui); margin-left: 4px; }
+.empty { display: flex; flex-direction: column; align-items: center; max-width: 440px; margin: 0 auto; padding: 40px var(--sp-6); text-align: center; }
+.empty .ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel2); color: var(--tx3); }
+.empty .prose { margin: 6px 0 0; font-size: var(--fs-ui); }
+.empty .acts { display: flex; gap: var(--sp-3); margin-top: var(--sp-5); }
+.empty.inset { max-width: none; padding: 22px; border: 1px dashed var(--line); border-radius: var(--r-box); }
+.empty.inset .ico { display: none; }
+
+/* ---- lists ---- */
+.list { display: flex; flex-direction: column; gap: 1px; }
+.row { display: flex; align-items: center; gap: 10px; height: var(--h-row); padding: 0 10px; border-radius: var(--r-ctl); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; }
+.row > svg { color: var(--tx3); }
+.row .main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .acts { display: flex; gap: 2px; visibility: hidden; }
+.row:hover, .row.hov { background: var(--hover); }
+.row:hover .acts, .row.hov .acts { visibility: visible; }
+.row.on { background: var(--accentSoft); }
+.row.on .main, .row.on > svg { color: var(--accent); }
+.row.dense { height: var(--h-ctl); }
+.row.two { height: var(--h-band); }
+.row.two .main b { display: block; font-weight: 500; }
+.row.two .main .hint { display: block; margin-top: 3px; line-height: 1; }
+.navitem { display: flex; align-items: center; gap: 10px; height: var(--h-row); padding: 0 12px; border-radius: var(--r-ctl); color: var(--tx2); font: 500 var(--fs-body)/1 var(--sans); cursor: pointer; }
+.navitem:hover, .navitem.hov { background: var(--hover); color: var(--tx); }
+.navitem.on { background: var(--accentSoft); color: var(--accent); }
+.navitem .meta { margin-left: auto; }
+.railsec { display: flex; align-items: center; gap: var(--sp-2); height: var(--h-ctl); padding: 0 12px; }
+.railsec > svg { margin-left: auto; color: var(--tx3); }
+.table { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+.table .th, .table .tr { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--sp-4); padding: 0 14px; }
+.table .th { height: var(--h-ctl); border-bottom: 1px solid var(--line); }
+.table .tr { height: var(--h-row); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); }
+.table .tr + .tr { border-top: 1px solid var(--line); }
+.table .tr:hover, .table .tr.hov { background: var(--hover); }
+.table .tr .num { text-align: right; }
+
+/* ---- bands ---- */
+.chrome { display: flex; align-items: center; gap: 9px; height: var(--h-chrome); flex: none; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.band { display: flex; align-items: center; gap: 10px; height: var(--h-band); flex: none; padding: 0 var(--sp-5) 0 var(--edge); border-bottom: 1px solid var(--line); }
+.band .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+.foot { display: flex; align-items: center; gap: var(--sp-3); height: var(--h-band); flex: none; padding: 0 var(--sp-5) 0 var(--edge); border-top: 1px solid var(--line); background: var(--bg2); }
+.foot .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }
+
+/* ---- covers ---- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 20px var(--sp-5); }
+.tile { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.cover { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r-ctl); background: var(--stand-in); box-shadow: var(--sh-1); }
+.cover .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(242, 237, 230, .16); font: 600 30px/1 Georgia, serif; }
+.cover .tl { position: absolute; top: 6px; left: 6px; display: flex; gap: var(--sp-1); }
+.cover .tr { position: absolute; top: 6px; right: 6px; }
+.cover .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--shade); }
+.cover .prog > span { display: block; height: 100%; background: var(--accent); }
+.cover.none { box-shadow: none; border: 1px solid var(--line); }
+.cover.none .art { color: var(--tx3); font-size: 26px; }
+/* a tile's geometry never follows its title: two lines are kept whether the
+   title needs them or not, and the meta line clips rather than wraps */
+.tile .tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 2.6em; overflow: hidden; color: var(--tx); font: 600 var(--fs-ui)/1.3 var(--sans); }
+.tile .tm { display: flex; align-items: center; gap: var(--sp-2); height: 12px; margin-top: -3px; overflow: hidden; white-space: nowrap; }
+.tile .tm .meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ptile { aspect-ratio: 2 / 3; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--stand-in); display: flex; align-items: center; justify-content: center; }
+.ptile > span { width: 74%; height: 84%; border-radius: 2px; }
+.ptile.on { border-color: var(--accent); box-shadow: var(--ring); }
+
+/* =====================================================================
+   The page around the specimens — not part of the proposal.
+   ===================================================================== */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--tx); font: 400 13px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+.page { max-width: 1460px; margin: 0 auto; padding: 26px 24px 60px; }
+.page > h1 { margin: 0 0 4px; font: 700 22px/1.1 var(--sans); letter-spacing: -.3px; }
+.lede { max-width: 96ch; margin: 0 0 22px; color: var(--tx2); }
+.lede code, .note code, .rep code { font: 500 11.5px/1 var(--mono); color: var(--tx); }
+.block { margin-bottom: 22px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); }
+.bhead { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.bhead .n { font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
+.bhead h2 { margin: 0; font: 600 13px/1 var(--sans); }
+.bbody { padding: 18px 16px; }
+.note { max-width: 110ch; margin: 12px 0 0; color: var(--tx3); font: 400 11.5px/1.55 var(--sans); }
+.note b { color: var(--tx2); font-weight: 600; }
+.themebtn { position: fixed; top: 14px; right: 16px; z-index: 50; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.th { min-width: 0; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.thname { display: block; margin-bottom: 12px; font: 700 9px/1 var(--mono); letter-spacing: .16em; color: var(--tx3); }
+.spec { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+.spec + .spec { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.sl { align-self: start; padding-top: 8px; font: 500 10px/1.35 var(--mono); color: var(--tx3); }
+.sl b { display: block; color: var(--tx2); font-weight: 600; }
+.sv { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.sv.col { flex-direction: column; align-items: stretch; }
+.cap { font: 500 9.5px/1 var(--mono); color: var(--tx3); }
+.stack { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.media-bg { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 6px; background: linear-gradient(160deg, hsl(222 38% 42%), hsl(262 34% 18%)); }
+.sw { display: flex; align-items: center; gap: 9px; width: calc(33.33% - 7px); min-width: 0; }
+.sw i { width: 28px; height: 28px; flex: none; border: 1px solid var(--line); border-radius: 6px; }
+.sw > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw .nm { font: 600 11px/1.2 var(--mono); color: var(--tx); }
+.sw .vl { font: 500 10px/1.2 var(--mono); color: var(--tx3); }
+.sw .nw { color: var(--accent); }
+.typerow { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: baseline; }
+.typerow + .typerow { margin-top: 12px; }
+.scale { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.hbar { width: 46px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.rbox { width: 54px; height: 40px; border: 1px solid var(--accent); background: var(--accentSoft); }
+.spbar { height: 12px; border-radius: 2px; background: var(--accent); }
+.layers { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.layers div { display: flex; justify-content: space-between; height: 26px; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font: 500 11px/1 var(--mono); color: var(--tx2); }
+.elev { display: flex; gap: 16px; flex-wrap: wrap; }
+.elev > div { width: 128px; height: 74px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); display: flex; align-items: flex-end; padding: 9px 10px; font: 500 10px/1.3 var(--mono); color: var(--tx3); }
+.scrimbox { display: flex; justify-content: center; padding: 26px 16px; border-radius: 10px; background: var(--scrim); }
+.rep { width: 100%; border-collapse: collapse; font: 400 12px/1.45 var(--sans); color: var(--tx2); }
+.rep th { padding: 0 10px 8px 0; text-align: left; font: 700 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--tx3); }
+.rep td { padding: 8px 10px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.rep td:first-child { width: 190px; color: var(--tx); font: 600 11.5px/1.45 var(--mono); }
+.rep td:nth-child(2) { width: 90px; font: 600 11.5px/1.45 var(--mono); color: var(--warn); }
+.decide { margin: 0; padding-left: 20px; color: var(--tx2); }
+.decide li { margin: 5px 0; max-width: 110ch; }
+.decide b { color: var(--tx); }
+.app { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.app .logo { width: 22px; height: 22px; flex: none; border-radius: 6px; background: linear-gradient(#8194f4, #3e4eb2); }
+.app .name { font: 700 13.5px/1 var(--sans); letter-spacing: -.2px; }
+.app .wc { margin-left: auto; display: flex; gap: 18px; color: var(--tx3); font: 400 13px/1 var(--sans); }
+.app .apptab { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 12px; margin-left: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font: 500 12px/1 var(--sans); }
+.approw { display: flex; min-height: 0; }
+.side { display: flex; flex-direction: column; width: 220px; flex: none; border-right: 1px solid var(--line); background: var(--bg2); }
+.side nav { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px 6px; }
+.side .rail { flex: 1; padding: 6px 10px; }
+.main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.main .body { flex: 1; padding: 20px 24px 24px; overflow: hidden; }
+.tiles.fixed { grid-template-columns: repeat(auto-fill, var(--tile)); }
+/* covers keep their aspect only outside a nested grid track */
+.spec.flex { display: flex; gap: 14px; }
+.spec.flex .sl { width: 112px; flex: none; }
+.spec.flex .sv { flex: 1; display: block; min-width: 0; }
+</style>
+</head>
+<body>
+<button class="btn themebtn" onclick="flip()">Light / dark</button>
+<div class="page">
+  <h1>Design system — one set of parts for every surface</h1>
+  <p class="lede">Every button, field, menu, chip, row, band and cover in longbox drawn from one set of tokens and parts.
+    The stylesheet of this page down to “the page around the specimens” <b>is</b> the proposed <code>styles.css</code>;
+    each part is shown in both themes, side by side. Each screen then moves onto these parts one at a time, and its own
+    copies are deleted. Today the app writes 25 font sizes, 17 radii, 16 z-index values and 19 drop shadows by hand,
+    114 colours sit in components, and most parts exist in two to eight local versions — the grey lines under each part
+    say which it replaces.</p>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">0 · DECISIONS</span><h2>What will look different</h2></div>
+    <div class="bbody">
+      <ol class="decide">
+        <li><b>Seven type sizes:</b> 22 · 15 · 13 · 12 · 11 sans, and 10 · 9 in mono only (counts, labels, badges). 10.5, 11.5, 12.5, 13.5, 14, 16, 17 fold into their neighbours.</li>
+        <li><b>Four radii:</b> 4 inside a control, 6 for controls, covers and thumbnails, 10 for every surface (cards, menus, popovers, dialogs, toasts), 999 for pills. Library covers go from 8 to 6, dialogs from 12 to 10, menus from 9 to 10.</li>
+        <li><b>Every chip is a pill</b>, 24 high: a title's genres, the filter block's chips and the value page's — today half of them are radius 6.</li>
+        <li><b>One danger button: the outline.</b> A filled red button only as the confirming button of a dialog that deletes something.</li>
+        <li><b>Three icon-button sizes:</b> 30, 26, and 20 inside a chip, field, tab or row. The 16, 18, 22, 24, 28 and 32 versions go.</li>
+        <li><b>Text fields are 30 high</b> (26 compact), 12px; the 12.5px and 8px-padded versions go. Checkboxes and radios get a visible edge (today the box is drawn in the line colour, almost invisible in the dark theme).</li>
+        <li><b>Shadows, the dialog scrim, the cover stand-in and text over covers become theme tokens</b>, so the light theme gets light shadows and a light stand-in instead of the dark ones it borrows now.</li>
+        <li><b>One segmented control, one tab row, one menu, one dialog, one toast, one empty state.</b> The divider-style segments (reader, page sizes, pick inspector), the four menu looks and the three toasts become one each.</li>
+        <li><b>Content never moves a part's geometry.</b> A tile keeps two lines for its title whether it needs them or not, so its rating
+          sits where every other tile's does; a row, a chip, a badge, a button and a tab never wrap — what does not fit is cut with an ellipsis
+          (the whole text in its tooltip). Only containers — a dialog, a card, a page — grow with what they hold.</li>
+        <li><b>A lint keeps it that way:</b> a component's style may not write a raw font size, radius, colour, shadow or z-index — only a token. It runs with the checks, like the type-check.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">1 · COLOUR</span><h2>The theme tokens, and four new ones</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="spec"><div class="sl"><b>surfaces</b>lines</div><div class="sv" data-sw="bg bg2 panel panel2 hover line"></div></div>
+        <div class="spec"><div class="sl"><b>text</b></div><div class="sv" data-sw="tx tx2 tx3"></div></div>
+        <div class="spec"><div class="sl"><b>accent</b></div><div class="sv" data-sw="accent accent-ink accentSoft"></div></div>
+        <div class="spec"><div class="sl"><b>state</b>marks</div><div class="sv" data-sw="good warn danger fav ai cens"></div></div>
+        <div class="spec"><div class="sl"><b>new</b>over media</div><div class="sv" data-sw="stand-in scrim shade on-media" data-new="1"></div></div>
+      </div></div>
+      <p class="note"><b>New:</b> <code>--danger</code> (what destroys; today borrowed from <code>--adult</code>), <code>--stand-in</code> (a cover not loaded,
+        <code>#181a1f</code> ×14 today), <code>--scrim</code> (behind a dialog; 8 near-identical rgba values today), <code>--shade</code> and
+        <code>--on-media</code> (a badge, a button or text over a cover; <code>#fff</code> ×23, <code>#f2ede6</code> ×4). The site colours in
+        <code>data.ts</code> stay: they are data. <b>One line colour</b> stays the law — the 14 <code>color-mix(--line 55%)</code> hairlines become <code>--line</code>.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">2 · TYPE</span><h2>Seven sizes, two families</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="typerow"><span class="sl"><b>22 · display</b>h1 of a view</span><h3 class="h1">Glass Ward</h3></div>
+        <div class="typerow"><span class="sl"><b>15 · title</b>dialog, empty state, section</span><h4 class="title">Delete 3 entries?</h4></div>
+        <div class="typerow"><span class="sl"><b>13 · body</b>prose, nav</span><span class="prose">A nurse on the night shift keeps a ward of glass patients from breaking.</span></div>
+        <div class="typerow"><span class="sl"><b>12 · ui</b>controls, rows</span><span style="font:500 var(--fs-ui)/1.3 var(--sans)">Chapter 12 · Seo Jin-woo · added today</span></div>
+        <div class="typerow"><span class="sl"><b>11 · small</b>hints, chips</span><span class="hint">Drop an archive, a video, images or a whole folder.</span></div>
+        <div class="typerow"><span class="sl"><b>10 · meta</b>mono: counts, sizes</span><span class="meta">128 · 1.4 GB · 2026-12-09</span></div>
+        <div class="typerow"><span class="sl"><b>9 · label</b>mono caps</span><span class="eyebrow">Authors · in the library</span></div>
+      </div></div>
+      <p class="note"><b>Families:</b> <code>--sans</code> and <code>--mono</code>; the 110 hand-written <code>ui-monospace, monospace</code> stacks go.
+        <b>Folding:</b> 7–8.5 and 9.5 → 9 · 10.5 → 10 (mono) or 11 · 11.5 → 11 · 12.5 → 12 · 13.5, 14 → 13 · 16, 17 → 15. Large display numbers
+        (the reader's page counter, 26–40) stay where they are, as tokens of their own.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">3 · SIZE</span><h2>Heights, radii, space, icons</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="spec"><div class="sl"><b>heights</b></div><div class="sv scale">
+          <div class="stack"><div class="hbar" style="height:44px"></div><span class="cap">44 band</span></div>
+          <div class="stack"><div class="hbar" style="height:40px"></div><span class="cap">40 chrome</span></div>
+          <div class="stack"><div class="hbar" style="height:36px"></div><span class="cap">36 row</span></div>
+          <div class="stack"><div class="hbar" style="height:30px"></div><span class="cap">30 control</span></div>
+          <div class="stack"><div class="hbar" style="height:26px"></div><span class="cap">26 compact</span></div>
+          <div class="stack"><div class="hbar" style="height:24px"></div><span class="cap">24 chip</span></div>
+          <div class="stack"><div class="hbar" style="height:20px"></div><span class="cap">20 inline</span></div>
+          <div class="stack"><div class="hbar" style="height:18px"></div><span class="cap">18 badge</span></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>radii</b></div><div class="sv scale">
+          <div class="stack"><div class="rbox" style="border-radius:4px"></div><span class="cap">4 inside</span></div>
+          <div class="stack"><div class="rbox" style="border-radius:6px"></div><span class="cap">6 control</span></div>
+          <div class="stack"><div class="rbox" style="border-radius:10px"></div><span class="cap">10 surface</span></div>
+          <div class="stack"><div class="rbox" style="border-radius:999px"></div><span class="cap">999 pill</span></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>space</b>24 = the view's edge</div><div class="sv scale" style="align-items:center">
+          <div class="stack"><div class="spbar" style="width:4px"></div><span class="cap">4</span></div>
+          <div class="stack"><div class="spbar" style="width:6px"></div><span class="cap">6</span></div>
+          <div class="stack"><div class="spbar" style="width:8px"></div><span class="cap">8</span></div>
+          <div class="stack"><div class="spbar" style="width:12px"></div><span class="cap">12</span></div>
+          <div class="stack"><div class="spbar" style="width:16px"></div><span class="cap">16</span></div>
+          <div class="stack"><div class="spbar" style="width:24px"></div><span class="cap">24</span></div>
+          <div class="stack"><div class="spbar" style="width:32px"></div><span class="cap">32</span></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>icons</b>the stroke follows the size</div><div class="sv scale" style="align-items:center">
+          <div class="stack"><i data-i="star" data-s="10"></i><span class="cap">10 · 2.4</span></div>
+          <div class="stack"><i data-i="star" data-s="12"></i><span class="cap">12 · 2.1</span></div>
+          <div class="stack"><i data-i="star" data-s="14"></i><span class="cap">14 · 1.9</span></div>
+          <div class="stack"><i data-i="star" data-s="16"></i><span class="cap">16 · 1.8</span></div>
+          <div class="stack"><i data-i="star" data-s="20"></i><span class="cap">20 · 1.6</span></div>
+        </div></div>
+      </div></div>
+      <p class="note"><b>Heights</b> replace 16 values (16 … 52). <b>Space</b> replaces 25 gap values and 181 paddings. <b>Icons:</b> 10 inside an inline
+        button, 12 in compact controls and chips, 14 in controls, 16 in the rail and bands, 20 in an empty state; <code>Icon</code> picks the
+        stroke from the size, so the 12 sizes × 12 stroke widths in use today become five pairs.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">4 · ELEVATION</span><h2>Three shadows, a ring, five layers</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="spec"><div class="sl"><b>shadows</b></div><div class="sv elev">
+          <div style="box-shadow:var(--sh-1)">sh-1 · a cover</div>
+          <div style="box-shadow:var(--sh-2)">sh-2 · menu, popover, toast</div>
+          <div style="box-shadow:var(--sh-3)">sh-3 · dialog</div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>focus</b></div><div class="sv"><input class="in foc" value="the ring" style="width:180px"><button class="btn foc">The ring</button></div></div>
+        <div class="spec"><div class="sl"><b>layers</b>z-index</div><div class="sv"><div class="layers">
+          <div><span>veil · the vault stopped answering</span><span>900</span></div>
+          <div><span>toast</span><span>300</span></div>
+          <div><span>dialog</span><span>200</span></div>
+          <div><span>menu · popover</span><span>100</span></div>
+          <div><span>sticky band</span><span>10</span></div>
+          <div><span>inside one part</span><span>1–3</span></div>
+        </div></div></div>
+      </div></div>
+      <p class="note">Replaces 19 drop shadows and 16 z-index values (a toast today sits at 190, 199 or 200 depending on who raised it). A toast
+        stands above a dialog, so an error from a dialog's own action is seen.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">5 · BUTTONS</span><h2>Buttons, links, icon buttons</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="spec"><div class="sl"><b>.btn</b>rest · hover · focus · off</div><div class="sv">
+          <button class="btn">Choose a folder…</button><button class="btn hov">Choose a folder…</button><button class="btn foc">Choose a folder…</button><button class="btn" disabled>Choose a folder…</button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>with an icon</b>· busy</div><div class="sv">
+          <button class="btn"><i data-i="download"></i>Download</button><button class="btn"><span class="spin"></span>Saving…</button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.accent</b>one per area</div><div class="sv">
+          <button class="btn accent">Import 12 entries</button><button class="btn accent hov">Import 12 entries</button><button class="btn accent" disabled>Import 0 entries</button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.ghost</b></div><div class="sv"><button class="btn ghost">Cancel</button><button class="btn ghost hov">Cancel</button></div></div>
+        <div class="spec"><div class="sl"><b>.danger</b>· .fill in a dialog only</div><div class="sv">
+          <button class="btn danger"><i data-i="trash"></i>Delete 3</button><button class="btn danger hov"><i data-i="trash"></i>Delete 3</button><button class="btn danger fill">Delete for good</button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.on · .done</b>its panel open · it worked</div><div class="sv">
+          <button class="btn on"><i data-i="filter"></i>Filters<span class="numbadge">2</span></button><button class="btn done"><i data-i="check"></i>Saved</button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.small</b>26 · in a panel row</div><div class="sv">
+          <button class="btn small ghost">Cancel</button><button class="btn small ghost">Add row only</button><button class="btn small"><i data-i="folder" data-s="12"></i>Choose a folder…</button><button class="btn small accent">Choose files…</button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.lnk</b>a text action · .quiet</div><div class="sv">
+          <button class="lnk">or the library's downloads (3 waiting)</button><button class="lnk quiet">Clear</button><button class="lnk quiet hov">Clear</button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.iconbtn</b>30 · hover · on · off</div><div class="sv">
+          <button class="iconbtn"><i data-i="edit"></i></button><button class="iconbtn hov"><i data-i="edit"></i></button><button class="iconbtn on"><i data-i="panel"></i></button><button class="iconbtn" disabled><i data-i="edit"></i></button>
+          <span class="cap">.plain</span><button class="iconbtn plain"><i data-i="back"></i></button><button class="iconbtn plain hov"><i data-i="more"></i></button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.small · .inline</b>26 · 20</div><div class="sv">
+          <button class="iconbtn small"><i data-i="plus" data-s="12"></i></button><button class="iconbtn small plain"><i data-i="more" data-s="12"></i></button>
+          <button class="iconbtn inline"><i data-i="x" data-s="10"></i></button><button class="iconbtn inline hov"><i data-i="x" data-s="10"></i></button><button class="iconbtn inline"><i data-i="more" data-s="12"></i></button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.media</b>over a cover</div><div class="sv"><div class="media-bg">
+          <button class="iconbtn small media"><i data-i="star" data-s="12"></i></button><button class="iconbtn small media on"><i data-i="star" data-s="12" data-f="currentColor"></i></button><span class="fbox media"></span><span class="fbox media on"><i data-i="check" data-s="12"></i></span>
+        </div></div></div>
+      </div></div>
+      <p class="note"><b>Replaces:</b> five danger looks (<code>ConfirmModal</code> solid, <code>.dangerbtn</code> ×2, <code>.dghost</code>, the launcher's <code>.warn</code>);
+        the icon buttons at 16, 18, 20, 22, 24, 28, 32 (<code>.nb .tpb .favbtn .covbtn .eact .chact .lact .tpopen .fback .pbtn .eye .x .fact .mx .tact .kill</code>,
+        and the resized <code>.iconbtn</code> in five panels); <code>.lnk</code> ×4 and <code>.keep .cx .gact .undo .show</code>; the pager's <code>.pgbtn</code>.
+        <code>PassButton</code> stays, drawn from <code>.btn</code>.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">6 · FIELDS</span><h2>Text, search, dropdowns, checks</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="spec"><div class="sl"><b>.in</b>empty · filled · focus</div><div class="sv">
+          <input class="in" placeholder="name this profile" style="width:150px"><input class="in" value="Glass Ward" style="width:130px"><input class="in foc" value="Glass Wa" style="width:130px">
+        </div></div>
+        <div class="spec"><div class="sl"><b>invalid</b></div><div class="sv col" style="max-width:300px">
+          <input class="in bad" value="">
+          <span class="err"><i data-i="warn" data-s="12"></i>An entry needs a label: a number, a year or a name.</span>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.inbox</b>search</div><div class="sv">
+          <div class="inbox" style="width:220px"><i data-i="search" data-s="14"></i><input class="in" placeholder="Search title, author…"></div>
+          <div class="inbox" style="width:220px"><i data-i="search" data-s="14"></i><input class="in" value="glass"><button class="iconbtn inline"><i data-i="x" data-s="10"></i></button></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.small · .area</b>26 · a longer text</div><div class="sv col" style="max-width:360px">
+          <input class="in small" value="2024 Artworks" style="width:160px">
+          <textarea class="in area">A nurse on the night shift keeps a ward of glass patients from breaking.</textarea>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.dd</b>a dropdown</div><div class="sv">
+          <button class="dd">Recently updated<i data-i="chevron" data-s="12"></i></button>
+          <button class="dd"><span class="eyebrow">sort</span>Title A–Z<i data-i="chevron" data-s="12"></i></button>
+          <button class="dd hov">English<i data-i="chevron" data-s="12"></i></button>
+        </div></div>
+        <div class="spec"><div class="sl"><b>a combo</b>typed, with suggestions</div><div class="sv col" style="max-width:240px">
+          <input class="in foc" value="Seo">
+          <div class="menu" style="position:static;min-width:0">
+            <div class="item hov">Seo Jin-woo<span class="meta">14</span></div>
+            <div class="item">Seol Ah<span class="meta">3</span></div>
+            <div class="item"><i data-i="plus" data-s="14"></i>Add “Seo”</div>
+          </div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.form</b>label beside</div><div class="sv col"><div class="form">
+          <span class="flabel">Label</span><input class="in" value="5">
+          <span class="flabel">Language</span><button class="dd" style="width:fit-content">English<i data-i="chevron" data-s="12"></i></button>
+          <span class="flabel">Section</span><input class="in" placeholder="none">
+          <span class="hint">Entries with the same section are grouped under it.</span>
+        </div></div></div>
+        <div class="spec"><div class="sl"><b>checks</b>box · radio · switch</div><div class="sv">
+          <label class="check"><span class="fbox"></span>Move</label><label class="check"><span class="fbox on"><i data-i="check" data-s="10"></i></span>Copy</label>
+          <label class="check dis"><span class="fbox"></span>Off</label>
+          <label class="check"><span class="radio"></span>By name</label><label class="check"><span class="radio on"></span>By date</label>
+          <span class="toggle"></span><span class="toggle on"></span>
+        </div></div>
+      </div></div>
+      <p class="note"><b>Replaces:</b> <code>.in</code> redefined in <code>ImportMeta</code> and <code>MetadataEditor</code> (radius 7, 8px padding), <code>.comboin .dlin .iin .setin .hpin
+        .joinin .pcfin .in.cell</code> and the launcher's <code>.input</code>; three search boxes (<code>SearchBox</code>, <code>FilterBlock .fsearch</code>, the browser's
+        URL field) → <code>.inbox</code>; <code>.pill</code> → <code>.dd</code>; <code>.fbox</code> copies in <code>FilterBlock</code> and <code>AuthorsView</code>,
+        <code>.selbox .pcheck .box .iradio</code>, and five checkbox-label classes → <code>.check</code>. The <code>Combo</code> and <code>Dropdown</code> components stay,
+        drawn from these.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">7 · CHOICES AND MARKS</span><h2>Segments, tabs, chips, badges, stars, avatars</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="spec"><div class="sl"><b>.seg</b>text · icons</div><div class="sv">
+          <div class="seg"><button class="opt on">All<span class="meta">128</span></button><button class="opt">New<span class="meta">12</span></button><button class="opt hov">Skipped<span class="meta">3</span></button></div>
+          <div class="seg"><button class="opt ic on"><i data-i="grid"></i></button><button class="opt ic"><i data-i="rows"></i></button><button class="opt ic"><i data-i="detail"></i></button></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.seg.small</b>26</div><div class="sv">
+          <div class="seg small"><button class="opt">S</button><button class="opt on">M</button><button class="opt">L</button></div>
+          <div class="seg small"><button class="opt on">In order</button><button class="opt">From the name</button><button class="opt">None</button></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.tabs</b>in a panel</div><div class="sv col">
+          <div class="tabs" style="padding:0"><button class="tab on">Structure</button><button class="tab">Metadata<span class="meta">4</span></button><button class="tab hov">Files</button></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.chip</b>· .on · removable</div><div class="sv">
+          <span class="chip">Romance<span class="meta">128</span></span><span class="chip hov">Drama<span class="meta">64</span></span><span class="chip on">Action<span class="meta">12</span></span>
+          <span class="chip rm">Han Seol<button class="iconbtn inline"><i data-i="x" data-s="10"></i></button></span>
+        </div></div>
+        <div class="spec"><div class="sl"><b>filters</b>include · exclude · dashed</div><div class="sv">
+          <span class="chip inc"><span class="sign">+</span><span class="v">Romance</span></span><span class="chip exc"><span class="sign">−</span><span class="v">Horror</span></span><span class="chip dashed">slow burn</span>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.badge</b>18 · tones</div><div class="sv">
+          <span class="badge">2024</span><span class="badge accent">manhwa</span><span class="badge good">ongoing</span><span class="badge warn">hiatus</span>
+          <span class="badge danger">18+</span><span class="badge ai">ai</span><span class="badge cens">censored</span>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.large</b> 22 · a title's head</div><div class="sv">
+          <span class="badge large accent">manhwa</span><span class="badge large good">ongoing</span><span class="badge large">2024</span>
+        </div></div>
+        <div class="spec"><div class="sl"><b>over a cover</b>· counts</div><div class="sv">
+          <div class="media-bg"><span class="badge solid">1 new</span><span class="badge media">comic</span></div>
+          <span class="numbadge">3</span><span class="numbadge">12</span><span class="numbadge">128</span>
+        </div></div>
+        <div class="spec"><div class="sl"><b>stars · .av</b>avatars 20 · 28 · 40</div><div class="sv">
+          <span class="stars"><i data-i="star" data-s="12" data-f="currentColor" class-on></i><i data-i="star" data-s="12" data-f="currentColor" class-on></i><i data-i="star" data-s="12" data-f="currentColor" class-on></i><i data-i="star" data-s="12" data-f="currentColor"></i><i data-i="star" data-s="12" data-f="currentColor"></i></span>
+          <span class="av s20" data-av="Lumi"></span><span class="av" data-av="Han Seol"></span><span class="av s40" data-av="Kuroda Ren"></span>
+        </div></div>
+      </div></div>
+      <p class="note"><b>Replaces:</b> the divider segments (<code>PickInspector .seg</code>, <code>ReaderView .rseg</code>, <code>TitleView .zseg</code>) and the tweaks
+        <code>.vseg .colseg .modeseg</code>; <code>CapturePanel .ptabs</code>, <code>SourcesView .ptabs</code>, <code>ImportView .rtabs</code>; 15 chip rules
+        (22–26 high, radius 5, 6 or 999, 10.5–12px); the badges <code>.typebadge .statusbadge .yearbadge .pbadge .tpbadge .ndbadge .custtag .reqtag .badge</code> (7.5–10px);
+        the avatar <code>.av</code> ×3 and the gradient avatars in <code>AuthorsView</code>, <code>LibraryView</code> and <code>TitleView</code>, whose hues differ for the same name.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">8 · TEXT AND STATUS</span><h2>Section heads, hints, callouts, progress</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="spec"><div class="sl"><b>.sechead</b></div><div class="sv col">
+          <div class="sechead"><span class="eyebrow">Works</span><span class="meta">128</span><div class="right"><button class="lnk">Show in library</button><button class="iconbtn small plain"><i data-i="more" data-s="12"></i></button></div></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.hint · .err</b></div><div class="sv col">
+          <span class="hint">Profiles keep the answer and travel with the library.</span>
+          <span class="err"><i data-i="warn" data-s="12"></i>X:\Comics is inside the library itself.</span>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.callout</b>info · warn · danger · good</div><div class="sv col">
+          <div class="callout info"><i data-i="info" data-s="14"></i><span><b>Move</b> takes each file out of its folder once it is stored.</span></div>
+          <div class="callout warn"><i data-i="warn" data-s="14"></i><span>3 episodes still wait for their index to be moved to the front.</span></div>
+          <div class="callout danger"><i data-i="warn" data-s="14"></i><span>The archive could not be read — it was not stored.</span></div>
+          <div class="callout good"><i data-i="check" data-s="14"></i><span>Library verified · 3,912 titles.</span></div>
+        </div></div>
+        <div class="spec"><div class="sl"><b>.bar · .spin</b></div><div class="sv col">
+          <div class="sechead" style="min-height:0"><span class="spin small" style="color:var(--accent)"></span><span style="font:500 var(--fs-ui)/1 var(--sans)">Moving 3 of 12</span><div class="right"><span class="meta">1.2 GB of 4.8 GB</span></div></div>
+          <div class="bar"><span style="width:26%"></span></div>
+          <div class="bar done"><span style="width:100%"></span></div>
+          <div class="bar bad"><span style="width:62%"></span></div>
+        </div></div>
+      </div></div>
+      <p class="note"><b>Replaces:</b> about 45 section-label rules (<code>.plbl .lbl .blocklbl .flbl .mlbl .navlbl .endlbl</code>, <code>CapturePanel</code>'s own <code>.eyebrow</code>;
+        7.5–10px, four letter-spacings) → <code>.eyebrow</code>; <code>.hint</code> ×8 (10.5–12px) and <code>.err</code> ×8; the progress copies in the launcher,
+        <code>ValuePage</code> and <code>MetadataView</code> → <code>ProgressBar</code>; three spinners with their own keyframes → <code>.spin</code>.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">9 · SURFACES</span><h2>Card, menu, popover</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div style="display:flex;gap:16px;align-items:flex-start">
+          <div class="card" style="flex:1;min-width:0">
+            <div class="srow"><div class="what"><b>Check for new versions</b><span class="hint">Once a day, from the project's releases.</span></div><span class="toggle on"></span></div>
+            <div class="srow"><div class="what"><b>Sign-ins</b><span class="hint">Where this library keeps the browser's.</span></div><button class="dd">In the library<i data-i="chevron" data-s="12"></i></button></div>
+            <div class="srow"><div class="what"><b>Thumbnails</b></div><div class="seg small"><button class="opt">S</button><button class="opt on">M</button><button class="opt">L</button></div></div>
+          </div>
+          <div class="menu" style="width:200px;min-width:0">
+            <div class="mlabel eyebrow">This title</div>
+            <div class="item hov"><i data-i="edit"></i>Edit metadata<span class="meta">E</span></div>
+            <div class="item"><i data-i="folder"></i>Show in folder</div>
+            <div class="item on"><i data-i="eye"></i>Show read entries<i data-i="check" data-s="12" class="tick"></i></div>
+            <div class="sep"></div>
+            <div class="item danger"><i data-i="trash"></i>Delete title…</div>
+          </div>
+        </div>
+        <div style="margin-top:16px" class="pop">
+          <div class="phead"><i data-i="key" data-s="14"></i>Logins on this site<button class="iconbtn inline"><i data-i="x" data-s="10"></i></button></div>
+          <div class="pbody">
+            <div class="list">
+              <div class="row dense hov"><span class="av s20" data-av="reader"></span><span class="main">reader@example.org</span><div class="acts"><button class="iconbtn inline"><i data-i="copy" data-s="12"></i></button></div></div>
+              <div class="row dense"><span class="av s20" data-av="second"></span><span class="main">second account</span></div>
+            </div>
+            <button class="btn small" style="align-self:flex-start"><i data-i="plus" data-s="12"></i>Add a login</button>
+          </div>
+        </div>
+      </div></div>
+      <p class="note"><b>Replaces:</b> four menu looks — global <code>.menu</code> (radius 9, z 20), <code>MenuButton</code> (radius 10, z 200, 32-high items), the tab list
+        <code>.tabsmenu</code> (z 60), <code>.movemenu</code> (z 40) — and the popovers <code>.fpop</code> ×2, <code>.ifill .tpop .peek .pop .ask</code>, which share one
+        surface (panel2, line, radius 10, sh-2). Cards at radius 9, 10, 11 and 12 → 10.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">10 · DIALOG, TOAST, EMPTY</span><h2>What answers, asks or is missing</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="scrimbox">
+          <div class="dialog">
+            <h4 class="title">Delete 3 entries?</h4>
+            <p class="prose">Their files leave the library. Read marks and translations on other rows stay.</p>
+            <div class="acts"><button class="btn ghost">Cancel</button><button class="btn danger fill">Delete 3 entries</button></div>
+          </div>
+        </div>
+        <div class="sv col" style="margin-top:16px;align-items:flex-start;gap:10px">
+          <div class="toast"><i data-i="undo" data-s="14"></i>Moved 4 titles to comic.<button class="lnk">Undo</button><button class="iconbtn inline"><i data-i="x" data-s="10"></i></button></div>
+          <div class="toast good"><i data-i="check" data-s="14"></i>Saved 12 titles.<button class="iconbtn inline"><i data-i="x" data-s="10"></i></button></div>
+          <div class="toast danger"><i data-i="warn" data-s="14"></i>The library at X:\LongBox stopped answering.<button class="lnk">Retry</button><button class="iconbtn inline"><i data-i="x" data-s="10"></i></button></div>
+        </div>
+        <div class="empty">
+          <div class="ico"><i data-i="import" data-s="20"></i></div>
+          <h4 class="title">Bring in media you already have</h4>
+          <p class="prose">Choose a folder. Each level of it gets a meaning, and the preview shows what will be made before anything is written.</p>
+          <div class="acts"><button class="btn accent">Choose a folder…</button><button class="btn ghost">Profiles</button></div>
+        </div>
+        <div class="empty inset"><p class="prose" style="margin:0">No entries yet — drop an archive, a video, images or a whole folder here.</p></div>
+      </div></div>
+      <p class="note"><b>Replaces:</b> <code>ConfirmModal</code> and <code>MasterDialog</code> (the same rules twice, 420 vs 400 wide) → one <code>Dialog</code>;
+        <code>.errtoast</code>, <code>.notetoast</code> and <code>LibraryView .donetoast</code> (a copy at another z) → one toast host; seven empty states
+        (padding 66–80, titles 14–16px in two colours) and two dashed boxes → <code>EmptyState</code>. The Activity panel and the vault-lost veil keep their
+        own layout on the dialog's surface (stage 3 redraws Activity).</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">11 · LISTS</span><h2>Rail, rows, tables</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start">
+          <div class="list">
+            <div class="navitem on"><i data-i="library" data-s="16"></i>Library</div>
+            <div class="navitem hov"><i data-i="browser" data-s="16"></i>Web</div>
+            <div class="navitem"><i data-i="import" data-s="16"></i>Import</div>
+            <div class="railsec"><span class="eyebrow">Shelves</span><i data-i="chevron" data-s="12"></i></div>
+            <div class="row dense on"><span class="main">All types</span><span class="meta">11</span></div>
+            <div class="row dense"><span class="main">Manhwa</span><span class="meta">4</span></div>
+          </div>
+          <div class="list">
+            <div class="row"><i data-i="folder" data-s="14"></i><span class="main">Kumo Works</span><span class="meta">24 files</span></div>
+            <div class="row hov"><i data-i="film" data-s="14"></i><span class="main">Sample clip.mp4</span><span class="meta">4 KB</span><div class="acts"><button class="iconbtn inline"><i data-i="edit" data-s="12"></i></button><button class="iconbtn inline"><i data-i="trash" data-s="12"></i></button></div></div>
+            <div class="row on"><span class="fbox on"><i data-i="check" data-s="10"></i></span><span class="main">Chapter 12</span><span class="meta">38 p</span></div>
+            <div class="row two"><span class="av" data-av="Seo Jin-woo"></span><span class="main"><b>Seo Jin-woo</b><span class="hint">author · 14 works</span></span></div>
+          </div>
+        </div>
+        <div class="table" style="--cols: minmax(0,1.4fr) minmax(0,1fr) 70px 64px; margin-top:16px">
+          <div class="th"><span class="eyebrow">Source</span><span class="eyebrow">Site</span><span class="eyebrow" style="text-align:right">Titles</span><span class="eyebrow" style="text-align:right">Last</span></div>
+          <div class="tr"><span>Glass Ward</span><span class="meta">example.org</span><span class="meta num">1</span><span class="meta num">2d</span></div>
+          <div class="tr hov"><span>Seven Stairwells</span><span class="meta">example.net</span><span class="meta num">1</span><span class="meta num">5d</span></div>
+          <div class="tr"><span>Night Shift Sketches</span><span class="meta">example.com</span><span class="meta num">3</span><span class="meta num">1w</span></div>
+        </div>
+      </div></div>
+      <p class="note"><b>Three row heights</b> — 30 dense (rail, menus, compact lists), 36 (lists, tables), 44 two-line — replace rows at 24, 27, 30, 32, 34, 36, 40, 44
+        and 52 and the padding-sized ones; actions show on hover, at the row's end. <b>Table heads</b> (five versions, 8.5–9.5px) use <code>.eyebrow</code>.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">12 · COVERS</span><h2>One tile, three sizes; pages</h2></div>
+    <div class="bbody">
+      <div class="pair"><div class="th" data-theme="dark"><span class="thname">DARK</span>
+        <div class="spec flex"><div class="sl"><b>L · 220</b>new · rated</div><div class="sv col"><div class="tiles fixed" style="--tile:var(--tile-l)" data-tiles="Glass Ward|Seven Stairwells"></div></div></div>
+        <div class="spec flex"><div class="sl"><b>M · 158</b>the library's default</div><div class="sv col"><div class="tiles fixed" style="--tile:var(--tile-m)" data-tiles="Hollow Crown|·|Saltwind"></div></div></div>
+        <div class="spec flex"><div class="sl"><b>S · 104</b>a value page, a peek</div><div class="sv col"><div class="tiles fixed" style="--tile:var(--tile-s)" data-tiles="Paper Moons|Iron Harbor|The Garden at Midnight|Night Shift Sketches|Saltwind"></div></div></div>
+        <div class="spec flex"><div class="sl"><b>.ptile</b>an entry's pages · one picked</div><div class="sv col"><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px" data-pages="8"></div></div></div>
+      </div></div>
+      <p class="note">The <b>tile</b> is one part wherever a cover is shown: radius 6, the stand-in while it loads (and an initial when there is none), sh-1,
+        badges top-left, the favourite top-right, the reading bar along the bottom, the title in two lines and a meta line below. <b>Three sizes</b> —
+        104, 158, 220 — replace 132, 130, 106, 104, 95, 52 and 38 wide covers with radii 8, 7, 6, 5 and 4 and five shadows. <b>How the grids
+        themselves lay out, and their variants, is the second pass</b> (as you asked): this pass gives them one tile to lay out.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">13 · A VIEW FROM THE PARTS</span><h2>The library, built from nothing but the above — the theme button switches it</h2></div>
+    <div class="bbody">
+      <div class="app" id="anatomy" data-theme="dark">
+        <div class="chrome"><span class="logo"></span><span class="name">longbox</span><span class="apptab"><i data-i="library" data-s="14"></i>Library<button class="iconbtn inline"><i data-i="x" data-s="10"></i></button></span><button class="iconbtn small plain"><i data-i="plus" data-s="12"></i></button><span class="wc"><span>—</span><span>☐</span><span>✕</span></span></div>
+        <div class="approw" style="height:640px">
+          <aside class="side">
+            <nav>
+              <div class="navitem on"><i data-i="library" data-s="16"></i>Library</div>
+              <div class="navitem"><i data-i="browser" data-s="16"></i>Web</div>
+              <div class="navitem"><i data-i="sources" data-s="16"></i>Sources</div>
+              <div class="navitem"><i data-i="meta" data-s="16"></i>Metadata</div>
+              <div class="navitem"><i data-i="import" data-s="16"></i>Import</div>
+              <div class="navitem"><i data-i="settings" data-s="16"></i>Settings</div>
+            </nav>
+            <div class="rail list">
+              <div class="railsec"><span class="eyebrow">Shelves</span><i data-i="chevron" data-s="12"></i></div>
+              <div class="row dense on"><span class="main">All types</span><span class="meta">11</span></div>
+              <div class="row dense"><span class="main">Manhwa</span><span class="meta">4</span></div>
+              <div class="row dense"><span class="main">Manga</span><span class="meta">3</span></div>
+              <div class="row dense"><span class="main">Comic</span><span class="meta">2</span></div>
+            </div>
+            <div class="foot" style="padding:0 16px"><span class="badge good">ok</span><span class="hint" style="line-height:1">Local library</span><div class="right"><button class="iconbtn small plain"><i data-i="moon" data-s="12"></i></button></div></div>
+          </aside>
+          <div class="main">
+            <div class="band">
+              <button class="iconbtn plain"><i data-i="back"></i></button><button class="iconbtn plain" disabled><i data-i="forward"></i></button>
+              <h3 class="h1">Library</h3><span class="count">11 titles</span>
+              <div class="right">
+                <div class="inbox" style="width:190px"><i data-i="search" data-s="14"></i><input class="in" placeholder="Search title, author…"></div>
+                <button class="dd">Recently updated<i data-i="chevron" data-s="12"></i></button>
+                <div class="seg"><button class="opt ic on"><i data-i="grid"></i></button><button class="opt ic"><i data-i="rows"></i></button><button class="opt ic"><i data-i="detail"></i></button></div>
+                <button class="btn on"><i data-i="filter"></i>Filters<span class="numbadge">2</span></button>
+                <button class="iconbtn"><i data-i="more"></i></button>
+              </div>
+            </div>
+            <div class="body">
+              <div style="display:flex;gap:6px;margin-bottom:16px"><span class="chip inc"><span class="sign">+</span><span class="v">Romance</span></span><span class="chip exc"><span class="sign">−</span><span class="v">Horror</span></span><button class="lnk quiet" style="margin-left:4px">Clear</button></div>
+              <div class="tiles" style="--tile:var(--tile-m)" data-tiles="Glass Ward|Seven Stairwells|Night Shift Sketches|Hollow Crown|Saltwind|Paper Moons"></div>
+            </div>
+            <div class="foot"><span class="meta">1–11 of 11 titles</span><div class="right"><button class="iconbtn small" disabled><i data-i="back" data-s="12"></i></button><input class="in small" value="1" style="width:44px;text-align:center"><span class="meta">/ 1</span><button class="iconbtn small" disabled><i data-i="forward" data-s="12"></i></button></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">The <b>bands</b> — 40 chrome, 44 view head, 44 foot — keep one padding: the view's 24px edge on the left, 16 on the right (today the head is
+        <code>0 24px</code> in three views and <code>0 16px 0 24px</code> in four). The pager is an icon button and a small field, not a part of its own.
+        The tab strip is drawn as it is now; stage 3 redraws it.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <div class="block">
+    <div class="bhead"><span class="n">14 · HOW IT LANDS</span><h2>Order of work, and the guard</h2></div>
+    <div class="bbody">
+      <table class="rep">
+        <tr><th>STEP</th><th>VISIBLE</th><th>WHAT</th></tr>
+        <tr><td>1 · tokens and parts</td><td>a little</td><td>The tokens and parts above go into <code>styles.css</code>; the existing global classes take the token values (radius 9 → 10 menus, 12.5 → 12 fields). No screen's own styles change yet.</td></tr>
+        <tr><td>2 · Vue parts</td><td>a little</td><td><code>Dialog</code> (from <code>ConfirmModal</code> + <code>MasterDialog</code>), a toast host (three toasts), <code>EmptyState</code>, <code>Avatar</code> (one hue per name), <code>Tabs</code>; <code>Icon</code> takes its stroke from its size; <code>MenuButton</code>, <code>Dropdown</code> and the tab list share <code>.menu</code>; <code>Pager</code> uses the parts.</td></tr>
+        <tr><td>3 · screens, one commit each</td><td>yes</td><td>App chrome and rail → Library → Title → value page and Authors → Import → Metadata → Sources → Settings → the browser's panels → Reader → the launcher. Each deletes its local copies; files over 1,500 lines only shrink.</td></tr>
+        <tr><td>4 · the guard</td><td>no</td><td>A style lint over every component (<code>stylelint</code>, in <code>npm run check</code> and CI): <code>font-size</code>, <code>border-radius</code>, <code>z-index</code>, <code>box-shadow</code> and colours only through tokens. It starts as a report and turns into a failure once the last screen is moved. This is the release's quality step.</td></tr>
+        <tr><td>5 · the record</td><td>no</td><td><code>design/design-system.md</code>: each part, when to use it, and what it must never be redrawn as; <code>CONTRIBUTING.md</code> and the code-style rule point at it.</td></tr>
+      </table>
+      <p class="note">Stage 3 (the tab strip, Activity as a window, saved pages in folders, the value page as the library's grid) is then drawn with these parts, each
+        mockup-first as agreed.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// the app's own icons (frontend/src/components/Icon.vue)
+const P = {
+  library: 'M4 5h11v14H4zM17 7h3v12h-3',
+  sources: 'M10.5 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.6 1.6M13.5 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.6-1.6',
+  meta: 'M4 7h9M4 12h16M4 17h6M17 5v4M13 15v4',
+  import: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13l3 3 3-3',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.6h-4l-.3 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z',
+  plus: 'M12 5v14M5 12h14',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-3.5-3.5',
+  chevron: 'M6 9l6 6 6-6',
+  back: 'M15 18l-6-6 6-6',
+  forward: 'M9 18l6-6-6-6',
+  star: 'M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z',
+  download: 'M12 3v12m0 0l-4-4m4 4l4-4M4 21h16',
+  edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  x: 'M6 6l12 12M18 6L6 18',
+  check: 'M20 6L9 17l-5-5',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  rows: 'M4 6h16M4 10h16M4 14h16M4 18h16',
+  detail: 'M4 5h16v6H4zM4 13h16v6H4z',
+  browser: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  filter: 'M4 5h16l-6.2 7.4V19l-3.6 2v-8.6z',
+  eye: 'M3.5 12S7 6.2 12 6.2 20.5 12 20.5 12 17 17.8 12 17.8 3.5 12 3.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
+  key: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M10.9 12.1L20 3M17 6l3 3M14.5 8.5l2 2',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01',
+  warn: 'M12 3l10 18H2zM12 10v5M12 18h.01',
+  panel: 'M4 5h16v14H4zM15 5v14',
+  film: 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',
+  moon: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',
+}
+const SW = { 10: 2.4, 12: 2.1, 14: 1.9, 16: 1.8, 20: 1.6 }
+function icon(name, size = 14, fill = 'none', cls = '') {
+  return `<svg${cls ? ` class="${cls}"` : ''} width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${SW[size] || 1.8}" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="${P[name] || ''}"/></svg>`
+}
+function hue(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360 }
+const KINDS = ['manhwa', 'comic', 'image set', 'manga']
+
+function tile(title, i) {
+  if (title === '·') {
+    return `<div class="tile"><div class="cover none"><span class="art">N</span></div><div class="tt">Night Shift Sketches</div><div class="tm"><span class="meta">image set · no cover</span></div></div>`
+  }
+  const h = hue(title)
+  const art = `background:linear-gradient(160deg, hsl(${h} 38% 42%), hsl(${(h + 40) % 360} 34% 18%))`
+  const tl = i === 0 ? '<div class="tl"><span class="badge solid">1 new</span></div>' : ''
+  const fav = i === 1 ? `<button class="iconbtn small media on">${icon('star', 12, 'currentColor')}</button>` : `<button class="iconbtn small media" style="opacity:${i === 0 ? 1 : 0}">${icon('star', 12)}</button>`
+  const prog = i % 3 === 1 ? '<div class="prog"><span style="width:40%"></span></div>' : ''
+  const rate = i % 4
+  const stars = [0, 1, 2, 3, 4].map((n) => `<span${n < rate ? ' class="on"' : ''}>${icon('star', 10, 'currentColor')}</span>`).join('')
+  return `<div class="tile"><div class="cover"><span class="art" style="${art}">${title[0]}</span>${tl}<div class="tr">${fav}</div>${prog}</div>`
+    + `<div class="tt">${title}</div><div class="tm"><span class="stars">${stars}</span><span class="meta">${KINDS[i % 4]}</span></div></div>`
+}
+
+function render() {
+  document.querySelectorAll('[data-tiles]').forEach((el) => { el.innerHTML = el.dataset.tiles.split('|').map(tile).join('') })
+  document.querySelectorAll('[data-pages]').forEach((el) => {
+    el.innerHTML = Array.from({ length: +el.dataset.pages }, (_, i) => {
+      const h = (210 + i * 23) % 360
+      return `<div class="ptile${i === 2 ? ' on' : ''}"><span style="background:linear-gradient(170deg, hsl(${h} 18% 78%), hsl(${h} 14% 58%))"></span></div>`
+    }).join('')
+  })
+  document.querySelectorAll('[data-sw]').forEach((el) => {
+    el.innerHTML = el.dataset.sw.split(' ').map((n) => `<div class="sw"><i style="background:var(--${n})"></i><span><span class="nm${el.dataset.new ? ' nw' : ''}">--${n}</span><br><span class="vl" data-var="--${n}"></span></span></div>`).join('')
+  })
+  document.querySelectorAll('i[data-i]').forEach((el) => {
+    const on = el.hasAttribute('class-on')
+    el.outerHTML = (on ? '<span class="on">' : '') + icon(el.dataset.i, +(el.dataset.s || 14), el.dataset.f || 'none', el.className) + (on ? '</span>' : '')
+  })
+  document.querySelectorAll('.stars > svg').forEach((s) => { const w = document.createElement('span'); s.replaceWith(w); w.appendChild(s) })
+  document.querySelectorAll('[data-av]').forEach((el) => {
+    const n = el.dataset.av
+    el.style.background = `hsl(${hue(n)} 32% 40%)`
+    el.textContent = n.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+  })
+  // each specimen is drawn once, in the dark; its light twin is a copy
+  document.querySelectorAll('.pair').forEach((p) => {
+    const dark = p.querySelector('.th')
+    const light = dark.cloneNode(true)
+    light.dataset.theme = 'light'
+    light.querySelector('.thname').textContent = 'LIGHT'
+    p.appendChild(light)
+  })
+  document.querySelectorAll('.vl[data-var]').forEach((el) => {
+    el.textContent = getComputedStyle(el).getPropertyValue(el.dataset.var).trim()
+  })
+}
+function flip() {
+  const h = document.documentElement
+  const t = h.dataset.theme === 'dark' ? 'light' : 'dark'
+  h.dataset.theme = t
+  document.getElementById('anatomy').dataset.theme = t
+}
+render()
+</script>
+</body>
+</html>
