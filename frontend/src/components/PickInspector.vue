@@ -211,7 +211,7 @@ function use() {
 <template>
   <div class="pi">
     <div class="ihead">
-      <span class="ifield">Refine pick</span><span class="ifor">{{ field }}</span>
+      <span class="ifield">Refine pick</span><span class="badge accent">{{ field }}</span>
       <div style="flex:1"></div>
       <span class="iconbtn inline" title="Cancel" @click="emit('cancel')"><Icon name="x" :size="10" /></span>
     </div>
@@ -298,7 +298,7 @@ function use() {
           <button class="iconbtn small" :disabled="state.scope === 'all' || state.index <= 0" @click="state.scope = 'one'; stepIndex(-1)"><Icon name="back" :size="12" /></button>
           <span class="pnum mono">{{ state.scope === 'all' ? 'all' : `${state.index + 1} / ${probe.count}` }}</span>
           <button class="iconbtn small" :disabled="state.scope === 'all' || state.index >= probe.count - 1" @click="state.scope = 'one'; stepIndex(1)"><Icon name="forward" :size="12" /></button>
-          <span v-if="state.scope === 'one' && state.index === probe.pickedIndex" class="pickedmark">✓ your click</span>
+          <span v-if="state.scope === 'one' && state.index === probe.pickedIndex" class="badge good">✓ your click</span>
           <span v-if="state.scope === 'one'" class="pval">{{ probe.values[state.index] || '—' }}<span v-if="cleanView(probe.values[state.index]) !== probe.values[state.index]" class="pstore"> → {{ cleanView(probe.values[state.index]) || '∅' }}</span></span>
         </div>
         <span v-if="state.scope === 'one' && probe.count > 12" class="anote">Loose match — enable an “inside” ancestor or a class above instead of relying on position.</span>
@@ -358,7 +358,6 @@ function use() {
 .pi { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .ihead { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .ifield { font: 600 13px/1 system-ui; color: var(--tx); }
-.ifor { font: 700 10px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--accent); background: var(--accentSoft); padding: 4px 7px; border-radius: 5px; text-transform: uppercase; }
 .ibody { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; }
 .isec { display: flex; flex-direction: column; gap: 7px; }
 .ilbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .1em; color: var(--tx3); }
@@ -394,7 +393,6 @@ function use() {
 .pvchip.more { color: var(--tx3); }
 .pvchip.joined { white-space: normal; overflow: visible; text-overflow: clip; }
 .anote { font: 400 10px/1.5 system-ui; color: var(--tx3); }
-.pickedmark { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .05em; color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line)); padding: 3px 6px; border-radius: 4px; flex: none; }
 .ianswer { flex: none; border-top: 1px solid var(--line); background: var(--panel); padding: 11px 14px; display: flex; flex-direction: column; gap: 8px; }
 .ifoot { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 14px; border-top: 1px solid var(--line); }
 </style>

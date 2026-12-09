@@ -426,7 +426,7 @@ async function save(asNew: boolean) {
                  its anime share it, and so do two rips from different sites -->
             <span class="gmeta">{{ matchLine(m.id) }}</span>
           </span>
-          <span class="ndbadge" :class="m.score >= 0.99 ? 'match' : 'near'">
+          <span class="badge ndbadge" :class="{ accent: m.score >= 0.99 }">
             {{ m.score >= 0.99 ? 'SAME NAME' : `${Math.round(m.score * 100)}%` }}
           </span>
         </button>
@@ -712,9 +712,7 @@ async function save(asNew: boolean) {
 .nodraft { flex: 1; padding: 22px 16px 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-height: 0; }
 .ndt { font: 600 14px/1 system-ui; color: var(--tx); }
 .nds { font: 400 11.5px/1.5 system-ui; color: var(--tx3); }
-.ndbadge { margin-left: auto; flex: none; font: 700 8px/1 ui-monospace, monospace; letter-spacing: .08em; padding: 3px 6px; border-radius: 4px; }
-.ndbadge.match { color: var(--accent); background: var(--accentSoft); }
-.ndbadge.near { color: var(--tx2); border: 1px solid var(--line); }
+.ndbadge { margin-left: auto; }
 .guard { margin: 10px 12px 0; padding: 10px; border-radius: 9px; background: color-mix(in srgb, var(--warn) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); }
 .gtitle { font: 600 12.5px/1 system-ui; color: var(--tx); }
 .ghint { margin-top: 5px; font: 400 11px/1.45 system-ui; color: var(--tx2); }

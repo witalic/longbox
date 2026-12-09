@@ -7,6 +7,7 @@
 // login is never offered, each to be offered again.
 import { computed, ref, watch } from 'vue'
 import Icon from './Icon.vue'
+import Avatar from './Avatar.vue'
 import LoginEditor from './LoginEditor.vue'
 import { ago } from '../data'
 import { askMaster, loginsOf, loginsState, neversOf, settled } from '../logins'
@@ -66,7 +67,7 @@ async function offerAgain(origin: string) {
       <template v-else>
         <div v-for="l in list" :key="l.id" class="lcard" :class="{ open: open === l.id }">
           <div class="lrow">
-            <span class="av">{{ (l.username || '?').slice(0, 1).toUpperCase() }}</span>
+            <Avatar :name="l.username || '?'" />
             <span class="who"><b>{{ l.username || '(no username)' }}</b>
               <span class="mono">{{ l.origin }}</span><span> · {{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
             <span v-if="l.previous.length" class="chip"><Icon name="clock" :size="12" />{{ l.previous.length }} previous</span>
@@ -82,7 +83,7 @@ async function offerAgain(origin: string) {
                        @cancel="open = null" />
         </div>
         <div v-if="open === 'new'" class="lcard open">
-          <div class="lrow"><span class="av"><Icon name="plus" :size="12" /></span>
+          <div class="lrow"><span class="newav"><Icon name="plus" :size="12" /></span>
             <span class="who"><b>New login</b></span></div>
           <LoginEditor :login="null" :origin="homeOrigin" pick-origin @saved="done" @cancel="open = null" />
         </div>
@@ -113,7 +114,7 @@ async function offerAgain(origin: string) {
 .lcard { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); flex: none; }
 .lcard.open { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .lrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 12px; }
-.av { width: 26px; height: 26px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font: 700 11px/1 system-ui; color: var(--tx2); flex: none; }
+.newav { width: 28px; height: 28px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--tx2); flex: none; }
 .who { flex: 1; min-width: 0; font: 400 11px/1.4 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who b { display: block; font: 500 12.5px/1.3 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; }
 .who .mono { font-size: 11px; }

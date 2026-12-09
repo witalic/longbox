@@ -11,6 +11,7 @@ import SearchBox from '../components/SearchBox.vue'
 import FilterBlock from '../components/FilterBlock.vue'
 import MenuButton from '../components/MenuButton.vue'
 import Stars from '../components/Stars.vue'
+import Avatar from '../components/Avatar.vue'
 import Dropdown from '../components/Dropdown.vue'
 import Pager from '../components/Pager.vue'
 import BulkEdit from '../components/BulkEdit.vue'
@@ -22,7 +23,7 @@ import { startNewTitle } from '../browser'
 import { api } from '../api'
 import { ensurePoster, ensurePostersFor } from '../frames'
 import { readLocalOne, writeLocalOne } from '../local'
-import { TITLE_SORTS, coverStyle, mediaLabel, orderedChaptersOf, initials, statusColor, type Chapter, type TitleCard } from '../data'
+import { TITLE_SORTS, coverStyle, mediaLabel, orderedChaptersOf, statusColor, type Chapter, type TitleCard } from '../data'
 import CoverArt from '../components/CoverArt.vue'
 
 // this tab's own selection — the one the library shows while the tab is in front
@@ -243,7 +244,7 @@ async function undoApplied() {
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
           <CoverArt class="cover" :covers="t.covers" :id="t.id" :title="t.title">
             <span v-if="!t.covers.length" class="mono let">{{ t.title[0] }}</span>
-            <span v-if="t.unread && !selMode" class="badge">{{ t.unread }} new</span>
+            <span v-if="t.unread && !selMode" class="badge solid newmark">{{ t.unread }} new</span>
             <span v-if="selMode" class="fbox media coversel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
             <button v-if="!selMode" class="favbtn iconbtn media" :class="{ on: t.fav }" @click.stop="toggleFav(t)">
               <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
@@ -281,7 +282,7 @@ async function undoApplied() {
           <span class="dpeople">
             <span v-if="t.authors.length" class="pline">
               <span class="prole mono">BY</span>
-              <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><span class="pavatar">{{ initials(a) }}</span><span class="v">{{ a }}</span></a>
+              <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><Avatar :name="a" :size="20" /><span class="v">{{ a }}</span></a>
             </span>
             <span v-else style="color:var(--tx3)">—</span>
           </span>
@@ -308,12 +309,12 @@ async function undoApplied() {
             <span v-if="!t.covers.length" class="mono elet">{{ t.title[0] }}</span>
           </CoverArt>
           <div class="emeta">
-            <div class="etitlerow"><span class="etitle">{{ t.title }}</span><span v-if="t.type" class="etype">{{ t.type }}</span></div>
+            <div class="etitlerow"><span class="etitle">{{ t.title }}</span><span v-if="t.type" class="badge accent">{{ t.type }}</span></div>
             <div class="estatus">
               <span class="sdot" :style="{ background: statusColor(t.status) }"></span><span class="cap">{{ t.status }}</span>
               <template v-if="t.authors.length">
                 <span class="edot">·</span><span class="prole mono">BY</span>
-                <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><span class="pavatar">{{ initials(a) }}</span><span class="v">{{ a }}</span></a>
+                <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><Avatar :name="a" :size="20" /><span class="v">{{ a }}</span></a>
               </template>
               <template v-if="t.year"><span class="edot">·</span><span style="color:var(--tx3)">{{ t.year }}</span></template>
             </div>
@@ -425,7 +426,7 @@ async function undoApplied() {
 .gcard:hover { opacity: .92; }
 .cover { position: relative; aspect-ratio: 2/3; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
 .cover .let { font: 600 40px/1 Georgia, serif; color: rgba(242,237,230,.22); }
-.badge { position: absolute; top: 8px; left: 8px; font: 700 10px/1 ui-monospace, monospace; color: var(--accent-ink); background: var(--accent); padding: 4px 7px; border-radius: 6px; }
+.newmark { position: absolute; top: 8px; left: 8px; }
 .favbtn { position: absolute; top: 6px; right: 6px; }
 .gtitle { font: 600 13px/1.25 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gmeta { margin-top: 4px; display: flex; align-items: center; gap: 7px; }
@@ -446,7 +447,6 @@ async function undoApplied() {
 .pline { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
 .prole { font-size: 8px; letter-spacing: .1em; color: var(--tx3); flex: none; }
 .pchip { min-width: 0; }
-.pavatar { margin-left: -6px; width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, #4a4f5e, #2a2d38); color: #cfd3dc; font: 600 7px/1 system-ui; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .edot { color: var(--tx3); }
 
 /* select mode */
@@ -471,7 +471,6 @@ async function undoApplied() {
 .emeta { flex: 0 1 300px; min-width: 180px; display: flex; flex-direction: column; }
 .etitlerow { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .etitle { font: 600 16px/1.1 system-ui; color: var(--tx); }
-.etype { font: 600 9px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); border: 1px solid var(--accent); padding: 3px 6px; border-radius: 4px; text-transform: uppercase; }
 .estatus { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 500 11px/1 system-ui; color: var(--tx2); }
 .egenres { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 5px; }
 .efoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 8px; }

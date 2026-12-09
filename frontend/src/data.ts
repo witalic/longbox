@@ -531,7 +531,7 @@ const STATUS_COLOR: Record<string, string> = {
   paused: 'var(--warn)',
 }
 export function statusColor(status: string): string {
-  return STATUS_COLOR[status.toLowerCase()] ?? 'var(--tx3)' // custom → neutral dot
+  return STATUS_COLOR[status.toLowerCase()] ?? 'var(--tx3)' // custom → neutral
 }
 
 // type/status start EMPTY on purpose: no built-in value is ever auto-substituted
@@ -605,12 +605,21 @@ const GRADS = [
   'linear-gradient(150deg,#2b2140,#3a2b52 55%,#241b33)',
 ]
 
+function hashOf(key: string): number {
+  let h = 5381
+  for (let i = 0; i < key.length; i++) h = ((h << 5) + h + key.charCodeAt(i)) | 0
+  return Math.abs(h)
+}
+
 // Deterministic placeholder gradient for a title without a cover — presentation
 // only, derived from the id (the vault stores no styling).
 export function hueFor(key: string): string {
-  let h = 5381
-  for (let i = 0; i < key.length; i++) h = ((h << 5) + h + key.charCodeAt(i)) | 0
-  return GRADS[Math.abs(h) % GRADS.length]
+  return GRADS[hashOf(key) % GRADS.length]
+}
+
+// A person's colour: one per name, the same wherever the name is drawn (Avatar).
+export function nameColor(name: string): string {
+  return `hsl(${hashOf(name) % 360} 32% 40%)`
 }
 
 export function initials(name: string): string {

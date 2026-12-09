@@ -8,6 +8,7 @@
 // tab it belongs to. Middle-click on a work or a name opens its tab behind.
 import { computed, ref, watch } from 'vue'
 import Icon from '../components/Icon.vue'
+import Avatar from '../components/Avatar.vue'
 import SearchBox from '../components/SearchBox.vue'
 import Pager from '../components/Pager.vue'
 import { activeFilterCount, axisSurface, buildQuery, hiddenAxes, setFieldHidden, shownAxes, store } from '../store'
@@ -19,7 +20,7 @@ import FieldVisibility from '../components/FieldVisibility.vue'
 import { peekOff, peekOn } from '../peek'
 import { api } from '../api'
 import { readLocalOne, writeLocalOne } from '../local'
-import { coverAt, hueFor, initials as initialsOf, type BrowseGroup } from '../data'
+import { coverAt, hueFor, type BrowseGroup } from '../data'
 
 // ---- the axis: this library tab's ----
 const place = useTab().place as LibraryPlace
@@ -135,8 +136,6 @@ const favCount = computed(() => bySearch.value.filter((a) => a.fav).length)
 const amainEl = ref<HTMLElement | null>(null)
 watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), () => goPage(1))
 
-const initials = initialsOf
-
 </script>
 
 <template>
@@ -208,9 +207,7 @@ const initials = initialsOf
           <div v-for="a in shown" :key="a.id" class="acard">
             <div class="identity">
               <div style="display:flex;align-items:center;gap:13px">
-                <span v-if="a.image" class="avatar img" :class="{ sq: !isPeople }"
-                      :style="{ background: `#181a1f url(${coverAt(a.image, 112)}) center/cover no-repeat` }"></span>
-                <span v-else class="avatar">{{ initials(a.value) }}</span>
+                <Avatar :name="a.value" :size="40" :src="a.image ? coverAt(a.image, 80) : undefined" :class="{ sq: a.image && !isPeople }" />
                 <div style="min-width:0">
                   <div class="aname" :title="`${a.value} — its page`"
                        @click="openValuePage(a.field, a.value)"
@@ -292,7 +289,7 @@ const initials = initialsOf
 .gex { font: 400 11.5px/1.4 system-ui; color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
 .gex.none { color: var(--tx3); font-style: italic; }
 .aex { margin-top: 10px; font: 400 12px/1.45 system-ui; color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.avatar.sq { border-radius: 10px; }
+.sq { border-radius: var(--r-ctl); }
 .gworks { display: flex; gap: 8px; margin-top: 8px; }
 .gwork { width: 95px; flex: none; cursor: pointer; }
 .gcov { display: block; width: 95px; height: 143px; border-radius: 6px; border: 1px solid var(--line); }
@@ -314,7 +311,6 @@ const initials = initialsOf
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 .acard { display: flex; gap: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); align-items: stretch; }
 .identity { flex: 0 1 300px; min-width: 190px; display: flex; flex-direction: column; }
-.avatar { width: 56px; height: 56px; flex: none; border-radius: 50%; background: linear-gradient(135deg, #4a4f5e, #24262e); display: flex; align-items: center; justify-content: center; font: 600 17px/1 system-ui; color: #cfd3dc; }
 .aname { cursor: pointer; font: 600 16px/1.15 system-ui; color: var(--tx); }
 .aname:hover { color: var(--accent); text-decoration: underline; }
 .atags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

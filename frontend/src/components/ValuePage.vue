@@ -8,6 +8,7 @@
 // here continues in it, and its Back returns.
 import { computed, onActivated, onBeforeUnmount, ref, watch } from 'vue'
 import Icon from './Icon.vue'
+import Avatar from './Avatar.vue'
 import HistoryNav from './HistoryNav.vue'
 import FilterBlock from './FilterBlock.vue'
 import SearchBox from './SearchBox.vue'
@@ -20,7 +21,7 @@ import { activeFilterCount, buildQuery, cacheCards, resetFilters, runVaultPass, 
 import { editValueInMetadata, followValue, openAxis, openTitle, openTitleBackground, openValuePage, showInLibrary, useShown, useTab } from '../nav'
 import { askConfirm } from '../confirm'
 import {
-  TITLE_SORTS, coverAt, coverStyle, emptyFacets, hueFor, initials, linkLabel, siteOf,
+  TITLE_SORTS, coverAt, coverStyle, emptyFacets, hueFor, initials, linkLabel, nameColor, siteOf,
   type Facets, type PageLink, type PageRuleNote, type TitleCard, type ValuePage,
 } from '../data'
 
@@ -411,7 +412,7 @@ function lookUp() {
         </div>
         <div v-else class="face" :class="{ round: isPerson && !p.image }">
           <img v-if="p.image" :src="coverAt(p.image, 264)" alt="" />
-          <span v-else-if="isPerson" class="ini" :style="{ background: hueFor(p.value) }">{{ initials(p.value) }}</span>
+          <span v-else-if="isPerson" class="ini" :style="{ background: nameColor(p.value) }">{{ initials(p.value) }}</span>
           <template v-else-if="mosaic.length">
             <span v-for="w in mosaic" :key="w.id" class="mt"
                   :style="{ background: `#181a1f url(${coverAt(w.cover, 140)}) center/cover no-repeat` }"></span>
@@ -459,7 +460,7 @@ function lookUp() {
 
         <div v-else class="info">
           <div class="badges">
-            <span class="typebadge">{{ p.kind }}</span>
+            <span class="badge large accent">{{ p.kind }}</span>
           </div>
           <h1 class="pname">{{ p.value }}</h1>
           <div v-if="alsoWritten.length" class="also">{{ isPerson ? 'also known as' : 'also written' }}
@@ -537,7 +538,7 @@ function lookUp() {
             <div class="chips">
               <button v-for="n in g.items" :key="n.field + n.value" class="chip" :title="n.value" @click="followValue(n.field, n.value)"
                       @mousedown.middle.prevent="openValuePage(n.field, n.value, true)">
-                <span v-if="isPerson && n.field === 'authors'" class="av" :style="{ background: hueFor(n.value) }">{{ initials(n.value) }}</span>
+                <Avatar v-if="isPerson && n.field === 'authors'" :name="n.value" :size="20" />
                 <span class="v">{{ n.value }}</span><span class="n mono">{{ n.n }}<template v-if="p.vocab !== n.field"> · {{ labelOf(n.field).toLowerCase() }}</template></span>
               </button>
             </div>
@@ -623,7 +624,6 @@ function lookUp() {
 .face .ini { grid-column: 1 / -1; grid-row: 1 / -1; display: flex; align-items: center; justify-content: center; font: 600 40px/1 system-ui; color: rgba(255, 255, 255, .88); }
 .info { flex: 1; min-width: 0; }
 .badges { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.typebadge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; font: 600 10px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--accent); border: 1px solid var(--accent); border-radius: 5px; text-transform: uppercase; }
 .pname { margin: 0; font: 600 30px/1.08 system-ui; letter-spacing: -.6px; color: var(--tx); overflow-wrap: anywhere; }
 .also { margin-top: 6px; font: 400 13px/1.4 system-ui; color: var(--tx3); }
 .also .sp { color: var(--tx2); }
@@ -664,7 +664,6 @@ function lookUp() {
 .lrow .g { width: 22px; height: 22px; border-radius: 5px; font-size: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip .n { font-size: 10px; color: var(--tx3); }
-.chip .av { width: 18px; height: 18px; margin-left: -6px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 600 8px/1 system-ui; color: #fff; }
 .spellin { width: 160px; }
 .hint { font: 400 11.5px/1.45 system-ui; color: var(--tx3); margin-top: 6px; }
 .hint b { color: var(--tx2); font-weight: 600; }

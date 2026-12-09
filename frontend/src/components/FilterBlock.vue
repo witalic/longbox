@@ -10,6 +10,7 @@
 // picked). Three separate search boxes were three ways to ask one question.
 import { computed, reactive, ref, watch } from 'vue'
 import Icon from './Icon.vue'
+import Stars from './Stars.vue'
 import FieldVisibility from './FieldVisibility.vue'
 import {
   activeFilterCount, anyFilterActive, facetFields, facetState, hiddenOf, resetFilters,
@@ -241,12 +242,7 @@ function clearSection(key: FacetKey) {
         </div>
         <div class="urow">
           <span class="uname">Rating</span>
-          <span class="fstars">
-            <span v-for="i in 5" :key="i" class="fstar" @click="lib.minRating = lib.minRating === i ? 0 : i">
-              <Icon name="star" :size="14" :fill="i <= lib.minRating ? 'var(--warn)' : 'none'"
-                    :style="{ color: i <= lib.minRating ? 'var(--warn)' : 'var(--tx3)' }" />
-            </span>
-          </span>
+          <Stars :value="lib.minRating" :size="14" interactive @set="lib.minRating = lib.minRating === $event ? 0 : $event" />
           <span class="frlbl mono">{{ lib.minRating ? `${lib.minRating}+` : 'any' }}</span>
         </div>
         <!-- a view may own user-layer rows nobody else has (a person's role,
@@ -334,8 +330,5 @@ function clearSection(key: FacetKey) {
 .fname { flex: 1; min-width: 0; font: 500 12px/1.3 system-ui; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fname.cap { text-transform: capitalize; }
 .fcount { font-size: 10px; color: var(--tx3); flex: none; }
-.fstars { display: flex; align-items: center; gap: 2px; padding: 2px 4px; }
-.fstar { cursor: pointer; display: flex; padding: 2px; }
-.fstar:hover { transform: scale(1.15); }
 .frlbl { margin-left: 7px; font-size: 10px; color: var(--tx3); }
 </style>

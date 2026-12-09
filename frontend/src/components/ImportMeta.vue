@@ -66,8 +66,8 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
         <div v-for="f in b.rows" :key="f.id" class="fieldrow">
           <div class="lblrow">
             <span class="lbl">{{ f.label.toUpperCase() }}</span>
-            <span v-if="inherited[f.id] !== undefined && values[f.id] !== undefined" class="pbadge own">this work</span>
-            <span v-if="f.id === 'type'" class="pbadge">decides the shelf</span>
+            <span v-if="inherited[f.id] !== undefined && values[f.id] !== undefined" class="badge accent">this work</span>
+            <span v-if="f.id === 'type'" class="badge">decides the shelf</span>
           </div>
 
           <div v-if="f.control === 'flags'" class="flagrow">
@@ -112,8 +112,6 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
 .fieldrow { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .lblrow { display: flex; align-items: center; gap: 7px; min-height: 16px; }
 .lbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
-.pbadge { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; color: var(--tx3); background: var(--panel2); }
-.pbadge.own { color: var(--accent); background: var(--accentSoft); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 .src { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); }
 .flagrow { display: flex; gap: 7px; flex-wrap: wrap; }

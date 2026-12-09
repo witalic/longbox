@@ -215,8 +215,8 @@ function coverBg(preview: string) {
     <div v-for="f in b.rows" :key="f.id" class="fieldrow" :class="{ span: spans(f) }">
       <div class="lblrow">
         <span class="lbl">{{ f.label.toUpperCase() }}<span v-if="f.required" class="req">*</span></span>
-        <span v-if="badge(f.id)" class="pbadge" :class="badge(f.id)">{{ badge(f.id) }}</span>
-        <span v-if="d.ruled[f.id]" class="pbadge ruled" :title="`Changed by ${d.ruled[f.id]} on its way in`">rule</span>
+        <span v-if="badge(f.id)" class="badge" :class="badge(f.id) === 'auto' ? 'accent' : 'warn'">{{ badge(f.id) }}</span>
+        <span v-if="d.ruled[f.id]" class="badge accent" :title="`Changed by ${d.ruled[f.id]} on its way in`">rule</span>
         <span v-if="f.control !== 'flags'" class="acts">
           <button v-if="props.capture" class="iconbtn inline" title="Pick on page" @click="emit('capture', f.id)"><Icon name="pick" :size="10" /></button>
           <!-- a list can be gathered across pages; a single value can only be replaced -->
@@ -348,11 +348,6 @@ function coverBg(preview: string) {
 /* a word, not an icon, in an inline button: as wide as the word */
 .wordbtn { width: auto; padding: 0 var(--sp-2); font: 700 var(--fs-label)/1 var(--mono); letter-spacing: .06em; }
 
-/* provenance badge — the field widget's origin mark */
-.pbadge { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; flex: none; }
-.pbadge.auto { color: var(--accent); background: var(--accentSoft); }
-.pbadge.manual { color: var(--warn); background: rgba(214,164,79,.12); }
-.pbadge.ruled { color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .rmark { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); }
 .rulenote { margin-top: 6px; font: 400 11.5px/1.45 system-ui; color: var(--tx3); }
 .rulenote b { color: var(--tx2); font-weight: 600; }

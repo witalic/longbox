@@ -8,6 +8,8 @@
 // instantly in either mode.
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Icon from '../components/Icon.vue'
+import Avatar from '../components/Avatar.vue'
+import Stars from '../components/Stars.vue'
 import HistoryNav from '../components/HistoryNav.vue'
 import SubtitleForm from '../components/SubtitleForm.vue'
 import FieldVisibility from '../components/FieldVisibility.vue'
@@ -39,7 +41,7 @@ import { addChapterRow, cache, commitChapterOrder, editChapterRow, groupRings, h
 import { deleteTitle, goLibrary, openReader, openTitle, openValuePage, showInLibrary } from '../nav'
 import { askConfirm } from '../confirm'
 import {
-  READ_COLOR as readColor, groupByNum, opensSection, statusColor, initials,
+  READ_COLOR as readColor, groupByNum, opensSection, statusColor,
   type Chapter, type ContentsView, type ReadState, type Title,
 } from '../data'
 
@@ -1012,9 +1014,9 @@ async function removeRow(c: Chapter) {
 
       <div v-if="t && !editing" class="info">
         <div class="badges">
-          <span v-if="t.type" class="typebadge">{{ t.type }}</span>
-          <span v-if="t.status" class="statusbadge"><span class="sdot" :style="{ background: statusColor(t.status) }"></span>{{ t.status }}</span>
-          <span v-if="t.year" class="yearbadge mono">{{ t.year }}</span>
+          <span v-if="t.type" class="badge large accent">{{ t.type }}</span>
+          <span v-if="t.status" class="badge large" :style="{ color: statusColor(t.status) }">{{ t.status }}</span>
+          <span v-if="t.year" class="badge large">{{ t.year }}</span>
         </div>
 
         <h1 class="title">{{ t.title }}</h1>
@@ -1024,8 +1026,7 @@ async function removeRow(c: Chapter) {
         <div v-if="activeFlags.length" class="metarow">
           <span class="eyebrow">FLAGS</span>
           <div class="wrap">
-            <span v-for="f in activeFlags" :key="f.key" class="flagtag"
-                  :style="{ color: f.color, borderColor: f.color }">{{ f.label.toUpperCase() }}</span>
+            <span v-for="f in activeFlags" :key="f.key" class="badge large" :style="{ color: f.color }">{{ f.label }}</span>
           </div>
         </div>
 
@@ -1039,7 +1040,7 @@ async function removeRow(c: Chapter) {
                :title="`${name} — open the page`" @click="openValuePage(role.field, name)"
                @mousedown.middle.prevent="openValuePage(role.field, name, true)"
                @mouseenter="peekOn($event, role.field, name)" @mouseleave="peekOff">
-              <span class="avatar">{{ initials(name) }}</span><span class="pname">{{ name }}</span>
+              <Avatar :name="name" :size="20" /><span class="pname">{{ name }}</span>
             </a>
           </div>
         </div>
@@ -1068,11 +1069,7 @@ async function removeRow(c: Chapter) {
         <div class="metarow">
           <span class="eyebrow">MY RATING</span>
           <div class="wrap">
-            <span v-for="i in 5" :key="i" class="ratestar"
-                  :style="{ color: i <= t.rating ? 'var(--warn)' : 'var(--tx3)' }"
-                  @click="setRating(t, i)">
-              <Icon name="star" :size="20" :fill="i <= t.rating ? 'var(--warn)' : 'none'" />
-            </span>
+            <Stars :value="t.rating" :size="20" interactive @set="setRating(t, $event)" />
             <span class="rateval">{{ t.rating }}/5</span>
           </div>
         </div>
@@ -1283,7 +1280,7 @@ async function removeRow(c: Chapter) {
                 <span class="chdot s" :style="{ background: readColor[c.read] }" :title="`${c.read} — click to change`" @click.stop="cycleRead(c)"></span>
                 <span class="chtitle"><b class="chnum mono">{{ c.num }}</b><template v-if="title"> {{ title }}</template></span>
                 <span v-if="c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
-                <span v-if="c.subtitles?.length" class="ccmark mono" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
+                <span v-if="c.subtitles?.length" class="badge accent" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
                 <span class="pgcol mono" :class="{ unsup: isUnsupported(c) }"
                       :title="isUnsupported(c) ? unsupportedNote(c) : mediaTitle(c)">{{ mediaLabel(c) }}</span>
               </div>
@@ -1319,7 +1316,7 @@ async function removeRow(c: Chapter) {
                 <div class="ct2">
                   <span class="chdot s" :style="{ background: readColor[c.read] }" :title="`${c.read} — click to change`" @click.stop="cycleRead(c)"></span>
                   <span v-if="c.lang || c.group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
-                  <span v-if="c.subtitles?.length" class="ccmark mono" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
+                  <span v-if="c.subtitles?.length" class="badge accent" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
                   <span class="pgcol mono" :class="{ unsup: isUnsupported(c) }"
                         :title="isUnsupported(c) ? unsupportedNote(c) : mediaTitle(c)">{{ mediaLabel(c) }}</span>
                 </div>
@@ -1342,7 +1339,7 @@ async function removeRow(c: Chapter) {
                   <Icon v-else name="chevron" :size="12" :style="{ transform: closedNums[node.num] ? 'rotate(-90deg)' : '', transition: 'transform .12s' }" />
                 </span>
                 <span class="chtitle"><b class="chnum mono">{{ node.num }}</b><template v-if="node.rows.find((r) => r.title)"> {{ node.rows.find((r) => r.title)?.title }}</template></span>
-                <span class="trcount mono">{{ node.rows.length }} translations</span>
+                <span class="badge accent">{{ node.rows.length }} translations</span>
               </div>
               <div v-if="!closedNums[node.num]" class="grp">
                 <template v-for="c in node.rows" :key="c.id">
@@ -1357,7 +1354,7 @@ async function removeRow(c: Chapter) {
                     <span class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ c.lang || '?' }}</span><template v-if="c.group">{{ c.group }}</template></span>
                     <span class="chtitle"></span>
                     <span class="chright">
-                      <span v-if="c.subtitles?.length" class="ccmark mono" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
+                      <span v-if="c.subtitles?.length" class="badge accent" :title="ccTitle(c)">CC {{ ccLangs(c) }}</span>
                       <span class="pgcol mono" :class="{ unsup: isUnsupported(c) }"
                             :title="isUnsupported(c) ? unsupportedNote(c) : mediaTitle(c)">{{ mediaLabel(c) }}</span>
                       <span v-if="editMode" class="chacts">
@@ -1401,7 +1398,7 @@ async function removeRow(c: Chapter) {
                 <span class="chtitle"><b class="chnum mono">{{ node.rows[0].num }}</b><template v-if="node.rows[0].title"> {{ node.rows[0].title }}</template></span>
                 <span class="chright">
                   <span v-if="node.rows[0].lang || node.rows[0].group" class="trbadge"><span class="mono" style="color:var(--accent);font-size:9px">{{ node.rows[0].lang || '?' }}</span><template v-if="node.rows[0].group">{{ node.rows[0].group }}</template></span>
-                  <span v-if="node.rows[0].subtitles?.length" class="ccmark mono" :title="ccTitle(node.rows[0])">CC {{ ccLangs(node.rows[0]) }}</span>
+                  <span v-if="node.rows[0].subtitles?.length" class="badge accent" :title="ccTitle(node.rows[0])">CC {{ ccLangs(node.rows[0]) }}</span>
                   <span class="pgcol mono" :class="{ unsup: isUnsupported(node.rows[0]) }"
                     :title="isUnsupported(node.rows[0]) ? unsupportedNote(node.rows[0]) : mediaTitle(node.rows[0])">{{ mediaLabel(node.rows[0]) }}</span>
                   <span v-if="editMode" class="chacts">
@@ -1494,21 +1491,13 @@ async function removeRow(c: Chapter) {
 
 .info { flex: 1; min-width: 0; }
 .badges { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.typebadge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; font: 600 10px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--accent); border: 1px solid var(--accent); border-radius: 5px; text-transform: uppercase; }
-.statusbadge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; font: 500 11px/1 system-ui; color: var(--tx2); border: 1px solid var(--line); border-radius: 5px; text-transform: capitalize; }
-.yearbadge { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; font: 500 11px/1 ui-monospace, monospace; color: var(--tx3); border: 1px solid var(--line); border-radius: 5px; }
-.sdot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 .title { margin: 0; font: 600 30px/1.08 system-ui; letter-spacing: -.6px; color: var(--tx); }
 .alt { margin-top: 6px; font: 400 13px/1.4 system-ui; color: var(--tx3); }
 
-.flagtag { font: 700 10px/1 ui-monospace, monospace; letter-spacing: .05em; border: 1px solid; padding: 4px 8px; border-radius: 5px; }
 .authorlink { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border-radius: 6px; padding: 2px 6px 2px 2px; }
 .authorlink:hover { background: var(--panel2); }
 .authorlink .pname { font-weight: 500; color: var(--tx); }
 .authorlink:hover .pname { color: var(--accent); }
-.avatar { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #4a4f5e, #2a2d38); display: inline-flex; align-items: center; justify-content: center; font: 600 9px/1 system-ui; color: #cfd3dc; }
-.ratestar { cursor: pointer; display: flex; }
-.ratestar:hover { transform: scale(1.12); }
 /* One fact per row, one column of labels.
    The value's first line is a 24px box (the height of a chip), and the label is
    centred in that box — an eyebrow is 9px tall, so aligning the two at the top
@@ -1647,12 +1636,10 @@ async function removeRow(c: Chapter) {
 .entryform.drophot { border-color: var(--accent); background: var(--accentSoft); }
 .drophint { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
 .irow, .entryform :deep(.irow) { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.trcount { font-size: 10px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); padding: 3px 7px; border-radius: 5px; flex: none; }
 .chrow.openable { cursor: pointer; }
 .chrow.open { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
 .cc { font-size: var(--fs-label); font-weight: 700; }
 /* an episode's subtitles, by language — the player's CC menu switches them */
-.ccmark { flex: none; font-size: 9px; font-weight: 700; letter-spacing: .04em; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 4px; padding: 3px 5px; }
 
 /* the pages pane: right column, its own scroll.
    The episode surface is EXACTLY the room left under the pane's head — a basis

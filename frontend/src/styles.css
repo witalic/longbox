@@ -209,6 +209,27 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 /* removable: an inline button at its end */
 .chip.rm { padding-right: 3px; }
 .chip .iconbtn.inline { width: 18px; height: 18px; border-radius: var(--r-pill); }
+/* a person's chip leads with their avatar */
+.chip > .av:first-child { margin-left: -7px; }
+
+/* a mark or a status; a tone is its colour, and the border follows it */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; height: var(--h-badge); padding: 0 6px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--r-in); color: var(--tx3);
+  font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+/* in a title's head */
+.badge.large { height: 22px; padding: 0 8px; }
+.badge.accent { color: var(--accent); } .badge.good { color: var(--good); } .badge.warn { color: var(--warn); }
+.badge.danger { color: var(--danger); } .badge.ai { color: var(--ai); } .badge.cens { color: var(--cens); }
+.badge.solid { border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+/* over a cover or a page */
+.badge.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+
+/* a person, drawn by Avatar: their picture, or their initials on their name's colour */
+.av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--on-media); font: 600 var(--fs-small)/1 var(--sans); }
+.av.s20 { width: 20px; height: 20px; font-size: var(--fs-label); }
+.av.s40 { width: 40px; height: 40px; font-size: var(--fs-title); }
 
 /* a text input, wherever one is typed into */
 .in {

@@ -92,7 +92,7 @@ async function remove(f: FieldDef, values: boolean) {
       <template v-for="f in custom" :key="f.id">
         <div class="frow" :class="{ on: editing === f.id }" @click="open(f)">
           <span class="fnm">{{ f.label }}</span>
-          <span class="ftype">{{ f.type }}</span>
+          <span class="badge ftype">{{ f.type }}</span>
           <span class="fwhere">{{ f.facet ? 'title page · filters' : 'title page' }}</span>
           <span class="fused mono" title="Titles with a value, among the ones the library currently lists">
             {{ usedBy(f) }}
@@ -114,7 +114,7 @@ async function remove(f: FieldDef, values: boolean) {
       </div>
       <div v-for="f in builtin" :key="f.id" class="frow locked">
         <span class="fnm">{{ f.label }}</span>
-        <span class="ftype">{{ f.type }}</span>
+        <span class="badge ftype">{{ f.type }}</span>
         <span class="fwhere">{{ f.facet ? 'title page · filters' : 'title page' }}</span>
         <span class="fused mono" title="Titles with a value, among the ones the library currently lists">
           {{ usedBy(f) }}
@@ -137,7 +137,7 @@ async function remove(f: FieldDef, values: boolean) {
 .fnm { flex: none; min-width: 132px; font: 600 12.5px/1 system-ui; color: var(--tx); }
 /* wide enough for the longest type name the registry has — a fixed 62px fit
    "text" and "list" and let "description" run over the column beside it */
-.ftype { flex: none; width: 92px; font: 700 8.5px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 4px 5px; text-align: center; white-space: nowrap; overflow: hidden; }
+.ftype { width: 92px; justify-content: center; overflow: hidden; }
 .fwhere { flex: 1; min-width: 0; font: 400 11px/1 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fused { flex: none; width: 78px; text-align: right; font-size: 10.5px; color: var(--tx3); }
 .fnew { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px; border-radius: 7px; color: var(--tx3); font: 600 12.5px/1 system-ui; cursor: pointer; }

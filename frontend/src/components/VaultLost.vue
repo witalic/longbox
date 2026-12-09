@@ -49,7 +49,7 @@ const quit = () => void window.longbox?.quit()
     <div class="lost" role="alertdialog" aria-labelledby="vault-lost-h">
       <div class="lbody">
         <div class="lhead">
-          <span class="badge"><Icon name="offline" :size="20" /></span>
+          <span class="mark"><Icon name="offline" :size="20" /></span>
           <h1 id="vault-lost-h">{{ name }} is unreachable</h1>
         </div>
         <p>
@@ -85,7 +85,7 @@ const quit = () => void window.longbox?.quit()
 .lbody { padding: 22px 22px 16px; display: flex; flex-direction: column; gap: 12px; }
 .lhead { display: flex; align-items: center; gap: 12px; }
 .lhead h1 { font: 700 22px/1.15 system-ui; margin: 0; letter-spacing: -.3px; }
-.badge { width: 36px; height: 36px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--adult); background: color-mix(in srgb, var(--adult) 16%, transparent); }
+.mark { width: 36px; height: 36px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--adult); background: color-mix(in srgb, var(--adult) 16%, transparent); }
 p { margin: 0; font: 400 12px/1.5 system-ui; color: var(--tx2); }
 p b { color: var(--tx); font-weight: 600; }
 .stopped { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }

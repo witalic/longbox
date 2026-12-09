@@ -9,6 +9,7 @@
 // pointer as the owner clicks. It stays inside the page.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Icon from './Icon.vue'
+import Avatar from './Avatar.vue'
 import CrossFillAsk from './CrossFillAsk.vue'
 import { addressOf, ago } from '../data'
 import { fillInto, loginsState, settled } from '../logins'
@@ -113,7 +114,7 @@ async function pick(login: LoginSummary, sure = false) {
     <div class="rows">
       <template v-for="l in list" :key="l.id">
         <button class="srow" @click="pick(l)">
-          <span class="av">{{ (l.username || '?').slice(0, 1).toUpperCase() }}</span>
+          <Avatar :name="l.username || '?'" />
           <span class="who"><b>{{ l.username || '(no username)' }}</b><span><template v-if="l.origin !== origin"><span
             class="mono">{{ addressOf(l.origin) }}</span> · </template>{{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
           <span class="go">Fill</span>
@@ -134,7 +135,6 @@ async function pick(login: LoginSummary, sure = false) {
 .rows { padding: 4px; }
 .srow { width: 100%; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .srow:hover { background: var(--hover); }
-.av { width: 26px; height: 26px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font: 700 11px/1 system-ui; color: var(--tx2); flex: none; }
 .who { flex: 1; min-width: 0; }
 .who b { display: block; font: 500 12.5px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who > span { display: block; font: 400 11px/1.3 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

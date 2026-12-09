@@ -265,10 +265,10 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
           <div class="tpmain">
             <div class="tpl1">
               <span class="tpname"><template v-for="(p, i) in parts(r.t.title)" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
-              <span v-if="r.badge" class="tpbadge" :class="r.badge">{{ badgeText(r) }}</span>
+              <span v-if="r.badge" class="badge tpbadge" :class="{ good: r.badge === 'page', accent: r.badge === 'match' }">{{ badgeText(r) }}</span>
             </div>
             <div class="tpl2">
-              <span v-if="r.t.type" class="tptype">{{ r.t.type }}</span>
+              <span v-if="r.t.type" class="badge accent">{{ r.t.type }}</span>
               <span v-if="r.t.authors.length" class="tpwho"><template v-for="(p, i) in parts(r.t.authors.join(', '))" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
               <span v-else class="tpwho none">no author</span>
             </div>
@@ -357,14 +357,10 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tpl1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tpname { font: 500 13px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tpl2 { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 28px; font: 400 12px/1.2 system-ui; color: var(--tx2); }
-.tptype { flex: none; font: 600 9px/1 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); padding: 2px 5px; border-radius: 4px; }
 .tpwho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tpwho.none { color: var(--tx3); font-style: italic; }
 .tpl3 { font: 400 11px/1.2 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 28px; }
-.tpbadge { margin-left: auto; flex: none; font: 700 8px/1 ui-monospace, monospace; letter-spacing: .08em; padding: 3px 6px; border-radius: 4px; }
-.tpbadge.page { color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line)); }
-.tpbadge.match { color: var(--accent); background: var(--accentSoft); }
-.tpbadge.near { color: var(--tx2); border: 1px solid var(--line); }
+.tpbadge { margin-left: auto; }
 .tpopen { position: absolute; right: 6px; bottom: 6px; display: none; }
 .tprow:hover .tpopen { display: flex; }
 mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--tx); border-radius: 2px; padding: 0 1px; }

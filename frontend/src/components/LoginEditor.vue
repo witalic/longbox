@@ -169,8 +169,8 @@ async function remove() {
       <span class="flabel k">Username</span>
       <input v-model="username" class="in" spellcheck="false" autocomplete="off" />
       <span class="flabel k">Password
-        <b v-if="cur.k === 'new' || (!login && fresh)" class="mark">NEW</b>
-        <b v-else-if="cur.k === 'prev'" class="mark">AGAIN</b></span>
+        <b v-if="cur.k === 'new' || (!login && fresh)" class="badge accent">NEW</b>
+        <b v-else-if="cur.k === 'prev'" class="badge accent">AGAIN</b></span>
       <div class="pw">
         <input v-if="login" class="in secret" :class="{ mono: keyOf(cur) in shown || cur.k === 'new' }"
                :type="keyOf(cur) in shown ? 'text' : 'password'" :value="curValue" spellcheck="false" autocomplete="off"
@@ -236,7 +236,6 @@ async function remove() {
 .grid { padding: 12px 14px 4px; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
 .k { display: flex; flex-direction: column; gap: 3px; }
 .k.top { align-self: start; padding-top: 8px; }
-.mark { font: 600 9.5px/1 system-ui; letter-spacing: .04em; color: var(--accent); }
 .origin { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 6px; background: var(--panel2); border: 1px dashed var(--line); font-size: 11.5px; color: var(--tx2); white-space: nowrap; overflow: hidden; min-width: 0; }
 .origin :deep(svg) { color: var(--good); }
 .origin > span:first-of-type { overflow: hidden; text-overflow: ellipsis; }

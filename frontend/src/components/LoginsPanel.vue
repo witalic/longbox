@@ -7,6 +7,7 @@
 // yet, it offers to set one.
 import { computed, ref, watch } from 'vue'
 import Icon from './Icon.vue'
+import Avatar from './Avatar.vue'
 import LoginEditor from './LoginEditor.vue'
 import CrossFillAsk from './CrossFillAsk.vue'
 import { addressOf, ago, hostOf } from '../data'
@@ -117,7 +118,7 @@ function inSources() {
             opened; the next change writes the file again.</div>
           <template v-for="l in list" :key="l.id">
             <div class="acct">
-              <span class="av">{{ (l.username || '?').slice(0, 1).toUpperCase() }}</span>
+              <Avatar class="lav" :name="l.username || '?'" />
               <span class="who"><b>{{ l.username || '(no username)' }}</b><span><template v-if="l.origin !== site"><span
                 class="mono">{{ addressOf(l.origin) }}</span> · </template>{{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
               <button class="btn small accent" @click="fill(l)">Fill</button>
@@ -154,7 +155,7 @@ function inSources() {
 .rows { padding: 6px; }
 .acct { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 4px 0 9px; border-radius: 6px; }
 .acct:hover { background: var(--hover); }
-.av { margin-right: 4px; width: 26px; height: 26px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font: 700 11px/1 system-ui; color: var(--tx2); flex: none; }
+.lav { margin-right: 4px; }
 .who { flex: 1; min-width: 0; }
 .who b { display: block; font: 500 12.5px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who > span { display: block; font: 400 11px/1.3 system-ui; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

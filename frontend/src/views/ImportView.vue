@@ -382,12 +382,12 @@ function shown(e: ImportEntry): boolean {
 }
 const going = (w: ImportWork) => w.entries.filter((e) => e.state === 'new' || e.state === 'replace')
 function badge(w: ImportWork): { text: string; cls: string } {
-  if (w.action === 'add') return { text: `ADDS ${going(w).length}`, cls: 'add' }
+  if (w.action === 'add') return { text: `ADDS ${going(w).length}`, cls: 'good' }
   if (w.action === 'separate') return { text: 'NEW · SAME NAME AS A TITLE YOU HAVE', cls: 'warn' }
-  if (w.action === 'skip') return { text: 'SKIPPED · IN LIBRARY', cls: 'skip' }
-  if (w.action === 'conflict') return { text: 'CONFLICT', cls: 'bad' }
-  if (w.action === 'off') return { text: 'LEFT OUT', cls: 'skip' }
-  return { text: 'NEW', cls: 'new' }
+  if (w.action === 'skip') return { text: 'SKIPPED · IN LIBRARY', cls: '' }
+  if (w.action === 'conflict') return { text: 'CONFLICT', cls: 'danger' }
+  if (w.action === 'off') return { text: 'LEFT OUT', cls: '' }
+  return { text: 'NEW', cls: 'accent' }
 }
 function metaLine(w: ImportWork): string {
   return Object.entries(w.meta).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ')
@@ -798,7 +798,7 @@ onMounted(async () => {
                 <div class="tt">
                   <button class="name" title="Give this work values of its own" @click="scopeTo(w.key)">{{ w.title }}</button>
                   <span class="badge" :class="badge(w).cls">{{ badge(w).text }}</span>
-                  <span v-if="w.own || overrides.titles[w.key]" class="badge own">OWN VALUES</span>
+                  <span v-if="w.own || overrides.titles[w.key]" class="badge accent">OWN VALUES</span>
                   <span class="meta">{{ metaLine(w) }}</span>
                 </div>
                 <span class="cnt mono">{{ going(w).length }} of {{ w.entries.length }} · {{ size(going(w).reduce((n, e) => n + e.size, 0)) }}</span>
@@ -934,13 +934,6 @@ onMounted(async () => {
 .name:hover { color: var(--accent); }
 .meta { font: 500 11px/1 system-ui; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cnt { font-size: 11px; color: var(--tx2); white-space: nowrap; }
-.badge { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .08em; padding: 4px 6px; border-radius: 999px; white-space: nowrap; flex: none; }
-.badge.new { color: var(--accent); background: var(--accentSoft); }
-.badge.add { color: var(--good); background: color-mix(in srgb, var(--good) 15%, transparent); }
-.badge.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
-.badge.bad { color: var(--adult); background: color-mix(in srgb, var(--adult) 15%, transparent); }
-.badge.skip { color: var(--tx3); background: var(--panel2); }
-.badge.own { color: var(--accent); background: transparent; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); padding: 3px 6px; }
 .secrow { height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 64px; font-size: 9.5px; font-weight: 700; letter-spacing: .12em; color: var(--tx3); }
 .secrow::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .secrow b { color: var(--tx2); letter-spacing: .02em; font-weight: 600; font-size: 11px; font-family: system-ui; }

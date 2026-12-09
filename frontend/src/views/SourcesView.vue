@@ -657,8 +657,8 @@ async function deleteTicked() {
                 <template v-else>{{ (s.domain.slice(0, 2) || '?').toUpperCase() }}</template>
               </span>
               <span class="sname">{{ s.domain }}</span>
-              <span class="rmark" :class="{ none: !s.hasRecipe }">{{ s.hasRecipe ? `v${s.recipeVer}` : 'no recipe' }}</span>
-              <span v-if="s.frozen" class="hidden mono" title="Kept here, not offered in the browser">
+              <span class="badge" :class="s.hasRecipe ? 'good' : 'warn'">{{ s.hasRecipe ? `v${s.recipeVer}` : 'no recipe' }}</span>
+              <span v-if="s.frozen" class="badge" title="Kept here, not offered in the browser">
                 <Icon name="eyeoff" :size="10" />hidden</span>
               <span style="flex:1"></span>
               <span class="snum mono">{{ s.titles ? `${s.titles} title${s.titles === 1 ? '' : 's'}` : '—' }}</span>
@@ -792,7 +792,7 @@ async function deleteTicked() {
                 <span class="grip">{{ lsort === 'order' && !lq && !ldups ? '⋮⋮' : '' }}</span>
                 <span class="lname">{{ r.b.name }}</span>
                 <span class="lurl mono">{{ shortUrl(site, r.b.url) }}</span>
-                <span v-if="isDup(r.b)" class="ldup mono" title="The same address is saved more than once">DUP</span>
+                <span v-if="isDup(r.b)" class="badge warn" title="The same address is saved more than once">DUP</span>
                 <button class="lact iconbtn small plain" title="Edit" :disabled="busy" @click.stop="startEdit(r.i)"><Icon name="edit" :size="12" /></button>
                 <button class="lact iconbtn small plain" title="Delete this link" :disabled="busy" @click.stop="dropLinks([r.i])"><Icon name="x" :size="12" /></button>
               </div>
@@ -827,7 +827,7 @@ async function deleteTicked() {
           </template>
           <template v-else>
             <span class="lname" @dblclick="startTableEdit(row)">{{ row.b.name }}
-              <span v-if="isDup(row.b)" class="ldup mono">DUPLICATE</span></span>
+              <span v-if="isDup(row.b)" class="badge warn">DUPLICATE</span></span>
             <span class="lurl mono" :title="row.b.url" @dblclick="startTableEdit(row)">{{ row.b.url }}</span>
           </template>
           <span class="tsite" @click="openFromTable(row.s.domain)">{{ row.s.domain }}</span>
@@ -894,9 +894,6 @@ async function deleteTicked() {
 .init { width: 22px; height: 22px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 9px/1 system-ui; color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
 .favimg { width: 15px; height: 15px; object-fit: contain; }
 .sname { flex: none; font: 600 13px/1 system-ui; color: var(--tx); }
-.rmark { flex: none; font: 600 10px/1 ui-monospace, monospace; color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line)); padding: 3px 6px; border-radius: 4px; }
-.rmark.none { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
-.hidden { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--tx3); border: 1px solid var(--line); padding: 3px 6px; border-radius: 4px; }
 .snum { flex: none; width: 76px; text-align: right; font-size: 11px; color: var(--tx3); }
 .slinks { flex: none; width: 52px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 11px; color: var(--tx3); }
 .slinks.has { color: var(--tx2); }
@@ -932,7 +929,6 @@ async function deleteTicked() {
 .pend.drop { box-shadow: inset 0 2px 0 var(--accent); }
 .lname { flex: none; max-width: 190px; font: 500 12px/1.2 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lurl { flex: 1; min-width: 0; font-size: 11px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ldup { flex: none; font-size: 9px; font-weight: 700; letter-spacing: .08em; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); padding: 2px 5px; border-radius: 4px; }
 .lact { opacity: 0; }
 .prow:hover .lact, .trow:hover .lact { opacity: 1; }
 .pedit { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 4px 2px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); }

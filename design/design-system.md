@@ -87,7 +87,7 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | `.row`, `.navitem`, `.railsec`, `.table` | `.dense` (30), `.two` (44), `.on` | Lists. Three heights only. Actions show on hover. |
 | `.chrome`, `.band`, `.foot` | — | The 40 / 44 / 44 bands: 24 on the left, 16 on the right |
 | `.tile` + `.cover`, `.ptile` | three sizes | Every cover and every page thumbnail |
-| `Avatar` | 20, 28, 40 | A person, with one hue per name everywhere |
+| `Avatar` | 20, 28, 40; `src` for their picture | A person, with one hue per name everywhere (`nameColor` in `data.ts`) |
 
 How the cover grids lay out, and their variants, is the second polishing pass; this one gives them
 one tile.
