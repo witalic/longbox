@@ -1,8 +1,9 @@
 # Design system
 
-> **Status: approved 2026-12-09, being built.** Mockup:
+> **Status: approved and built, 2026-12-09/10.** Mockup:
 > [design-system-mockup.html](design-system-mockup.html). The mockup's stylesheet, down to "the
-> page around the specimens", is the proposed `frontend/src/styles.css`.
+> page around the specimens", was the proposal for `frontend/src/styles.css`. What the app
+> carries now is in `styles.css` and the part components, and this note follows it.
 
 ## Why
 
@@ -41,9 +42,9 @@ or layers.
 | Group | Tokens |
 |---|---|
 | Colour | the theme set as before (`--bg … --cens`), plus the new tokens below |
-| New colour | `--danger`, `--stand-in` (a cover not loaded, or none), `--scrim` (behind a dialog), `--shade` and `--on-media` (anything over a cover) |
+| New colour | `--danger`, `--stand-in` (a cover not loaded, or none), `--scrim` (behind a dialog), `--shade` and `--on-media` (anything over a cover), `--letterbox` (a video's own black, in either theme) |
 | Families | `--sans`, `--mono` |
-| Type | `--fs-label` 9 and `--fs-meta` 10 (mono only); `--fs-small` 11, `--fs-ui` 12, `--fs-body` 13, `--fs-title` 15, `--fs-display` 22 |
+| Type | `--fs-label` 9 and `--fs-meta` 10 (mono only); `--fs-small` 11, `--fs-ui` 12, `--fs-body` 13, `--fs-title` 15, `--fs-display` 22; two named display sizes, `--fs-name` 30 (the name heading a title's or a value's page) and `--fs-initial` 40 (a value's initials with no picture) |
 | Heights | `--h-chrome` 40, `--h-band` 44, `--h-row` 36, `--h-ctl` 30, `--h-ctl-s` 26, `--h-chip` 24, `--h-inline` 20, `--h-badge` 18 |
 | Radii | `--r-in` 4 (inside a control), `--r-ctl` 6 (controls, covers, thumbnails), `--r-box` 10 (every surface), `--r-pill` 999 |
 | Space | `--sp-1` … `--sp-7`: 4, 6, 8, 12, 16, 24, 32; `--edge` 24 (a surface's left edge: a view's; a side panel or popover sets its own) |
@@ -119,7 +120,9 @@ one tile.
    12. tiles
 
    `Icon` takes its stroke from its size in the first of these.
-3. **The rest of each screen.** What is left of a screen's own styles is moved onto the tokens,
-   one file at a time.
-4. **The guard:** `stylelint` over every component, run with the checks and in CI. It reports first
-   and becomes a failure once the last file has moved.
+   Before the parts, the hand-written font stacks became `var(--sans)` / `var(--mono)`.
+3. **The rest of each screen.** What was left of each screen's own styles (230 raw values in 38
+   files) moved onto the tokens.
+4. **The guard.** `frontend/stylelint.config.mjs` fails any component style that writes a raw
+   font size, radius, colour, shadow or a layer above 3. It runs as `npm run lint:css` with the
+   checks and in CI. `styles.css` is where those values live, so it is the one file it skips.

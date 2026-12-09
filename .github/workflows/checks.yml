@@ -53,9 +53,9 @@ jobs:
           python -m pip install -c backend/requirements.txt -e "backend[dev]"
           cd backend && python -m pytest -q
 
-      - name: The UI type-checks and builds
+      - name: The UI type-checks, builds, and names only the design system's tokens
         working-directory: frontend
-        run: npm ci && npm run build
+        run: npm ci && npm run build && npm run lint:css
 
       - name: The shell's scripts parse, and its tests pass
         run: |

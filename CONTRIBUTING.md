@@ -49,6 +49,7 @@ Every change passes these before it lands:
 cd backend && python -m pytest        # offline API and vault tests
 cd frontend && npx vue-tsc --noEmit   # type-check (strict; an unused import fails it)
 cd frontend && npm run build          # production build (served by the sidecar at /app/)
+cd frontend && npm run lint:css       # component styles name the design system's tokens only
 node --check shell/main.js            # after touching shell scripts
 python tools/version.py               # every copy of the version agrees with app-meta.json
 ```

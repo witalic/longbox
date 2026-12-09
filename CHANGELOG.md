@@ -14,6 +14,17 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   only by dropping it on the form.
 
 ### Changed
+- **One design system for the whole window.** Every button, field, menu, chip, badge, row, band,
+  dialog, toast and cover is drawn from one set of parts, on seven type sizes and four radii.
+  - Rows come in three heights. Cover titles keep two lines, so every tile's rating sits at the
+    same height.
+  - Every chip is a pill.
+  - An action that removes something turns red when pointed at.
+  - The light theme gets shadows and a cover stand-in of its own.
+  - The library's dense list is a compact table.
+  - A title without a cover shows its initial.
+  - The tab list marks the tab in front and opens above the filter panel.
+  - A dialog's error toast shows above the dialog.
 - **Show in library opens a new library tab**, filtered to the value; the library tab already open
   keeps its own filters.
 - **The library's downloads folder holds only downloads.** The record of where each came from moved
@@ -21,6 +32,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   in by itself.
 
 ### Fixed
+- **Add entry fits a narrow contents pane.** Its buttons stay on one row, and "add the row only" is
+  a link in the drop hint.
 - **The browser toolbar's menus close on a click in the page** — logins, ad blocking and More stayed
   open until something in the window itself was clicked.
 - **Pinned tabs come back at every launch.** A quit also no longer loses a setting changed, or a tab

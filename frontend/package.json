@@ -7,13 +7,16 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "lint:css": "stylelint \"src/**/*.vue\""
   },
   "dependencies": {
     "vue": "^3.5.45"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
+    "postcss-html": "^2.0.1",
+    "stylelint": "^18.2.0",
     "typescript": "^5.7.2",
     "vite": "^6.4.6",
     "vue-tsc": "^2.2.0"

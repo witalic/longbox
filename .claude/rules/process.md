@@ -8,13 +8,21 @@ Loaded every session (global rule — no `paths`).
   — then hand over.
 - Verification pipeline after any change:
   - backend: `cd backend && ../.venv/Scripts/python.exe -m pytest`
-  - frontend: `cd frontend && npx vue-tsc --noEmit && npm run build`
+  - frontend: `cd frontend && npx vue-tsc --noEmit && npm run build && npm run lint:css`
   - shell scripts: `node --check shell/<file>.js`
 - **UI redesigns are mockup-first:** build a self-contained HTML mockup in `design/`, screenshot
   it to verify it actually looks right, get the owner's approval, only then implement. When the
   owner says lines/spacing need "fixing", fix within the current design — do not redesign.
-- Design-system law (from the approved handoff): heights 40 (chrome) / 44 (work bands: view
-  heads, footers, filter top/bottom) / 30 (controls); ONE `--line` color; radii 6 (controls) /
-  10 (cards) / 999 (pills); text scale 11/12/13/15/22 with `h1` = 22. Tokens have a single
-  source: `frontend/src/styles.css`.
+- **The design system** (`design/design-system.md`) is the law for every surface:
+  - **Tokens only.** Heights 40 (chrome) / 44 (bands) / 36 (rows) / 30 (controls) / 26 (compact);
+    ONE `--line` colour; radii 4 / 6 / 10 / 999; text 9 / 10 (mono) / 11 / 12 / 13 / 15 / 22.
+    Tokens have a single source: `frontend/src/styles.css`. A component's style names them and
+    never writes a raw size, radius, colour, shadow or layer — `npm run lint:css` fails it.
+  - **One part per job.** `.btn`, `.iconbtn`, `.in`, `.seg`, `.tabs`, `.chip`, `.badge`, `.menu`,
+    `.pop`, `.card`, `.row`, `.table`, `.band`, `.tile`, … and `Dialog`, `Toast`, `EmptyState`,
+    `Avatar`, `Stars`, `ProgressBar`. A need the part does not meet grows a variant in
+    `styles.css`; a local copy is never the answer. A local class with the same bare name as a
+    part or one of its modifiers (`.two`, `.dense`, `.tr`) is renamed for its role.
+  - **Content never moves a part's geometry**: a tile keeps two title lines, single-line parts
+    clip with an ellipsis (the whole text in the tooltip); only containers grow.
 - New backend behavior lands with tests in `backend/tests/`.
