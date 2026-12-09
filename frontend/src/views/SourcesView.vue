@@ -550,21 +550,21 @@ async function deleteTicked() {
 
     <Teleport to="#siderail">
       <RailSection label="GROUPS" hint="click to narrow">
-        <button :class="{ on: picked === null }" @click="picked = null">
-          <span class="slbl">All sites</span><span class="meta n">{{ store.sources.length }}</span>
+        <button class="row dense" :class="{ on: picked === null }" @click="picked = null">
+          <span class="main">All sites</span><span class="meta">{{ store.sources.length }}</span>
         </button>
-        <button v-for="g in groupNames" :key="g" :class="{ on: picked === g }" @click="picked = picked === g ? null : g">
-          <span class="slbl">{{ g }}</span><span class="meta n">{{ groupCount(g) }}</span>
+        <button v-for="g in groupNames" :key="g" class="row dense" :class="{ on: picked === g }" @click="picked = picked === g ? null : g">
+          <span class="main">{{ g }}</span><span class="meta">{{ groupCount(g) }}</span>
         </button>
-        <button v-if="groupCount('')" :class="{ on: picked === '' }" @click="picked = picked === '' ? null : ''">
-          <span class="slbl">No group</span><span class="meta n">{{ groupCount('') }}</span>
+        <button v-if="groupCount('')" class="row dense" :class="{ on: picked === '' }" @click="picked = picked === '' ? null : ''">
+          <span class="main">No group</span><span class="meta">{{ groupCount('') }}</span>
         </button>
         <div v-if="addingGroup" class="railin">
           <input v-model="newGroup" v-focus class="in" placeholder="Name the group, then Enter"
                  @keydown.enter="commitNewGroup" @keydown.esc="cancelNewGroup" @blur="commitNewGroup" />
         </div>
-        <button v-else class="add" @click="addingGroup = true">
-          <Icon name="plus" :size="14" /><span class="slbl">New group</span>
+        <button v-else class="row dense add" @click="addingGroup = true">
+          <Icon name="plus" :size="14" /><span class="main">New group</span>
         </button>
       </RailSection>
     </Teleport>
@@ -623,7 +623,7 @@ async function deleteTicked() {
 
     <!-- ================= TREE ================= -->
     <div v-else-if="mode === 'tree'" class="work">
-      <div class="list scroll" :class="{ selecting: selected.size }"
+      <div class="list tree scroll" :class="{ selecting: selected.size }"
            @dragover.prevent @drop.prevent="dragSite && dropSite()">
         <template v-for="sec in sections" :key="sec.name || '\u0000'">
           <div class="ghead" :class="{ drop: groupDrop === sec.name && !!sec.name, named: !!sec.name }"
@@ -643,8 +643,8 @@ async function deleteTicked() {
           </div>
           <template v-for="s in sec.rows" :key="s.id">
             <div v-if="dropsBefore(s.domain)" class="dropline"></div>
-            <div class="srow" :draggable="!busy"
-                 :class="{ on: open === s.domain && !selected.size, selected: selected.has(s.domain), cold: s.frozen }"
+            <div class="row link srow" :draggable="!busy"
+                 :class="{ on: (open === s.domain && !selected.size) || selected.has(s.domain), cold: s.frozen }"
                  @click="clickSite(s, $event)"
                  @dragstart="dragSite = s.domain" @dragend="dragSite = siteDrop = null"
                  @dragover.prevent.stop="overSite(s, sec.rows, $event)" @drop.prevent.stop="dropSite">
@@ -656,7 +656,7 @@ async function deleteTicked() {
                 <img v-if="!noIcon[s.domain]" class="favimg" :src="faviconFor(s.domain)" alt="" @error="noIcon[s.domain] = true" />
                 <template v-else>{{ (s.domain.slice(0, 2) || '?').toUpperCase() }}</template>
               </span>
-              <span class="sname">{{ s.domain }}</span>
+              <span class="main sname">{{ s.domain }}</span>
               <span class="badge" :class="s.hasRecipe ? 'good' : 'warn'">{{ s.hasRecipe ? `v${s.recipeVer}` : 'no recipe' }}</span>
               <span v-if="s.frozen" class="badge" title="Kept here, not offered in the browser">
                 <Icon name="eyeoff" :size="10" />hidden</span>
@@ -725,7 +725,7 @@ async function deleteTicked() {
                 <div class="dataline">
                   <span class="big">{{ cookies ?? '…' }}</span><span class="hint">cookie{{ cookies === 1 ? '' : 's' }} · plus site storage and cached pages, which Chromium does not measure per site</span>
                 </div>
-                <div class="acts">
+                <div class="dbtns">
                   <button class="btn small" :disabled="!cookies" @click="clearCookies(site)">Clear cookies</button>
                   <button class="btn small" @click="clearData([site.domain])">Clear site data…</button>
                 </div>
@@ -750,11 +750,11 @@ async function deleteTicked() {
             <button class="iconbtn small plain" title="Clear selection" @click="lsel.clear()"><Icon name="x" :size="12" /></button>
           </div>
           <div class="ptool">
-            <div class="row">
+            <div class="tline">
               <SearchBox v-model="lq" :placeholder="`Find among ${site.bookmarks.length} links…`" />
               <button class="btn small accent" :disabled="busy" @click="startEdit('new')"><Icon name="plus" :size="12" />Add</button>
             </div>
-            <div class="row">
+            <div class="tline">
               <div class="seg small">
                 <button class="opt" :class="{ on: lsort === 'order' }" title="The rail's order — drag to change it" @click="lsort = 'order'">Order</button>
                 <button class="opt" :class="{ on: lsort === 'name' }" @click="lsort = 'name'">Name</button>
@@ -766,7 +766,7 @@ async function deleteTicked() {
               </div>
             </div>
           </div>
-          <div class="plist scroll" :class="{ selecting: lsel.size }">
+          <div class="list plist scroll" :class="{ selecting: lsel.size }">
             <div v-if="editing === 'new'" class="pedit">
               <input v-model="eName" v-focus class="in" placeholder="Name it — Follows, Latest, a saved search…" />
               <input v-model="eUrl" class="in mono" placeholder="https://…" @keydown.enter="commitEdit" />
@@ -780,7 +780,7 @@ async function deleteTicked() {
                 <div class="erow"><button class="btn ghost small" @click="editing = null">Cancel</button>
                   <button class="btn accent small" :disabled="busy || !eUrl.trim()" @click="commitEdit">Save</button></div>
               </div>
-              <div v-else class="prow" :class="{ selected: lsel.has(r.i), drop: linkDrop === r.i }"
+              <div v-else class="row dense prow" :class="{ on: lsel.has(r.i), drop: linkDrop === r.i }"
                    :draggable="lsort === 'order' && !lq && !ldups && !busy"
                    :title="r.b.url"
                    @dragstart="dragLink = r.i" @dragend="dragLink = linkDrop = null"
@@ -790,11 +790,13 @@ async function deleteTicked() {
                   <Icon v-if="lsel.has(r.i)" name="check" :size="10" />
                 </span>
                 <span class="grip">{{ lsort === 'order' && !lq && !ldups ? '⋮⋮' : '' }}</span>
-                <span class="lname">{{ r.b.name }}</span>
+                <span class="main lname">{{ r.b.name }}</span>
                 <span class="lurl mono">{{ shortUrl(site, r.b.url) }}</span>
                 <span v-if="isDup(r.b)" class="badge warn" title="The same address is saved more than once">DUP</span>
-                <button class="lact iconbtn small plain" title="Edit" :disabled="busy" @click.stop="startEdit(r.i)"><Icon name="edit" :size="12" /></button>
-                <button class="lact iconbtn small plain" title="Delete this link" :disabled="busy" @click.stop="dropLinks([r.i])"><Icon name="x" :size="12" /></button>
+                <span class="acts">
+                  <button class="iconbtn inline" title="Edit" :disabled="busy" @click.stop="startEdit(r.i)"><Icon name="edit" :size="12" /></button>
+                  <button class="iconbtn inline danger" title="Delete this link" :disabled="busy" @click.stop="dropLinks([r.i])"><Icon name="x" :size="12" /></button>
+                </span>
               </div>
             </template>
             <!-- below the last link: where a link dragged to the end lands -->
@@ -812,12 +814,12 @@ async function deleteTicked() {
     </div>
 
     <!-- ================= LINKS ================= -->
-    <div v-else class="work">
-      <div class="list table scroll">
-        <div class="thead eyebrow">
-          <span></span><span>NAME</span><span>ADDRESS</span><span>SITE</span><span>GROUP</span><span>SAVED</span><span></span>
+    <div v-else class="work table flush">
+      <div class="ltable scroll">
+        <div class="th">
+          <span></span><span class="eyebrow">NAME</span><span class="eyebrow">ADDRESS</span><span class="eyebrow">SITE</span><span class="eyebrow">GROUP</span><span class="eyebrow">SAVED</span><span></span>
         </div>
-        <div v-for="row in allLinks" :key="row.key" class="trow" :class="{ selected: tsel.has(row.key), dup: isDup(row.b) }">
+        <div v-for="row in allLinks" :key="row.key" class="tr trow" :class="{ on: tsel.has(row.key), dup: isDup(row.b) }">
           <span class="fbox tick" :class="{ on: tsel.has(row.key) }" @click="tsel.has(row.key) ? tsel.delete(row.key) : tsel.add(row.key)">
             <Icon v-if="tsel.has(row.key)" name="check" :size="10" />
           </span>
@@ -833,14 +835,14 @@ async function deleteTicked() {
           <span class="tsite" @click="openFromTable(row.s.domain)">{{ row.s.domain }}</span>
           <span class="tdim">{{ row.s.group || 'No group' }}</span>
           <span class="tdim mono">{{ ago(row.b.added) }}</span>
-          <span class="tacts">
-            <template v-if="tEditing === row.key">
-              <button class="btn accent small" :disabled="busy" @click="commitTableEdit(row)">Save</button>
-            </template>
-            <button v-else class="lact iconbtn small plain" title="Delete this link" :disabled="busy"
+          <div v-if="tEditing === row.key" class="tsave">
+            <button class="btn accent small" :disabled="busy" @click="commitTableEdit(row)">Save</button>
+          </div>
+          <div v-else class="acts">
+            <button class="iconbtn inline danger" title="Delete this link" :disabled="busy"
                     @click="saveLinks(row.s, row.s.bookmarks.filter((_, i) => i !== row.i))">
               <Icon name="x" :size="12" /></button>
-          </span>
+          </div>
         </div>
         <div v-if="!allLinks.length" class="hint none">{{ linkCount ? 'No link matches.' : 'No links saved yet.' }}</div>
       </div>
@@ -857,16 +859,14 @@ async function deleteTicked() {
 .dim { color: var(--tx3); }
 .none { padding: 14px 24px; }
 
-.slbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.n { flex: none; }
 .railin { padding: 2px 8px; }
 
 .work { flex: 1; min-height: 0; display: flex; }
-.list { flex: 1; min-width: 0; padding: 6px 0 20px; }
+.tree { flex: 1; min-width: 0; padding: 6px 8px 20px; }
 .tick { cursor: pointer; }
 .grip { width: 10px; flex: none; font: 700 11px/1 var(--sans); letter-spacing: -2px; color: var(--tx3); opacity: 0; cursor: grab; }
 
-.ghead { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px 0 18px; margin-top: 6px; color: var(--tx3); }
+.ghead { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 10px; margin-top: 6px; color: var(--tx3); }
 .ghead.named { cursor: grab; }
 .ghead:hover .grip { opacity: 1; }
 .ghead.drop { color: var(--accent); }
@@ -877,19 +877,15 @@ async function deleteTicked() {
 .gact { opacity: 0; }
 .ghead:hover .gact { opacity: 1; }
 .rename { width: 220px; }
-.dropline { height: 2px; background: var(--accent); margin: 0 16px 0 18px; border-radius: 2px; }
+.dropline { height: 2px; background: var(--accent); margin: 0 8px 0 10px; border-radius: 2px; }
 
-.srow { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 16px; cursor: pointer; color: var(--tx2); border-left: 2px solid transparent; }
-.srow:hover { background: var(--hover); }
 .srow:hover .grip { opacity: 1; }
-.srow.on { background: var(--panel); border-left-color: var(--accent); }
-.srow.selected { background: var(--accentSoft); }
 .srow.cold .sname, .srow.cold .init { opacity: .5; }
 .srow .tick { opacity: 0; }
-.srow:hover .tick, .srow.selected .tick, .list.selecting .srow .tick { opacity: 1; }
+.srow:hover .tick, .tree.selecting .srow .tick { opacity: 1; }
 .init { width: 22px; height: 22px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 9px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
 .favimg { width: 15px; height: 15px; object-fit: contain; }
-.sname { flex: none; font: 600 13px/1 var(--sans); color: var(--tx); }
+.srow .sname { flex: 0 1 auto; }
 .snum { flex: none; width: 76px; text-align: right; }
 .slinks { flex: none; width: 52px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
 .slinks.has { color: var(--tx2); }
@@ -907,40 +903,32 @@ async function deleteTicked() {
 .fieldtag { font: 500 11px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 5px 8px; border-radius: 6px; }
 .dataline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .big { font: 600 var(--fs-title)/1 var(--sans); color: var(--tx); }
-.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.dbtns { display: flex; gap: 6px; flex-wrap: wrap; }
 .pfoot { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-top: 1px solid var(--line); }
 
 .pbulk { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; background: var(--accentSoft); border-bottom: 1px solid var(--line); }
 .ptool { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-.ptool .row { display: flex; align-items: center; gap: 8px; }
+.tline { display: flex; align-items: center; gap: 8px; }
 .plist { flex: 1; min-height: 0; padding: 4px 6px 8px; }
-.prow { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 6px; color: var(--tx2); }
-.prow:hover { background: var(--hover); }
 .prow:hover .grip { opacity: 1; }
-.prow.selected { background: var(--accentSoft); }
 .prow.drop { box-shadow: inset 0 2px 0 var(--accent); }
 .prow .tick { opacity: 0; }
-.prow:hover .tick, .prow.selected .tick, .plist.selecting .prow .tick { opacity: 1; }
+.prow:hover .tick, .plist.selecting .prow .tick { opacity: 1; }
 .pend { height: 14px; border-radius: 6px; }
 .pend.drop { box-shadow: inset 0 2px 0 var(--accent); }
-.lname { flex: none; max-width: 190px; font: 500 12px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lurl { flex: 1; min-width: 0; font-size: 11px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lact { opacity: 0; }
-.prow:hover .lact, .trow:hover .lact { opacity: 1; }
+.prow .lname { flex: 0 1 auto; max-width: 190px; }
+.lurl { flex: 1; min-width: 0; font-size: var(--fs-small); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; }
 .pedit { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 4px 2px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); }
 .erow { display: flex; gap: 6px; justify-content: flex-end; }
 
-.thead, .trow { display: grid; grid-template-columns: 22px minmax(150px, 1.1fr) minmax(200px, 1.6fr) minmax(130px, 1fr) 110px 64px 70px; align-items: center; gap: 10px; padding: 0 16px 0 24px; }
-.list.table { padding-top: 0; }
-.thead { height: 32px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1; }
-.trow { height: 36px; color: var(--tx2); border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
-.trow:hover { background: var(--hover); }
-.trow.selected { background: var(--accentSoft); }
+.ltable { flex: 1; min-width: 0; padding-bottom: 20px; }
+.ltable .th, .trow { --cols: 22px minmax(150px, 1.1fr) minmax(200px, 1.6fr) minmax(130px, 1fr) 110px 64px 70px; }
+.ltable .th { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); }
 .trow.dup { box-shadow: inset 2px 0 0 var(--warn); }
-.trow .lname { max-width: none; display: flex; align-items: center; gap: 6px; cursor: text; }
+.trow .lname { display: flex; align-items: center; gap: 6px; cursor: text; }
 .trow .lurl { cursor: text; }
-.tsite { font: 500 12px/1 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.tsite { color: var(--tx2); cursor: pointer; }
 .tsite:hover { color: var(--accent); }
-.tdim { font: 500 11px/1 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tacts { display: flex; justify-content: flex-end; }
+.tdim { font-size: var(--fs-small); color: var(--tx3); }
+.tsave { display: flex; justify-content: flex-end; }
 </style>

@@ -440,17 +440,17 @@ const WIDTH_PRESETS = [600, 720, 900]
             <Dropdown v-if="langOpts.length > 2" label="LANG" :model-value="langFilter" :options="langOpts" @update:model-value="langFilter = String($event)" />
             <Dropdown v-if="groupOpts.length > 2" label="GROUP" :model-value="groupFilter" :options="groupOpts" @update:model-value="groupFilter = String($event)" />
           </div>
-          <div class="rlist scroll">
+          <div class="list rlist scroll">
             <template v-for="(node, i) in listTree" :key="node.num">
               <div v-if="opensSection(listTree, i)" class="eyebrow rpart">{{ node.rows[0].section }}</div>
               <!-- one label, several translations → header + guide-lined group -->
               <template v-if="node.rows.length > 1">
-                <div class="rrow rnode">
-                  <span class="rname"><b class="mono">{{ node.num }}</b><template v-if="node.rows.find((r) => r.title)"> {{ node.rows.find((r) => r.title)?.title }}</template></span>
+                <div class="row dense">
+                  <span class="main rname"><b class="mono">{{ node.num }}</b><template v-if="node.rows.find((r) => r.title)"> {{ node.rows.find((r) => r.title)?.title }}</template></span>
                 </div>
-                <div class="rgrp">
-                  <div v-for="c in node.rows" :key="c.id" class="rrow"
-                       :class="{ on: c.id === chapter?.id, dead: !isReadable(c) }"
+                <div class="list rgrp">
+                  <div v-for="c in node.rows" :key="c.id" class="row dense"
+                       :class="{ on: c.id === chapter?.id, link: isReadable(c), dead: !isReadable(c) }"
                        :title="isReadable(c) ? '' : 'Not downloaded'"
                        @click="openChapter(c)">
                     <span class="rdot s" :style="{ background: readColor[c.read] }"></span>
@@ -459,12 +459,12 @@ const WIDTH_PRESETS = [600, 720, 900]
                   </div>
                 </div>
               </template>
-              <div v-else class="rrow"
-                   :class="{ on: node.rows[0].id === chapter?.id, dead: !isReadable(node.rows[0]) }"
+              <div v-else class="row dense"
+                   :class="{ on: node.rows[0].id === chapter?.id, link: isReadable(node.rows[0]), dead: !isReadable(node.rows[0]) }"
                    :title="isReadable(node.rows[0]) ? '' : 'Not downloaded'"
                    @click="openChapter(node.rows[0])">
                 <span class="rdot" :style="{ background: readColor[node.rows[0].read] }"></span>
-                <span class="rname"><b class="mono">{{ node.rows[0].num || '—' }}</b><template v-if="node.rows[0].title"> {{ node.rows[0].title }}</template></span>
+                <span class="main rname"><b class="mono">{{ node.rows[0].num || '—' }}</b><template v-if="node.rows[0].title"> {{ node.rows[0].title }}</template></span>
                 <span v-if="node.rows[0].lang || node.rows[0].group" class="rtrb"><span class="mono" style="color:var(--accent);font-size:var(--fs-label)">{{ node.rows[0].lang || '?' }}</span><template v-if="node.rows[0].group">{{ node.rows[0].group }}</template></span>
                 <span class="meta rpg">{{ mediaLabel(node.rows[0], '→') || '→' }}</span>
               </div>
@@ -530,28 +530,19 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rrange { width: 100%; accent-color: var(--accent); }
 
 .rfilters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-.rlist { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
-.rrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; cursor: pointer; color: var(--tx2); border: 1px solid transparent; }
-.rrow:hover { background: var(--hover); color: var(--tx); }
-.rrow.on { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--tx); }
-.rrow.dead { opacity: .45; cursor: default; }
+.rlist { flex: 1; min-height: 0; overflow-y: auto; }
+.dead { opacity: .45; }
 .rdot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.rname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rname b { font: 600 12px/1 var(--mono); }
-.rnode { cursor: default; color: var(--tx2); }
-.rnode:hover { background: transparent; }
+.rname b { font: 600 var(--fs-ui)/1 var(--mono); }
 /* a section of the contents — the title page's heading (TitleView .chsec) at the rail's scale */
 .rpart { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 8px 3px; }
 .rpart:first-child { padding-top: 2px; }
 .rpart::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.rgrp { margin-left: 10px; padding-left: 9px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.rgrp .rrow { background: color-mix(in srgb, var(--panel) 40%, transparent); }
-.rgrp .rrow:hover { background: var(--hover); }
-.rgrp .rrow.on { background: var(--accentSoft); }
+.rgrp { margin-left: 10px; padding-left: 9px; border-left: 2px solid var(--line); }
 .rdot.s { width: 7px; height: 7px; }
 .rtrb { display: inline-flex; align-items: center; gap: 5px; font: 500 9.5px/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; flex: none; }
 .rpg { margin-left: auto; flex: none; }
-.rrow:not(.dead) .rpg { color: var(--good); }
+.row:not(.dead) .rpg { color: var(--good); }
 
 .rkeys { flex: none; font-size: var(--fs-label); color: var(--tx3); text-align: center; padding-top: 8px; border-top: 1px solid var(--line); }
 /* the gap between an entry's number and its name (see TitleView .chnum) */

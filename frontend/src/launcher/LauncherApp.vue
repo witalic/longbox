@@ -92,9 +92,9 @@ function ago(iso?: string): string {
           <div class="hint retry"><span class="spin small" />Still trying — it opens by itself the moment it is back.</div>
           <template v-if="others.length">
             <div class="eyebrow sub">Other vaults</div>
-            <div class="list scroll">
-              <div v-for="o in others" :key="o.path" class="vrow">
-                <div class="who"><b>{{ o.name }}</b><span class="meta">{{ o.path }}</span></div>
+            <div class="card list scroll">
+              <div v-for="o in others" :key="o.path" class="row two">
+                <div class="main"><b>{{ o.name }}</b><span class="meta" :title="o.path">{{ o.path }}</span></div>
                 <span class="hint st"><span class="dot" :class="o.state" />{{ o.state === 'answers' ? 'answers' : o.state === 'checking' ? 'asking…' : o.state === 'notvault' ? 'not a vault' : 'no answer' }}</span>
                 <button class="btn small" :disabled="o.state !== 'answers'" @click="act('open', o.path)">Open</button>
               </div>
@@ -116,9 +116,9 @@ function ago(iso?: string): string {
           <p class="prose">Everything longbox keeps lives in one folder — the <b>vault</b>: your titles and their files, recipes
             and rules, your settings, and the browser's sign-ins unless you keep them on each computer. This computer
             remembers where the vault is.</p>
-          <div v-if="others.length" class="list scroll">
-            <div v-for="o in others" :key="o.path" class="vrow">
-              <div class="who"><b>{{ o.name }}</b><span class="meta">{{ o.path }}</span></div>
+          <div v-if="others.length" class="card list scroll">
+            <div v-for="o in others" :key="o.path" class="row two">
+              <div class="main"><b>{{ o.name }}</b><span class="meta" :title="o.path">{{ o.path }}</span></div>
               <span class="hint st"><span class="dot" :class="o.state" />{{ o.state === 'answers' ? 'answers' : o.state === 'checking' ? 'asking…' : o.state === 'notvault' ? 'not a vault' : 'no answer' }}</span>
               <button class="btn small" @click="act('open', o.path)">Open</button>
             </div>
@@ -146,7 +146,7 @@ function ago(iso?: string): string {
           <h1 class="h1">Create a new vault</h1>
           <div class="field">
             <label class="flabel">In</label>
-            <div class="row">
+            <div class="pathline">
               <div class="path"><Icon name="folder" :size="14" /><span>{{ s.create.parent }}</span></div>
               <button class="btn" @click="act('create-parent')">Change…</button>
             </div>
@@ -370,22 +370,17 @@ function ago(iso?: string): string {
 .spin { color: var(--accent); }
 .retry { display: flex; align-items: center; gap: 8px; }
 .sub { margin-top: 4px; }
-.list { border: 1px solid var(--line); border-radius: 10px; overflow: auto; max-height: 160px; flex: none; }
-.vrow { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--panel); }
-.vrow + .vrow { border-top: 1px solid var(--line); }
-.who { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.who b { font: 600 13px/1 var(--sans); }
-.who span { overflow: hidden; text-overflow: ellipsis; }
-.st { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.list { max-height: 160px; flex: none; padding: var(--sp-1); }
+.st { display: flex; align-items: center; gap: 6px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--tx3); }
 .dot.answers { background: var(--good); }
 .dot.silent, .dot.notvault { background: var(--adult); }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
-.card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.card p { font: 400 12px/1.5 var(--sans); color: var(--tx2); }
-.card .btn { margin-top: auto; align-self: flex-start; }
-.field .row { display: flex; gap: 8px; }
-.field .row .path { flex: 1; }
+.cards .card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.cards .card p { font: 400 12px/1.5 var(--sans); color: var(--tx2); }
+.cards .card .btn { margin-top: auto; align-self: flex-start; }
+.pathline { display: flex; gap: 8px; }
+.pathline .path { flex: 1; }
 .facts { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font: 400 12px/1.3 var(--sans); margin: 0; }
 .facts dt { color: var(--tx3); }
 .facts dd { margin: 0; color: var(--tx); }

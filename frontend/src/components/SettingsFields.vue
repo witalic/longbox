@@ -90,8 +90,8 @@ async function remove(f: FieldDef, values: boolean) {
       <div class="eyebrow flbl">YOURS</div>
       <div v-if="!custom.length" class="hint">None yet.</div>
       <template v-for="f in custom" :key="f.id">
-        <div class="frow" :class="{ on: editing === f.id }" @click="open(f)">
-          <span class="fnm">{{ f.label }}</span>
+        <div class="row link" :class="{ on: editing === f.id }" @click="open(f)">
+          <span class="main fnm">{{ f.label }}</span>
           <span class="badge ftype">{{ f.type }}</span>
           <span class="fwhere">{{ f.facet ? 'title page · filters' : 'title page' }}</span>
           <span class="meta fused" title="Titles with a value, among the ones the library currently lists">
@@ -103,7 +103,7 @@ async function remove(f: FieldDef, values: boolean) {
                            @save="save" @cancel="editing = null" @remove="(v: boolean) => remove(f, v)" />
       </template>
 
-      <div v-if="editing !== ''" class="fnew" @click="startNew">
+      <div v-if="editing !== ''" class="row link add" @click="startNew">
         <Icon name="plus" :size="14" />New field
       </div>
       <SettingsFieldForm v-else :field="null" :used-count="0" :busy="busy" :error="err"
@@ -112,33 +112,26 @@ async function remove(f: FieldDef, values: boolean) {
       <div class="flbl" style="margin-top:6px">
         <span class="eyebrow">BUILT IN</span><span class="hint">name and type are fixed — hide them where they are in the way</span>
       </div>
-      <div v-for="f in builtin" :key="f.id" class="frow locked">
-        <span class="fnm">{{ f.label }}</span>
+      <div v-for="f in builtin" :key="f.id" class="row">
+        <span class="main fnm">{{ f.label }}</span>
         <span class="badge ftype">{{ f.type }}</span>
         <span class="fwhere">{{ f.facet ? 'title page · filters' : 'title page' }}</span>
         <span class="meta fused" title="Titles with a value, among the ones the library currently lists">
           {{ usedBy(f) }}
         </span>
-        <Icon name="lock" :size="12" style="color:var(--tx3);opacity:.5" />
+        <Icon name="lock" :size="12" style="opacity:.5" />
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* the registry list — a row per field, in the settings' own row grammar */
+/* the registry list: a row per field, its columns at fixed widths */
 .flbl { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
-.frow { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 8px; border-radius: 7px; color: var(--tx2); cursor: pointer; }
-.frow:hover { background: var(--hover); }
-.frow.on { background: var(--panel2); }
-.frow.locked { cursor: default; }
-.frow.locked:hover { background: transparent; }
-.fnm { flex: none; min-width: 132px; font: 600 12.5px/1 var(--sans); color: var(--tx); }
+.row .fnm { flex: none; width: 132px; }
 /* wide enough for the longest type name the registry has — a fixed 62px fit
    "text" and "list" and let "description" run over the column beside it */
 .ftype { width: 92px; justify-content: center; overflow: hidden; }
-.fwhere { flex: 1; min-width: 0; font: 400 11px/1 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fwhere { flex: 1; min-width: 0; font: 400 var(--fs-small)/1 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; }
 .fused { flex: none; width: 78px; text-align: right; }
-.fnew { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px; border-radius: 7px; color: var(--tx3); font: 600 12.5px/1 var(--sans); cursor: pointer; }
-.fnew:hover { background: var(--hover); color: var(--accent); }
 </style>

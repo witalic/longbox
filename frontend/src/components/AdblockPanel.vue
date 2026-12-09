@@ -36,8 +36,8 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
     <template v-if="state.on">
       <div v-if="domain" class="sec">
         <div class="eyebrow plbl">THIS SITE</div>
-        <div class="row">
-          <span class="who"><b class="mono">{{ domain }}</b>
+        <div class="row two">
+          <span class="main"><b class="mono">{{ domain }}</b>
             <span class="hint">{{ paused ? `paused on ${paused}` : `${blocked} blocked on this page` }}</span></span>
           <button v-if="paused" class="btn small" @click="emit('set', { site: paused, paused: false })">
             <Icon name="play" :size="12" />Resume</button>
@@ -46,8 +46,8 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
         </div>
       </div>
       <div class="sec">
-        <div class="row">
-          <span class="who"><b>Hide cookie banners, pop-ups</b>
+        <div class="row two" title="A page that waits for a consent it never got may not load">
+          <span class="main"><b>Hide cookie banners, pop-ups</b>
             <span class="hint">a page that waits for a consent it never got may not load</span></span>
           <button class="toggle" :class="{ on: state.annoyances }" role="switch" :aria-checked="state.annoyances"
                   @click="emit('set', { annoyances: !state.annoyances })"></button>
@@ -55,8 +55,8 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
       </div>
       <div v-if="state.paused.length" class="sec">
         <div class="eyebrow plbl">PAUSED ON <span class="n">{{ state.paused.length }}</span></div>
-        <div v-for="d in state.paused" :key="d" class="prow">
-          <span class="mono dom">{{ d }}</span>
+        <div v-for="d in state.paused" :key="d" class="row dense">
+          <span class="main mono">{{ d }}</span>
           <button class="iconbtn small plain" :title="`Block ads on ${d} again`" @click="emit('set', { site: d, paused: false })">
             <Icon name="x" :size="12" /></button>
         </div>
@@ -80,17 +80,10 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
 .si.on { color: var(--good); }
 .t { flex: 1; min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--tx); }
 .t small { display: block; margin-top: 3px; }
-.sec { padding: 10px 12px; }
+.sec { padding: var(--sp-2); }
 .sec + .sec { border-top: 1px solid var(--line); }
-.plbl { margin-bottom: 8px; }
+.plbl { margin: var(--sp-1) 10px var(--sp-2); }
 .plbl .n { color: var(--tx2); }
-.row { display: flex; align-items: center; gap: 10px; min-height: 36px; }
-.who { flex: 1; min-width: 0; }
-.who b { display: block; font: 500 12.5px/1.25 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who b.mono { font-size: 12px; }
-.who span { display: block; }
-.prow { display: flex; align-items: center; gap: 10px; min-height: 28px; }
-.dom { flex: 1; min-width: 0; font-size: 11.5px; color: var(--tx2); overflow: hidden; text-overflow: ellipsis; }
 .toggle { border: none; padding: 0; }
 .foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); min-height: 44px; }
 .sp { flex: 1; }

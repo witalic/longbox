@@ -226,22 +226,22 @@ function clearSection(key: FacetKey) {
         <Icon name="chevron" :size="10" :style="{ transform: openSec.yours ? '' : 'rotate(-90deg)' }" />
         <span class="eyebrow fglbl">YOURS</span>
       </div>
-      <div v-if="openSec.yours" class="fyours">
-        <div class="urow" @click="lib.favOnly = !lib.favOnly">
+      <div v-if="openSec.yours" class="list fyours">
+        <div class="row dense link" @click="lib.favOnly = !lib.favOnly">
           <span class="fbox" :class="{ on: lib.favOnly }"><Icon v-if="lib.favOnly" name="check" :size="10" /></span>
-          <span class="uname">Only favourites</span>
+          <span class="main">Only favourites</span>
           <Icon name="star" :size="14" :fill="lib.favOnly ? 'var(--fav)' : 'none'"
                 :style="{ color: lib.favOnly ? 'var(--fav)' : 'var(--tx3)' }" />
         </div>
-        <div class="urow">
-          <span class="uname">Reading</span>
+        <div class="row dense">
+          <span class="main">Reading</span>
           <div class="seg small">
             <button v-for="pr in progRows" :key="pr.v" class="opt" :class="{ on: lib.progress === pr.v }"
                     @click="lib.progress = pr.v">{{ pr.label }}</button>
           </div>
         </div>
-        <div class="urow">
-          <span class="uname">Rating</span>
+        <div class="row dense">
+          <span class="main">Rating</span>
           <Stars :value="lib.minRating" :size="14" interactive @set="lib.minRating = lib.minRating === $event ? 0 : $event" />
           <span class="meta frlbl">{{ lib.minRating ? `${lib.minRating}+` : 'any' }}</span>
         </div>
@@ -277,10 +277,10 @@ function clearSection(key: FacetKey) {
         <div style="flex:1"></div>
         <button v-if="curField && sectionActive(curField)" class="lnk quiet" @click="clearSection(curField)">Clear</button>
       </div>
-      <div class="flist scroll" :class="{ sized: openSec.fields }"
+      <div class="list flist scroll" :class="{ sized: openSec.fields }"
            :style="openSec.fields ? { height: `${valuesHeight()}px` } : undefined">
         <div v-if="!curRows.length" class="hint" style="padding: 8px 10px">nothing here</div>
-        <div v-for="r in curRows" :key="r.v" class="frow"
+        <div v-for="r in curRows" :key="r.v" class="row dense link frow"
              :class="{ inc: facetState(curField, r.v, lib) === 'in', exc: facetState(curField, r.v, lib) === 'out',
                        dead: r.n === 0 && facetState(curField, r.v, lib) === '' }"
              :title="facetState(curField, r.v, lib) === '' ? 'Click: include · again: exclude' : facetState(curField, r.v, lib) === 'in' ? 'Included — click to exclude' : 'Excluded — click to clear'"
@@ -289,8 +289,8 @@ function clearSection(key: FacetKey) {
             <Icon v-if="facetState(curField, r.v, lib) === 'in'" name="check" :size="10" />
             <Icon v-else-if="facetState(curField, r.v, lib) === 'out'" name="minus" :size="10" />
           </span>
-          <span class="fname" :class="{ cap: curSection?.cap }">{{ curSection?.labels?.[r.v] ?? r.v }}</span>
-          <span class="meta fcount">{{ r.n }}</span>
+          <span class="main" :class="{ cap: curSection?.cap }">{{ curSection?.labels?.[r.v] ?? r.v }}</span>
+          <span class="meta">{{ r.n }}</span>
         </div>
       </div>
     </div>
@@ -309,24 +309,16 @@ function clearSection(key: FacetKey) {
 .grab { flex: none; height: 7px; cursor: ns-resize; position: relative; }
 .grab::after { content: ''; position: absolute; left: 12px; right: 12px; top: 3px; height: 1px; background: var(--line); }
 .grab:hover::after { background: var(--accent); }
-.fyours { flex: none; padding: 2px 8px 8px; display: flex; flex-direction: column; gap: 1px; }
-.urow { display: flex; align-items: center; gap: 9px; padding: 5px 6px; border-radius: 6px; color: var(--tx2); cursor: pointer; }
-.urow:hover { background: var(--hover); }
-.uname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); }
+.fyours { flex: none; padding: 2px 8px 8px; }
 .ffields { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 0 4px; display: flex; }
 .ffields :deep(.fv) { flex: 1; min-width: 0; }
 .ffields :deep(.fvlist) { max-height: none; flex: 1; }
 .flist.sized { flex: none; }
 .fvalhead { flex: none; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-top: 1px solid var(--line); background: var(--panel2); color: var(--tx2); }
 .flist { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 6px 8px 10px; background: var(--panel2); }
-.frow { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; cursor: pointer; color: var(--tx2); }
-.frow:hover { background: var(--hover); color: var(--tx); }
-.frow.inc { color: var(--tx); }
 .frow.exc { color: var(--tx3); }
-.frow.exc .fname { text-decoration: line-through; }
+.frow.exc .main { text-decoration: line-through; }
 .frow.dead { opacity: .45; }
-.fname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fname.cap { text-transform: capitalize; }
-.fcount { flex: none; }
+.cap { text-transform: capitalize; }
 .frlbl { margin-left: 7px; }
 </style>

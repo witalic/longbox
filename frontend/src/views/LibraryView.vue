@@ -259,24 +259,22 @@ async function undoApplied() {
       </div>
 
       <!-- DENSE -->
-      <div v-else-if="lib.density === 'dense'" class="dense">
-        <div class="drow head eyebrow">
-          <span v-if="selMode" style="width:14px"></span>
-          <span style="width:34px"></span><span style="flex:1.4;min-width:0">TITLE</span>
-          <span style="flex:1;min-width:0">AUTHOR</span>
-          <span style="width:118px">TYPE · STATUS</span>
-          <span style="width:38px;text-align:right">CH</span>
-          <span style="width:56px;text-align:right">PAGES</span>
-          <span style="width:96px;text-align:right">MY RATING</span>
-          <span style="width:64px;text-align:right">UNREAD</span><span style="width:32px"></span>
+      <div v-else-if="lib.density === 'dense'" class="dense table flush" :class="{ sel: selMode }">
+        <div class="th">
+          <span v-if="selMode"></span>
+          <span></span><span class="eyebrow">TITLE</span>
+          <span class="eyebrow">AUTHOR</span>
+          <span class="eyebrow">TYPE · STATUS</span>
+          <span class="eyebrow num">CH</span>
+          <span class="eyebrow num">PAGES</span>
+          <span class="eyebrow num">MY RATING</span>
+          <span class="eyebrow num">UNREAD</span><span></span>
         </div>
-        <div v-for="t in shown" :key="t.id" class="drow" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
+        <div v-for="t in shown" :key="t.id" class="tr link" :class="{ on: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <span v-if="selMode" class="fbox rowsel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
+          <span v-if="selMode" class="fbox" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
           <span class="thumb" :style="coverStyle(t, 96)"></span>
-          <div style="flex:1.4;min-width:0">
-            <div class="dt">{{ t.title }}</div>
-          </div>
+          <span :title="t.title">{{ t.title }}</span>
           <span class="dpeople">
             <span v-if="t.authors.length" class="pline">
               <span class="eyebrow prole">BY</span>
@@ -288,10 +286,10 @@ async function undoApplied() {
             <span class="eyebrow">{{ t.type }}</span>
             <span class="sdot" :style="{ background: statusColor(t.status) }"></span><span class="cap">{{ t.status }}</span>
           </span>
-          <span class="mono dnum" :style="{ color: t.chapterCount ? 'var(--tx2)' : 'var(--tx3)' }" style="width:38px">{{ t.chapterCount || '—' }}</span>
-          <span class="mono dnum" :style="{ color: t.pageCount ? 'var(--tx2)' : 'var(--tx3)' }" style="width:56px">{{ t.pageCount || '—' }}</span>
-          <span style="width:96px;display:flex;justify-content:flex-end"><Stars :value="t.rating" :size="13" interactive @set="setRating(t, $event)" /></span>
-          <span class="mono" :style="{ width: '64px', textAlign: 'right', color: t.unread ? 'var(--accent)' : 'var(--tx3)' }">{{ unreadLabel(t) }}</span>
+          <span class="mono num dnum" :style="{ color: t.chapterCount ? 'var(--tx2)' : 'var(--tx3)' }">{{ t.chapterCount || '—' }}</span>
+          <span class="mono num dnum" :style="{ color: t.pageCount ? 'var(--tx2)' : 'var(--tx3)' }">{{ t.pageCount || '—' }}</span>
+          <div class="drate"><Stars :value="t.rating" :size="13" interactive @set="setRating(t, $event)" /></div>
+          <span class="mono num" :style="{ color: t.unread ? 'var(--accent)' : 'var(--tx3)' }">{{ unreadLabel(t) }}</span>
           <button class="iconbtn plain" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
             <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
           </button>
@@ -426,19 +424,18 @@ async function undoApplied() {
 .gmeta { margin-top: 4px; display: flex; align-items: center; gap: 7px; }
 
 /* dense */
-.dense { padding: 12px 24px 24px; display: flex; flex-direction: column; }
-.drow { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
-.drow:hover:not(.head) { background: var(--panel); }
-.drow.head { cursor: default; padding-bottom: 8px; }
-.thumb { width: 34px; height: 46px; border-radius: 4px; flex: none; }
-.dt { font: 600 13.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dts { width: 118px; display: flex; align-items: center; gap: 7px; font: 500 11px/1 var(--sans); color: var(--tx2); }
-.dnum { text-align: right; font-size: var(--fs-small); flex: none; }
+.dense { padding: 12px 0 24px; --cols: 20px minmax(0, 1.4fr) minmax(0, 1fr) 118px 38px 56px 96px 64px 30px; }
+.dense.sel { --cols: 14px 20px minmax(0, 1.4fr) minmax(0, 1fr) 118px 38px 56px 96px 64px 30px; }
+/* a cover the row's height allows, at the cover's 2:3 */
+.thumb { width: 20px; height: 30px; border-radius: var(--r-in); }
+.dts { display: flex; align-items: center; gap: 7px; font-size: var(--fs-small); color: var(--tx2); }
+.dnum { font-size: var(--fs-small); }
+.drate { display: flex; justify-content: flex-end; }
 
 /* people: every name a proper CHIP (like the title page) — unmistakably
    clickable, opens the Authors tab focused on that person */
-.dpeople { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font: 400 11.5px/1.3 var(--sans); }
-.pline { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.dpeople { display: flex; flex-direction: column; gap: 4px; }
+.pline { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
 .prole { flex: none; }
 .pchip { min-width: 0; }
 .edot { color: var(--tx3); }
@@ -448,7 +445,6 @@ async function undoApplied() {
 .coversel { position: absolute; top: 8px; left: 8px; z-index: 2; }
 .rowsel { align-self: center; }
 .gcard.selon .cover, .ecard.selon { outline: 2px solid var(--accent); outline-offset: 1px; }
-.drow.selon { background: var(--accentSoft); }
 
 /* expanded */
 .exp { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px; }

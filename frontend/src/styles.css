@@ -403,3 +403,73 @@ html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
 .empty .acts { display: flex; gap: var(--sp-3); margin-top: var(--sp-5); }
 .empty.inset { max-width: none; padding: 22px; border: 1px dashed var(--line); border-radius: var(--r-box); }
 .empty.inset .ico { display: none; }
+
+/* ---- lists: three row heights, 30 / 36 / 44 ---- */
+/* a column of rows; where it scrolls and how far it is inset are its own */
+.list { display: flex; flex-direction: column; gap: 1px; }
+/* one line, never wrapped: what it is (.main, cut when long), its marks, and at
+   its end the actions (.acts) that show when it is pointed at */
+.row {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left;
+}
+/* only a row that does something when clicked says so when pointed at */
+.row:is(button, a, .link) { cursor: pointer; }
+.row > svg { flex: none; color: var(--tx3); }
+.row .main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.row .acts { display: flex; flex: none; align-items: center; gap: 2px; visibility: hidden; }
+/* only a row that does something answers the pointer; a group head does not */
+.row:is(button, a, .link):hover { background: var(--hover); }
+.row:hover .acts, .row:focus-within .acts { visibility: visible; }
+/* picked */
+.row.on { background: var(--accentSoft); }
+.row.on .main, .row.on > svg { color: var(--accent); }
+.row.dense { height: var(--h-ctl); }
+.row.two { height: var(--h-band); }
+/* a row that adds one: quiet until pointed at */
+.row.add { color: var(--tx3); }
+.row.add:hover { color: var(--accent); }
+.row.add > svg { color: inherit; }
+/* two lines: what it is in a <b>, and a .hint or a .meta under it, each cut */
+.row.two .main > *, .table .tr.two .main > * { display: block; overflow: hidden; text-overflow: ellipsis; }
+.row.two .main > b, .table .tr.two .main > b { font-weight: 500; }
+.row.two .main > :is(.hint, .meta), .table .tr.two .main > :is(.hint, .meta) { margin-top: 3px; line-height: 1; }
+/* the rail's way to each place */
+.navitem {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 12px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-body)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.navitem > svg { flex: none; }
+.navitem:hover { background: var(--hover); color: var(--tx); }
+.navitem.on { background: var(--accentSoft); color: var(--accent); }
+.navitem .meta { margin-left: auto; }
+/* a rail section's head: its label, a hint, and the chevron when it folds */
+.railsec { display: flex; align-items: center; gap: var(--sp-2); flex: none; width: 100%; height: var(--h-ctl); padding: 0 12px; border: 0; background: none; color: inherit; text-align: left; }
+.railsec > .eyebrow { flex: 1; min-width: 0; }
+.railsec > svg { margin-left: auto; color: var(--tx3); }
+button.railsec { cursor: pointer; }
+button.railsec:hover > .eyebrow { color: var(--tx2); }
+/* rows of the same columns (--cols) under a head of .eyebrow cells; a text cell
+   is a span and is cut, a cell that holds controls is a div */
+.table { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+.table .th, .table .tr { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--sp-4); flex: none; padding: 0 14px; white-space: nowrap; }
+.table .th { height: var(--h-ctl); border-bottom: 1px solid var(--line); }
+.table .tr { height: var(--h-row); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); }
+.table .tr + .tr { border-top: 1px solid var(--line); }
+.table .tr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.table .tr.link { cursor: pointer; }
+.table .tr.link:hover { background: var(--hover); }
+.table .tr.on { background: var(--accentSoft); }
+.table .tr.dense { height: var(--h-ctl); }
+.table .tr.two { height: var(--h-band); }
+.table :is(.th, .tr) .num { text-align: right; }
+.table .tr .acts { display: flex; align-items: center; justify-content: flex-end; gap: 2px; visibility: hidden; }
+.table .tr:hover .acts, .table .tr:focus-within .acts { visibility: visible; }
+/* full-bleed in a view: no box, the rows start at the view's edge and each is
+   closed by a line; visible, so a head can stick in the scroll around it */
+.table.flush { overflow: visible; border: 0; border-radius: 0; background: none; }
+.table.flush :is(.th, .tr) { padding: 0 var(--sp-5) 0 var(--edge); }
+.table.flush .tr { border-bottom: 1px solid var(--line); }
+.table.flush .tr + .tr { border-top: 0; }

@@ -84,7 +84,7 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | `Dialog` (`.scrim`, `.dialog`) | `form` (Enter in a field submits) | Every modal question: one component, under `ConfirmModal` and `MasterDialog`. The Activity panel and the vault-lost veil keep their own layout on its scrim and surface. |
 | `Toast` (`.toast`), in App.vue's stack | note, `.good`, `.danger`; an `icon` of its own | Every passing answer: the store's error and notice; a view's own (the library's Undo) is teleported into the stack |
 | `EmptyState` | `.inset` | Nothing here, and what to do about it |
-| `.row`, `.navitem`, `.railsec`, `.table` | `.dense` (30), `.two` (44), `.on` | Lists. Three heights only. Actions show on hover. |
+| `.list` + `.row`, `.navitem`, `.railsec`, `.table` (`.th`, `.tr` on `--cols`) | `.dense` (30), `.two` (44), `.on`, `.link` (says it can be clicked), `.row.add`; `.table.flush` (full-bleed in a view, a line under each row) | Lists. Three heights only; a row never wraps, its `.main` is cut. Actions (`.acts`) at the end, shown on hover. |
 | `.chrome`, `.band`, `.foot` | — | The 40 / 44 / 44 bands: 24 on the left, 16 on the right |
 | `.tile` + `.cover`, `.ptile` | three sizes | Every cover and every page thumbnail |
 | `Avatar` | 20, 28, 40; `src` for their picture | A person, with one hue per name everywhere (`nameColor` in `data.ts`) |

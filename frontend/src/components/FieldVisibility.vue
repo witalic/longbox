@@ -33,11 +33,11 @@ const shown = computed(() => props.fields)
       <span class="hint fvhint">the eye hides one</span>
     </div>
     <div v-if="note" class="hint fvnote">{{ note }}</div>
-    <div class="fvlist scroll">
-      <div v-for="f in shown" :key="f.id" class="frow"
-           :class="{ pick: props.selected !== undefined, on: props.selected === f.id }"
+    <div class="list fvlist scroll">
+      <div v-for="f in shown" :key="f.id" class="row dense"
+           :class="{ link: props.selected !== undefined, on: props.selected === f.id }"
            @click="props.selected !== undefined && emit('pick', f.id)">
-        <span class="fname">{{ f.label }}</span>
+        <span class="main">{{ f.label }}</span>
         <span v-if="props.counts?.[f.id]" class="numbadge">{{ props.counts[f.id] }}</span>
         <span v-if="!f.builtin" class="badge accent">CUSTOM</span>
         <span v-if="f.required" class="badge" title="Required — it cannot be hidden">REQUIRED</span>
@@ -47,14 +47,14 @@ const shown = computed(() => props.fields)
       </div>
 
       <template v-if="hidden.length">
-        <button class="hidrow" @click="openHidden = !openHidden">
+        <button class="row dense" @click="openHidden = !openHidden">
           <Icon name="chevron" :size="10" :style="{ transform: openHidden ? '' : 'rotate(-90deg)' }" />
-          <span class="eyebrow hidlbl">HIDDEN · {{ hidden.length }}</span>
+          <span class="eyebrow">HIDDEN · {{ hidden.length }}</span>
         </button>
-        <button v-for="f in (openHidden ? hidden : [])" :key="f.id" class="hidrow sub"
+        <button v-for="f in (openHidden ? hidden : [])" :key="f.id" class="row dense sub"
                 @click="emit('set', f.id, false)">
-          <span class="fname">{{ f.label }}</span>
-          <span class="showlbl">show</span>
+          <span class="main">{{ f.label }}</span>
+          <span class="meta">show</span>
         </button>
       </template>
     </div>
@@ -66,16 +66,6 @@ const shown = computed(() => props.fields)
 .fvhead { height: 32px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px; }
 .fvhint { margin-left: auto; }
 .fvnote { padding: 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-.fvlist { display: flex; flex-direction: column; gap: 1px; max-height: 320px; overflow-y: auto; }
-.frow { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 var(--sans); }
-.frow:hover { background: var(--hover); color: var(--tx); }
-.frow.pick { cursor: pointer; }
-.frow.on { background: var(--accentSoft); color: var(--accent); }
-.fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hidrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 27px; padding: 0 8px; border: none; background: transparent; border-radius: 6px; color: var(--tx3); font: 500 12px/1 var(--sans); cursor: pointer; text-align: left; }
-.hidrow:hover { background: var(--hover); color: var(--tx2); }
-.hidrow.sub { padding-left: 22px; }
-/* follows its row's hover */
-.hidlbl { color: inherit; }
-.showlbl { font: 500 var(--fs-meta)/1 var(--mono); flex: none; }
+.fvlist { max-height: 320px; overflow-y: auto; }
+.sub { padding-left: 24px; }
 </style>

@@ -105,10 +105,10 @@ function inSources() {
         <span class="t">Logins for this site<small class="meta">{{ site || 'no site' }}</small></span>
         <span v-if="loginsState.unlocked" class="chip"><Icon name="unlock" :size="12" />Unlocked</span>
       </div>
-      <div class="rows">
+      <div class="list rows">
         <div v-if="!site" class="hint say">Logins belong to a site — this page is not one.</div>
         <template v-else-if="!loginsState.unlocked">
-          <button class="mi" @click="unlock"><Icon name="lock" :size="14" />
+          <button class="row dense" @click="unlock"><Icon name="lock" :size="14" />
             {{ loginsState.exists ? 'Unlock…' : 'Set a master password…' }}</button>
           <div class="hint say">{{ loginsState.exists ? 'The logins open with the master password.'
             : 'Logins are kept in the vault, encrypted under a master password of yours.' }}</div>
@@ -117,9 +117,9 @@ function inSources() {
           <div v-if="loginsState.restored" class="hint say warn">The logins file did not read, so its second copy was
             opened; the next change writes the file again.</div>
           <template v-for="l in list" :key="l.id">
-            <div class="acct">
-              <Avatar class="lav" :name="l.username || '?'" />
-              <span class="who"><b>{{ l.username || '(no username)' }}</b><span class="hint"><template v-if="l.origin !== site"><span
+            <div class="row two acct">
+              <Avatar :name="l.username || '?'" />
+              <span class="main"><b>{{ l.username || '(no username)' }}</b><span class="hint"><template v-if="l.origin !== site"><span
                 class="mono">{{ addressOf(l.origin) }}</span> · </template>{{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
               <button class="btn small accent" @click="fill(l)">Fill</button>
               <button class="iconbtn plain" title="Copy the username" :disabled="!l.username" @click="copy(l, 'username')">
@@ -133,9 +133,9 @@ function inSources() {
           </template>
           <div v-if="!list.length" class="hint say">Nothing saved for this site yet.</div>
           <hr />
-          <button class="mi" @click="editing = { login: null, origin: site, bound: true }"><Icon name="plus" :size="14" />Add a login for this site</button>
-          <button v-if="sourceSite" class="mi" @click="inSources"><Icon name="sources" :size="14" />All of this site's logins — Sources</button>
-          <button class="mi" @click="lock"><Icon name="lock" :size="14" />Lock passwords</button>
+          <button class="row dense" @click="editing = { login: null, origin: site, bound: true }"><Icon name="plus" :size="14" />Add a login for this site</button>
+          <button v-if="sourceSite" class="row dense" @click="inSources"><Icon name="sources" :size="14" />All of this site's logins — Sources</button>
+          <button class="row dense" @click="lock"><Icon name="lock" :size="14" />Lock passwords</button>
         </template>
         <div v-if="error" class="err">{{ error }}</div>
         <div v-else-if="note" class="hint say">{{ note }}</div>
@@ -153,14 +153,7 @@ function inSources() {
 .t small { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
 .chip { flex: none; }
 .rows { padding: 6px; }
-.acct { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 4px 0 9px; border-radius: 6px; }
-.acct:hover { background: var(--hover); }
-.lav { margin-right: 4px; }
-.who { flex: 1; min-width: 0; }
-.who b { display: block; font: 500 12.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mi { width: 100%; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 9px; border: none; background: transparent; border-radius: 6px; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; text-align: left; }
-.mi:hover { background: var(--hover); color: var(--tx); }
+.acct { padding-right: var(--sp-1); }
 hr { height: 1px; border: none; background: var(--line); margin: 5px 4px; }
 .say { padding: 8px 9px; }
 .say.warn { color: var(--warn); }

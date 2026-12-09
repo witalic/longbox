@@ -607,15 +607,15 @@ async function save(asNew: boolean) {
                the two columns between them never move. A version row fills the
                label column with its language instead of leaving it empty. -->
           <template v-for="g in panelTree" :key="g.num">
-            <div v-if="g.rows.length > 1" class="ghead">
+            <div v-if="g.rows.length > 1" class="row dense ghead">
               <span class="est"></span>
               <span class="elabel">{{ g.num }}</span>
-              <span class="ettl">{{ g.rows.find((r) => r.chapter?.title)?.chapter?.title || '' }}</span>
+              <span class="main">{{ g.rows.find((r) => r.chapter?.title)?.chapter?.title || '' }}</span>
               <span class="meta">{{ g.rows.length }} versions</span>
             </div>
-            <div :class="{ vers: g.rows.length > 1 }">
+            <div class="list" :class="{ vers: g.rows.length > 1 }">
               <template v-for="r in g.rows" :key="r.key">
-                <div class="erow" :class="{ live: r.item?.state === 'downloading' }">
+                <div class="row dense erow" :class="{ live: r.item?.state === 'downloading' }">
                   <span class="est" :class="stateOf(r)" :title="r.item?.error || ''">
                     <Icon v-if="stateOf(r) === 'ok'" name="check" :size="12" />
                     <Icon v-else-if="stateOf(r) === 'run'" name="download" :size="12" />
@@ -625,7 +625,7 @@ async function save(asNew: boolean) {
                         :title="r.chapter?.dl && freshness(r.chapter.dlAt) === 'new' ? 'downloaded just now' : ''">
                     {{ g.rows.length > 1 ? (r.lang || '?') : r.num }}
                   </span>
-                  <span class="ettl">
+                  <span class="main">
                     {{ g.rows.length > 1 ? (r.group || '') : (r.chapter?.title || '') }}
                   </span>
                   <span v-if="g.rows.length === 1 && r.lang" class="meta elang">{{ r.lang }}</span>
@@ -772,10 +772,9 @@ async function save(asNew: boolean) {
 .dlrow2 { display: flex; gap: 8px; }
 .dlchecks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .armfile { color: var(--tx2); }
-.ghead { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; color: var(--tx3); }
-.vers { margin-left: 15px; padding-left: 7px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; }
-.erow { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 8px; border-radius: 6px; color: var(--tx2); }
-.erow:hover { background: var(--hover); }
+.ghead { color: var(--tx3); }
+.vers { margin-left: 15px; padding-left: 7px; border-left: 1px solid var(--line); }
+.erow { padding-right: var(--sp-2); }
 .erow.live { background: color-mix(in srgb, var(--good) 7%, transparent); box-shadow: inset 2px 0 0 var(--good); }
 .est { width: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); }
 .est.ok { color: var(--good); }
@@ -783,7 +782,6 @@ async function save(asNew: boolean) {
 .est.fail { color: var(--adult); }
 .elabel { flex: none; max-width: 118px; font: 600 11.5px/1 var(--mono); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .elabel.fresh { color: var(--accent); }
-.ettl { flex: 1; min-width: 0; font: 500 11.5px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .elang { flex: none; }
 .ecnt { flex: none; width: 44px; text-align: right; }
 .ecnt.run { color: var(--accent); }

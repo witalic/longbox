@@ -563,26 +563,26 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         <!-- Shelves are navigation over GLOBAL state, so they stay put while you
              open a title or read one; the per-view sections teleport in below. -->
         <RailSection v-if="shelfViews" label="SHELVES">
-          <button :class="{ on: !shelfPicked }" @click="pickShelf('')">
+          <button class="row dense" :class="{ on: !shelfPicked }" @click="pickShelf('')">
             <span class="sdot" style="background: transparent"></span>
-            <span class="slbl">All types</span>
-            <span class="meta sn">{{ store.total }}</span>
+            <span class="main cap">All types</span>
+            <span class="meta">{{ store.total }}</span>
           </button>
-          <button v-for="sh in shelves" :key="sh.v" :class="{ on: sh.on }" @click="pickShelf(sh.v)"
+          <button v-for="sh in shelves" :key="sh.v" class="row dense" :class="{ on: sh.on }" @click="pickShelf(sh.v)"
                   @auxclick.prevent="$event.button === 1 && newLibraryTab({ shelf: sh.v }, true)">
             <span class="sdot" :style="{ background: hueFor(sh.v) }"></span>
-            <span class="slbl">{{ sh.v }}</span>
-            <span class="meta sn">{{ sh.n }}</span>
+            <span class="main cap">{{ sh.v }}</span>
+            <span class="meta">{{ sh.n }}</span>
           </button>
         </RailSection>
         <!-- the same axes the browse view groups by, as navigation into it -->
         <RailSection v-if="shelfViews" label="BROWSE BY">
-          <button v-for="f in axisFields" :key="f.id"
+          <button v-for="f in axisFields" :key="f.id" class="row dense"
                   :class="{ on: store.view === 'authors' && focusedAxis === f.id }"
                   :title="store.view === 'authors' && focusedAxis === f.id
                     ? 'Back to the library' : `Browse by ${f.label.toLowerCase()} — middle-click for a new tab`"
                   @click="goBrowse(f.id)" @auxclick.prevent="$event.button === 1 && newLibraryTab({ axis: f.id }, true)">
-            <span class="slbl">{{ f.label }}</span>
+            <span class="main">{{ f.label }}</span>
           </button>
         </RailSection>
       </div>
@@ -643,7 +643,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
                    @close="actOpen = false; closeWarning = ''" @quit="quitNow" />
 
     <!-- main -->
-    <main class="main">
+    <main class="appmain">
       <div class="viewport scroll">
         <!-- every app tab but a title keeps its screen while it is open -->
         <KeepAlive :include="keptHosts">
@@ -686,12 +686,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* the rail scrolls; the foot below it stays put however long the list gets */
 .siderail { flex: 1; min-height: 0; overflow-y: auto; }
 .sdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
-.slbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
-.sn { flex: none; }
-.navitem { height: 36px; }
-.navitem { display: flex; align-items: center; gap: 11px; padding: 0 12px; border-radius: 8px; border: none; background: transparent; color: var(--tx2); font: 500 13px/1 var(--sans); cursor: pointer; text-align: left; }
-.navitem:hover { background: var(--hover); color: var(--tx); }
-.navitem.on { background: var(--accentSoft); color: var(--accent); }
+.cap { text-transform: capitalize; }
 .draftdot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 /* SAME height as the content footers (.lfoot) so the bottom line is one bar */
 .foot { margin-top: auto; height: 44px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 9px; font: 500 11px/1.3 var(--sans); color: var(--tx3); flex: none; }
@@ -709,7 +704,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .updbtn { color: var(--accent); }
 .updbtn.sec { color: var(--warn); }
 
-.main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+.appmain { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
 
 /* the single, browser-style tab strip */
 .tabbar { height: 40px; flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding-left: 14px; }

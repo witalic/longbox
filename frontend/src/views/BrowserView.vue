@@ -1184,12 +1184,12 @@ function onReady(tabId: string) {
                    :open="!groupFolded[sec.label]"
                    @update:open="setGroupOpen(sec.label, $event)">
           <template v-for="src in sec.rows" :key="src.id">
-            <button :class="{ on: src.domain === domain }"
+            <button class="row dense" :class="{ on: src.domain === domain }"
                     :title="`${src.homepage}${src.hasRecipe ? ` · recipe v${src.recipeVer}` : ' · no recipe yet'}`"
                     @click="newTab(src.homepage)">
               <span class="rdot" :style="{ background: src.hasRecipe ? 'var(--good)' : 'transparent' }"></span>
-              <span class="rlbl">{{ src.domain }}</span>
-              <span class="meta n">{{ src.titles }}</span>
+              <span class="main">{{ src.domain }}</span>
+              <span class="meta">{{ src.titles }}</span>
               <span v-if="src.bookmarks.length" class="iconbtn inline"
                     @click.stop="railOpen[src.domain] = !railOpen[src.domain]">
                 <Icon name="chevron" :size="10"
@@ -1197,9 +1197,9 @@ function onReady(tabId: string) {
               </span>
             </button>
             <button v-for="b in (railOpen[src.domain] ? src.bookmarks : [])" :key="b.url"
-                    class="sub" :title="b.url" @click="newTab(b.url)">
-              <Icon name="star" :size="12" fill="currentColor" style="color:var(--fav);flex:none" />
-              <span class="rlbl">{{ b.name }}</span>
+                    class="row dense sub" :title="b.url" @click="newTab(b.url)">
+              <Icon name="star" :size="12" fill="currentColor" style="color:var(--fav)" />
+              <span class="main">{{ b.name }}</span>
             </button>
           </template>
       </RailSection>
@@ -1286,8 +1286,6 @@ function onReady(tabId: string) {
 .toolbar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); }
 .url { flex: 1; min-width: 0; margin: 0 4px; }
 .rdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
-.rlbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.n { flex: none; }
 .bsep { width: 1px; height: 20px; background: var(--line); flex: none; margin: 0 4px; }
 /* the overflow's own rows: a zoom stepper is not a menu command */
 .zrow { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 9px; color: var(--tx2); }

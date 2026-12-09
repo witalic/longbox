@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // One section of the contextual rail (shelves, sources, groups). The VIEW owns
 // what goes in it — it has the data and the state — while this widget owns the
-// grammar, so three views cannot drift into three different-looking rails.
-// Rows are plain <button>s in the slot; the styling below claims them.
+// section's head and its fold. Rows are the caller's .row.dense <button>s.
 //
 // A section can FOLD when the caller says so: a rail listing a dozen source
 // groups is a wall, and which of them you are working in changes by the hour.
@@ -17,35 +16,22 @@ const open = defineModel<boolean>('open', { default: true })
 </script>
 
 <template>
-  <div class="railsec">
-    <component :is="props.collapsible ? 'button' : 'div'" class="eyebrow navlbl"
-               :class="{ fold: props.collapsible }"
+  <div class="railgroup">
+    <component :is="props.collapsible ? 'button' : 'div'" class="railsec"
                :title="props.collapsible ? (open ? `Hide ${label}` : `Show ${label}`) : undefined"
                @click="props.collapsible && (open = !open)">
-      <Icon v-if="props.collapsible" name="chevron" :size="10" class="secchev"
+      <span class="eyebrow">{{ label }}</span>
+      <span v-if="hint" class="hint">{{ hint }}</span>
+      <Icon v-if="props.collapsible" name="chevron" :size="12" class="secchev"
             :style="open ? '' : 'transform: rotate(-90deg)'" />
-      <span>{{ label }}</span>
-      <span v-if="hint" class="hint navhint">{{ hint }}</span>
     </component>
-    <div v-show="open" class="navsec"><slot /></div>
+    <div v-show="open" class="list"><slot /></div>
   </div>
 </template>
 
 <style scoped>
-.railsec { display: block; }
-.navlbl { display: flex; align-items: center; gap: 6px; padding: 14px 12px 6px; }
-.navlbl.fold { width: 100%; border: none; background: transparent; cursor: pointer; text-align: left; }
-.navlbl.fold:hover { color: var(--tx2); }
-.secchev { flex: none; transition: transform .12s ease; }
-/* inside the label, so it takes back the label's caps */
-.navhint { margin-left: auto; letter-spacing: 0; text-transform: none; }
-.navsec { padding: 0 10px; display: flex; flex-direction: column; gap: 1px; }
-
-/* the rows are the caller's markup; their grammar is this widget's */
-.navsec :slotted(button) { height: 30px; width: 100%; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 7px; border: none; background: transparent; color: var(--tx2); font: 500 12.5px/1 var(--sans); cursor: pointer; text-align: left; }
-.navsec :slotted(button:hover) { background: var(--hover); color: var(--tx); }
-.navsec :slotted(button.on) { background: var(--accentSoft); color: var(--accent); }
-.navsec :slotted(button.sub) { height: 26px; padding-left: 30px; color: var(--tx3); font-size: 11.5px; }
-.navsec :slotted(button.add) { color: var(--tx3); }
-.navsec :slotted(button.add:hover) { color: var(--accent); }
+.railgroup { padding: var(--sp-1) 10px 0; }
+.secchev { transition: transform .12s ease; }
+/* a row under another one in the section: a source's bookmarks */
+.list :slotted(.sub) { padding-left: 30px; }
 </style>

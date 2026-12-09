@@ -174,7 +174,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
       <EmptyState v-if="!list.length" :title="`No ${(curAxis?.label ?? 'groups').toLowerCase()} match`">
         {{ curAxis?.label ?? 'Groups' }} show up here as you fill them in on titles.
       </EmptyState>
-      <div v-else class="list" :class="mode">
+      <div v-else class="groups" :class="mode">
         <!-- CARDS: the name leads, three works say what it is -->
         <template v-if="mode === 'cards'">
           <div v-for="a in shown" :key="a.id" class="card gcard">
@@ -253,10 +253,10 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
     <FilterBlock v-if="fsideOpen" @close="fsideOpen = false">
       <template #yours>
         <template v-if="isPeople">
-          <div class="urow" @click="favOnly = !favOnly">
+          <div class="row dense link" @click="favOnly = !favOnly">
             <span class="fbox" :class="{ on: favOnly }"><Icon v-if="favOnly" name="check" :size="10" /></span>
-            <span class="uname">Only favourite people</span>
-            <span class="meta fcount">{{ favCount }}</span>
+            <span class="main">Only favourite people</span>
+            <span class="meta">{{ favCount }}</span>
           </div>
         </template>
       </template>
@@ -268,16 +268,9 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .wmore { flex: none; align-self: stretch; min-width: 54px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 8px; color: var(--tx3); font: 600 12px/1 var(--mono); cursor: pointer; }
 .wmore:hover { border-color: var(--accent); color: var(--accent); }
 
-/* The two rows this view lends to FilterBlock's YOURS group. Scoped CSS does not
-   cross a slot boundary — the markup is ours, so the styling is ours too. The
-   grammar is copied from that block on purpose: it has to look like it belongs. */
-.urow { display: flex; align-items: center; gap: 9px; padding: 5px 6px; border-radius: 6px; color: var(--tx2); cursor: pointer; }
-.urow:hover { background: var(--hover); }
-.uname { flex: 1; min-width: 0; font: 500 12px/1.3 var(--sans); }
-
 
 /* CARDS: the name leads, three works say what this group is */
-.list.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.groups.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
 .gcard { padding: 14px; display: flex; flex-direction: column; gap: 4px; }
 .ghead2 { display: flex; align-items: center; gap: 8px; }
 .gname { flex: 1; min-width: 0; font: 600 14px/1.2 var(--sans); color: var(--tx); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -296,12 +289,9 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .au { display: flex; height: 100%; overflow: hidden; position: relative; }
 .lmaincol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
-/* the same sidebar shell as the Library, docked right */
-.fcount { flex: none; }
-
 .amain { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
 .head { height: 44px; flex: none; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; gap: 12px; padding: 0 24px; }
-.list { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+.groups { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 .acard { display: flex; gap: 20px; padding: 16px; align-items: stretch; }
 .identity { flex: 0 1 300px; min-width: 190px; display: flex; flex-direction: column; }

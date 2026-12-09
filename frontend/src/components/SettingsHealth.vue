@@ -183,10 +183,10 @@ function took(seconds: number): string {
       </button>
       <template v-if="report.broken.total && isOpen('broken')">
         <div class="list">
-          <button v-for="(r, i) in report.broken.rows" :key="`${r.titleId}-${i}`" class="arow"
+          <button v-for="(r, i) in report.broken.rows" :key="`${r.titleId}-${i}`" class="row"
                   @click="go(r.titleId)">
-            <span class="aname">{{ r.title || 'a title that is gone' }}</span>
-            <span v-if="entryOf(r)" class="meta aentry">{{ entryOf(r) }}</span>
+            <span class="main aname">{{ r.title || 'a title that is gone' }}</span>
+            <span v-if="entryOf(r)" class="meta">{{ entryOf(r) }}</span>
             <span class="awhat">{{ r.what }}</span>
             <span v-if="r.count > 1" class="meta acount">{{ n(r.count) }}</span>
             <Icon name="chevron" :size="10" class="ago" />
@@ -238,10 +238,10 @@ function took(seconds: number): string {
         </div>
         <div v-if="report.duplicates.sets" class="list">
           <template v-for="g in report.duplicates.groups" :key="g.sha256">
-            <button v-for="c in g.copies" :key="`${c.titleId}-${c.num}`" class="arow"
+            <button v-for="c in g.copies" :key="`${c.titleId}-${c.num}`" class="row"
                     @click="go(c.titleId)">
-              <span class="aname">{{ c.title }}</span>
-              <span class="meta aentry">{{ entryOf(c) }}</span>
+              <span class="main aname">{{ c.title }}</span>
+              <span class="meta">{{ entryOf(c) }}</span>
               <span class="awhat">{{ bytes(g.size) }}</span>
               <Icon name="chevron" :size="10" class="ago" />
             </button>
@@ -264,10 +264,10 @@ function took(seconds: number): string {
       </button>
       <template v-if="report.gaps.titles && isOpen('gaps')">
         <div class="list">
-          <button v-for="(g, i) in report.gaps.rows" :key="`${g.titleId}-${i}`" class="arow"
+          <button v-for="(g, i) in report.gaps.rows" :key="`${g.titleId}-${i}`" class="row"
                   @click="go(g.titleId)">
-            <span class="aname">{{ g.title }}</span>
-            <span v-if="g.lang || g.group" class="meta aentry">
+            <span class="main aname">{{ g.title }}</span>
+            <span v-if="g.lang || g.group" class="meta">
               {{ [g.lang, g.group].filter(Boolean).join(' · ') }}
             </span>
             <span class="awhat">{{ g.what }}</span>
@@ -294,7 +294,7 @@ function took(seconds: number): string {
         <span class="meta amount">{{ history.length }}</span>
       </button>
       <div v-if="isOpen('log')" class="list">
-        <div v-for="(h, i) in history" :key="`${h.at}-${i}`" class="hrow">
+        <div v-for="(h, i) in history" :key="`${h.at}-${i}`" class="row dense">
           <span class="hop">{{ h.op }}</span>
           <span class="hout">{{ h.outcome }}<template v-if="h.stopped"> · stopped early</template></span>
           <span v-if="took(h.seconds)" class="meta htook">{{ took(h.seconds) }}</span>
@@ -321,14 +321,11 @@ function took(seconds: number): string {
 .amount { margin-left: auto; }
 
 /* thousands of findings scroll inside their answer, never down the page */
-.list { max-height: 306px; overflow-y: auto; }
-.arow { display: flex; align-items: center; gap: 12px; width: 100%; height: 34px; padding: 0 16px; background: none; border: none; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); cursor: pointer; text-align: left; color: inherit; }
-.arow:hover { background: var(--hover); }
-.aname { font: 500 12px/1 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
-.aentry { flex: none; }
-.awhat { margin-left: auto; font: 400 11px/1 var(--sans); color: var(--tx2); flex: none; }
-.acount { flex: none; min-width: 42px; text-align: right; }
-.ago { color: var(--tx3); flex: none; transform: rotate(-90deg); }
+.list { max-height: 306px; overflow-y: auto; padding: var(--sp-1) var(--sp-2); }
+.row .aname { flex: 0 1 auto; max-width: 45%; }
+.awhat { margin-left: auto; font: 400 var(--fs-small)/1 var(--sans); color: var(--tx2); flex: none; }
+.acount { min-width: 42px; text-align: right; }
+.ago { transform: rotate(-90deg); }
 .amore { padding: 9px 16px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 .next { padding: 9px 16px 12px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
 
@@ -342,10 +339,8 @@ function took(seconds: number): string {
 .files > div span { margin-left: auto; }
 .files .dim { color: var(--tx2); }
 
-.hrow { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 30px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
-.hop { font: 500 12px/1 var(--sans); color: var(--tx); flex: none; min-width: 132px; }
-.hout { font: 400 11px/1 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.htook, .hago { flex: none; }
+.hop { flex: none; min-width: 132px; }
+.hout { font: 400 var(--fs-small)/1 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; }
 .htook { margin-left: auto; }
 .hago { min-width: 76px; text-align: right; }
 

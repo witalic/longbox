@@ -125,8 +125,8 @@ const health = ref<CheckReport | null>(null)
     <!-- the app's own rail, the one Browse and Sources use -->
     <Teleport v-if="store.view === 'settings'" to="#siderail">
       <RailSection v-for="g in SECTIONS" :key="g.group" :label="g.group">
-        <button v-for="i in g.items" :key="i.id" :class="{ on: sec === i.id }" @click="sec = i.id">
-          {{ i.label }}
+        <button v-for="i in g.items" :key="i.id" class="row dense" :class="{ on: sec === i.id }" @click="sec = i.id">
+          <span class="main">{{ i.label }}</span>
           <span v-if="railTag(i.id)" class="meta tag" :class="{ bad: railBad(i.id) }">{{ railTag(i.id) }}</span>
         </button>
       </RailSection>
@@ -183,7 +183,6 @@ const health = ref<CheckReport | null>(null)
 /* left-aligned like every other view; the cards just cap their width */
 .wrap { max-width: 820px; padding: 20px 24px 40px; }
 /* the rail row's own state, the thing the collapsed card headers used to say */
-.tag { margin-left: auto; }
 .tag.bad { color: var(--danger); }
 button.on .tag { color: var(--accent); }
 :deep(.rowcol) { padding: var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: 10px; }

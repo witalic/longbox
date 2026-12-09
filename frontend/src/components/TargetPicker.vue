@@ -296,27 +296,27 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
         <div class="tpline fsearch">
           <SearchBox v-model="popQ" :placeholder="popField ? `Search ${fieldLabel(popField).toLowerCase()}…` : 'Search fields and values…'" />
         </div>
-        <div class="flist scroll">
+        <div class="list flist scroll">
           <template v-if="!popField">
-            <div v-for="r in fieldRows" :key="r.f.id" class="frow" @click="openPop(r.f.id)">
-              {{ r.f.label }}<span class="meta n">{{ r.n }}</span><Icon name="forward" :size="12" />
+            <div v-for="r in fieldRows" :key="r.f.id" class="row dense link" @click="openPop(r.f.id)">
+              <span class="main">{{ r.f.label }}</span><span class="meta">{{ r.n }}</span><Icon name="forward" :size="12" />
             </div>
             <template v-if="valueHits.length">
               <div class="eyebrow fsec">VALUES</div>
-              <div v-for="h in valueHits" :key="`${h.field}:${h.v}`" class="frow" :class="{ on: picked(h.field, h.v) }"
+              <div v-for="h in valueHits" :key="`${h.field}:${h.v}`" class="row dense link" :class="{ on: picked(h.field, h.v) }"
                    @click="togglePick(h.field, h.v)">
-                <span class="eyebrow k">{{ h.label }}</span>
-                <span class="fval" :class="{ cap: folded(h.field) }"><template v-for="(p, i) in parts(valueLabel(h.field, h.v), popQ.trim())" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
-                <span class="meta n">{{ h.n }}</span>
+                <span class="eyebrow">{{ h.label }}</span>
+                <span class="main" :class="{ cap: folded(h.field) }"><template v-for="(p, i) in parts(valueLabel(h.field, h.v), popQ.trim())" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
+                <span class="meta">{{ h.n }}</span>
               </div>
             </template>
             <div v-if="!fieldRows.length && !valueHits.length" class="hint tpnone">Nothing matches.</div>
           </template>
           <template v-else>
-            <div v-for="x in valueRows" :key="x.v" class="frow" :class="{ on: picked(popField, x.v) }"
+            <div v-for="x in valueRows" :key="x.v" class="row dense link" :class="{ on: picked(popField, x.v) }"
                  @click="togglePick(popField, x.v)">
-              <span class="fval" :class="{ cap: folded(popField) }"><template v-for="(p, i) in parts(valueLabel(popField, x.v), popQ.trim())" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
-              <span class="meta n">{{ x.n }}</span>
+              <span class="main" :class="{ cap: folded(popField) }"><template v-for="(p, i) in parts(valueLabel(popField, x.v), popQ.trim())" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
+              <span class="meta">{{ x.n }}</span>
             </div>
             <div v-if="!valueRows.length" class="hint tpnone">No values.</div>
           </template>
@@ -370,12 +370,5 @@ mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: va
 .solo { padding: 7px 6px; }
 .fsearch { margin: 0 2px 6px; }
 .flist { min-height: 0; }
-.frow { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 8px; border-radius: 6px; font: 500 12px/1.2 var(--sans); color: var(--tx2); cursor: pointer; }
-.frow:hover { background: var(--hover); color: var(--tx); }
-.frow.on { color: var(--accent); }
-.frow .k { flex: none; }
-.frow .fval { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.frow .n { margin-left: auto; flex: none; }
-.frow > svg { color: var(--tx3); }
 .fsec { padding: 8px 8px 5px; }
 </style>

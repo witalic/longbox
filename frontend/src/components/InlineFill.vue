@@ -111,13 +111,13 @@ async function pick(login: LoginSummary, sure = false) {
        :style="{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px` }" @mousedown.prevent>
     <div class="phead"><Icon name="key" :size="12" />longbox · logins for this site
       <button class="iconbtn inline" title="Not on this page" @click="emit('dismiss')"><Icon name="x" :size="10" /></button></div>
-    <div class="rows">
+    <div class="list rows">
       <template v-for="l in list" :key="l.id">
-        <button class="srow" @click="pick(l)">
+        <button class="row two" @click="pick(l)">
           <Avatar :name="l.username || '?'" />
-          <span class="who"><b>{{ l.username || '(no username)' }}</b><span class="hint"><template v-if="l.origin !== origin"><span
+          <span class="main"><b>{{ l.username || '(no username)' }}</b><span class="hint"><template v-if="l.origin !== origin"><span
             class="mono">{{ addressOf(l.origin) }}</span> · </template>{{ l.used ? `used ${ago(l.used)}` : 'not used yet' }}</span></span>
-          <span class="go">Fill</span>
+          <span class="acts go">Fill</span>
         </button>
         <CrossFillAsk v-if="asking === l.id" :from="l.origin" :here="origin" @yes="pick(l, true)" @no="asking = null" />
       </template>
@@ -130,13 +130,7 @@ async function pick(login: LoginSummary, sure = false) {
 <style scoped>
 .ifill { position: absolute; }
 .rows { padding: 4px; }
-.srow { width: 100%; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.srow:hover { background: var(--hover); }
-.who { flex: 1; min-width: 0; }
-.who b { display: block; font: 500 12.5px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.go { font: 600 11px/1 var(--sans); color: var(--accent); opacity: 0; }
-.srow:hover .go { opacity: 1; }
+.go { font: 600 var(--fs-small)/1 var(--sans); color: var(--accent); }
 .err { padding: 4px 11px 8px; }
 .sf { width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border: none; border-top: 1px solid var(--line); background: transparent; color: var(--tx2); font: 500 11.5px/1 var(--sans); cursor: pointer; }
 .sf:hover { background: var(--hover); color: var(--tx); }
