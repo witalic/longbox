@@ -11,6 +11,7 @@ import { computed } from 'vue'
 import { DEFAULT_STATUSES, fieldBlocks, type FieldDef, type ImportValue } from '../data'
 import { store } from '../store'
 import Combo from './Combo.vue'
+import Icon from './Icon.vue'
 
 const props = withDefaults(defineProps<{
   fields: FieldDef[]
@@ -80,11 +81,13 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
           </div>
 
           <div v-else-if="f.control === 'chips'" class="chips">
-            <span v-if="locked[f.id]" class="chip tok lock" title="Read from the folder names — change it in Structure">
+            <span v-if="locked[f.id]" class="chip dashed mono inc" title="Read from the folder names — change it in Structure">
               {creator}<span class="src">{{ locked[f.id] }}</span></span>
-            <span v-for="v in theirs(f.id)" :key="`i-${v}`" class="chip inh" :class="{ tok: isToken(v) }">{{ v }}</span>
-            <span v-for="(v, i) in own(f.id)" :key="v" class="chip" :class="{ tok: isToken(v) }">{{ v }}<button class="rm"
-                  title="Remove" @click="setList(f.id, own(f.id).filter((_, j) => j !== i))">×</button></span>
+            <span v-for="v in theirs(f.id)" :key="`i-${v}`" class="chip dashed" :class="{ mono: isToken(v), inc: isToken(v) }"
+                  :title="v"><span class="v">{{ v }}</span></span>
+            <span v-for="(v, i) in own(f.id)" :key="v" class="chip rm" :class="{ mono: isToken(v), inc: isToken(v) }" :title="v">
+              <span class="v">{{ v }}</span><button class="iconbtn inline" title="Remove"
+                      @click="setList(f.id, own(f.id).filter((_, j) => j !== i))"><Icon name="x" :size="10" /></button></span>
             <Combo :suggestions="suggestions(f)" add-mode placeholder="add…" @add="add(f.id, $event)" />
           </div>
 
@@ -112,12 +115,7 @@ const placeholder = (f: FieldDef) => (theirs(f.id)[0] ? `every work: ${theirs(f.
 .pbadge { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; color: var(--tx3); background: var(--panel2); }
 .pbadge.own { color: var(--accent); background: var(--accentSoft); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
-.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px/1 system-ui; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); padding: 5px 9px; border-radius: 6px; max-width: 100%; }
-.chip.tok { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 11px; border-style: dashed; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
-.chip.inh { background: transparent; color: var(--tx3); }
-.chip .src { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); }
-.rm { border: none; background: transparent; padding: 0; color: var(--tx3); cursor: pointer; font-size: 13px; line-height: 1; }
-.rm:hover { color: var(--adult); }
+.src { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); }
 .flagrow { display: flex; gap: 7px; flex-wrap: wrap; }
 .flag { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 10.5px/1 system-ui; border: 1px solid var(--line); color: var(--tx2); background: transparent; padding: 6px 9px; border-radius: 6px; }
 .flag:disabled { cursor: default; opacity: .6; }

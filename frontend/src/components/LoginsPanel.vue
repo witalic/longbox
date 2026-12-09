@@ -150,7 +150,7 @@ function inSources() {
 .head .ki { color: var(--accent); }
 .t { flex: 1; min-width: 0; font: 600 13px/1.2 system-ui; color: var(--tx); }
 .t small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel2); font: 500 11px/1 system-ui; color: var(--tx2); flex: none; }
+.chip { flex: none; }
 .rows { padding: 6px; }
 .acct { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 4px 0 9px; border-radius: 6px; }
 .acct:hover { background: var(--hover); }

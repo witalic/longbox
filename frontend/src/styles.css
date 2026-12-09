@@ -181,6 +181,35 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .tabs .tab.on { color: var(--tx); }
 .tabs .tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
 
+/* a value, always a pill; a long one is cut in its .v, and the chip's title holds it whole */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; height: var(--h-chip); padding: 0 9px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--panel2); color: var(--tx);
+  font: 500 var(--fs-small)/1 var(--sans); white-space: nowrap;
+}
+.chip .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* only a chip that does something when clicked says so when pointed at */
+.chip:is(button, a, .link) { cursor: pointer; }
+.chip:is(button, a, .link):hover:not(:disabled) { border-color: var(--accent); }
+.chip:disabled { cursor: default; }
+/* .chip's font shorthand would otherwise take the family back from .mono */
+.chip.mono { font-family: var(--mono); }
+/* what the value is of, inside the chip before it */
+.chip .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* a filter's value, included or ruled out */
+.chip.inc { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.chip.exc { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.chip.exc .v { text-decoration: line-through; color: var(--tx2); }
+.chip .sign { font: 600 var(--fs-small)/1 var(--mono); }
+.chip.inc .sign { color: var(--accent); }
+.chip.exc .sign { color: var(--danger); }
+/* the quieter one: a tag, a value only some hold, one given from elsewhere */
+.chip.dashed { border-style: dashed; background: transparent; color: var(--tx2); }
+.chip.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+/* removable: an inline button at its end */
+.chip.rm { padding-right: 3px; }
+.chip .iconbtn.inline { width: 18px; height: 18px; border-radius: var(--r-pill); }
+
 /* a text input, wherever one is typed into */
 .in {
   width: 100%; height: var(--h-ctl); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);

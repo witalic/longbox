@@ -197,24 +197,24 @@ function clearSection(key: FacetKey) {
       </div>
       <template v-if="openSec.active">
         <div class="fchips scroll" :style="{ height: `${gh.active}px` }">
-          <span v-if="base" class="chip base" title="What this page is about — not a filter to drop">
-            <span class="cv">{{ base }}</span>
+          <span v-if="base" class="chip dashed" title="What this page is about — not a filter to drop">
+            <span class="v">{{ base }}</span>
           </span>
           <span v-if="!activeCount" class="fnone">nothing filtered yet</span>
-          <span v-for="c in activeChips" :key="c.key + c.v" class="chip" :class="c.on"
-                :title="c.on === 'inc' ? 'Included — click to drop' : 'Excluded — click to drop'"
+          <span v-for="c in activeChips" :key="c.key + c.v" class="chip link" :class="c.on"
+                :title="`${c.label} — ${c.on === 'inc' ? 'included' : 'excluded'}, click to drop`"
                 @click="dropValue(c.key, c.v)">
-            <span class="cv">{{ c.label }}</span>
+            <span class="sign">{{ c.on === 'inc' ? '+' : '−' }}</span><span class="v">{{ c.label }}</span>
             <Icon name="x" :size="10" />
           </span>
-          <span v-if="lib.progress !== 'all'" class="chip inc" @click="lib.progress = 'all'">
-            <span class="cv">{{ PROG_LABEL[lib.progress] }}</span><Icon name="x" :size="10" />
+          <span v-if="lib.progress !== 'all'" class="chip link inc" @click="lib.progress = 'all'">
+            <span class="v">{{ PROG_LABEL[lib.progress] }}</span><Icon name="x" :size="10" />
           </span>
-          <span v-if="lib.favOnly" class="chip inc" @click="lib.favOnly = false">
-            <span class="cv">Favourites</span><Icon name="x" :size="10" />
+          <span v-if="lib.favOnly" class="chip link inc" @click="lib.favOnly = false">
+            <span class="v">Favourites</span><Icon name="x" :size="10" />
           </span>
-          <span v-if="lib.minRating" class="chip inc" @click="lib.minRating = 0">
-            <span class="cv">{{ lib.minRating }}+</span><Icon name="x" :size="10" />
+          <span v-if="lib.minRating" class="chip link inc" @click="lib.minRating = 0">
+            <span class="v">{{ lib.minRating }}+</span><Icon name="x" :size="10" />
           </span>
         </div>
         <div class="grab" title="Drag to resize" @pointerdown.prevent="startDrag('active', $event)"></div>
@@ -312,18 +312,6 @@ function clearSection(key: FacetKey) {
 .fhint { font: 400 10px/1 system-ui; color: var(--tx3); }
 .fchips { flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; padding: 2px 12px 8px; overflow-y: auto; }
 .fnone { font: 400 11px/1.4 system-ui; color: var(--tx3); }
-.chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; cursor: pointer;
-        font: 500 11px/1 system-ui; color: var(--tx2); background: var(--panel2);
-        border: 1px solid var(--line); padding: 5px 8px; border-radius: 6px; }
-.chip:hover { color: var(--tx); }
-/* included / excluded — NOT `.in`, which is the app's text-input class */
-.chip.inc { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--tx); }
-.chip.exc { border-color: color-mix(in srgb, var(--adult) 55%, var(--line)); }
-.chip.exc .cv { text-decoration: line-through; }
-/* what the page is about: shown, never dropped */
-.chip.base { border-style: dashed; color: var(--tx3); cursor: default; }
-.chip.base:hover { color: var(--tx3); }
-.cv { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grab { flex: none; height: 7px; cursor: ns-resize; position: relative; }
 .grab::after { content: ''; position: absolute; left: 12px; right: 12px; top: 3px; height: 1px; background: var(--line); }
 .grab:hover::after { background: var(--accent); }

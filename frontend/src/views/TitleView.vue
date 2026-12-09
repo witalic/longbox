@@ -1048,7 +1048,7 @@ async function removeRow(c: Chapter) {
           <span class="eyebrow">{{ sourceChips.length > 1 ? 'SOURCES' : 'SOURCE' }}</span>
           <div class="wrap">
             <template v-for="s in sourceChips" :key="s.domain">
-              <span class="srcchip"
+              <span class="chip link"
                     :title="s.bound
                       ? `${s.url}${s.count ? `\n${s.count} downloaded from here` : ''}`
                       : `${s.count} downloaded from ${s.domain} — open the latest one's page`"
@@ -1057,7 +1057,7 @@ async function removeRow(c: Chapter) {
                   <img v-if="!noIcon[s.domain]" class="favimg" :src="faviconFor(s.domain)" alt=""
                        @error="noIcon[s.domain] = true" />
                   <template v-else>{{ (s.domain.slice(0, 2) || '?').toUpperCase() }}</template>
-                </span>{{ s.domain }}
+                </span><span class="v">{{ s.domain }}</span>
                 <span v-if="s.count" class="srcn mono">{{ s.count }}</span>
                 <Icon name="forward" :size="12" style="color:var(--tx3)" />
               </span>
@@ -1079,32 +1079,32 @@ async function removeRow(c: Chapter) {
 
         <div v-if="t.characters.length" class="metarow">
           <span class="eyebrow">CAST</span>
-          <div class="wrap"><span v-for="ch in t.characters" :key="ch" class="genre link" :title="`${ch} — open the page`" @click="openValuePage('characters', ch)"
+          <div class="wrap"><span v-for="ch in t.characters" :key="ch" class="chip link" :title="`${ch} — open the page`" @click="openValuePage('characters', ch)"
                                   @mousedown.middle.prevent="openValuePage('characters', ch, true)"
-                                  @mouseenter="peekOn($event, 'characters', ch)" @mouseleave="peekOff">{{ ch }}</span></div>
+                                  @mouseenter="peekOn($event, 'characters', ch)" @mouseleave="peekOff"><span class="v">{{ ch }}</span></span></div>
         </div>
         <div v-if="t.genres.length" class="metarow">
           <span class="eyebrow">GENRES</span>
-          <div class="wrap"><span v-for="g in t.genres" :key="g" class="genre link" :title="`${g} — open the page`" @click="openValuePage('genres', g)"
+          <div class="wrap"><span v-for="g in t.genres" :key="g" class="chip link" :title="`${g} — open the page`" @click="openValuePage('genres', g)"
                                   @mousedown.middle.prevent="openValuePage('genres', g, true)"
-                                  @mouseenter="peekOn($event, 'genres', g)" @mouseleave="peekOff">{{ g }}</span></div>
+                                  @mouseenter="peekOn($event, 'genres', g)" @mouseleave="peekOff"><span class="v">{{ g }}</span></span></div>
         </div>
         <div v-if="t.tags.length" class="metarow">
           <span class="eyebrow">TAGS</span>
-          <div class="wrap"><span v-for="tg in t.tags" :key="tg" class="tag link" :title="`${tg} — open the page`" @click="openValuePage('tags', tg)"
+          <div class="wrap"><span v-for="tg in t.tags" :key="tg" class="chip dashed link" :title="`${tg} — open the page`" @click="openValuePage('tags', tg)"
                                   @mousedown.middle.prevent="openValuePage('tags', tg, true)"
-                                  @mouseenter="peekOn($event, 'tags', tg)" @mouseleave="peekOff">{{ tg }}</span></div>
+                                  @mouseenter="peekOn($event, 'tags', tg)" @mouseleave="peekOff"><span class="v">{{ tg }}</span></span></div>
         </div>
 
         <!-- one row per filled field, drawn by its type -->
         <div v-for="row in extraRows" :key="row.f.id" class="metarow">
           <span class="eyebrow">{{ row.f.label.toUpperCase() }}</span>
           <div v-if="row.f.type === 'list'" class="wrap">
-            <span v-for="v in row.list" :key="v" class="genre" :class="{ link: linked(row.f) }"
-                  :title="hasValuePage(row.f.id) ? `${v} — open the page` : row.f.facet ? `Show ${v} in the library` : undefined"
+            <span v-for="v in row.list" :key="v" class="chip" :class="{ link: linked(row.f) }"
+                  :title="hasValuePage(row.f.id) ? `${v} — open the page` : row.f.facet ? `Show ${v} in the library` : v"
                   @click="jumpTo(row.f, v)" @mousedown.middle.prevent="jumpTo(row.f, v, true)"
                   @mouseenter="peekOn($event, row.f.id, v)" @mouseleave="peekOff">
-              {{ v }}
+              <span class="v">{{ v }}</span>
             </span>
           </div>
           <p v-else-if="row.f.control === 'multiline'" class="plainval multi">{{ row.text }}</p>
@@ -1527,15 +1527,9 @@ async function removeRow(c: Chapter) {
 .plainval.link:hover { color: var(--accent); }
 .plainval.multi { margin: 0; max-width: 78ch; color: var(--tx2); font-size: 13px; line-height: 1.65; }
 .metarow .wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.genre { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 system-ui; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); padding: 5px 10px; border-radius: 6px; }
-.tag { display: inline-flex; align-items: center; gap: 5px; font: 400 11px/1 system-ui; color: var(--tx2); padding: 4px 8px; border-radius: 5px; border: 1px dashed var(--line); }
-.link { cursor: pointer; }
-.genre.link:hover { border-color: var(--accent); color: var(--accent); }
-.tag.link:hover { border-color: var(--accent); color: var(--accent); }
 .desc { margin: 18px 0 0; max-width: 760px; font: 400 13.5px/1.65 system-ui; color: var(--tx2); }
-.srcchip { display: inline-flex; align-items: center; gap: 7px; font: 500 12px/1 system-ui; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); padding: 5px 9px 5px 5px; border-radius: 6px; cursor: pointer; }
 .srcn { font-size: 11px; color: var(--tx3); }
-.srcinit { width: 20px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 600 9px/1 system-ui; color: #fff; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.srcinit { margin-left: -6px; width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 600 9px/1 system-ui; color: #fff; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
 .favimg { width: 14px; height: 14px; object-fit: contain; }
 
 .lower { border-top: 1px solid var(--line); padding: 22px 26px 24px; display: flex; gap: 20px; align-items: flex-start; flex: 1 1 0; min-height: 240px; overflow: hidden; }

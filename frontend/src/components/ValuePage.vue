@@ -445,9 +445,9 @@ function lookUp() {
           <div class="frow"><span class="eyebrow">{{ isPerson ? 'Other names' : 'Also written' }}</span>
             <div>
               <div class="chips">
-                <span v-for="(s, i) in edSpell" :key="s" class="chip">{{ s }}
-                  <button class="x" title="Remove" @click="edSpell.splice(i, 1)">×</button></span>
-                <input v-model="spellInput" class="spin" :placeholder="isPerson ? 'add a name…' : 'add a spelling…'"
+                <span v-for="(s, i) in edSpell" :key="s" class="chip rm" :title="s"><span class="v">{{ s }}</span>
+                  <button class="iconbtn inline" title="Remove" @click="edSpell.splice(i, 1)"><Icon name="x" :size="10" /></button></span>
+                <input v-model="spellInput" class="in small spellin" :placeholder="isPerson ? 'add a name…' : 'add a spelling…'"
                        @keydown.enter.prevent="addSpelling" @blur="addSpelling" />
               </div>
               <div class="hint">Each {{ isPerson ? 'name' : 'spelling' }} is a <b>rename rule</b>
@@ -535,10 +535,10 @@ function lookUp() {
           <div v-for="g in p.groups" :key="g.label" class="sec">
             <div class="sechead"><span class="eyebrow">{{ g.label }}</span><span class="cnt">on the same titles</span></div>
             <div class="chips">
-              <button v-for="n in g.items" :key="n.field + n.value" class="chip link" @click="followValue(n.field, n.value)"
+              <button v-for="n in g.items" :key="n.field + n.value" class="chip" :title="n.value" @click="followValue(n.field, n.value)"
                       @mousedown.middle.prevent="openValuePage(n.field, n.value, true)">
                 <span v-if="isPerson && n.field === 'authors'" class="av" :style="{ background: hueFor(n.value) }">{{ initials(n.value) }}</span>
-                {{ n.value }}<span class="n mono">{{ n.n }}<template v-if="p.vocab !== n.field"> · {{ labelOf(n.field).toLowerCase() }}</template></span>
+                <span class="v">{{ n.value }}</span><span class="n mono">{{ n.n }}<template v-if="p.vocab !== n.field"> · {{ labelOf(n.field).toLowerCase() }}</template></span>
               </button>
             </div>
           </div>
@@ -663,14 +663,9 @@ function lookUp() {
 .lrow .grip { color: var(--tx3); font: 700 11px/1 system-ui; letter-spacing: -1px; cursor: grab; }
 .lrow .g { width: 22px; height: 22px; border-radius: 5px; font-size: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font: 500 12px/1 system-ui; color: var(--tx); white-space: nowrap; }
-.chip .x { border: none; background: none; color: var(--tx3); cursor: pointer; font-size: 14px; line-height: 1; padding: 0; }
 .chip .n { font-size: 10px; color: var(--tx3); }
-.chip.link { cursor: pointer; }
-.chip.link:hover { border-color: var(--accent); color: var(--accent); }
 .chip .av { width: 18px; height: 18px; margin-left: -6px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 600 8px/1 system-ui; color: #fff; }
-.spin { height: 26px; min-width: 150px; border: 1px dashed var(--line); border-radius: 999px; background: transparent; color: var(--tx); padding: 0 10px; font: 500 12px/1 system-ui; outline: none; }
-.spin:focus { border-color: var(--accent); }
+.spellin { width: 160px; }
 .hint { font: 400 11.5px/1.45 system-ui; color: var(--tx3); margin-top: 6px; }
 .hint b { color: var(--tx2); font-weight: 600; }
 

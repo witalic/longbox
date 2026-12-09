@@ -281,7 +281,7 @@ async function undoApplied() {
           <span class="dpeople">
             <span v-if="t.authors.length" class="pline">
               <span class="prole mono">BY</span>
-              <a v-for="a in t.authors" :key="a" class="pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><span class="pavatar">{{ initials(a) }}</span>{{ a }}</a>
+              <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><span class="pavatar">{{ initials(a) }}</span><span class="v">{{ a }}</span></a>
             </span>
             <span v-else style="color:var(--tx3)">—</span>
           </span>
@@ -313,14 +313,14 @@ async function undoApplied() {
               <span class="sdot" :style="{ background: statusColor(t.status) }"></span><span class="cap">{{ t.status }}</span>
               <template v-if="t.authors.length">
                 <span class="edot">·</span><span class="prole mono">BY</span>
-                <a v-for="a in t.authors" :key="a" class="pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><span class="pavatar">{{ initials(a) }}</span>{{ a }}</a>
+                <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><span class="pavatar">{{ initials(a) }}</span><span class="v">{{ a }}</span></a>
               </template>
               <template v-if="t.year"><span class="edot">·</span><span style="color:var(--tx3)">{{ t.year }}</span></template>
             </div>
             <div class="egenres">
-              <span v-for="g in t.genres" :key="g" class="chip">{{ g }}</span>
-              <span v-for="tg in t.tags.slice(0, 8)" :key="'t' + tg" class="tagchip">{{ tg }}</span>
-              <span v-if="t.tags.length > 8" class="tagchip more">+{{ t.tags.length - 8 }}</span>
+              <span v-for="g in t.genres" :key="g" class="chip" :title="g"><span class="v">{{ g }}</span></span>
+              <span v-for="tg in t.tags.slice(0, 8)" :key="'t' + tg" class="chip dashed" :title="tg"><span class="v">{{ tg }}</span></span>
+              <span v-if="t.tags.length > 8" class="chip">+{{ t.tags.length - 8 }}</span>
             </div>
             <div class="efoot">
               <button class="iconbtn plain" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
@@ -445,9 +445,8 @@ async function undoApplied() {
 .dpeople { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font: 400 11.5px/1.3 system-ui; }
 .pline { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
 .prole { font-size: 8px; letter-spacing: .1em; color: var(--tx3); flex: none; }
-.pchip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel2); color: var(--tx); font: 500 11px/1 system-ui; cursor: pointer; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.pchip:hover { border-color: var(--accent); color: var(--accent); }
-.pavatar { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, #4a4f5e, #2a2d38); color: #cfd3dc; font: 600 7px/1 system-ui; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.pchip { min-width: 0; }
+.pavatar { margin-left: -6px; width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, #4a4f5e, #2a2d38); color: #cfd3dc; font: 600 7px/1 system-ui; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .edot { color: var(--tx3); }
 
 /* select mode */
@@ -462,8 +461,6 @@ async function undoApplied() {
   border: 1px solid var(--line); background: var(--panel); box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
   font: 500 12px/1 system-ui; color: var(--tx); white-space: nowrap; }
 .donetoast .ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
-.tagchip { font: 400 10.5px/1 system-ui; color: var(--tx3); border: 1px dashed var(--line); padding: 4px 7px; border-radius: 5px; }
-.tagchip.more { border-style: solid; }
 
 /* expanded */
 .exp { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
@@ -477,7 +474,6 @@ async function undoApplied() {
 .etype { font: 600 9px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); border: 1px solid var(--accent); padding: 3px 6px; border-radius: 4px; text-transform: uppercase; }
 .estatus { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 500 11px/1 system-ui; color: var(--tx2); }
 .egenres { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 5px; }
-.chip { font: 500 11px/1 system-ui; color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 4px 8px; border-radius: 5px; }
 .efoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 8px; }
 /* padding+negative margin: the hover ring needs room inside the SCROLL box,
    or the outline gets chopped at the strip's edges (same fix as the authors) */

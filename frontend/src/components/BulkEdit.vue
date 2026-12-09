@@ -270,24 +270,24 @@ async function toMetadata() {
             <!-- a list: every value with how many hold it -->
             <div v-if="kindOf(f) === 'list'" class="chips">
               <template v-for="v in shownValues(f)" :key="v.value">
-                <button v-if="cleared(f) || has(f.id, 'remove', v.value)" class="chip rm"
+                <button v-if="cleared(f) || has(f.id, 'remove', v.value)" class="chip exc"
                         :disabled="cleared(f)" title="Take the change back"
-                        @click="drop(f.id, 'remove', v.value)">{{ v.value }} <span class="n mono">{{ v.titles }}</span></button>
-                <button v-else-if="has(f.id, 'add', v.value)" class="chip filled" title="Take the change back"
-                        @click="drop(f.id, 'add', v.value)">{{ v.value }} <span class="n mono">→ {{ total }}</span></button>
-                <span v-else class="chip" :class="{ part: v.titles < total }">
-                  {{ v.value }}
+                        @click="drop(f.id, 'remove', v.value)"><span class="v">{{ v.value }}</span><span class="n mono">{{ v.titles }}</span></button>
+                <button v-else-if="has(f.id, 'add', v.value)" class="chip inc" title="Take the change back"
+                        @click="drop(f.id, 'add', v.value)"><span class="v">{{ v.value }}</span><span class="n mono">→ {{ total }}</span></button>
+                <span v-else class="chip rm" :class="{ dashed: v.titles < total }" :title="v.value">
+                  <span class="v">{{ v.value }}</span>
                   <span class="n mono">{{ v.titles < total ? `${v.titles}/${total}` : v.titles }}</span>
-                  <button v-if="v.titles < total" class="fill mono" :title="`Give ${v.value} to the other ${total - v.titles}`"
+                  <button v-if="v.titles < total" class="lnk" :title="`Give ${v.value} to the other ${total - v.titles}`"
                           @click="addValue(f, v.value)">→ all</button>
-                  <button class="rmx" :title="`Take ${v.value} away from the ${v.titles} that hold it`"
-                          @click="removeValue(f, v.value)">×</button>
+                  <button class="iconbtn inline" :title="`Take ${v.value} away from the ${v.titles} that hold it`"
+                          @click="removeValue(f, v.value)"><Icon name="x" :size="10" /></button>
                 </span>
               </template>
               <button v-if="hiddenCount(f)" class="lnk quiet" @click="opened[f.id] = true">+{{ hiddenCount(f) }} more</button>
-              <button v-for="p in newAdds(f)" :key="'+' + p.value" class="chip add" title="Take the change back"
-                      @click="drop(f.id, 'add', p.value)">+ {{ p.value }} <span class="n mono">→ {{ total }}</span></button>
-              <span class="addin"><Combo :suggestions="suggestions(f)" add-mode placeholder="+ add…" @add="addValue(f, $event)" /></span>
+              <button v-for="p in newAdds(f)" :key="'+' + p.value" class="chip on" title="Take the change back"
+                      @click="drop(f.id, 'add', p.value)"><span class="sign">+</span><span class="v">{{ p.value }}</span><span class="n mono">→ {{ total }}</span></button>
+              <Combo :suggestions="suggestions(f)" add-mode placeholder="+ add…" @add="addValue(f, $event)" />
               <button v-if="cleared(f)" class="lnk quiet" @click="drop(f.id, 'clear')">undo clear</button>
               <button v-else-if="heldIn(f.id).titles" class="lnk quiet" :title="`Empty ${f.label.toLowerCase()} on every selected title`"
                       @click="clearField(f)">Clear</button>
@@ -385,22 +385,8 @@ async function toMetadata() {
 .flbl { font-size: 9px; font-weight: 600; letter-spacing: .12em; color: var(--tx3); line-height: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-width: 0; }
-.chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font: 500 11.5px/1 system-ui; color: var(--tx); white-space: nowrap; max-width: 100%; }
-button.chip { cursor: pointer; }
 .chip .n { font-size: 9.5px; color: var(--tx3); }
-.chip.part { border-style: dashed; background: transparent; color: var(--tx2); }
-.chip .fill, .chip .rmx { border: none; background: none; padding: 0; cursor: pointer; font: inherit; }
-.chip .fill { font-size: 9.5px; font-weight: 600; color: var(--accent); }
-.chip .rmx { color: var(--tx3); font-size: 12px; }
-.chip .fill:hover, .chip .rmx:hover { color: var(--tx); }
-.chip.add { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
-.chip.add .n, .chip.filled .n { color: var(--accent); }
-.chip.filled { border-color: var(--accent); }
-.chip.rm { text-decoration: line-through; color: var(--tx3); border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); background: transparent; }
-.chip.rm:disabled { cursor: default; }
-.addin { height: 24px; min-width: 96px; border: 1px dashed var(--line); border-radius: 999px; padding: 0 9px; display: inline-flex; align-items: center; }
-.addin:focus-within { border: 1px solid var(--accent); box-shadow: 0 0 0 2px var(--accentSoft); }
-.addin :deep(.chipadd) { min-width: 80px; width: 100px; font: 500 11.5px/1 system-ui; padding: 0; }
+.chip.on .n, .chip.inc .n { color: var(--accent); }
 
 .single { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px/1 system-ui; color: var(--tx2); min-height: 26px; }
 .single .v { color: var(--tx); }

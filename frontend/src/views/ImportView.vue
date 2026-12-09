@@ -539,7 +539,7 @@ onMounted(async () => {
                   <span class="hint">a folder of clips: each video its own title, its cover the image of the same name beside it</span>
                 </div>
                 <div v-if="hasCreator" class="goes"><span class="flabel">Author goes to</span>
-                  <button v-for="f in peopleFields" :key="f.id" class="chip tog" :class="{ on: profile.creatorTo.includes(f.id) }"
+                  <button v-for="f in peopleFields" :key="f.id" class="chip" :class="{ on: profile.creatorTo.includes(f.id) }"
                           @click="toggleCreatorTo(f.id)">{{ f.label }}</button></div>
                 <div v-else-if="scan" class="hint">No author from folders — type one in Metadata, or tick AUTHOR on the level
                   that names the creator.</div>
@@ -569,10 +569,10 @@ onMounted(async () => {
               <div class="rsec">
                 <div class="lbl">CUT FROM NAMES<span>the titles of works and entries</span></div>
                 <div class="cuts">
-                  <button v-for="f in BRACKETS" :key="f" class="chip tog mono" :class="{ on: profile.remove.includes(f) }"
+                  <button v-for="f in BRACKETS" :key="f" class="chip mono" :class="{ on: profile.remove.includes(f) }"
                           :title="`Cut out ${f.replace('*', 'anything')}`" @click="toggleCut(f)">{{ f.replace('*', '…') }}</button>
-                  <span v-for="f in ownCuts" :key="f" class="chip mono own">{{ f }}<button class="x" title="Cut it no more"
-                                                                                         @click="toggleCut(f)">×</button></span>
+                  <span v-for="f in ownCuts" :key="f" class="chip mono rm own" :title="f"><span class="v">{{ f }}</span><button
+                        class="iconbtn inline" title="Cut it no more" @click="toggleCut(f)"><Icon name="x" :size="10" /></button></span>
                   <input v-model="cutDraft" class="in small mono cutin" placeholder="text to cut, then Enter" spellcheck="false"
                          @keydown.enter="addCut" />
                 </div>
@@ -629,7 +629,7 @@ onMounted(async () => {
                       <input class="in mono" :value="profile.levels[lv.depth]?.pattern ?? ''" spellcheck="false"
                              placeholder="none — the whole name" @input="setPattern(lv.depth, ($event.target as HTMLInputElement).value)" /></div>
                     <div v-if="patternTokens(lv.depth).length" class="chips pgives">
-                      <span v-for="[k, v] in gives(lv.depth)" :key="k" class="chip"><span class="ck">{{ '{' + k + '}' }}</span>{{ v }}</span>
+                      <span v-for="[k, v] in gives(lv.depth)" :key="k" class="chip" :title="v"><span class="ck">{{ '{' + k + '}' }}</span><span class="v">{{ v }}</span></span>
                       <span v-if="misfit(lv.depth)" class="miss">does not fit the pattern — the whole name is used</span></div>
                   </template>
                   <div class="hint"><span class="mono">{site} @{handle} {creator}</span> reads
@@ -653,9 +653,10 @@ onMounted(async () => {
               <div class="rsec">
                 <div class="lbl">APPLIES TO</div>
                 <div class="scopebar">
-                  <button class="scope" :class="{ on: !scoped }" @click="scope = null">Every work
+                  <button class="chip" :class="{ on: !scoped }" @click="scope = null">Every work
                     <span class="mono dim">{{ plan?.works.length ?? 0 }}</span></button>
-                  <span v-if="scoped" class="scope on">{{ scoped.title }}<button class="x" title="Back to every work" @click="scope = null">×</button></span>
+                  <span v-if="scoped" class="chip on rm" :title="scoped.title"><span class="v">{{ scoped.title }}</span><button class="iconbtn inline"
+                        title="Back to every work" @click="scope = null"><Icon name="x" :size="10" /></button></span>
                   <div style="flex:1"></div>
                   <MenuButton icon="settings" title="Which fields this profile offers" :width="290">
                     <FieldVisibility :title="`FIELDS · ${(profile.name.trim() || 'this profile').toUpperCase()}`"
@@ -891,8 +892,6 @@ onMounted(async () => {
 .goes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cuts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cuts .own { white-space: pre; }
-.cuts .x { border: none; background: transparent; color: var(--tx3); cursor: pointer; padding: 0 0 0 6px; font: inherit; }
-.cuts .x:hover { color: var(--tx); }
 .cutin { flex: 1; min-width: 170px; }
 .result { display: flex; align-items: center; flex-wrap: wrap; min-height: 30px; min-width: 0; padding: 4px 10px; border-radius: 6px; background: var(--panel); border: 1px dashed var(--line); font: 600 12.5px/1.4 system-ui; }
 .result .p { color: var(--good); }
@@ -912,15 +911,9 @@ onMounted(async () => {
 .out { font: 500 11.5px/1.35 system-ui; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .out b { color: var(--good); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font: 500 11.5px/1 system-ui; color: var(--tx); white-space: nowrap; }
-.chip .ck { font: 500 9.5px/1 ui-monospace, monospace; color: var(--tx3); }
-.chip.tog { cursor: pointer; color: var(--tx3); }
-.chip.tog.on { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); }
+.ck { font: 500 9.5px/1 ui-monospace, monospace; color: var(--tx3); }
 .miss { font: 500 11px/1.3 system-ui; color: var(--warn); }
 .scopebar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.scope { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font: 500 11.5px/1 system-ui; color: var(--tx2); cursor: pointer; }
-.scope.on { background: var(--accentSoft); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); }
-.scope .x { border: none; background: transparent; color: var(--tx3); cursor: pointer; padding: 0; font-size: 14px; line-height: 1; }
 .fieldrow { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin-top: 12px; }
 .flbl { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); }
 .blocklbl { display: flex; align-items: center; gap: 10px; font: 700 10px/1 ui-monospace, monospace; letter-spacing: .16em; color: var(--tx2); padding: 18px 0 0; }

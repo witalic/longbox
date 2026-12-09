@@ -242,18 +242,18 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
     </div>
     <div class="tpline"><SearchBox v-model="q" placeholder="Search title, alt name, author…" /></div>
     <div v-if="typeRows.length > 1" class="tpchips">
-      <button v-for="r in typeRows" :key="r.v" class="tpchip" :class="{ on: sel.shelf === r.v, zero: !r.n }"
+      <button v-for="r in typeRows" :key="r.v" class="chip" :class="{ on: sel.shelf === r.v, zero: !r.n }"
               @click="pickType(r.v)">
         <span class="cap">{{ r.v }}</span><span class="n">{{ r.n }}</span>
       </button>
     </div>
     <div class="tpchips">
-      <button ref="addEl" class="tpchip add" :class="{ open: popOpen }" @click="popOpen ? closePop() : openPop()">
+      <button ref="addEl" class="chip dashed" :class="{ on: popOpen }" @click="popOpen ? closePop() : openPop()">
         <Icon name="filter" :size="12" />Filter
       </button>
-      <span v-for="c in chips" :key="`${c.field}:${c.v}`" class="tpchip f">
-        <span class="k">{{ c.label }}</span><span :class="{ cap: folded(c.field) }">{{ valueLabel(c.field, c.v) }}</span>
-        <button class="x" title="Remove" @click="togglePick(c.field, c.v)"><Icon name="x" :size="10" /></button>
+      <span v-for="c in chips" :key="`${c.field}:${c.v}`" class="chip inc rm" :title="valueLabel(c.field, c.v)">
+        <span class="k">{{ c.label }}</span><span class="v" :class="{ cap: folded(c.field) }">{{ valueLabel(c.field, c.v) }}</span>
+        <button class="iconbtn inline" title="Remove" @click="togglePick(c.field, c.v)"><Icon name="x" :size="10" /></button>
       </span>
       <button v-if="narrowed" class="lnk quiet" @click="clearSelection">Clear</button>
     </div>
@@ -340,18 +340,9 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .cap { text-transform: capitalize; }
 
 .tpchips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; flex: none; }
-.tpchip { height: 22px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--tx2); font: 600 11px/1 system-ui; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
-.tpchip:hover { color: var(--tx); border-color: var(--tx3); }
-.tpchip .n { font: 500 11px/1 ui-monospace, monospace; color: var(--tx3); }
-.tpchip.on { background: var(--accentSoft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.tpchip.on .n { color: var(--accent); }
-.tpchip.zero:not(.on) { opacity: .45; }
-.tpchip.add { border-style: dashed; color: var(--tx3); }
-.tpchip.add.open { border-style: solid; border-color: var(--accent); color: var(--accent); }
-.tpchip.f { cursor: default; background: var(--accentSoft); color: var(--tx); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); padding-right: 3px; }
-.tpchip.f .k { font: 700 9px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--accent); }
-.tpchip.f .x { width: 16px; height: 16px; border: none; border-radius: 999px; background: transparent; color: var(--tx3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-.tpchip.f .x:hover { background: var(--hover); color: var(--tx); }
+.chip .n { font: 500 11px/1 ui-monospace, monospace; color: var(--tx3); }
+.chip.on .n { color: var(--accent); }
+.zero:not(.on) { opacity: .45; }
 
 /* the list and the popover share one box: the popover never outgrows it */
 .tpbody { position: relative; flex: 1 1 0; min-height: 0; display: flex; margin-top: 8px; }

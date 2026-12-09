@@ -232,17 +232,20 @@ function use() {
         <span class="ilbl">MATCH ON</span>
         <div class="mrow">
           <span class="mk">tag</span>
-          <button class="tok" :class="{ on: state.useTag }" @click="state.useTag = !state.useTag"><span class="box">{{ state.useTag ? '✓' : '' }}</span>{{ node.tag }}</button>
+          <button class="chip mono" :class="{ on: state.useTag }" @click="state.useTag = !state.useTag">
+            <span class="fbox" :class="{ on: state.useTag }"><Icon v-if="state.useTag" name="check" :size="10" /></span>{{ node.tag }}</button>
         </div>
         <div v-if="node.classes.length" class="mrow">
           <span class="mk">classes</span>
-          <button v-for="c in node.classes" :key="c.n" class="tok" :class="{ on: state.classOn[c.n], off: !state.classOn[c.n], dyn: c.dyn }" @click="state.classOn[c.n] = !state.classOn[c.n]">
-            <span class="box">{{ state.classOn[c.n] ? '✓' : '' }}</span>{{ c.n }}<span v-if="c.dyn" class="why">· dynamic</span>
+          <button v-for="c in node.classes" :key="c.n" class="chip mono" :class="{ on: state.classOn[c.n], dyn: c.dyn }" :title="c.n"
+                  @click="state.classOn[c.n] = !state.classOn[c.n]">
+            <span class="fbox" :class="{ on: state.classOn[c.n] }"><Icon v-if="state.classOn[c.n]" name="check" :size="10" /></span><span class="v">{{ c.n }}</span><span v-if="c.dyn" class="why">· dynamic</span>
           </button>
         </div>
         <div v-if="node.id" class="mrow">
           <span class="mk">id</span>
-          <button class="tok" :class="{ on: state.useId }" @click="state.useId = !state.useId"><span class="box">{{ state.useId ? '✓' : '' }}</span>#{{ node.id }}</button>
+          <button class="chip mono" :class="{ on: state.useId }" @click="state.useId = !state.useId">
+            <span class="fbox" :class="{ on: state.useId }"><Icon v-if="state.useId" name="check" :size="10" /></span>#{{ node.id }}</button>
         </div>
         <div v-for="a in node.attrs" :key="a.n" class="mrow">
           <span class="mk">{{ a.n }}</span>
@@ -254,16 +257,16 @@ function use() {
             </div>
             <span class="aval mono">{{ state.attrOp[a.n] === 'prefix' ? a.prefix : a.v }}</span>
           </template>
-          <button v-else class="tok" :class="{ on: state.attrOp[a.n] === 'exact' }" @click="state.attrOp[a.n] = state.attrOp[a.n] === 'exact' ? 'off' : 'exact'">
-            <span class="box">{{ state.attrOp[a.n] === 'exact' ? '✓' : '' }}</span>{{ a.v.slice(0, 28) }}
+          <button v-else class="chip mono" :class="{ on: state.attrOp[a.n] === 'exact' }" @click="state.attrOp[a.n] = state.attrOp[a.n] === 'exact' ? 'off' : 'exact'">
+            <span class="fbox" :class="{ on: state.attrOp[a.n] === 'exact' }"><Icon v-if="state.attrOp[a.n] === 'exact'" name="check" :size="10" /></span>{{ a.v.slice(0, 28) }}
           </button>
         </div>
         <div v-if="ctxLevels.length" class="mrow">
           <span class="mk">inside</span>
-          <button v-for="l in ctxLevels" :key="l.idx" class="tok" :class="{ on: state.ctxOn[l.idx] }"
+          <button v-for="l in ctxLevels" :key="l.idx" class="chip mono" :class="{ on: state.ctxOn[l.idx] }"
                   title="Scope the match under this ancestor"
                   @click="state.ctxOn[l.idx] = !state.ctxOn[l.idx]">
-            <span class="box">{{ state.ctxOn[l.idx] ? '✓' : '' }}</span>{{ ctxSeg(l.node) }}
+            <span class="fbox" :class="{ on: state.ctxOn[l.idx] }"><Icon v-if="state.ctxOn[l.idx]" name="check" :size="10" /></span><span class="v">{{ ctxSeg(l.node) }}</span>
           </button>
         </div>
       </div>
@@ -271,8 +274,9 @@ function use() {
       <!-- row-label anchor: the position-independent way to find this value -->
       <div v-if="props.anchor && !isImage" class="isec">
         <span class="ilbl">ROW LABEL</span>
-        <button class="tok" :class="{ on: state.useAnchor }" @click="state.useAnchor = !state.useAnchor">
-          <span class="box">{{ state.useAnchor ? '✓' : '' }}</span>value next to “{{ props.anchor }}”
+        <button class="chip mono anchor" :class="{ on: state.useAnchor }" :title="`value next to “${props.anchor}”`"
+                @click="state.useAnchor = !state.useAnchor">
+          <span class="fbox" :class="{ on: state.useAnchor }"><Icon v-if="state.useAnchor" name="check" :size="10" /></span><span class="v">value next to “{{ props.anchor }}”</span>
         </button>
         <span class="anote">Matches by the label, not by class or position — survives reordered info rows on other pages. Tried first; the selector below stays as a fallback.</span>
       </div>
@@ -305,7 +309,7 @@ function use() {
         <span class="ilbl">JOIN WITH · {{ props.field }} keeps one value, so the matches are strung together</span>
         <div class="mrow">
           <input v-model="state.join" class="in small mono joinin" :placeholder="defaultJoin(props.field)" />
-          <button v-for="p in JOIN_PRESETS" :key="p.label" class="tok" :class="{ on: state.join === p.v }"
+          <button v-for="p in JOIN_PRESETS" :key="p.label" class="chip mono" :class="{ on: state.join === p.v }"
                   @click="state.join = p.v">{{ p.label }}</button>
         </div>
       </div>
@@ -314,8 +318,10 @@ function use() {
       <div v-if="!isImage" class="isec">
         <span class="ilbl">CLEANUP</span>
         <div class="mrow">
-          <button class="tok" :class="{ on: state.stripCounts }" @click="state.stripCounts = !state.stripCounts"><span class="box">{{ state.stripCounts ? '✓' : '' }}</span>strip counts</button>
-          <button class="tok" :class="{ on: state.lower }" @click="state.lower = !state.lower"><span class="box">{{ state.lower ? '✓' : '' }}</span>lowercase</button>
+          <button class="chip mono" :class="{ on: state.stripCounts }" @click="state.stripCounts = !state.stripCounts">
+            <span class="fbox" :class="{ on: state.stripCounts }"><Icon v-if="state.stripCounts" name="check" :size="10" /></span>strip counts</button>
+          <button class="chip mono" :class="{ on: state.lower }" @click="state.lower = !state.lower">
+            <span class="fbox" :class="{ on: state.lower }"><Icon v-if="state.lower" name="check" :size="10" /></span>lowercase</button>
         </div>
       </div>
     </div>
@@ -363,12 +369,9 @@ function use() {
 .sep { color: var(--tx3); font-size: 10px; }
 .mrow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .mk { font: 600 9.5px/1 ui-monospace, monospace; color: var(--tx3); width: 52px; flex: none; }
-.tok { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--tx2); font: 500 11px/1 ui-monospace, monospace; padding: 4px 7px; border-radius: 5px; cursor: pointer; }
-.tok .box { width: 11px; height: 11px; border: 1px solid var(--line); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; }
-.tok.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
-.tok.on .box { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.tok.dyn { opacity: .75; }
-.tok .why { color: var(--warn); font-size: 9px; }
+.dyn { opacity: .75; }
+.why { color: var(--warn); font-size: 9px; }
+.anchor { align-self: flex-start; }
 .aval { font-size: 10px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
 .scope { display: flex; gap: 8px; }
 .scopeopt { flex: 1; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }

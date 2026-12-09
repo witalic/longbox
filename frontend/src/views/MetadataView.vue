@@ -683,7 +683,7 @@ async function applyRule() {
           <div class="abody scroll">
             <div v-if="byValue">
               <div class="lbl">FROM · {{ (field?.label ?? '').toUpperCase() }}</div>
-              <div class="chips"><span v-for="v in selectedList" :key="v" class="chip">{{ v }}</span></div>
+              <div class="chips"><span v-for="v in selectedList" :key="v" class="chip" :title="v"><span class="v">{{ v }}</span></span></div>
             </div>
             <div v-if="mode === 'rename'">
               <div class="lbl">INTO</div>
@@ -794,8 +794,9 @@ async function applyRule() {
                         @update:model-value="editing.field = String($event)" />
               <span class="flabel">Is</span>
               <div class="chips">
-                <span v-for="(m, k) in editing.match" :key="m" class="chip">{{ m }}<button class="cx" @click="editing.match.splice(k, 1)">×</button></span>
-                <input v-model="matchDraft" class="chipin" :placeholder="editing.match.length ? 'add…' : 'a value, then Enter'"
+                <span v-for="(m, k) in editing.match" :key="m" class="chip rm" :title="m"><span class="v">{{ m }}</span><button class="iconbtn inline"
+                      title="Remove" @click="editing.match.splice(k, 1)"><Icon name="x" :size="10" /></button></span>
+                <input v-model="matchDraft" class="in small chipin" :placeholder="editing.match.length ? 'add…' : 'a value, then Enter'"
                        @keydown.enter.prevent="addMatch()" @blur="addMatch()" />
               </div>
               <span class="flabel">Then</span>
@@ -820,7 +821,7 @@ async function applyRule() {
               <input v-model="tryValue" class="in" placeholder="as it would arrive" />
               <div v-if="tryErr" class="err">{{ tryErr }}</div>
               <div v-else-if="tryOut" class="tryout">
-                <span v-for="o in tryShown" :key="o.field"><span class="dim mono">{{ o.field }}:</span> <span class="chip" :class="{ ruled: tryOut.fired.length }">{{ o.value }}</span></span>
+                <span v-for="o in tryShown" :key="o.field"><span class="dim mono">{{ o.field }}:</span> <span class="chip" :class="{ inc: tryOut.fired.length }" :title="o.value"><span class="v">{{ o.value }}</span></span></span>
                 <span class="dim mono">{{ tryOut.fired.length ? 'changed by this rule' : 'this rule leaves it alone' }}</span>
               </div>
             </div>
@@ -906,12 +907,7 @@ async function applyRule() {
 .lbl { font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); margin-bottom: 6px; }
 .hint { font: 400 11.5px/1.45 system-ui; color: var(--tx3); margin-top: 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font: 500 11.5px/1 system-ui; color: var(--tx); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.chip.ruled { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
-.cx { border: none; background: transparent; color: var(--tx3); cursor: pointer; padding: 0; font: 600 12px/1 system-ui; }
-.cx:hover { color: var(--adult); }
-.chipin { flex: 1; min-width: 90px; border: none; border-bottom: 1px solid var(--line); background: transparent; outline: none; color: var(--tx); font: 500 12px/1 system-ui; padding: 4px 1px; }
-.chipin:focus { border-bottom-color: var(--accent); }
+.chipin { flex: 1; min-width: 90px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 /* the box stays with the first line; the hint under it is part of the label */
 .remember { align-items: flex-start; }

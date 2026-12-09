@@ -78,7 +78,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 
 <template>
   <div ref="root" class="combo" :style="wide ? 'display:block;width:100%' : ''">
-    <input :value="text" :class="wide ? 'in' : 'chipadd'" :placeholder="placeholder"
+    <input :value="text" :class="wide ? 'in' : 'in small chipadd'" :placeholder="placeholder"
            @input="text = ($event.target as HTMLInputElement).value"
            @focus="typed = false; open = true" @keydown.enter.prevent="commit(text)"
            @keydown.esc="cancel"
@@ -91,7 +91,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 
 <style scoped>
 .combo { position: relative; display: inline-flex; }
-/* typed into a row of chips: it adds one, so it is drawn as part of the row */
-.chipadd { border: none; background: transparent; outline: none; color: var(--tx); font: 400 12px/1 system-ui; min-width: 100px; padding: 4px 2px; }
+/* typed into at the end of a row of chips, to add one */
+.chipadd { width: 140px; }
 .combomenu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px; max-height: 220px; overflow: auto; }
 </style>

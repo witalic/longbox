@@ -73,7 +73,7 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | `.in` | `.small`, `.area`, `.bad`; `.inbox` around it for a search | Typed text |
 | `.dd` | — | A dropdown's trigger (`Dropdown`, `Combo` keep their behaviour) |
 | `.check` + `.fbox` / `.radio`; `.toggle` | `.fbox.media` over a cover | Choices |
-| `.chip` | `.on`, `.inc`, `.exc`, `.dashed`, `.rm` | A value, always a pill |
+| `.chip` | `.on`, `.inc`, `.exc`, `.dashed`, `.rm`, `.link`; `.k`, `.v`, `.sign` inside | A value, always a pill. Only a button, a link or `.link` shows it can be clicked; a long value is cut in its `.v`. |
 | `.badge` | `.large`, tones, `.solid`, `.media`; `.numbadge` | A mark or a count |
 | `.eyebrow`, `.sechead`, `.hint`, `.err`, `.meta`, `.count`, `.h1`, `.title`, `.prose` | — | Text roles |
 | `.callout` | `.info`, `.warn`, `.danger`, `.good` | A note inside a view |

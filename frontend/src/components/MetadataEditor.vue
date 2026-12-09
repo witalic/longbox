@@ -262,7 +262,10 @@ function coverBg(preview: string) {
              wide lazy :placeholder="f.placeholder" @update:model-value="arrive(setVocab(f, $event))" />
 
       <div v-else-if="f.control === 'chips'" class="chips">
-        <span v-for="(v, i) in list(f)" :key="v" class="chip" :class="{ ruled: notes[f.id]?.added.includes(v) }">{{ v }}<span v-if="notes[f.id]?.added.includes(v)" class="rmark">RULE</span><span class="rm" @click="removeChip(f, i)">×</span></span>
+        <span v-for="(v, i) in list(f)" :key="v" class="chip rm" :class="{ inc: notes[f.id]?.added.includes(v) }" :title="v">
+          <span class="v">{{ v }}</span><span v-if="notes[f.id]?.added.includes(v)" class="rmark">RULE</span>
+          <button class="iconbtn inline" title="Remove" @click="removeChip(f, i)"><Icon name="x" :size="10" /></button>
+        </span>
         <Combo :suggestions="suggestions(f)" add-mode :placeholder="f.placeholder" @add="arrive(addChip(f, $event))" />
       </div>
 
@@ -350,7 +353,6 @@ function coverBg(preview: string) {
 .pbadge.auto { color: var(--accent); background: var(--accentSoft); }
 .pbadge.manual { color: var(--warn); background: rgba(214,164,79,.12); }
 .pbadge.ruled { color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
-.chip.ruled { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .rmark { font: 700 8px/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); }
 .rulenote { margin-top: 6px; font: 400 11.5px/1.45 system-ui; color: var(--tx3); }
 .rulenote b { color: var(--tx2); font-weight: 600; }
@@ -379,7 +381,4 @@ function coverBg(preview: string) {
 .flag .box { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; display: inline-flex; align-items: center; justify-content: center; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
-.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px/1 system-ui; color: var(--tx); background: var(--panel2); border: 1px solid var(--line); padding: 5px 9px; border-radius: 6px; max-width: 100%; }
-.rm { color: var(--tx3); cursor: pointer; font-size: 13px; }
-.rm:hover { color: var(--adult); }
 </style>

@@ -220,8 +220,8 @@ const initials = initialsOf
               <div v-if="a.excerpt" class="aex">{{ a.excerpt }}</div>
               <div v-if="a.topTags.length" class="atags">
                 <span class="tlabel">TOP TAGS</span>
-                <span v-for="tg in a.topTags" :key="tg" class="atag" :title="`${tg} — open the page`" @click="openValuePage('tags', tg)"
-                      @mouseenter="peekOn($event, 'tags', tg)" @mouseleave="peekOff">{{ tg }}</span>
+                <span v-for="tg in a.topTags" :key="tg" class="chip link" :title="`${tg} — open the page`" @click="openValuePage('tags', tg)"
+                      @mouseenter="peekOn($event, 'tags', tg)" @mouseleave="peekOff"><span class="v">{{ tg }}</span></span>
               </div>
               <div class="afoot">
                 <button v-if="isPeople" class="iconbtn plain" :title="a.fav ? 'Unfavorite' : 'Favorite this author'"
@@ -319,8 +319,6 @@ const initials = initialsOf
 .aname:hover { color: var(--accent); text-decoration: underline; }
 .atags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .atags .tlabel { font: 700 8.5px/1 ui-monospace, monospace; letter-spacing: .1em; color: var(--tx3); margin-right: 2px; }
-.atag { font: 500 10.5px/1 system-ui; color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 4px 8px; border-radius: 5px; cursor: pointer; }
-.atag:hover { border-color: var(--accent); color: var(--accent); }
 .afoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 12px; }
 .works { flex: 1; min-width: 0; }
 /* breathing room for the hover ring (outline would clip at the box edge),
