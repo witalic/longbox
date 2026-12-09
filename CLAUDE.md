@@ -16,7 +16,7 @@ to get it), `docs/index.html` (the project page: features, install, first-launch
 ## Commands
 
 ```bash
-python -m venv .venv && .venv/Scripts/python.exe -m pip install -e "backend[dev]"   # setup
+python -m venv .venv && .venv/Scripts/python.exe -m pip install -c backend/requirements.txt -e "backend[dev]"   # setup
 (cd frontend && npm ci) && (cd shell && npm ci)                                      # setup
 python run.py                                  # build frontend + launch the Electron shell
 python run.py --backend                        # sidecar only, 127.0.0.1:8787 (dev, no auth)

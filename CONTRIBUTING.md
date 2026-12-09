@@ -20,7 +20,8 @@ Requires Python ≥ 3.11, Node.js and npm. `run.py` expects the virtualenv at th
 
 ```bash
 python -m venv .venv                  # then activate it (.venv\Scripts\activate on Windows)
-pip install -e "backend[dev]"         # the sidecar, its test tools and pyinstaller
+pip install -c backend/requirements.txt -e "backend[dev]"   # the sidecar, its test tools and
+                                      # pyinstaller, at the versions CI tests
 cd frontend && npm ci && cd ..
 cd shell && npm ci && cd ..           # fetches Electron itself
 ```
