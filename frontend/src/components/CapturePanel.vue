@@ -437,9 +437,9 @@ async function save(asNew: boolean) {
       </div>
 
       <!-- two workstreams: metadata capture and the contents (entries + downloads) -->
-      <div class="ptabs">
-        <button :class="{ on: tab === 'meta' }" @click="tab = 'meta'">Metadata</button>
-        <button :class="{ on: tab === 'downloads' }" @click="tab = 'downloads'">
+      <div class="tabs">
+        <button class="tab" :class="{ on: tab === 'meta' }" @click="tab = 'meta'">Metadata</button>
+        <button class="tab" :class="{ on: tab === 'downloads' }" @click="tab = 'downloads'">
           Contents<span v-if="armed" class="armdot"></span>
         </button>
       </div>
@@ -741,11 +741,7 @@ async function save(asNew: boolean) {
 .srcinit { width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font: 600 8px/1 system-ui; color: #fff; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; flex: none; }
 .favimg { width: 12px; height: 12px; object-fit: contain; }
 
-.ptabs { display: flex; border-bottom: 1px solid var(--line); }
-.ptabs button { flex: 1; position: relative; border: none; background: transparent; color: var(--tx3); font: 600 11.5px/1 system-ui; padding: 10px 0; cursor: pointer; border-bottom: 2px solid transparent; }
-.ptabs button:hover { color: var(--tx); }
-.ptabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
-.armdot { position: absolute; margin-left: 5px; margin-top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--good); display: inline-block; }
+.armdot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
 
 .dlpane { flex: 1; min-height: 0; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; }
 .armedbox { display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line)); background: color-mix(in srgb, var(--good) 8%, transparent); border-radius: 9px; }

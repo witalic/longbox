@@ -195,9 +195,9 @@ async function undoApplied() {
             <SearchBox v-model="lib.search" placeholder="Search title, author…" />
             <Dropdown :model-value="lib.sort" :options="TITLE_SORTS" @update:model-value="lib.sort = String($event)" />
             <div class="seg">
-              <button class="opt" :class="{ on: lib.density === 'grid' }" title="Covers" @click="lib.density = 'grid'"><Icon name="grid" :size="16" /></button>
-              <button class="opt" :class="{ on: lib.density === 'dense' }" title="Dense list" @click="lib.density = 'dense'"><Icon name="rows" :size="16" /></button>
-              <button class="opt" :class="{ on: lib.density === 'expanded' }" title="Detailed rows" @click="lib.density = 'expanded'"><Icon name="detail" :size="16" /></button>
+              <button class="opt ic" :class="{ on: lib.density === 'grid' }" title="Covers" @click="lib.density = 'grid'"><Icon name="grid" :size="16" /></button>
+              <button class="opt ic" :class="{ on: lib.density === 'dense' }" title="Dense list" @click="lib.density = 'dense'"><Icon name="rows" :size="16" /></button>
+              <button class="opt ic" :class="{ on: lib.density === 'expanded' }" title="Detailed rows" @click="lib.density = 'expanded'"><Icon name="detail" :size="16" /></button>
             </div>
             <button class="btn" :class="{ on: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
               <Icon name="filter" :size="14" />Filters

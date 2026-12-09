@@ -111,9 +111,9 @@ function submit() {
       </div>
       <label class="flabel2">TYPE</label>
       <div>
-        <div class="seg" style="width: fit-content">
+        <div class="seg">
           <button v-for="t in FIELD_TYPES" :key="t.v" class="opt"
-                  :class="{ on: type === t.v, off: blocked(t.v) }" :disabled="blocked(t.v)"
+                  :class="{ on: type === t.v }" :disabled="blocked(t.v)"
                   :title="whyBlocked(t.v, t.label.toLowerCase())"
                   @click="type = t.v">{{ t.label }}</button>
         </div>
@@ -185,7 +185,6 @@ function submit() {
 .fgrid { display: grid; grid-template-columns: 62px 1fr; gap: 9px 12px; align-items: start; }
 .joinrow { display: flex; align-items: center; gap: 6px; }
 .joinin { width: 96px; }
-.seg .opt.off { opacity: .38; cursor: not-allowed; }
 .flabel2 { font: 700 8.5px/30px ui-monospace, monospace; letter-spacing: .08em; color: var(--tx3); }
 .idfixed { font: 400 11px/30px ui-monospace, monospace; color: var(--tx3); }
 .fwarn { padding: 9px 11px; border-radius: 8px; font: 400 11.5px/1.5 system-ui; color: var(--tx2); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }

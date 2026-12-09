@@ -1185,8 +1185,8 @@ async function removeRow(c: Chapter) {
             <input ref="addDirEl" type="file" webkitdirectory style="display:none" @change="onAddImages" />
           </template>
           <!-- page thumbnails have a size; an episode's surface is the pane -->
-          <div v-if="openChapter?.kind !== 'video'" class="seg zseg">
-            <button v-for="k in (['s', 'm', 'l'] as const)" :key="k" :class="{ on: thumbKey === k }"
+          <div v-if="openChapter?.kind !== 'video'" class="seg small">
+            <button v-for="k in (['s', 'm', 'l'] as const)" :key="k" class="opt" :class="{ on: thumbKey === k }"
                     :title="`Thumbnail size: ${k.toUpperCase()}`" @click="thumbKey = k">{{ k.toUpperCase() }}</button>
           </div>
         </div>
@@ -1229,13 +1229,13 @@ async function removeRow(c: Chapter) {
             <button v-if="t.chapterOrder === 'manual'" class="btn ghost small" title="Back to smart number order" @click="sortAuto">Sort №</button>
             <button class="btn accent small" @click="editMode = false; selPages = []; importOpen = false; editRow = null">Done</button>
           </template>
-          <div v-if="cardView" class="seg colseg" title="Cards side by side">
-            <span class="k mono">COLS</span>
+          <div v-if="cardView" class="seg" title="Cards side by side">
+            <span class="k">COLS</span>
             <button v-for="n in COLS[cardView]" :key="n" class="opt" :class="{ on: cols[cardView] === n }"
                     @click="setOfType({ [cardView]: n })">{{ n }}</button>
           </div>
-          <div v-if="!editMode" class="seg vseg">
-            <button v-for="v in views" :key="v.id" class="opt" :class="{ on: shownView === v.id }" :title="v.title"
+          <div v-if="!editMode" class="seg">
+            <button v-for="v in views" :key="v.id" class="opt ic" :class="{ on: shownView === v.id }" :title="v.title"
                     @click="setOfType({ view: v.id })"><Icon :name="v.icon" :size="14" /></button>
           </div>
           <button v-if="!editMode" class="iconbtn" title="Edit contents: add/edit entries, attach files, drag to reorder" @click="startContentsEdit()">
@@ -1546,7 +1546,6 @@ async function removeRow(c: Chapter) {
    and the clamp keeps it readable at the bottom and sane at the top. */
 .chapters { flex: 0 1 clamp(300px, 32%, 560px); min-width: 0; align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
 .chapters.wide { flex: 1 1 auto; }
-.vseg .opt { width: 30px; padding: 0; }
 /* cards: the entries as pictures — a column of them beside the pane, or a wall */
 /* Rows are as tall as their cards: a card clips its picture, so its smallest
    size is nothing, and auto rows in a column of fixed height shrank to fit every
@@ -1574,9 +1573,6 @@ async function removeRow(c: Chapter) {
 .pwep { grid-column: span 2; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: pointer; }
 .pwep:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
 .pwnone { border: 1px dashed var(--line); border-radius: 6px; padding: 12px; font-size: 11px; color: var(--tx3); }
-.colseg { align-items: center; }
-.colseg .k { font-size: 9px; letter-spacing: .08em; color: var(--tx3); padding: 0 6px 0 7px; }
-.colseg .opt { min-width: 24px; padding: 0 7px; }
 /* the entries are a column of their own beside what is open */
 .pagespane + .chapters { border-left: 1px solid var(--line); padding-left: 20px; }
 .card { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; cursor: pointer; }
@@ -1674,10 +1670,6 @@ async function removeRow(c: Chapter) {
 .pghead { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); flex: none; flex-wrap: wrap; }
 .pglabel { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pglabel { font-size: 11px; color: var(--tx2); }
-.zseg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.zseg button { border: none; background: transparent; color: var(--tx3); font: 700 9.5px/1 ui-monospace, monospace; padding: 5px 8px; cursor: pointer; }
-.zseg button + button { border-left: 1px solid var(--line); }
-.zseg button.on { background: var(--accentSoft); color: var(--accent); }
 /* FLEX wrap, not grid: this Chromium mis-sizes auto grid rows under lazy
    images (tracks freeze at line-height and tiles paint over each other on
    resize/зум). Flex lines always grow with their items, and the tile's size is

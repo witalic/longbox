@@ -155,18 +155,31 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .dd .chev { color: var(--tx3); }
 
 /* segmented control — the one way to pick one of a few */
-.seg { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 2px; height: var(--h-ctl); }
+.seg { display: inline-flex; gap: 2px; height: var(--h-ctl); padding: 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); }
 .seg .opt {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: 24px;
-  padding: 0 10px; border-radius: var(--r-in); cursor: pointer; border: none; background: transparent;
-  font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx2);
+  padding: 0 10px; border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
 }
-.seg .opt.ic { padding: 0 6px; }
-.seg .opt:hover { color: var(--tx); }
+.seg .opt:hover:not(:disabled) { color: var(--tx); }
+.seg .opt:disabled { opacity: .45; cursor: default; }
 .seg .opt.on { background: var(--accentSoft); color: var(--accent); }
+/* what the options set, named inside the track before them */
+.seg .k { align-self: center; padding: 0 var(--sp-1) 0 var(--sp-2); font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
 /* compact: inside a panel */
 .seg.small { height: var(--h-ctl-s); }
 .seg.small .opt { padding: 0 8px; font-size: var(--fs-small); }
+.seg .opt.ic { padding: 0 6px; }
+
+/* the panels of one surface; in a 44 band, the band sets the height */
+.tabs { display: flex; flex: none; align-items: stretch; gap: 18px; height: var(--h-row); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); }
+.tabs .tab {
+  position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0; border: 0; background: none;
+  color: var(--tx2); font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.tabs .tab:hover { color: var(--tx); }
+.tabs .tab.on { color: var(--tx); }
+.tabs .tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
 
 /* a text input, wherever one is typed into */
 .in {

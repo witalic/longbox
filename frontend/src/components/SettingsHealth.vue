@@ -143,7 +143,7 @@ function took(seconds: number): string {
     <div class="row">
       <div class="text">
         <div class="label">Check the vault</div>
-        <div class="seg" style="width: fit-content; margin-top:8px">
+        <div class="seg" style="margin-top:8px">
           <button v-for="m in MODES" :key="m.v" class="opt" :class="{ on: mode === m.v }"
                   @click="mode = m.v">{{ m.label }}</button>
         </div>

@@ -407,20 +407,20 @@ const WIDTH_PRESETS = [600, 720, 900]
           </div>
           <template v-if="settingsOpen">
             <div class="rrowlbl mono">MODE</div>
-            <div class="seg rseg">
-              <button :class="{ on: mode === 'pages' }" @click="mode = 'pages'">Pages</button>
-              <button :class="{ on: mode === 'strip' }" @click="mode = 'strip'">Strip</button>
+            <div class="seg small rseg">
+              <button class="opt" :class="{ on: mode === 'pages' }" @click="mode = 'pages'">Pages</button>
+              <button class="opt" :class="{ on: mode === 'strip' }" @click="mode = 'strip'">Strip</button>
             </div>
             <div class="rrowlbl mono">FIT <span class="rkey">{{ bindingsFor('reader.fit').map(keyLabel).join(' ') }}</span></div>
-            <div class="seg rseg">
-              <button :class="{ on: fit === 'height' }" :disabled="mode === 'strip'" title="Fit the screen height" @click="fit = 'height'">Height</button>
-              <button :class="{ on: fit === 'width' }" title="Stretch to the full width (minus margins)" @click="fit = 'width'">Width</button>
-              <button :class="{ on: fit === 'custom' }" title="A fixed pixel width" @click="fit = 'custom'">Custom</button>
+            <div class="seg small rseg">
+              <button class="opt" :class="{ on: fit === 'height' }" :disabled="mode === 'strip'" title="Fit the screen height" @click="fit = 'height'">Height</button>
+              <button class="opt" :class="{ on: fit === 'width' }" title="Stretch to the full width (minus margins)" @click="fit = 'width'">Width</button>
+              <button class="opt" :class="{ on: fit === 'custom' }" title="A fixed pixel width" @click="fit = 'custom'">Custom</button>
             </div>
             <template v-if="fit === 'custom'">
               <div class="rrowlbl mono">WIDTH <span class="rval">{{ widthPx }}px</span></div>
-              <div class="rpresets">
-                <button v-for="w in WIDTH_PRESETS" :key="w" class="rpre mono" :class="{ on: widthPx === w }" @click="widthPx = w">{{ w }}</button>
+              <div class="seg small rseg rpresets">
+                <button v-for="w in WIDTH_PRESETS" :key="w" class="opt" :class="{ on: widthPx === w }" @click="widthPx = w">{{ w }}</button>
               </div>
               <input v-model.number="widthPx" class="rrange" type="range" min="480" max="1400" step="20" />
             </template>
@@ -527,14 +527,8 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rrowlbl { display: flex; align-items: center; gap: 7px; font-size: 9px; letter-spacing: .1em; color: var(--tx3); margin: 9px 2px 5px; }
 .rkey { font-size: 8.5px; color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 1.5px 4px; }
 .rval { margin-left: auto; font-size: 10px; color: var(--accent); }
-.rseg { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
-.rseg button { flex: 1; border: none; background: transparent; color: var(--tx2); font: 500 11.5px/1 system-ui; padding: 7px 0; cursor: pointer; }
-.rseg button + button { border-left: 1px solid var(--line); }
-.rseg button.on { background: var(--accentSoft); color: var(--accent); }
-.rseg button:disabled { opacity: .4; cursor: default; }
-.rpresets { display: flex; gap: 6px; margin-bottom: 7px; }
-.rpre { flex: 1; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--tx2); font-size: 10.5px; padding: 5px 0; cursor: pointer; }
-.rpre.on { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
+.rseg .opt { flex: 1; }
+.rpresets { margin-bottom: 7px; }
 .rrange { width: 100%; accent-color: var(--accent); }
 
 .rfilters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }

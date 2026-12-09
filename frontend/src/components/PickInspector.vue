@@ -247,10 +247,10 @@ function use() {
         <div v-for="a in node.attrs" :key="a.n" class="mrow">
           <span class="mk">{{ a.n }}</span>
           <template v-if="a.url">
-            <div class="seg">
-              <button :class="{ on: state.attrOp[a.n] === 'off' }" @click="state.attrOp[a.n] = 'off'">off</button>
-              <button v-if="a.prefix" :class="{ on: state.attrOp[a.n] === 'prefix' }" @click="state.attrOp[a.n] = 'prefix'">starts with</button>
-              <button :class="{ on: state.attrOp[a.n] === 'exact' }" @click="state.attrOp[a.n] = 'exact'">exact</button>
+            <div class="seg small">
+              <button class="opt" :class="{ on: state.attrOp[a.n] === 'off' }" @click="state.attrOp[a.n] = 'off'">off</button>
+              <button v-if="a.prefix" class="opt" :class="{ on: state.attrOp[a.n] === 'prefix' }" @click="state.attrOp[a.n] = 'prefix'">starts with</button>
+              <button class="opt" :class="{ on: state.attrOp[a.n] === 'exact' }" @click="state.attrOp[a.n] = 'exact'">exact</button>
             </div>
             <span class="aval mono">{{ state.attrOp[a.n] === 'prefix' ? a.prefix : a.v }}</span>
           </template>
@@ -369,10 +369,6 @@ function use() {
 .tok.on .box { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .tok.dyn { opacity: .75; }
 .tok .why { color: var(--warn); font-size: 9px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.seg button { border: none; background: transparent; color: var(--tx2); font: 500 10.5px/1 system-ui; padding: 5px 8px; cursor: pointer; }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button.on { background: var(--accentSoft); color: var(--accent); }
 .aval { font-size: 10px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
 .scope { display: flex; gap: 8px; }
 .scopeopt { flex: 1; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }

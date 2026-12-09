@@ -491,12 +491,10 @@ onMounted(async () => {
       <div class="work">
         <!-- the rules, in three tabs -->
         <div class="rcol">
-          <div class="rtabs">
-            <div class="seg">
-              <button class="opt" :class="{ on: tab === 'structure' }" @click="tab = 'structure'">Structure</button>
-              <button class="opt" :class="{ on: tab === 'meta' }" @click="tab = 'meta'">Metadata</button>
-              <button class="opt" :class="{ on: tab === 'files' }" @click="tab = 'files'">Files</button>
-            </div>
+          <div class="tabs rtabs">
+            <button class="tab" :class="{ on: tab === 'structure' }" @click="tab = 'structure'">Structure</button>
+            <button class="tab" :class="{ on: tab === 'meta' }" @click="tab = 'meta'">Metadata</button>
+            <button class="tab" :class="{ on: tab === 'files' }" @click="tab = 'files'">Files</button>
           </div>
 
           <div class="rbody scroll">
@@ -864,7 +862,7 @@ onMounted(async () => {
 
 /* ---- the rules ---- */
 .rcol { width: 392px; flex: none; border-right: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; }
-.rtabs { height: 44px; flex: none; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.rtabs { height: var(--h-band); }
 .rbody { flex: 1; min-height: 0; overflow-y: auto; }
 .rsec { padding: 14px 16px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
 .lbl { font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--tx3); display: flex; align-items: center; gap: 8px; }

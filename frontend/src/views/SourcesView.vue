@@ -682,10 +682,10 @@ async function deleteTicked() {
           <button class="btn small" @click="newTab(site.homepage)"><Icon name="browser" :size="12" />Open homepage</button>
           <button class="iconbtn plain" title="Close" @click="open = null"><Icon name="x" :size="14" /></button>
         </div>
-        <div class="ptabs">
-          <button :class="{ on: ptab === 'settings' }" @click="ptab = 'settings'">Settings</button>
-          <button :class="{ on: ptab === 'links' }" @click="ptab = 'links'">Links <span class="n mono">{{ site.bookmarks.length }}</span></button>
-          <button :class="{ on: ptab === 'logins' }" @click="ptab = 'logins'">Logins
+        <div class="tabs">
+          <button class="tab" :class="{ on: ptab === 'settings' }" @click="ptab = 'settings'">Settings</button>
+          <button class="tab" :class="{ on: ptab === 'links' }" @click="ptab = 'links'">Links <span class="n mono">{{ site.bookmarks.length }}</span></button>
+          <button class="tab" :class="{ on: ptab === 'logins' }" @click="ptab = 'logins'">Logins
             <span v-if="loginCount" class="n mono">{{ loginCount }}</span></button>
         </div>
 
@@ -904,10 +904,6 @@ async function deleteTicked() {
 .pane { width: 500px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
 .phead { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--line); }
 .pname { flex: 1; min-width: 0; font: 600 15px/1 system-ui; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ptabs { flex: none; display: flex; padding: 0 8px; border-bottom: 1px solid var(--line); }
-.ptabs button { height: 40px; border: none; background: transparent; color: var(--tx3); font: 600 12px/1 system-ui; padding: 0 12px; border-bottom: 2px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.ptabs button:hover { color: var(--tx); }
-.ptabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
 .pbody { flex: 1; min-height: 0; padding: 4px 16px 16px; }
 .psec { padding: 14px 0 6px; }
 .psec + .psec { border-top: 1px solid var(--line); }

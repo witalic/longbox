@@ -155,8 +155,8 @@ const initials = initialsOf
         <SearchBox v-model="search" :width="280"
                    :placeholder="`Search ${(curAxis?.label ?? '').toLowerCase()}…`" />
         <div class="seg">
-          <button class="opt" :class="{ on: mode === 'cards' }" title="Cards" @click="mode = 'cards'"><Icon name="grid" :size="16" /></button>
-          <button class="opt" :class="{ on: mode === 'rows' }" title="Wide rows" @click="mode = 'rows'"><Icon name="detail" :size="16" /></button>
+          <button class="opt ic" :class="{ on: mode === 'cards' }" title="Cards" @click="mode = 'cards'"><Icon name="grid" :size="16" /></button>
+          <button class="opt ic" :class="{ on: mode === 'rows' }" title="Wide rows" @click="mode = 'rows'"><Icon name="detail" :size="16" /></button>
         </div>
         <button class="btn" :class="{ on: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
           <Icon name="filter" :size="14" />Filters
