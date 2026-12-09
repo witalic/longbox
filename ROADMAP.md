@@ -6,6 +6,30 @@ moves to the [changelog](CHANGELOG.md). What longbox will not do is at the end.
 
 ## Next
 
+**Polish, first pass** — what daily use showed (owner, 2026-12-09), in this order:
+
+1. **Fixes.**
+   - The browser toolbar's menus (logins, ad blocking, more) close on a click in the page.
+   - Pinned tabs come back at every launch.
+   - *Show in library* opens a new library tab with that filter.
+   - The library's downloads folder holds only downloads: the record of where each came from
+     moves into the vault's own folder (`.longbox/`).
+   - The import takes files from the library's downloads folder.
+   - Adding an entry reads what the import reads, a folder of images included.
+2. **A design system.** One set of controls, blocks, grids and type that the whole interface is
+   built from: drawn first as a reference page for approval, then every view moved onto it.
+3. **Redrawn on it**, each from an approved mockup:
+   - the tab strip for many tabs: no tab, close, mute or pin button lost, however many are open;
+   - Activity as a full window: download history that can be cleared, speeds, imports and
+     downloads in sections of their own;
+   - saved pages sorted into folders within a site: the star asks which, remembering the last
+     choice for the site, and Sources follows;
+   - a value page (an author, a tag) shows its works as the library's grid.
+
+**Polish, second pass**: the views of content — the grids and their variations.
+
+**Then**:
+
 - **OPDS.** The vault served to readers on other devices — KOReader, Panels, Chunky and the rest —
   over the local network.
 - **Saved filter sets.** A combination of filters kept under a name, a click away.
