@@ -40,7 +40,7 @@ const section = defineModel<string>('section', { required: true })
            placeholder="EN" style="width:96px;flex:none" />
     <span class="elabel">GROUP</span>
     <Combo v-model="group" :suggestions="groupSuggest" :more-suggestions="groupMore" wide
-           placeholder="translator / site" style="flex:1;min-width:120px" />
+           placeholder="translator / site" style="flex:1;min-width:0" />
   </div>
   <div class="irow">
     <span class="elabel">SECTION</span>

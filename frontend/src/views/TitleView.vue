@@ -1258,11 +1258,10 @@ async function removeRow(c: Chapter) {
                        :lang-more="iLangSuggest.all" :group-more="iGroupSuggest.all"
                        :label-suggest="iLabelSuggest"
                        label-placeholder="5 / 2024 Artworks / Extra" />
-          <div class="irow">
-            <span class="drophint mono">drop an archive · a video · images · a whole folder</span>
-            <div style="flex:1"></div>
+          <div class="drophint">Drop an archive, a video, images or a whole folder here, or
+            <button class="lnk" :disabled="!iNum.trim()" title="Create the entry row without a file — add images later from the pages pane" @click="addRowOnly">add the row only</button></div>
+          <div class="irow" style="justify-content:flex-end">
             <button class="btn ghost small" @click="importOpen = false; iUrl = ''">Cancel</button>
-            <button class="btn ghost small" :disabled="!iNum.trim()" title="Create the entry row without a file — add images later from the pages pane" @click="addRowOnly">Add row only</button>
             <button class="btn small" :disabled="!iNum.trim()" title="A folder of images: its pages, in name order" @click="entryDirEl?.click()">Choose a folder…</button>
             <button class="btn accent small" :disabled="!iNum.trim()" title="One archive (.zip/.cbz/.rar/.7z), a video, or a set of images (webp converts to a standard format)" @click="filesEl?.click()">
               Choose files…
@@ -1656,7 +1655,7 @@ async function removeRow(c: Chapter) {
 .dropend.hot { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
 .entryform.addform { margin: 10px 0 4px; }
 .entryform.drophot { border-color: var(--accent); background: var(--accentSoft); }
-.drophint { font-size: 9.5px; color: var(--tx3); }
+.drophint { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
 .irow, .entryform :deep(.irow) { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .trcount { font-size: 10px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); padding: 3px 7px; border-radius: 5px; flex: none; }
 .chrow.openable { cursor: pointer; }
