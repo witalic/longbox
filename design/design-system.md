@@ -77,7 +77,7 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | `.badge` | `.large`, tones, `.solid`, `.media`; `.numbadge` | A mark or a count |
 | `.eyebrow`, `.sechead`, `.hint`, `.err`, `.meta`, `.count`, `.h1`, `.title`, `.prose` | — | Text roles |
 | `.callout` | `.info`, `.warn`, `.danger`, `.good` | A note inside a view |
-| `.bar` (`ProgressBar`), `.spin` | `.done`, `.bad`; `.small` | Progress |
+| `.bar` (`ProgressBar`), `.spin` | `.done`, `.bad`, `.quiet` (a share of a whole, nothing under way); `.small` | Progress |
 | `.card` + `.srow` | — | A group of settings or facts |
 | `.menu` / `.item` | `.sep`, `.mlabel`, `.on`, `.danger` | Every menu: `MenuButton`, `Dropdown`, the tab list, context menus |
 | `.pop` | — | A popover with a head; same surface as a menu |

@@ -144,11 +144,12 @@ function submit() {
     </div>
     <div v-else class="hint">Prose is never offered as a filter or an axis.</div>
 
-    <div v-if="retyping && props.usedCount" class="fwarn">
-      {{ props.usedCount }} title(s) already hold a value here. Changing the type converts what
-      converts and leaves the rest in the vault untouched.
+    <div v-if="retyping && props.usedCount" class="callout warn">
+      <Icon name="warn" :size="14" />
+      <span>{{ props.usedCount }} title(s) already hold a value here. Changing the type converts what
+        converts and leaves the rest in the vault untouched.</span>
     </div>
-    <div v-if="props.error" class="fwarn bad">{{ props.error }}</div>
+    <div v-if="props.error" class="callout danger"><Icon name="warn" :size="14" /><span>{{ props.error }}</span></div>
 
     <div class="frowend">
       <!-- two different intentions, and only one of them touches the data -->
@@ -186,8 +187,6 @@ function submit() {
 .joinrow { display: flex; align-items: center; gap: 6px; }
 .joinin { width: 96px; }
 .flabel2, .idfixed { line-height: var(--h-ctl); }
-.fwarn { padding: 9px 11px; border-radius: 8px; font: 400 11.5px/1.5 var(--sans); color: var(--tx2); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
-.fwarn.bad { border-color: color-mix(in srgb, var(--adult) 45%, var(--line)); background: color-mix(in srgb, var(--adult) 8%, transparent); }
 .frowend { display: flex; align-items: center; gap: 8px; }
 .hint { margin-top: 5px; }
 </style>

@@ -5,6 +5,7 @@
 // folders are picked through the native dialog, in the shell.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Icon from '../components/Icon.vue'
+import ProgressBar from '../components/ProgressBar.vue'
 import { bytes } from '../data'
 
 const s = ref<LauncherState | null>(null)
@@ -73,7 +74,7 @@ function ago(iso?: string): string {
             <span v-if="s.screen === 'opening' && s.waited" class="meta t">{{ s.waited }} s</span>
           </div>
           <p v-if="s.screen === 'opening'" class="prose">A network drive that has just woken up can take a few seconds. The app opens as soon as it answers.</p>
-          <p v-if="s.screen === 'starting' && s.notice" class="notice">{{ s.notice }}</p>
+          <div v-if="s.screen === 'starting' && s.notice" class="callout info"><Icon name="info" :size="14" /><span>{{ s.notice }}</span></div>
         </div>
         <div class="wfoot">
           <button v-if="s.screen === 'opening'" class="btn" @click="act('choose')">Choose another vault…</button>
@@ -88,7 +89,7 @@ function ago(iso?: string): string {
           <p v-if="drive && v?.share" class="prose"><b>{{ drive }}</b> is the network drive <span class="mono">{{ v.share }}</span>, and it did not answer.</p>
           <p v-else class="prose">The folder is not there, or did not answer.</p>
           <p v-if="s.error" class="err">{{ s.error }}</p>
-          <div class="hint retry"><span class="spin" />Still trying — it opens by itself the moment it is back.</div>
+          <div class="hint retry"><span class="spin small" />Still trying — it opens by itself the moment it is back.</div>
           <template v-if="others.length">
             <div class="eyebrow sub">Other vaults</div>
             <div class="list scroll">
@@ -160,7 +161,7 @@ function ago(iso?: string): string {
             <label class="flabel">Will be made</label>
             <div class="path"><Icon name="folder" :size="14" /><span>{{ check?.path || '—' }}</span></div>
           </div>
-          <div v-if="check" class="verdict" :class="canCreate ? 'ok' : 'no'">
+          <div v-if="check" class="callout" :class="canCreate ? 'good' : 'danger'">
             <Icon :name="canCreate ? 'check' : 'x'" :size="14" />
             <span v-if="check.state === 'new'">A new, empty folder — nothing there yet.</span>
             <span v-else-if="check.state === 'empty'">An empty folder — the vault is made in it.</span>
@@ -215,11 +216,13 @@ function ago(iso?: string): string {
             <dt>Last seen</dt><dd>{{ ago(s.lock.seen) }}</dd>
           </dl>
           <template v-if="s.screen === 'busy'">
-            <p v-if="s.lock.here" class="caution">Another copy of longbox on this computer has it open. Two apps
-              writing to one vault can damage its index and the browser data in it — close the other one first.</p>
-            <p v-else class="caution">Two apps writing to one vault can damage its index and the browser data in it. Open it
-              here only if longbox on that computer is closed — or the computer is off.</p>
-            <div class="hint retry"><span class="spin" />Opens by itself when that computer lets go of it.</div>
+            <div v-if="s.lock.here" class="callout warn"><Icon name="warn" :size="14" /><span>Another copy of longbox on
+              this computer has it open. Two apps writing to one vault can damage its index and the browser data in it —
+              close the other one first.</span></div>
+            <div v-else class="callout warn"><Icon name="warn" :size="14" /><span>Two apps writing to one vault can damage
+              its index and the browser data in it. Open it here only if longbox on that computer is closed — or the
+              computer is off.</span></div>
+            <div class="hint retry"><span class="spin small" />Opens by itself when that computer lets go of it.</div>
           </template>
           <p v-else class="prose">That computer has not touched the vault for {{ ago(s.lock.seen).replace(' ago', '') }} — the app
             there most likely crashed or lost the drive. Opening it here is safe.</p>
@@ -295,11 +298,11 @@ function ago(iso?: string): string {
           <div class="parts">
             <div v-for="(p, i) in s.move.parts" :key="p.what" class="part" :class="{ wait: i === 1 && !p.total }">
               <Icon v-if="p.total && p.done >= p.total" name="check" :size="14" class="ok" />
-              <span v-else-if="p.total" class="spin" />
+              <span v-else-if="p.total" class="spin small" />
               <span v-else class="ring" />
               <span class="what">{{ p.what }}</span>
               <span class="meta">{{ i === 0 && p.done && p.done < p.total ? `${bytes(p.done)} of ${bytes(p.total)}` : bytes(p.total) }}</span>
-              <span v-if="i === 0 && p.done && p.done < p.total" class="pbar"><span :style="{ width: `${(p.done / p.total) * 100}%` }" /></span>
+              <ProgressBar v-if="i === 0 && p.done && p.done < p.total" :done="p.done" :total="p.total" wide />
             </div>
           </div>
         </div>
@@ -328,11 +331,11 @@ function ago(iso?: string): string {
           <div class="parts">
             <div v-for="p in s.move.parts" :key="p.what" class="part" :class="{ wait: !p.done && p.total }">
               <Icon v-if="p.done >= p.total" name="check" :size="14" class="ok" />
-              <span v-else-if="p.done" class="spin" />
+              <span v-else-if="p.done" class="spin small" />
               <span v-else class="ring" />
               <span class="what">{{ p.what }}</span>
               <span class="meta">{{ p.done && p.done < p.total ? `${bytes(p.done)} of ${bytes(p.total)}` : bytes(p.total) }}</span>
-              <span v-if="p.done && p.done < p.total" class="pbar"><span :style="{ width: `${(p.done / p.total) * 100}%` }" /></span>
+              <ProgressBar v-if="p.done && p.done < p.total" :done="p.done" :total="p.total" wide />
             </div>
           </div>
         </div>
@@ -364,11 +367,8 @@ function ago(iso?: string): string {
 .path span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { display: flex; align-items: center; gap: 9px; font: 400 12px/1.4 var(--sans); color: var(--tx2); }
 .status .t { margin-left: auto; }
-.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); flex: none; animation: spin .9s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+.spin { color: var(--accent); }
 .retry { display: flex; align-items: center; gap: 8px; }
-.retry .spin { width: 12px; height: 12px; }
 .sub { margin-top: 4px; }
 .list { border: 1px solid var(--line); border-radius: 10px; overflow: auto; max-height: 160px; flex: none; }
 .vrow { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--panel); }
@@ -386,26 +386,17 @@ function ago(iso?: string): string {
 .card .btn { margin-top: auto; align-self: flex-start; }
 .field .row { display: flex; gap: 8px; }
 .field .row .path { flex: 1; }
-.verdict { display: flex; align-items: flex-start; gap: 8px; font: 400 12px/1.45 var(--sans); color: var(--tx2); }
-.verdict > :first-child { margin-top: 2px; flex: none; }
-.verdict.ok > :first-child { color: var(--good); }
-.verdict.no > :first-child { color: var(--adult); }
-.verdict b { color: var(--tx); font-weight: 600; }
 .facts { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font: 400 12px/1.3 var(--sans); margin: 0; }
 .facts dt { color: var(--tx3); }
 .facts dd { margin: 0; color: var(--tx); }
-.caution { border-left: 2px solid var(--warn); padding: 2px 0 2px 10px; font-size: 12px; color: var(--tx2); }
 .parts { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .part { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 4px 10px; }
 .part .ok { color: var(--good); }
 .part .what { font: 500 13px/1.2 var(--sans); }
-.part .pbar { grid-column: 2 / 4; display: block; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.part .pbar > span { display: block; height: 100%; background: var(--accent); }
+.part .bar { grid-column: 2 / 4; }
 .part.wait .what { color: var(--tx3); }
-.part .spin { width: 12px; height: 12px; }
 .cards.ask .card .btn { align-self: stretch; }
 .path .vname { color: var(--tx); font: 600 12px/1 var(--sans); flex: none; }
 .path .vpath { margin-left: auto; }
-.notice { border-left: 2px solid var(--accent); padding: 2px 0 2px 10px; font-size: 12px; color: var(--tx2); }
 .part .ring { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); }
 </style>

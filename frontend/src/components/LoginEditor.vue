@@ -194,9 +194,9 @@ async function remove() {
       <textarea v-model="note" class="in area" rows="2" spellcheck="false"></textarea>
     </div>
 
-    <div v-if="here !== undefined && here !== origin" class="tell warn"><Icon name="warn" :size="14" />
+    <div v-if="here !== undefined && here !== origin" class="callout warn tell"><Icon name="warn" :size="14" />
       <span>This tab is now on {{ here || 'another page' }} — this login stays with {{ origin }}.</span></div>
-    <div v-if="cur.k === 'new'" class="tell"><Icon name="info" :size="14" />
+    <div v-if="cur.k === 'new'" class="callout info tell"><Icon name="info" :size="14" />
       <span>Save changes the password here only — change it on the site too, in its own form. The password it replaces
         moves to the previous ones.</span></div>
 
@@ -244,10 +244,7 @@ async function remove() {
 /* room for the buttons drawn over its right end */
 .secret { padding-right: 72px; }
 .pw .acts { position: absolute; right: var(--sp-1); display: flex; gap: 2px; }
-.tell { display: flex; gap: 8px; align-items: flex-start; margin: 6px 14px 0; padding: 8px 10px; border-radius: 6px; background: var(--accentSoft); font: 400 11.5px/1.45 var(--sans); color: var(--tx2); }
-.tell :deep(svg) { color: var(--accent); margin-top: 1px; }
-.tell.warn { background: color-mix(in srgb, var(--warn) 12%, transparent); }
-.tell.warn :deep(svg) { color: var(--warn); }
+.tell { margin: 6px 14px 0; }
 .prev { margin: 8px 14px 0; padding: 10px 0 2px; border-top: 1px solid var(--line); }
 .plbl { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
 .plbl .n { color: var(--tx2); }

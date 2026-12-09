@@ -47,7 +47,7 @@ function submit() {
           </template>
           <div v-if="masterAsk.error" class="err">{{ masterAsk.error }}</div>
         </div>
-        <div v-if="setup" class="warn"><Icon name="warn" :size="14" />
+        <div v-if="setup" class="callout warn forgot"><Icon name="warn" :size="14" />
           <span>Forgotten, it cannot be recovered — and the logins are lost with it.</span></div>
         <div class="actions">
           <button type="button" class="btn ghost" @click="dropMasterAsk">Cancel</button>
@@ -64,8 +64,7 @@ function submit() {
 .card { width: min(400px, calc(100vw - 40px)); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); padding: 20px 22px 18px; }
 .msg { margin-top: 10px; }
 .fields { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.warn { margin-top: 12px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--warn) 12%, transparent); font: 400 12px/1.45 var(--sans); color: var(--tx2); }
-.warn :deep(svg) { color: var(--warn); margin-top: 1px; }
+.forgot { margin-top: 12px; }
 .actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 9px; }
 .fade-enter-active, .fade-leave-active { transition: opacity .14s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }

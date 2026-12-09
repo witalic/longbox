@@ -409,30 +409,33 @@ async function save(asNew: boolean) {
       <!-- A new draft over a page the library may already hold. Auto-fill would
            quietly become a SECOND record of the same work, and the duplicate is
            only obvious weeks later — so the choice is put here, before it. -->
-      <div v-if="props.fillMatches.length" class="guard">
-        <div class="gtitle">Already in your library?</div>
-        <div class="ghint">
-          This page looks like {{ props.fillMatches.length === 1 ? 'a title' : 'titles' }} you
-          already have. Open one to capture INTO it, or fill this new draft anyway.
-        </div>
-        <button v-for="m in props.fillMatches" :key="m.id" class="grow" @click="openInstead(m.id)">
-          <span class="swatch"
-                :style="cardById(m.id)?.cover
-                  ? { background: `#181a1f url('${coverAt(cardById(m.id)!.cover, 64)}') center/cover` }
-                  : {}"></span>
-          <span class="gmain">
-            <span class="ndname">{{ cardById(m.id)?.title || m.title }}</span>
-            <!-- a name alone cannot answer "is this the same work": the manga and
-                 its anime share it, and so do two rips from different sites -->
-            <span class="meta gmeta">{{ matchLine(m.id) }}</span>
-          </span>
-          <span class="badge ndbadge" :class="{ accent: m.score >= 0.99 }">
-            {{ m.score >= 0.99 ? 'SAME NAME' : `${Math.round(m.score * 100)}%` }}
-          </span>
-        </button>
-        <div class="gacts">
-          <button class="btn ghost small" @click="emit('fillCancel')">Leave it</button>
-          <button class="btn accent small" @click="emit('fillAnyway')">Fill anyway</button>
+      <div v-if="props.fillMatches.length" class="callout warn guard">
+        <Icon name="warn" :size="14" />
+        <div class="gbody">
+          <b>Already in your library?</b>
+          <div class="ghint">
+            This page looks like {{ props.fillMatches.length === 1 ? 'a title' : 'titles' }} you
+            already have. Open one to capture INTO it, or fill this new draft anyway.
+          </div>
+          <button v-for="m in props.fillMatches" :key="m.id" class="grow" @click="openInstead(m.id)">
+            <span class="swatch"
+                  :style="cardById(m.id)?.cover
+                    ? { background: `#181a1f url('${coverAt(cardById(m.id)!.cover, 64)}') center/cover` }
+                    : {}"></span>
+            <span class="gmain">
+              <span class="ndname">{{ cardById(m.id)?.title || m.title }}</span>
+              <!-- a name alone cannot answer "is this the same work": the manga and
+                   its anime share it, and so do two rips from different sites -->
+              <span class="meta gmeta">{{ matchLine(m.id) }}</span>
+            </span>
+            <span class="badge ndbadge" :class="{ accent: m.score >= 0.99 }">
+              {{ m.score >= 0.99 ? 'SAME NAME' : `${Math.round(m.score * 100)}%` }}
+            </span>
+          </button>
+          <div class="gacts">
+            <button class="btn ghost small" @click="emit('fillCancel')">Leave it</button>
+            <button class="btn accent small" @click="emit('fillAnyway')">Fill anyway</button>
+          </div>
         </div>
       </div>
 
@@ -457,17 +460,20 @@ async function save(asNew: boolean) {
           <button class="opt" :class="{ on: pageMode }" title="The site only shows pages — capture them while you read" @click="setPageMode(true)">Pages</button>
         </div>
 
-        <div v-if="pageMode && pageCapture.active" class="armedbox">
-          <div class="armtitle"><Icon name="download" :size="14" />Capturing into ch. {{ pageCapture.label }}</div>
-          <div class="armmeta mono">{{ pageCapture.status || 'open the first page…' }}</div>
-          <div v-if="pageCapture.error" class="err">{{ pageCapture.error }}</div>
-          <div class="armnote">Read through the chapter — every page you open is added. Pages already
-            stored are never fetched again, so going back costs nothing.</div>
-          <div class="dlrow2">
-            <button class="btn ghost" @click="stopPageCapture">Cancel</button>
-            <button class="btn accent" title="Close this chapter and line the next one up" @click="finishCapture">
-              Finish chapter
-            </button>
+        <div v-if="pageMode && pageCapture.active" class="callout good">
+          <Icon name="download" :size="14" />
+          <div class="armbody">
+            <b>Capturing into ch. {{ pageCapture.label }}</b>
+            <div class="armmeta mono">{{ pageCapture.status || 'open the first page…' }}</div>
+            <div v-if="pageCapture.error" class="err">{{ pageCapture.error }}</div>
+            <div>Read through the chapter — every page you open is added. Pages already
+              stored are never fetched again, so going back costs nothing.</div>
+            <div class="dlrow2">
+              <button class="btn ghost" @click="stopPageCapture">Cancel</button>
+              <button class="btn accent" title="Close this chapter and line the next one up" @click="finishCapture">
+                Finish chapter
+              </button>
+            </div>
           </div>
         </div>
 
@@ -535,11 +541,14 @@ async function save(asNew: boolean) {
           </div>
         </div>
 
-        <div v-else-if="armed" class="armedbox">
-          <div class="armtitle"><Icon name="download" :size="14" />Next download is armed</div>
-          <div class="armmeta mono">{{ armed.num }}<template v-if="armed.fileName">{{ armed.num ? ' · ' : '' }}<span class="armfile">named after the file</span></template><template v-if="armed.lang"> · {{ armed.lang }}</template><template v-if="armed.group"> · {{ armed.group }}</template></div>
-          <div class="armnote">Now click the SITE'S own download button in this browser — the file lands in this entry, with its download source recorded. One arm = one download. A subtitle file for a downloaded episode becomes its subtitles; the video stays.</div>
-          <button class="btn ghost" style="align-self:flex-start" @click="disarm">Cancel</button>
+        <div v-else-if="armed" class="callout good">
+          <Icon name="download" :size="14" />
+          <div class="armbody">
+            <b>Next download is armed</b>
+            <div class="armmeta mono">{{ armed.num }}<template v-if="armed.fileName">{{ armed.num ? ' · ' : '' }}<span class="armfile">named after the file</span></template><template v-if="armed.lang"> · {{ armed.lang }}</template><template v-if="armed.group"> · {{ armed.group }}</template></div>
+            <div>Now click the SITE'S own download button in this browser — the file lands in this entry, with its download source recorded. One arm = one download. A subtitle file for a downloaded episode becomes its subtitles; the video stays.</div>
+            <button class="btn ghost" style="align-self:flex-start" @click="disarm">Cancel</button>
+          </div>
         </div>
         <div v-else-if="!pageMode" class="dlform">
           <div class="eyebrow">ADD ENTRY</div>
@@ -711,9 +720,9 @@ async function save(asNew: boolean) {
 
 .nodraft { flex: 1; padding: 22px 16px 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-height: 0; }
 .ndbadge { margin-left: auto; }
-.guard { margin: 10px 12px 0; padding: 10px; border-radius: 9px; background: color-mix(in srgb, var(--warn) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); }
-.gtitle { font: 600 12.5px/1 var(--sans); color: var(--tx); }
-.ghint { margin-top: 5px; font: 400 11px/1.45 var(--sans); color: var(--tx2); }
+.guard { margin: 10px 12px 0; }
+.gbody { flex: 1; min-width: 0; }
+.ghint { margin-top: 5px; }
 .grow { width: 100%; margin-top: 6px; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--tx); cursor: pointer; text-align: left; }
 .gmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .gmeta { overflow: hidden; text-overflow: ellipsis; }
@@ -740,10 +749,8 @@ async function save(asNew: boolean) {
 .armdot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
 
 .dlpane { flex: 1; min-height: 0; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; }
-.armedbox { display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line)); background: color-mix(in srgb, var(--good) 8%, transparent); border-radius: 9px; }
-.armtitle { display: flex; align-items: center; gap: 8px; font: 600 12.5px/1 var(--sans); color: var(--good); }
+.armbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
 .armmeta { font-size: 11px; color: var(--tx); }
-.armnote { font: 400 11px/1.5 var(--sans); color: var(--tx2); }
 .dlform { display: flex; flex-direction: column; gap: 10px; }
 /* the download-mode switch, and the two taught selectors under it */
 .modeseg { width: 100%; }
@@ -784,7 +791,6 @@ async function save(asNew: boolean) {
 .dllist { border-top: 1px solid var(--line); padding-top: 12px; }
 .bind.linked { cursor: pointer; }
 .bind.linked:hover { background: var(--hover); }
-@keyframes dlslide { from { margin-left: -35%; } to { margin-left: 100%; } }
 
 .afrow { display: flex; align-items: center; gap: 8px; }
 .afrow { display: flex; align-items: center; gap: 8px; }

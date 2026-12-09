@@ -11,7 +11,7 @@ const SAYS = [`at least ${MIN_MASTER} characters`, 'weak', 'fair', 'good', 'stro
 
 <template>
   <div class="meter">
-    <span class="bars"><i v-for="n in 4" :key="n" :class="{ on: n <= score }"></i></span>
+    <span class="bars"><span v-for="n in 4" :key="n" class="bar done"><span v-if="n <= score" /></span></span>
     <span class="hint says">{{ SAYS[score] }}</span>
   </div>
 </template>
@@ -19,7 +19,6 @@ const SAYS = [`at least ${MIN_MASTER} characters`, 'weak', 'fair', 'good', 'stro
 <style scoped>
 .meter { display: flex; align-items: center; gap: 10px; }
 .bars { flex: 1; display: flex; gap: 4px; }
-.bars i { flex: 1; height: 4px; border-radius: 999px; background: var(--line); }
-.bars i.on { background: var(--good); }
+.bars .bar { flex: 1; }
 .says { width: 130px; text-align: right; }
 </style>

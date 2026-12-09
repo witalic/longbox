@@ -486,7 +486,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
                @pointerup="tabPointerUp" @pointercancel="tabPointerUp"
                @auxclick.prevent="$event.button === 1 && closeFromStrip('b', t.id)"
                @click="tabClick('b', t.id)">
-            <span v-if="t.loading" class="tabspin" title="Loading…"></span>
+            <span v-if="t.loading" class="spin" title="Loading…"></span>
             <span v-else class="fav">{{ (t.label[0] || '?').toUpperCase() }}</span>
             <!-- what is making the noise, and the switch that stops it -->
             <span v-if="t.audible || t.muted" class="tact snd iconbtn inline" :class="{ on: !t.muted }"
@@ -764,10 +764,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .tab.tabsettle { transition: transform .16s ease; }
 .tabslide-move { transition: transform .16s ease; }
 /* browser tab loading: the favicon slot becomes a spinner while a request is in flight */
-.tabspin { width: 14px; height: 14px; flex: none; border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
-  border-top-color: var(--accent); animation: tabspin .8s linear infinite; }
-@keyframes tabspin { to { transform: rotate(360deg); } }
+.tab .spin { color: var(--accent); }
 /* the + is cut like a tab — the slot the next one opens into — and lit like an
    inactive tab under the pointer */
 .tabnew { flex: none; align-self: flex-end; width: 34px; height: 35px; margin-left: 3px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; background: transparent; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }

@@ -653,7 +653,7 @@ async function applyRule() {
                  @click="clickRow(v, $event)">
               <span class="fbox" :class="{ on: selected.has(v.value) }"><Icon v-if="selected.has(v.value)" name="check" :size="10" /></span>
               <span class="v" :title="v.value">{{ v.value }}</span>
-              <span class="cnt"><span class="bar"><span :style="{ width: `${Math.max(1, v.titles / most * 100)}%` }"></span></span>{{ v.titles.toLocaleString() }}</span>
+              <span class="cnt"><span class="bar" :class="{ quiet: !selected.has(v.value) }"><span :style="{ width: `${Math.max(1, v.titles / most * 100)}%` }"></span></span>{{ v.titles.toLocaleString() }}</span>
               <span class="mono typed" :class="{ w: v.typed }">{{ v.typed || '' }}</span>
               <span class="mono rb" :title="v.rule ? `Rule ${v.rule}` : 'No rule handles this value'">
                 {{ v.rule ? `${v.ruleText} · rule ${v.rule}` : '—' }}</span>
@@ -891,9 +891,7 @@ async function applyRule() {
 .vrow.sel { background: var(--accentSoft); }
 .vrow .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cnt { display: flex; align-items: center; gap: 8px; font: 500 var(--fs-small)/1 var(--mono); color: var(--tx2); }
-.bar { flex: 1; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.bar span { display: block; height: 100%; background: var(--tx3); }
-.vrow.sel .bar span { background: var(--accent); }
+.cnt .bar { flex: 1; }
 .typed { font-size: var(--fs-small); color: var(--tx3); }
 .typed.w { color: var(--warn); }
 .rb { font-size: 10.5px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

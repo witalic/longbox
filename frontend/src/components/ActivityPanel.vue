@@ -110,16 +110,19 @@ function when(at: string): string {
       </div>
 
       <!-- the window is trying to leave while these are still going -->
-      <div v-if="props.warning" class="dlwarn">
-        <div class="wt">{{ props.warning }}</div>
-        <div class="wh">
-          Closing now keeps each transfer's place — the part already fetched stays on disk and
-          the entry it was claiming is remembered. Whether it can be picked up from there or has
-          to start over is the source's call when you come back.
-        </div>
-        <div class="wacts">
-          <button class="btn ghost small" @click="emit('close')">Keep downloading</button>
-          <button class="btn accent small" @click="emit('quit')">Close anyway</button>
+      <div v-if="props.warning" class="callout warn dlwarn">
+        <Icon name="warn" :size="14" />
+        <div class="wbody">
+          <b>{{ props.warning }}</b>
+          <div class="wh">
+            Closing now keeps each transfer's place — the part already fetched stays on disk and
+            the entry it was claiming is remembered. Whether it can be picked up from there or has
+            to start over is the source's call when you come back.
+          </div>
+          <div class="wacts">
+            <button class="btn ghost small" @click="emit('close')">Keep downloading</button>
+            <button class="btn accent small" @click="emit('quit')">Close anyway</button>
+          </div>
         </div>
       </div>
 
@@ -275,9 +278,9 @@ function when(at: string): string {
 .dlerr { font: 500 var(--fs-small)/1.3 var(--sans); color: var(--warn); }
 .dlcur { margin-top: 6px; font-size: var(--fs-small); color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dlcur span { color: var(--tx3); }
-.dlwarn { margin: 12px 12px 0; padding: 11px; border-radius: 9px; background: color-mix(in srgb, var(--warn) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); }
-.wt { font: 600 12.5px/1.3 var(--sans); color: var(--tx); }
-.wh { margin-top: 6px; font: 400 11px/1.5 var(--sans); color: var(--tx2); }
+.dlwarn { margin: 12px 12px 0; }
+.wbody { flex: 1; min-width: 0; }
+.wh { margin-top: 6px; }
 .wacts { margin-top: 10px; display: flex; gap: 7px; justify-content: flex-end; }
 .loose { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); }
 .lkind { width: 32px; height: 30px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-label); font-weight: 700; color: var(--tx2); background: var(--bg2); border: 1px solid var(--line); }

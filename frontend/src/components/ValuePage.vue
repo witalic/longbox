@@ -14,6 +14,7 @@ import FilterBlock from './FilterBlock.vue'
 import SearchBox from './SearchBox.vue'
 import Dropdown from './Dropdown.vue'
 import Pager from './Pager.vue'
+import ProgressBar from './ProgressBar.vue'
 import { api } from '../api'
 import { newTab, searchUrl } from '../browser'
 import { readLocalOne, writeLocalOne } from '../local'
@@ -552,7 +553,7 @@ function lookUp() {
               <span>Titles</span><span class="v mono">{{ p.titles }}</span>
               <span>Chapters</span><span class="v mono">{{ p.chapters.toLocaleString() }}</span>
               <span>Read</span><span class="v mono">{{ p.read }} of {{ p.titles }}</span>
-              <div class="bar"><span :style="{ width: p.titles ? `${Math.round(100 * p.read / p.titles)}%` : '0' }"></span></div>
+              <ProgressBar :done="p.read" :total="p.titles" wide class="done" />
               <span>Your rating</span><span class="v mono">{{ p.rated ? `${p.rating} · ${p.rated} rated` : '—' }}</span>
             </div>
           </div>
@@ -561,7 +562,7 @@ function lookUp() {
             <div v-for="s in p.sources" :key="s.source + s.typed" class="src">
               <span class="sname">{{ s.typed ? 'typed by you' : s.source || 'no source' }}</span>
               <span class="meta">{{ s.n }}</span>
-              <span class="b"><span :style="{ width: `${Math.round(100 * s.n / Math.max(1, p.titles))}%` }"></span></span>
+              <span class="bar quiet"><span :style="{ width: `${Math.round(100 * s.n / Math.max(1, p.titles))}%` }"></span></span>
             </div>
           </div>
           <div class="sec">
@@ -682,12 +683,10 @@ function lookUp() {
 .nomatch { display: flex; align-items: center; gap: 12px; }
 .kv { display: grid; grid-template-columns: 1fr auto; row-gap: 9px; column-gap: 10px; font: 500 12px/1.2 var(--sans); color: var(--tx2); }
 .kv .v { font-size: 11.5px; color: var(--tx); text-align: right; }
-.bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; grid-column: 1 / -1; margin-top: -4px; }
-.bar span { display: block; height: 100%; background: var(--good); }
+.kv .bar { grid-column: 1 / -1; margin-top: -4px; }
 .src { display: flex; align-items: center; gap: 8px; height: 24px; font: 500 12px/1 var(--sans); color: var(--tx2); }
 .src .sname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.src .b { width: 60px; flex: none; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.src .b span { display: block; height: 100%; background: var(--tx3); }
+.src .bar { width: 60px; flex: none; }
 .rule { display: flex; gap: 9px; align-items: flex-start; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); font: 400 12px/1.4 var(--sans); color: var(--tx2); }
 .rule:first-of-type { border-top: 0; padding-top: 0; }
 .rule.off { opacity: .6; }

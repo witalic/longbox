@@ -38,7 +38,7 @@ function later() {
   <section v-if="available" ref="root" class="pop" aria-labelledby="updpop-title">
     <div id="updpop-title" class="title">longbox {{ available.latest }} is out</div>
     <div class="hint s">released {{ ago(available.published) }} · you have {{ store.appMeta.version }}</div>
-    <div v-if="available.security" class="warn">
+    <div v-if="available.security" class="callout warn sec">
       <Icon name="shield" :size="14" />
       <span>It fixes security issues — in the built-in browser, among others.</span>
     </div>
@@ -58,11 +58,7 @@ function later() {
   box-shadow: 0 14px 34px rgba(0, 0, 0, .45); padding: 15px 16px 12px;
 }
 .s { margin-top: 5px; }
-.warn {
-  margin-top: 11px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 6px;
-  font: 500 12px/1.45 var(--sans); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent);
-}
-.warn :deep(svg) { margin-top: 1px; }
+.sec { margin-top: 11px; }
 .acts { display: flex; gap: 8px; margin-top: 13px; align-items: center; }
 .later { margin-left: auto; border-color: transparent; }
 .ext { margin-top: 9px; }

@@ -64,9 +64,9 @@ const quit = () => void window.longbox?.quit()
             <Icon :name="s.icon" :size="14" /><span><b>{{ s.what }}</b> {{ s.then }}</span>
           </div>
         </div>
-        <p v-if="unsaved" class="caution">{{ unsaved }} cannot be saved until the vault is back — and is lost when
-          the app restarts.</p>
-        <div class="hint retry"><span class="spin" />Reconnecting — longbox restarts into {{ name }} as soon as it
+        <div v-if="unsaved" class="callout warn"><Icon name="warn" :size="14" /><span>{{ unsaved }} cannot be saved
+          until the vault is back — and is lost when the app restarts.</span></div>
+        <div class="hint retry"><span class="spin small" />Reconnecting — longbox restarts into {{ name }} as soon as it
           answers, and reopens your tabs.</div>
       </div>
       <div class="lfoot">
@@ -92,11 +92,8 @@ p b { color: var(--tx); font-weight: 600; }
 .stopped div + div { border-top: 1px solid var(--line); }
 .stopped div > :first-child { color: var(--tx3); flex: none; }
 .stopped b { color: var(--tx); font-weight: 600; }
-.caution { border-left: 2px solid var(--warn); padding: 2px 0 2px 10px; }
 .retry { display: flex; align-items: center; gap: 8px; }
-.spin { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: lostspin .9s linear infinite; }
-@keyframes lostspin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+.retry .spin { color: var(--accent); }
 .lfoot { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-top: 1px solid var(--line); }
 .lfoot .sp { flex: 1; }
 </style>
