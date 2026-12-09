@@ -124,6 +124,7 @@ declare global {
       // the window is trying to close with transfers running
       onDownloadsChanged: (fn: () => void) => () => void
       onCloseBlocked: (fn: (running: number) => void) => () => void
+      onQuitting: (fn: () => Promise<void>) => () => void
       closeNow: () => Promise<boolean>
       // pick an interrupted transfer up from where it stopped, in its own record
       resumeDownload: (rec: unknown) => Promise<boolean>

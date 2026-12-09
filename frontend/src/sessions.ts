@@ -1,17 +1,18 @@
 // Browser-style session restore: the app continuously snapshots the open tabs
 // (every app tab's place + the browser's pages); on the next launch the
 // previous run's snapshot becomes a history entry. The all-tabs menu offers the
-// last 3 sessions — one click reopens their tabs in the background.
+// last 3 sessions — one click reopens their tabs in the background. Pinned
+// pages are not left to that click: they open again at every launch.
 import { reactive, watch } from 'vue'
 import { browser, newTabBackground } from './browser'
-import { isRecord, onBeforeFlush, readLocal, removeLocal, writeLocal } from './local'
+import { isRecord, onBeforeFlush, readLocal, writeLocal } from './local'
 import { HOME, store } from './store'
 import { editInMetadata, editValueInMetadata, newLibraryTab, openSection, openTitleBackground, openValuePage, type Place } from './nav'
 
 export interface SessionSnap {
   at: string // ISO — when the snapshot was last updated
   places: Place[] // the app tabs but the home tab, which is always there
-  web: { url: string; title: string }[]
+  web: { url: string; title: string; pinned?: boolean }[]
 }
 
 const CUR = 'lb.session.current'
@@ -39,12 +40,15 @@ export function initSessions() {
   // whatever the LAST run left open becomes history — exactly like a browser
   const prev = readSnap(CUR)
   const hist = readLocal<SessionSnap[]>(HIST, isSnapList, [])
-  if (prev && (listOf(prev.places).length || listOf(prev.web).length)) hist.unshift(prev)
+  const pinned = listOf(prev?.web).flatMap((w) => (isRecord(w) && w.pinned === true && str(w.url) ? [str(w.url)] : []))
+  // a run that left only its pinned pages has nothing to reopen: they open by themselves
+  if (prev && (listOf(prev.places).length || listOf(prev.web).length > pinned.length)) hist.unshift(prev)
   sessionHistory.splice(0, sessionHistory.length, ...hist.slice(0, MAX))
   writeLocal(HIST, [...sessionHistory])
-  removeLocal(CUR)
+  for (const url of pinned) newTabBackground(url, true)
 
-  // live snapshot of THIS session
+  // live snapshot of THIS session — taken at once, so pinned pages that nothing
+  // touches this run are still there for the next one
   let due: number | undefined
   const snap = () => {
     window.clearTimeout(due)
@@ -52,14 +56,16 @@ export function initSessions() {
     writeLocal(CUR, {
       at: new Date().toISOString(),
       places: store.tabs.filter((t) => t.id !== HOME).map((t) => t.place),
-      web: browser.tabs.filter((t) => t.url).map((t) => ({ url: t.url, title: t.title || t.label })),
+      web: browser.tabs.filter((t) => t.url)
+        .map((t) => ({ url: t.url, title: t.title || t.label, ...(t.pinned ? { pinned: true } : {}) })),
     } satisfies SessionSnap)
   }
   watch(
-    () => JSON.stringify([store.tabs.map((t) => t.place), browser.tabs.map((t) => t.url)]),
+    () => JSON.stringify([store.tabs.map((t) => t.place), browser.tabs.map((t) => [t.url, t.pinned])]),
     () => { if (due === undefined) due = window.setTimeout(snap, SNAP_EVERY) },
   )
   onBeforeFlush(() => { if (due !== undefined) snap() })
+  snap()
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
@@ -122,7 +128,7 @@ export function restoreSession(index: number): number {
   for (const w of listOf(s.web)) {
     const url = isRecord(w) ? str(w.url) : ''
     if (url && !browser.tabs.some((t) => t.url === url)) {
-      newTabBackground(url)
+      newTabBackground(url, isRecord(w) && w.pinned === true)
       opened++
     }
   }

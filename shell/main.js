@@ -1291,6 +1291,27 @@ app.on('web-contents-created', (_e, contents) => {
   }
 })
 
+// What the window holds back (its preferences, the session's tabs, written a
+// moment after they change) is written before the library closes: a write that
+// came after the close was refused, and a tab pinned just before quitting was
+// gone at the next launch. Waited for briefly, never for long.
+function windowWritten(ms = 3000) {
+  const w = appWindow
+  if (!w || w.isDestroyed()) return Promise.resolve()
+  return new Promise((resolve) => {
+    const token = crypto.randomUUID()
+    const finish = () => {
+      clearTimeout(timer)
+      ipcMain.removeListener('lb-quit-ready', ready)
+      resolve()
+    }
+    const ready = (e, t) => { if (e.sender === w.webContents && t === token) finish() }
+    const timer = setTimeout(finish, ms)
+    ipcMain.on('lb-quit-ready', ready)
+    w.webContents.send('lb-quitting', token)
+  })
+}
+
 // A quit waits for the library to close — out of sight: the windows go at once.
 let stopping = false
 let stopped = false
@@ -1303,7 +1324,7 @@ app.on('before-quit', (e) => {
   stopping = true
   log.info('quitting')
   for (const w of BrowserWindow.getAllWindows()) w.hide()
-  void Promise.all([loginsLocked, stopSidecar()]).finally(() => {
+  void Promise.all([loginsLocked, windowWritten().then(stopSidecar)]).finally(() => {
     stopped = true
     app.quit()
   })

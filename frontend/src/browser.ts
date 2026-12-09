@@ -136,8 +136,9 @@ export function typedAddress() {
 }
 
 // Add a tab WITHOUT activating it or leaving the current view (session restore).
-export function newTabBackground(url: string) {
+export function newTabBackground(url: string, pinned = false) {
   const t = makeTab(url)
+  t.pinned = pinned
   place(t, 'end')
   if (!browser.activeId) browser.activeId = t.id
 }

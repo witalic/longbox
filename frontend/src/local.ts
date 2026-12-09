@@ -66,8 +66,10 @@ function write(key: string, value: string | null): void {
   flushTimer = window.setTimeout(() => void flushPrefs(), 300)
 }
 
-// the window closing takes the last change with it
+// the window closing takes the last change with it — and the app quitting
+// asks for it first, while the library still takes writes (the shell waits)
 window.addEventListener('pagehide', () => void flushPrefs(true))
+window.longbox?.onQuitting(() => flushPrefs())
 
 export function readLocal<T>(key: string, valid: (v: unknown) => v is T, fallback: T): T {
   const raw = prefs.get(key)

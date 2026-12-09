@@ -140,6 +140,16 @@ contextBridge.exposeInMainWorld('longbox', {
     ipcRenderer.on('lb-close-blocked', h)
     return () => ipcRenderer.removeListener('lb-close-blocked', h)
   },
+  // the app is quitting: what the window holds back (its preferences, the
+  // session's tabs) is written while the library still takes it — the shell
+  // waits for the answer before it closes the library
+  onQuitting: (fn) => {
+    const h = async (_e, token) => {
+      try { await fn() } finally { ipcRenderer.send('lb-quit-ready', String(token || '')) }
+    }
+    ipcRenderer.on('lb-quitting', h)
+    return () => ipcRenderer.removeListener('lb-quitting', h)
+  },
   // stop everything still streaming (keeping its place) and quit
   closeNow: () => ipcRenderer.invoke('lb-close-now'),
   // pick an interrupted transfer up from its stored offset, in its own record
