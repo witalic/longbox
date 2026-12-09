@@ -203,7 +203,7 @@ function useCoverUrl() {
 // another draft is another cover
 watch(d, () => { coverUrlOpen.value = false })
 function coverBg(preview: string) {
-  return preview ? { background: `#181a1f url('${preview.replace(/'/g, '%27')}') center/cover no-repeat` } : {}
+  return preview ? { background: `var(--stand-in) url('${preview.replace(/'/g, '%27')}') center/cover no-repeat` } : {}
 }
 </script>
 

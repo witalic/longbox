@@ -73,15 +73,14 @@ const progress = computed(() => {
     <img v-else-if="wide !== false" :src="pageAt(0, 960)" :class="{ probe: wide === undefined }"
          loading="lazy" alt="" @load="measure" />
     <template v-else><img v-for="i in picks" :key="i" :src="pageAt(i, 400)" loading="lazy" alt="" /></template>
-    <span v-if="progress" class="prog" :style="{ width: progress }"></span>
+    <span v-if="progress" class="prog"><span :style="{ width: progress }"></span></span>
   </div>
 </template>
 
 <style scoped>
-.pv { position: relative; aspect-ratio: 16 / 9; display: flex; gap: 2px; overflow: hidden; background: var(--panel2); }
+.pv { position: relative; aspect-ratio: 16 / 9; display: flex; gap: 2px; overflow: hidden; background: var(--stand-in); }
 .pv img { display: block; flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; }
 .pv img.probe { opacity: 0; }
 .pv .mark { margin: auto; color: var(--tx3); }
 .pv.none { align-items: center; justify-content: center; background: transparent; border-bottom: 1px dashed var(--line); }
-.prog { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--warn); }
 </style>

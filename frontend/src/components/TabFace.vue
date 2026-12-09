@@ -4,7 +4,7 @@
 // sections their icon.
 import { computed } from 'vue'
 import Icon from './Icon.vue'
-import { coverAt, hueFor, initials, nameColor } from '../data'
+import { coverStyle, hueFor, initials, nameColor } from '../data'
 import { cardById } from '../store'
 import { type AppTab } from '../nav'
 
@@ -15,7 +15,7 @@ const cover = computed(() => {
   const p = props.tab.place
   if (p.kind !== 'title' && p.kind !== 'reader') return null
   const t = cardById(p.id)
-  return t?.cover ? { background: `#181a1f url('${coverAt(t.cover, 64)}') center/cover` } : { background: hueFor(p.id) }
+  return t?.cover ? coverStyle(t.cover, 64) : { background: hueFor(p.id) }
 })
 const person = computed(() => {
   const p = props.tab.place

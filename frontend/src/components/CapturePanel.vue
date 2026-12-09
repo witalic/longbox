@@ -13,7 +13,7 @@ import { browser, newTab } from '../browser'
 import { api, type DownloadItem } from '../api'
 import { readLocalOne, writeLocalOne } from '../local'
 import {
-  chaptersInScope, compareChapterNums, coverAt, faviconFor, groupByNum, hostOf, labelChoices,
+  chaptersInScope, compareChapterNums, coverAt, coverStyle, faviconFor, groupByNum, hostOf, labelChoices,
   nextLabel, nextLabels, PAGE_FILTER_DEFAULTS, recordLine, sameChapter, bytes,
   type Chapter,
 } from '../data'
@@ -381,7 +381,7 @@ async function save(asNew: boolean) {
       <div class="bind" :class="{ newm: !d.targetId, linked: !!d.targetId }"
            :title="d.targetId ? 'Open the title page in the library' : ''"
            @click="d.targetId && openTitle(d.targetId)">
-        <span class="cov" :style="(d.cover.preview || targetCover) ? { background: `#181a1f url('${(d.cover.preview || targetCover).replace(/'/g, '%27')}') center/cover no-repeat` } : {}"></span>
+        <span class="cov" :style="(d.cover.preview || targetCover) ? { background: `var(--stand-in) url('${(d.cover.preview || targetCover).replace(/'/g, '%27')}') center/cover no-repeat` } : {}"></span>
         <div class="txt">
           <div class="eyebrow">{{ d.targetId ? 'EDITING LIBRARY TITLE' : 'NEW TITLE' }}</div>
           <div class="mname">{{ d.targetId ? d.targetLabel : (d.meta.title || 'Untitled') }}</div>
@@ -419,9 +419,7 @@ async function save(asNew: boolean) {
           </div>
           <button v-for="m in props.fillMatches" :key="m.id" class="grow" @click="openInstead(m.id)">
             <span class="swatch"
-                  :style="cardById(m.id)?.cover
-                    ? { background: `#181a1f url('${coverAt(cardById(m.id)!.cover, 64)}') center/cover` }
-                    : {}"></span>
+                  :style="coverStyle(cardById(m.id)?.cover ?? '', 64)"></span>
             <span class="gmain">
               <span class="ndname">{{ cardById(m.id)?.title || m.title }}</span>
               <!-- a name alone cannot answer "is this the same work": the manga and

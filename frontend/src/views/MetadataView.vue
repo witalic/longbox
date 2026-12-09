@@ -730,7 +730,7 @@ async function applyRule() {
               <div v-if="preview.chapterTwins" class="pvl"><span class="d w"></span><span><b>{{ preview.chapterTwins }}</b> chapter rows will share number, language and group with another — each keeps its own file.</span></div>
               <div v-if="preview.sample.length" class="sample">
                 <div v-for="s in preview.sample" :key="s.titleId + s.field" class="smp">
-                  <span class="tt">{{ s.title }}</span><span class="ch"><s>{{ s.before }}</s> → <i>{{ s.after }}</i></span>
+                  <span class="stitle">{{ s.title }}</span><span class="ch"><s>{{ s.before }}</s> → <i>{{ s.after }}</i></span>
                 </div>
               </div>
             </div>
@@ -906,7 +906,7 @@ async function applyRule() {
 .d.i { background: var(--accent); }
 .sample { padding: 8px 14px 10px; }
 .smp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; height: 24px; align-items: center; font: 500 11.5px/1 var(--sans); }
-.smp .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); }
+.smp .stitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); }
 .smp .ch { font: 500 10.5px/1 var(--mono); color: var(--tx3); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .smp .ch s { color: var(--adult); text-decoration: none; }
 .smp .ch i { color: var(--good); font-style: normal; }

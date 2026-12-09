@@ -796,7 +796,7 @@ onMounted(async () => {
                 <button class="check" :title="w.action === 'off' ? 'Bring this work back into the run' : 'Leave this work out of the run'"
                         @click="toggleWork(w.key)"><span class="fbox" :class="{ on: w.action !== 'off' }">
                   <Icon v-if="w.action !== 'off'" name="check" :size="10" /></span></button>
-                <div class="tt">
+                <div class="wtitle">
                   <button class="name" title="Give this work values of its own" @click="scopeTo(w.key)">{{ w.title }}</button>
                   <span class="badge" :class="badge(w).cls">{{ badge(w).text }}</span>
                   <span v-if="w.own || overrides.titles[w.key]" class="badge accent">OWN VALUES</span>
@@ -915,7 +915,7 @@ onMounted(async () => {
 .wrow { --cols: 14px 14px minmax(0, 1fr) auto; background: var(--bg2); }
 .fold { display: inline-flex; justify-content: center; padding: 0; border: 0; background: none; color: var(--tx3); cursor: pointer; }
 .fold:hover { color: var(--tx); }
-.tt { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.wtitle { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .name { border: none; background: transparent; padding: 0; font: 600 13px/1 var(--sans); color: var(--tx); white-space: nowrap; cursor: pointer; }
 .name:hover { color: var(--accent); }
 .wmeta { overflow: hidden; text-overflow: ellipsis; }

@@ -220,7 +220,7 @@ async function undoApplied() {
     <div ref="lmainEl" class="lmain scroll">
       <!-- LOADING: a big vault takes a moment to compose — show its shape, not a blank page -->
       <div v-if="(store.loading || opening.active) && !results.length" class="skel"
-           :class="lib.density === 'grid' ? 'skelgrid' : 'skelrows'">
+           :class="lib.density === 'grid' ? 'tiles skelgrid' : 'skelrows'">
         <div v-if="opening.active" class="meta skelnote">
           reading the library{{ opening.total ? ` — ${opening.done} of ${opening.total} titles` : '…' }}
         </div>
@@ -237,23 +237,20 @@ async function undoApplied() {
       </EmptyState>
 
       <!-- GRID -->
-      <div v-else-if="lib.density === 'grid'" class="grid">
-        <div v-for="t in shown" :key="t.id" class="gcard" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
+      <div v-else-if="lib.density === 'grid'" class="tiles grid">
+        <div v-for="t in shown" :key="t.id" class="tile link" :class="{ on: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <CoverArt class="cover" :covers="t.covers" :id="t.id" :title="t.title">
-            <span v-if="!t.covers.length" class="mono let">{{ t.title[0] }}</span>
-            <span v-if="t.unread && !selMode" class="badge solid newmark">{{ t.unread }} new</span>
-            <span v-if="selMode" class="fbox media coversel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
-            <button v-if="!selMode" class="favbtn iconbtn media" :class="{ on: t.fav }" @click.stop="toggleFav(t)">
+          <CoverArt :covers="t.covers" :title="t.title">
+            <span v-if="t.unread && !selMode" class="badge solid nw">{{ t.unread }} new</span>
+            <span v-if="selMode" class="fbox media nw" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
+            <button v-if="!selMode" class="ne iconbtn media" :class="{ on: t.fav }" @click.stop="toggleFav(t)">
               <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
             </button>
           </CoverArt>
-          <div>
-            <div class="gtitle">{{ t.title }}</div>
-            <div class="gmeta">
-              <Stars :value="t.rating" :size="12" interactive @set="setRating(t, $event)" />
-              <span class="eyebrow">{{ t.type }}</span>
-            </div>
+          <div class="tt" :title="t.title">{{ t.title }}</div>
+          <div class="tm">
+            <Stars :value="t.rating" :size="12" interactive @set="setRating(t, $event)" />
+            <span class="meta">{{ t.type }}</span>
           </div>
         </div>
       </div>
@@ -273,7 +270,7 @@ async function undoApplied() {
         <div v-for="t in shown" :key="t.id" class="tr link" :class="{ on: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
           <span v-if="selMode" class="fbox" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
-          <span class="thumb" :style="coverStyle(t, 96)"></span>
+          <span class="cover thumb" :class="{ none: !t.cover }" :style="coverStyle(t.cover, 96)"></span>
           <span :title="t.title">{{ t.title }}</span>
           <span class="dpeople">
             <span v-if="t.authors.length" class="pline">
@@ -301,9 +298,7 @@ async function undoApplied() {
         <div v-for="t in shown" :key="t.id" class="card ecard" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
              @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
           <span v-if="selMode" class="fbox rowsel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
-          <CoverArt class="ecover" :covers="t.covers" :id="t.id" :title="t.title" :w="320">
-            <span v-if="!t.covers.length" class="mono elet">{{ t.title[0] }}</span>
-          </CoverArt>
+          <CoverArt class="ecover" :covers="t.covers" :title="t.title" :w="320" />
           <div class="emeta">
             <div class="etitlerow"><span class="etitle">{{ t.title }}</span><span v-if="t.type" class="badge accent">{{ t.type }}</span></div>
             <div class="estatus">
@@ -332,15 +327,15 @@ async function undoApplied() {
             <template v-if="previewChapter(t)">
               <!-- a page tile opens the READER right at that page (.stop keeps
                    the card's own click from also opening the title view) -->
-              <div v-for="i in Math.min(previewChapter(t)!.pages, PREVIEW_PAGES)" :key="i" class="pagetile open"
+              <div v-for="i in Math.min(previewChapter(t)!.pages, PREVIEW_PAGES)" :key="i" class="ptile link"
                    :title="`Read ch. ${previewChapter(t)!.num} from page ${i}`"
                    @click.stop="selMode ? toggleSel(t.id) : openReader(t.id, previewChapter(t)!.id, i - 1)">
                 <img :src="pageThumb(t, previewChapter(t)!, i - 1)" loading="lazy" alt="" />
-                <div class="pgnum mono">{{ i }}</div>
+                <span class="badge media">{{ i }}</span>
               </div>
             </template>
             <template v-else-if="previewEpisodes(t).length">
-              <div v-for="c in previewEpisodes(t)" :key="c.id" class="pagetile open ep"
+              <div v-for="c in previewEpisodes(t)" :key="c.id" class="ptile link ep"
                    :class="{ shot: c.poster }"
                    :title="`Play ep. ${c.num}${c.lang ? ' · ' + c.lang : ''}`"
                    @click.stop="selMode ? toggleSel(t.id) : openReader(t.id, c.id, 0)">
@@ -352,7 +347,7 @@ async function undoApplied() {
               </div>
             </template>
             <template v-else>
-              <div v-for="c in recent(t)" :key="c.id" class="pagetile"
+              <div v-for="c in recent(t)" :key="c.id" class="ptile"
                    :title="`Chapter ${c.num}${c.lang ? ' · ' + c.lang : ''} · not downloaded`">
                 <div class="pgempty mono">{{ c.num || '—' }}</div>
                 <span v-if="c.read === 'unread'" class="pgnew"></span>
@@ -400,8 +395,8 @@ async function undoApplied() {
 /* loading state: placeholders in the shape of the density that is coming */
 .skel { padding: 20px 24px 24px; }
 .skelnote { grid-column: 1 / -1; padding-bottom: 4px; }
-.skelgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 20px; }
-.skelgrid .skelitem { aspect-ratio: 2 / 3; border-radius: 10px; }
+.skelgrid { --tile: var(--tile-m); }
+.skelgrid .skelitem { aspect-ratio: 2 / 3; border-radius: var(--r-ctl); }
 .skelrows { display: flex; flex-direction: column; gap: 8px; }
 .skelrows .skelitem { height: 64px; border-radius: 10px; }
 .skelitem {
@@ -412,21 +407,13 @@ async function undoApplied() {
 @media (prefers-reduced-motion: reduce) { .skelitem { animation: none; } }
 
 /* grid */
-.grid { padding: 20px 24px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 20px; }
-.gcard { cursor: pointer; display: flex; flex-direction: column; gap: 9px; }
-.gcard:hover { opacity: .92; }
-.cover { position: relative; aspect-ratio: 2/3; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
-.cover .let { font: 600 40px/1 Georgia, serif; color: rgba(242,237,230,.22); }
-.newmark { position: absolute; top: 8px; left: 8px; }
-.favbtn { position: absolute; top: 6px; right: 6px; }
-.gtitle { font: 600 13px/1.25 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gmeta { margin-top: 4px; display: flex; align-items: center; gap: 7px; }
+.grid { --tile: var(--tile-m); padding: 20px 24px 24px; }
 
 /* dense */
 .dense { padding: 12px 0 24px; --cols: 20px minmax(0, 1.4fr) minmax(0, 1fr) 118px 38px 56px 96px 64px 30px; }
 .dense.sel { --cols: 14px 20px minmax(0, 1.4fr) minmax(0, 1fr) 118px 38px 56px 96px 64px 30px; }
 /* a cover the row's height allows, at the cover's 2:3 */
-.thumb { width: 20px; height: 30px; border-radius: var(--r-in); }
+.thumb { width: 20px; }
 .dts { display: flex; align-items: center; gap: 7px; font-size: var(--fs-small); color: var(--tx2); }
 .dnum { font-size: var(--fs-small); }
 .drate { display: flex; justify-content: flex-end; }
@@ -441,38 +428,29 @@ async function undoApplied() {
 
 /* select mode */
 .selinfo { color: var(--accent); }
-.coversel { position: absolute; top: 8px; left: 8px; z-index: 2; }
 .rowsel { align-self: center; }
-.gcard.selon .cover, .ecard.selon { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ecard.selon { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* expanded */
 .exp { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
 .ecard { display: flex; gap: 20px; padding: 16px; cursor: pointer; align-items: stretch; }
 .ecard:hover { border-color: #3a4150; }
-.ecover { width: 132px; height: 196px; border-radius: 7px; flex: none; display: flex; align-items: center; justify-content: center; }
-.elet { font: 600 34px/1 Georgia, serif; color: rgba(242,237,230,.2); }
+.ecover { width: 132px; align-self: flex-start; }
 .emeta { flex: 0 1 300px; min-width: 180px; display: flex; flex-direction: column; }
 .etitlerow { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .etitle { font: 600 16px/1.1 var(--sans); color: var(--tx); }
 .estatus { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 500 11px/1 var(--sans); color: var(--tx2); }
 .egenres { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 5px; }
 .efoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 8px; }
-/* padding+negative margin: the hover ring needs room inside the SCROLL box,
-   or the outline gets chopped at the strip's edges (same fix as the authors) */
-.estrip { flex: 1; min-width: 0; display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 8px; margin: -4px; align-items: flex-start; }
-/* fixed-proportion page tiles (2:3, never stretched); the strip scrolls
-   horizontally when they overflow. Absolute img → layout never depends on load */
-.pagetile { flex: none; width: 130px; aspect-ratio: 2/3; position: relative; border-radius: 5px; overflow: hidden; background: var(--panel2); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,.3); }
-.pagetile.open:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
-.pagetile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-.pagetile.ep { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--tx3); background: var(--panel2); position: relative; }
-.pagetile.ep img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* the strip scrolls horizontally when its thumbnails overflow */
+.estrip { flex: 1; min-width: 0; display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; align-items: flex-start; }
+.estrip .ptile { width: 130px; }
+/* an episode: its number and length, on its poster when there is one */
+.ptile.ep { flex-direction: column; gap: 5px; color: var(--tx3); }
+.ptile.ep img { object-fit: cover; }
 /* over a frame the label needs its own ground */
-.pagetile.ep.shot .eplbl, .pagetile.ep.shot .eplen { position: relative; background: rgba(10,11,13,.72); border-radius: 4px; padding: 2px 6px; }
-.pagetile.ep.shot .eplbl { color: #fff; }
-.pagetile.ep:hover { color: var(--accent); border-color: var(--accent); }
-.eplbl { font: 600 12px/1 var(--mono); color: var(--tx); }
-.pgempty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 15px/1 var(--mono); color: var(--tx3); opacity: .6; }
-.pgnew { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(10,11,14,.6); }
-.pgnum { position: absolute; bottom: 4px; right: 5px; font: 700 9px/1 var(--mono); color: #fff; background: rgba(0,0,0,.55); padding: 2px 5px; border-radius: 4px; }
+.ptile.ep.shot .eplbl, .ptile.ep.shot .eplen { position: relative; padding: 2px 6px; border-radius: var(--r-in); background: var(--shade); color: var(--on-media); }
+.eplbl { font: 600 var(--fs-ui)/1 var(--mono); color: var(--tx); }
+.pgempty { font: 600 var(--fs-title)/1 var(--mono); color: var(--tx3); opacity: .6; }
+.pgnew { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--shade); }
 </style>

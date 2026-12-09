@@ -18,6 +18,7 @@ import MetadataEditor from '../components/MetadataEditor.vue'
 import VideoSurface from '../components/VideoSurface.vue'
 import EntryFields from '../components/EntryFields.vue'
 import EntryPreview from '../components/EntryPreview.vue'
+import CoverArt from '../components/CoverArt.vue'
 import Dropdown from '../components/Dropdown.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { openInBrowser } from '../browser'
@@ -29,7 +30,7 @@ import { readLocal, readLocalOne, writeLocal, writeLocalOne } from '../local'
 import { api, type Gap } from '../api'
 import {
   ARCHIVE_RE, FILE_ACCEPT, FLAG_DEFS, IMAGE_RE, MAX_COVERS, MEDIA_ACCEPT, VIDEO_RE, compareChapterNums,
-  coverAt, coverStyle, downloadSites, hostOf,
+  coverStyle, downloadSites, hostOf,
   faviconFor, filterOptions, isReadable, isUnsupported, mediaLabel, mediaTitle, movedBefore,
   orderedChaptersOf,
   chaptersInScope, fieldValue, hasValue, labelChoices, nextLabel, nextLabels,
@@ -965,12 +966,8 @@ async function removeRow(c: Chapter) {
     <div ref="bandEl" class="hero" :class="{ open: headOpen, edit: editing, clipped: headClipped && !headOpen && !editing }">
       <!-- editing? the cover is a field of the editor like any other -->
       <div v-if="t && !editing" class="coverwrap">
-        <div class="cover" :style="coverStyle(t, 480)">
-          <template v-if="!t.cover">
-            <div class="ctitle">{{ t.title }}</div>
-            <div class="cstory mono">{{ t.authors.join(', ') }}</div>
-          </template>
-          <button class="favbtn iconbtn media" :class="{ on: t.fav }" @click="setFavorite(t, !t.fav)">
+        <CoverArt :covers="t.cover ? [t.cover] : []" :title="t.title" :w="480">
+          <button class="ne iconbtn media" :class="{ on: t.fav }" @click="setFavorite(t, !t.fav)">
             <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
           </button>
           <div class="covacts">
@@ -983,7 +980,7 @@ async function removeRow(c: Chapter) {
             </button>
           </div>
           <input ref="coverFileEl" type="file" accept="image/*" style="display:none" @change="onCoverFile" />
-        </div>
+        </CoverArt>
 
         <!-- the STORED covers, in the order they rotate in. A title showing a
              stand-in cut from its own media has none, so the strip is just + -->
@@ -992,13 +989,12 @@ async function removeRow(c: Chapter) {
           <span v-if="ownCovers.length" class="meta">{{ ownCovers.length }} of {{ MAX_COVERS }}</span>
         </div>
         <div class="strip">
-          <div v-for="(c, i) in ownCovers" :key="c" class="ctile"
-               :class="{ first: i === 0, drop: coverDrop === i }"
-               :style="{ backgroundImage: `url(&quot;${coverAt(c, 120)}&quot;)` }"
+          <div v-for="(c, i) in ownCovers" :key="c" class="cover ctile"
+               :class="{ on: i === 0, drop: coverDrop === i }" :style="coverStyle(c, 120)"
                :title="i === 0 ? 'Shown everywhere; drag to reorder' : 'Drag to reorder'"
                :draggable="!reordering" @dragstart="dragCover = i" @dragend="clearCoverDrag"
                @dragover.prevent="coverDrop = i" @drop.prevent="onCoverDrop(i)">
-            <span class="no mono">{{ i + 1 }}</span>
+            <span class="badge media nw">{{ i + 1 }}</span>
             <button class="kill iconbtn inline media" title="Remove this cover" :disabled="reordering"
                     @click.stop="removeCover(i)">
               <Icon name="x" :size="10" />
@@ -1195,8 +1191,8 @@ async function removeRow(c: Chapter) {
           {{ openChapter.dl ? "No readable pages in this archive." : "No pages yet — use “Add images” to start this entry." }}
         </div>
         <div v-else-if="openChapter" class="pgrid scroll">
-          <div v-for="(srcIdx, pos) in pageMap" :key="`${openChapter.id}-${srcIdx}`" class="ptile"
-               :class="{ sel: selPages.includes(srcIdx), selectable: editMode, pdragging: dragPage === pos, pdrop: pageDrop === pos && dragPage !== null }"
+          <div v-for="(srcIdx, pos) in pageMap" :key="`${openChapter.id}-${srcIdx}`" class="ptile link"
+               :class="{ on: selPages.includes(srcIdx), pdragging: dragPage === pos, pdrop: pageDrop === pos && dragPage !== null }"
                :style="{ width: thumb.grid + 'px' }"
                :title="editMode ? 'Click to select · Shift+click selects a range · drag to rearrange' : `Read from page ${pos + 1}`"
                :draggable="editMode"
@@ -1204,7 +1200,7 @@ async function removeRow(c: Chapter) {
                @dragover.prevent="pageDrop = pos" @drop.prevent="onPageDrop(pos)"
                @click="onTileClick(pos, srcIdx, $event)">
             <img :src="pageSrc(openChapter.id, srcIdx, openChapter.v)" loading="lazy" alt="" />
-            <span class="pnum mono">{{ pos + 1 }}</span>
+            <span class="badge media">{{ pos + 1 }}</span>
             <span v-if="editMode" class="fbox media pcheck" :class="{ on: selPages.includes(srcIdx) }">
               <Icon v-if="selPages.includes(srcIdx)" name="check" :size="10" />
             </span>
@@ -1292,10 +1288,10 @@ async function removeRow(c: Chapter) {
                   <EntryPreview :title-id="t.id" :chapter="c" />
                 </div>
                 <template v-else>
-                  <div v-for="i in c.pages" :key="i" class="pwtile" :title="`Read ${c.num} from page ${i}`"
+                  <div v-for="i in c.pages" :key="i" class="ptile link" :title="`Read ${c.num} from page ${i}`"
                        @click="openReader(t.id, c.id, i - 1)">
                     <img :src="pageSrc(c.id, i - 1, c.v)" loading="lazy" alt="" />
-                    <span class="n mono">{{ i }}</span>
+                    <span class="badge media">{{ i }}</span>
                   </div>
                 </template>
               </div>
@@ -1303,7 +1299,7 @@ async function removeRow(c: Chapter) {
             </template>
           </template>
         </div>
-        <div v-else-if="tree.length && cardView" class="cards scroll" :class="cardView" :style="{ '--cols': cols[cardView] }">
+        <div v-else-if="tree.length && cardView" class="cards scroll" :class="{ wall: cardView === 'wall' }" :style="{ '--cols': cols[cardView] }">
           <template v-for="b in entryBlocks" :key="b.lang ?? ''">
             <div v-if="b.lang !== null" class="eyebrow chsec langsec">{{ b.lang || 'No language' }}<span class="n">{{ b.cards.length }}</span></div>
             <template v-for="{ c, title, section } in b.cards" :key="c.id">
@@ -1470,19 +1466,13 @@ async function removeRow(c: Chapter) {
 .coverwrap { flex: none; width: 196px; }
 .striplbl { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
 .strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.ctile { position: relative; width: 44px; height: 62px; flex: none; border-radius: 6px; border: 1px solid var(--line); background: #181a1f center/cover no-repeat; cursor: grab; }
-.ctile.first { border-color: var(--accent); }
+.ctile { width: 44px; cursor: grab; }
 .ctile.drop { outline: 2px solid var(--accent); outline-offset: -2px; }
-.ctile .no { position: absolute; left: 3px; top: 3px; font: 700 8.5px/1 var(--mono); color: #fff; background: rgba(10,10,14,.62); border-radius: 6px; padding: 2px 4px; }
 .ctile .kill { position: absolute; right: 2px; bottom: 2px; display: none; }
 .ctile:hover .kill { display: flex; }
 .ctile .kill:disabled { display: none; }
-.cadd { width: 44px; height: 62px; flex: none; border-radius: 6px; border: 1px dashed var(--line); background: transparent; color: var(--tx3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cadd { width: 44px; aspect-ratio: 2 / 3; flex: none; border-radius: var(--r-ctl); border: 1px dashed var(--line); background: transparent; color: var(--tx3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .cadd:hover, .cadd.drop { border-color: var(--accent); color: var(--accent); }
-.cover { position: relative; width: 196px; height: 284px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.45); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; }
-.ctitle { font: 600 26px/1.02 Georgia, serif; letter-spacing: -.5px; color: #f2ede6; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
-.cstory { margin-top: 6px; font-size: 10px; letter-spacing: .14em; color: rgba(242,237,230,.6); }
-.favbtn { position: absolute; top: 8px; right: 8px; }
 .covacts { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .12s; }
 .cover:hover .covacts { opacity: 1; }
 
@@ -1545,12 +1535,8 @@ async function removeRow(c: Chapter) {
 .pwhead .chtitle { flex: 0 1 auto; min-width: 0; font: 500 13.5px/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pwhead .pgcol { width: auto; }
 .pwgrid { display: grid; grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); gap: 8px; }
-.pwtile { position: relative; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; }
-.pwtile:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
-.pwtile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.pwtile .n { position: absolute; left: 4px; bottom: 4px; font-size: 9px; font-weight: 600; color: #f2ede6; background: rgba(9, 10, 13, .7); padding: 2px 4px; border-radius: 3px; }
-.pwep { grid-column: span 2; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: pointer; }
-.pwep:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pwep { grid-column: span 2; border: 1px solid var(--line); border-radius: var(--r-ctl); overflow: hidden; cursor: pointer; }
+.pwep:hover { border-color: var(--accent); }
 .pwnone { border: 1px dashed var(--line); border-radius: 6px; padding: 12px; }
 /* the entries are a column of their own beside what is open */
 .pagespane + .chapters { border-left: 1px solid var(--line); padding-left: 20px; }
@@ -1636,17 +1622,9 @@ async function removeRow(c: Chapter) {
    fully fixed (width + aspect-ratio) with the image ABSOLUTE inside — layout
    never depends on image loading, so overlap is impossible. */
 .pgrid { padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; align-content: flex-start; overflow-y: auto; min-height: 0; user-select: none; }
-.ptile { position: relative; flex: none; aspect-ratio: 2/3; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; }
-.ptile:not(.selectable):hover { outline: 2px solid var(--accent); outline-offset: 1px; }
-.ptile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.ptile.selectable { cursor: pointer; }
-.ptile.selectable:hover { outline: 2px solid var(--warn); outline-offset: 1px; }
-.ptile.sel { outline: 2px solid var(--adult); outline-offset: 1px; }
-.ptile.sel img { opacity: .45; }
 .ptile.pdragging { opacity: .45; }
 .ptile.pdrop { box-shadow: -4px 0 0 var(--accent); }
 .pgend { flex: 1 1 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; font: 600 11px/1 var(--sans); color: var(--tx3); }
 .pgend.hot { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
-.pnum { position: absolute; bottom: 4px; right: 5px; font: 700 9px/1 var(--mono); color: #fff; background: rgba(0,0,0,.55); padding: 2px 5px; border-radius: 4px; }
 .pcheck { position: absolute; top: 5px; left: 5px; }
 </style>

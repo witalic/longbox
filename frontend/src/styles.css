@@ -481,3 +481,41 @@ button.railsec:hover > .eyebrow { color: var(--tx2); }
 .table.flush :is(.th, .tr) { padding: 0 var(--sp-5) 0 var(--edge); }
 .table.flush .tr { border-bottom: 1px solid var(--line); }
 .table.flush .tr + .tr { border-top: 0; }
+
+/* ---- covers: one tile wherever a cover is shown, one thumbnail wherever a page is ---- */
+/* a grid of tiles, each at least --tile wide */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 20px var(--sp-5); }
+.tile { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+/* the stand-in shows until the art has come, and wherever there is none; how
+   wide a cover is is its own, its height follows */
+.cover { position: relative; display: block; flex: none; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r-ctl); background: var(--stand-in); box-shadow: var(--sh-1); }
+.cover .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* its corners: the marks top-left, the favourite top-right */
+.cover .nw { position: absolute; top: var(--sp-2); left: var(--sp-2); display: flex; gap: var(--sp-1); }
+.cover .ne { position: absolute; top: var(--sp-2); right: var(--sp-2); }
+/* no art: the title's initial, and a line where the shadow was */
+.cover.none { box-shadow: none; border: 1px solid var(--line); }
+.cover.none .art { color: var(--tx3); font: 600 26px/1 Georgia, serif; }
+/* how far it has been read or watched, along the foot of a cover or a poster */
+.prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--shade); }
+.prog > span { display: block; height: 100%; background: var(--accent); }
+/* only a tile or a cover that opens something says so when pointed at; .on is picked */
+.tile.link, .cover.link { cursor: pointer; }
+.tile.link:not(.on):hover .cover, .cover.link:not(.on):hover { outline: 1px solid var(--accent); outline-offset: 2px; }
+.tile.on .cover, .cover.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a tile's geometry never follows its title: two lines are kept whether the
+   title needs them or not, and the meta line clips rather than wraps */
+.tile .tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 2.6em; overflow: hidden; color: var(--tx); font: 600 var(--fs-ui)/1.3 var(--sans); }
+.tile .tm { display: flex; align-items: center; gap: var(--sp-2); height: 12px; margin-top: -3px; overflow: hidden; white-space: nowrap; }
+.tile .tm .meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* a page's thumbnail: the whole page on the stand-in, its number a .badge.media
+   in the corner; the image is absolute, so the tile's size never waits on it */
+.ptile {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none; aspect-ratio: 2 / 3;
+  overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--stand-in);
+}
+.ptile > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.ptile > .badge { position: absolute; right: var(--sp-1); bottom: var(--sp-1); }
+.ptile:is(button, .link) { cursor: pointer; }
+.ptile:is(button, .link):hover { border-color: var(--accent); }
+.ptile.on { border-color: var(--accent); box-shadow: var(--ring); }

@@ -21,7 +21,8 @@ import EmptyState from '../components/EmptyState.vue'
 import { peekOff, peekOn } from '../peek'
 import { api } from '../api'
 import { readLocalOne, writeLocalOne } from '../local'
-import { coverAt, hueFor, type BrowseGroup } from '../data'
+import { coverAt, coverStyle, type BrowseGroup } from '../data'
+import CoverArt from '../components/CoverArt.vue'
 
 // ---- the axis: this library tab's ----
 const place = useTab().place as LibraryPlace
@@ -179,7 +180,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
         <template v-if="mode === 'cards'">
           <div v-for="a in shown" :key="a.id" class="card gcard">
             <div class="ghead2">
-              <span v-if="a.image" class="gface" :style="{ background: `#181a1f url(${coverAt(a.image, 64)}) center/cover no-repeat` }"></span>
+              <span v-if="a.image" class="gface" :style="coverStyle(a.image, 64)"></span>
               <span class="gname" :title="`${a.value} — its page`"
                     @click="openValuePage(a.field, a.value)"
                     @mousedown.middle.prevent="openValuePage(a.field, a.value, true)">{{ a.value }}</span>
@@ -191,10 +192,10 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
             <div class="meta">{{ a.titles }} title{{ a.titles === 1 ? '' : 's' }} · {{ a.chapters }} ch.</div>
             <div class="gex" :class="{ none: !a.excerpt }">{{ a.excerpt || 'Nothing written yet' }}</div>
             <div class="gworks">
-              <div v-for="w in a.works.slice(0, 3)" :key="w.id" class="gwork" @click="openTitle(w.id)"
+              <div v-for="w in a.works.slice(0, 3)" :key="w.id" class="tile link gwork" @click="openTitle(w.id)"
                    @mousedown.middle.prevent="openTitleBackground(w.id)">
-                <span class="gcov" :style="w.cover ? { background: `#181a1f url(${coverAt(w.cover, 190)}) center/cover no-repeat` } : { background: hueFor(w.id) }"></span>
-                <span class="gwt">{{ w.title }}</span>
+                <CoverArt :covers="w.cover ? [w.cover] : []" :title="w.title" :w="190" />
+                <div class="tt" :title="w.title">{{ w.title }}</div>
               </div>
             </div>
           </div>
@@ -228,12 +229,11 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
             </div>
             <div class="works">
               <div class="wrow">
-                <div v-for="w in rowWorks(a)" :key="w.id" class="work"
-                     :style="w.cover ? { background: `#181a1f url(${coverAt(w.cover, 280)}) center/cover no-repeat` } : { background: hueFor(w.id) }"
+                <div v-for="w in rowWorks(a)" :key="w.id" class="tile link work"
                      @click="openTitle(w.id)"
                      @mousedown.middle.prevent="openTitleBackground(w.id)">
-                  <span v-if="!w.cover" class="wmono">{{ (w.title[0] || '?').toUpperCase() }}</span>
-                  <div class="wtitle">{{ w.title }}</div>
+                  <CoverArt :covers="w.cover ? [w.cover] : []" :title="w.title" :w="280" />
+                  <div class="tt" :title="w.title">{{ w.title }}</div>
                 </div>
                 <div v-if="moreWorks(a)" class="wmore" :title="`Show all ${a.titles} in the library`"
                      @click="showInLibrary(a.field, a.value)">+{{ moreWorks(a) }}</div>
@@ -281,10 +281,7 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
 .aex { margin-top: 10px; font: 400 12px/1.45 var(--sans); color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sq { border-radius: var(--r-ctl); }
 .gworks { display: flex; gap: 8px; margin-top: 8px; }
-.gwork { width: 95px; flex: none; cursor: pointer; }
-.gcov { display: block; width: 95px; height: 143px; border-radius: 6px; border: 1px solid var(--line); }
-.gwork:hover .gcov { border-color: var(--accent); }
-.gwt { display: block; margin-top: 6px; font: 500 10.5px/1.3 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gwork { width: 95px; flex: none; }
 
 .au { display: flex; height: 100%; overflow: hidden; position: relative; }
 .lmaincol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -304,8 +301,4 @@ watch(() => JSON.stringify([search.value, favOnly.value, undescribed.value]), ()
    and overflow SCROLLS instead of chopping the last cover */
 .wrow { display: flex; gap: 12px; overflow-x: auto; padding: 4px; margin: -4px; }
 .wrow .work { flex: none; width: 106px; }
-.work { position: relative; width: 100%; aspect-ratio: 2/3; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 5px 14px rgba(0,0,0,.4); cursor: pointer; }
-.work:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
-.wmono { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 30px/1 Georgia, serif; color: rgba(242,237,230,.15); }
-.wtitle { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 8px 8px; background: linear-gradient(transparent, rgba(9,10,13,.88)); font: 600 11px/1.2 var(--sans); color: #f2ede6; }
 </style>

@@ -611,8 +611,9 @@ function hashOf(key: string): number {
   return Math.abs(h)
 }
 
-// Deterministic placeholder gradient for a title without a cover — presentation
-// only, derived from the id (the vault stores no styling).
+// Deterministic placeholder gradient for a mark with no picture of its own (a
+// tab's title, a value's face) — presentation only, derived from its key (the
+// vault stores no styling).
 export function hueFor(key: string): string {
   return GRADS[hashOf(key) % GRADS.length]
 }
@@ -692,14 +693,11 @@ export function matchTitles(name: string, titles: TitleCard[], min = 0.5, limit 
   return out.sort((a, b) => b.score - a.score || a.t.title.localeCompare(b.t.title)).slice(0, limit)
 }
 
-// The cover of a card, a tile or a title page: the stored image if there is
-// one, else the colour that title always gets. Written out in two views with
-// two different widths and two different fallback keys — one of which fell back
-// on the id and the other on the title, so the same title could be two colours.
-export function coverStyle(t: { cover: string; id: string; title?: string }, w = 420) {
-  return t.cover
-    ? { background: `#181a1f url("${coverAt(t.cover, w)}") center/cover no-repeat` }
-    : { background: hueFor(t.id || t.title || '') }
+// A cover (or a value's image), downscaled to w, filling its box on the
+// stand-in. Nothing at all when there is none: a .cover then shows its own
+// stand-in, and a .cover.none says there is no art.
+export function coverStyle(cover: string, w: number) {
+  return cover ? { background: `var(--stand-in) url("${coverAt(cover, w)}") center / cover no-repeat` } : {}
 }
 
 // The site a URL belongs to, as a human names it. One of the two copies

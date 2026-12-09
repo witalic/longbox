@@ -16,6 +16,7 @@ import Dropdown from './Dropdown.vue'
 import Pager from './Pager.vue'
 import ProgressBar from './ProgressBar.vue'
 import EmptyState from './EmptyState.vue'
+import CoverArt from './CoverArt.vue'
 import { api } from '../api'
 import { newTab, searchUrl } from '../browser'
 import { readLocalOne, writeLocalOne } from '../local'
@@ -404,9 +405,9 @@ function lookUp() {
           <template v-if="coverPicks.length">
             <span class="hint">or a cover of its works:</span>
             <div class="picks">
-              <span v-for="w in coverPicks" :key="w.id" class="pick"
-                    :class="{ sel: edImage?.kind === 'title' && edImage.titleId === w.id }" :title="w.title"
-                    :style="{ background: `#181a1f url(${coverAt(w.cover, 90)}) center/cover no-repeat` }"
+              <span v-for="w in coverPicks" :key="w.id" class="cover link"
+                    :class="{ on: edImage?.kind === 'title' && edImage.titleId === w.id }" :title="w.title"
+                    :style="coverStyle(w.cover, 90)"
                     @click="setImage({ kind: 'title', titleId: w.id, preview: coverAt(w.cover, 264) })"></span>
             </div>
           </template>
@@ -417,7 +418,7 @@ function lookUp() {
           <span v-else-if="isPerson" class="ini" :style="{ background: nameColor(p.value) }">{{ initials(p.value) }}</span>
           <template v-else-if="mosaic.length">
             <span v-for="w in mosaic" :key="w.id" class="mt"
-                  :style="{ background: `#181a1f url(${coverAt(w.cover, 140)}) center/cover no-repeat` }"></span>
+                  :style="coverStyle(w.cover, 140)"></span>
           </template>
           <span v-else class="ini" :style="{ background: hueFor(p.value) }">{{ (p.value[0] || '?').toUpperCase() }}</span>
         </div>
@@ -523,11 +524,11 @@ function lookUp() {
               <span class="hint">No work matches these filters.</span>
               <button class="btn ghost small" @click="clearWorkFilters">Clear filters</button>
             </div>
-            <div v-else class="covers">
-              <div v-for="t in pageWorks" :key="t.id" class="cov" :style="coverStyle(t, 220)"
+            <div v-else class="tiles works">
+              <div v-for="t in pageWorks" :key="t.id" class="tile link"
                    :title="t.title" @click="openTitle(t.id)" @mousedown.middle.prevent="openTitleBackground(t.id)">
-                <span v-if="!t.cover" class="m">{{ (t.title[0] || '?').toUpperCase() }}</span>
-                <span class="w">{{ t.title }}</span>
+                <CoverArt :covers="t.cover ? [t.cover] : []" :title="t.title" :w="220" />
+                <div class="tt">{{ t.title }}</div>
               </div>
             </div>
           </div>
@@ -644,8 +645,7 @@ function lookUp() {
 .drop.has { padding: 0; border-style: solid; }
 .drop img { width: 100%; height: 100%; object-fit: cover; }
 .picks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.pick { width: 38px; aspect-ratio: 2 / 3; border-radius: 4px; border: 1px solid var(--line); cursor: pointer; }
-.pick.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
+.picks .cover { width: 38px; }
 .editform { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; max-width: 780px; }
 .frow { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: start; }
 .frow > .eyebrow { line-height: 30px; }
@@ -667,11 +667,7 @@ function lookUp() {
 .sec + .sec { margin-top: 22px; }
 .sechead { margin-bottom: 10px; }
 .pad { padding: 24px; }
-.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
-.cov { position: relative; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 5px 14px rgba(0, 0, 0, .35); cursor: pointer; }
-.cov:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
-.cov .m { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 30px/1 Georgia, serif; color: rgba(242, 237, 230, .16); }
-.cov .w { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 7px 7px; background: linear-gradient(transparent, rgba(9, 10, 13, .88)); font: 600 10.5px/1.2 var(--sans); color: #f2ede6; }
+.works { --tile: var(--tile-s); }
 .nomatch { display: flex; align-items: center; gap: 12px; }
 .kv { display: grid; grid-template-columns: 1fr auto; row-gap: 9px; column-gap: 10px; font: 500 12px/1.2 var(--sans); color: var(--tx2); }
 .kv .v { font-size: 11.5px; color: var(--tx); text-align: right; }

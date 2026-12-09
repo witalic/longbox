@@ -14,7 +14,7 @@ import { api } from '../api'
 import { setRead, setReaderPrefs, store, titleById } from '../store'
 import { closeReader, keepReaderSpot } from '../nav'
 import {
-  READ_COLOR as readColor, coverAt, filterOptions, formatDuration, groupByNum, hueFor,
+  READ_COLOR as readColor, coverStyle, filterOptions, formatDuration, groupByNum, hueFor,
   isReadable, mediaLabel, opensSection, orderedChaptersOf, readerPrefsOf, type Chapter, type Title,
 } from '../data'
 import { bindingsFor, keyLabel, matches } from '../keys'
@@ -340,7 +340,7 @@ const WIDTH_PRESETS = [600, 720, 900]
     <div class="band rtop">
       <button class="rback" title="Back to the title (Esc)" @click="closeReader">
         <Icon name="back" :size="16" />
-        <span class="rcover" :style="t.cover ? { background: `#181a1f url('${coverAt(t.cover, 64)}') center/cover` } : { background: hueFor(t.id) }"></span>
+        <span class="rcover" :style="t.cover ? coverStyle(t.cover, 64) : { background: hueFor(t.id) }"></span>
         <span class="rtitle">{{ t.title }}</span>
       </button>
       <span v-if="chapter" class="meta rch">ch. {{ chapter.num }}<template v-if="chapter.lang"> · {{ chapter.lang }}</template></span>
@@ -361,10 +361,10 @@ const WIDTH_PRESETS = [600, 720, 900]
            The current page keeps itself in view. -->
       <aside v-if="thumbs && !isVideo" ref="railEl" class="lrail scroll">
         <div v-if="!count" class="hint rempty" style="grid-column:1/-1">No pages</div>
-        <button v-for="i in count" :key="`th-${chapter?.id}-${i}`" class="lthumb"
+        <button v-for="i in count" :key="`th-${chapter?.id}-${i}`" class="ptile lthumb"
                 :class="{ on: store.reader.page === i - 1 }" :title="`Page ${i}`" @click="goToPage(i - 1)">
           <img :src="thumbSrc(i - 1)" loading="lazy" alt="" />
-          <span class="lnum mono">{{ i }}</span>
+          <span class="badge media">{{ i }}</span>
         </button>
       </aside>
 
@@ -505,11 +505,7 @@ const WIDTH_PRESETS = [600, 720, 900]
    inside), exactly like the title page's gallery: auto grid rows under lazy
    images mis-size in this Chromium and the tiles paint over each other. */
 .lrail { width: 248px; flex: none; border-right: 1px solid var(--line); background: var(--bg2); overflow-y: auto; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; align-content: flex-start; scrollbar-gutter: stable; }
-.lthumb { position: relative; flex: none; width: calc(50% - 4px); aspect-ratio: 2/3; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); cursor: pointer; overflow: hidden; }
-.lthumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.lthumb:hover { border-color: var(--accent); }
-.lthumb.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.lnum { position: absolute; bottom: 3px; right: 4px; font-size: 9px; color: #fff; background: rgba(0, 0, 0, .6); padding: 1px 4px; border-radius: 4px; }
+.lthumb { width: calc(50% - 4px); }
 /* the two panel toggles mirror each other — left rail, right sidebar */
 .rleft :deep(svg) { transform: scaleX(-1); }
 

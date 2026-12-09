@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The card a value's chip shows when hovered for a beat (peek.ts). One instance,
 // mounted by App, placed next to whichever chip asked.
-import { coverAt } from '../data'
+import { coverStyle } from '../data'
 import { peek, peekClose, peekHold, peekOff } from '../peek'
 import { openValuePage, showInLibrary as filterLibrary } from '../nav'
 
@@ -27,8 +27,7 @@ function showInLibrary() {
     </div>
     <div class="tx" :class="{ none: !peek.data.excerpt }">{{ peek.data.excerpt || 'Nothing written yet.' }}</div>
     <div v-if="peek.data.covers.length" class="mini">
-      <span v-for="c in peek.data.covers" :key="c" class="cov"
-            :style="{ background: `#181a1f url(${coverAt(c, 104)}) center/cover no-repeat` }"></span>
+      <span v-for="c in peek.data.covers" :key="c" class="cover" :style="coverStyle(c, 104)"></span>
     </div>
     <div class="acts">
       <button class="btn small accent" @click="open">Open page</button>
@@ -47,6 +46,6 @@ function showInLibrary() {
 .tx { margin-top: 8px; font: 400 12px/1.5 var(--sans); color: var(--tx2); }
 .tx.none { color: var(--tx3); font-style: italic; }
 .mini { display: flex; gap: 6px; margin-top: 10px; }
-.mini .cov { width: 52px; aspect-ratio: 2 / 3; border-radius: 5px; border: 1px solid var(--line); }
+.mini .cover { width: 52px; }
 .acts { display: flex; gap: 6px; margin-top: 12px; }
 </style>

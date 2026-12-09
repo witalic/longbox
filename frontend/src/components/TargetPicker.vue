@@ -261,7 +261,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
     <div class="tpbody">
       <div class="tplist scroll">
         <div v-for="r in shown" :key="r.t.id" class="tprow" :class="{ hit: r.badge }" @click="emit('pick', r.t.id)">
-          <span class="tpcov" :style="coverStyle(r.t, 64)"></span>
+          <span class="cover tpcov" :class="{ none: !r.t.cover }" :style="coverStyle(r.t.cover, 64)"></span>
           <div class="tpmain">
             <div class="tpl1">
               <span class="tpname"><template v-for="(p, i) in parts(r.t.title)" :key="i"><mark v-if="p.hit">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
@@ -350,7 +350,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tprow:hover { background: var(--hover); }
 .tprow.hit { background: var(--panel); border-color: var(--line); }
 .tprow.hit:hover { background: var(--hover); }
-.tpcov { width: 28px; height: 40px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
+.tpcov { width: 28px; align-self: flex-start; }
 .tpmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 1px; }
 .tpl1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tpname { font: 500 13px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

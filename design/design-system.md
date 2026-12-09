@@ -86,7 +86,7 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | `EmptyState` | `.inset` | Nothing here, and what to do about it |
 | `.list` + `.row`, `.navitem`, `.railsec`, `.table` (`.th`, `.tr` on `--cols`) | `.dense` (30), `.two` (44), `.on`, `.link` (says it can be clicked), `.row.add`; `.table.flush` (full-bleed in a view, a line under each row) | Lists. Three heights only; a row never wraps, its `.main` is cut. Actions (`.acts`) at the end, shown on hover. |
 | `.chrome`, `.band`, `.lfoot` | `.right`; `.tabs` inside a `.band` | The 40 / 44 / 44 bands: the surface's `--edge` on the left, 16 on the right. `.chrome` is the window's own strip (the browser toolbar, the launcher's title bar; the tab strip takes it when it is redrawn); `.band` is every head and tool line, a button included; `.lfoot` closes a view or a panel |
-| `.tile` + `.cover`, `.ptile` | three sizes | Every cover and every page thumbnail |
+| `.tiles`, `.tile` + `.cover`, `.ptile` | three sizes (`--tile`); `.cover.none` (an initial, no art); `.nw` / `.ne` corners, `.prog`; `.tt` (two lines kept), `.tm`; `.link`, `.on` | Every cover and every page thumbnail; a page's number is a `.badge.media` |
 | `Avatar` | 20, 28, 40; `src` for their picture | A person, with one hue per name everywhere (`nameColor` in `data.ts`) |
 
 How the cover grids lay out, and their variants, is the second polishing pass; this one gives them
