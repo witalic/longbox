@@ -33,6 +33,7 @@ or layers.
    - A cover tile keeps two lines for its title whether it needs them or not.
    - A row, chip, badge, button, tab and meta line never wrap. Overflow is cut with an ellipsis,
      with the whole text in the part's tooltip.
+     Its line is at least 1.3 tall: a line of 1 cuts the tails of g, p and y off with the rest.
    - Only containers (a dialog, a card, a page) grow with what they hold.
 4. **Both themes are the same design.** Anything drawn over media (scrim, shade, text on a cover)
    and every shadow is a theme token, so the light theme is never handed the dark one's values.

@@ -485,8 +485,8 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rback { display: inline-flex; align-items: center; gap: 9px; min-width: 0; max-width: 40%; border: none; background: transparent; color: var(--tx2); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; padding: 5px 8px; border-radius: var(--r-ctl); }
 .rback:hover { background: var(--hover); color: var(--tx); }
 .rcover { width: 16px; height: 22px; border-radius: var(--r-in); flex: none; border: 1px solid var(--line); }
-.rtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.rch { flex: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.rtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; line-height: 1.3; }
+.rch { flex: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .rind { flex: none; }
 
 .rbody { flex: 1; min-height: 0; display: flex; }

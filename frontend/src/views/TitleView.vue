@@ -1442,7 +1442,7 @@ async function removeRow(c: Chapter) {
 .crumb { font: 500 var(--fs-body)/1 var(--sans); color: var(--tx3); cursor: pointer; flex: none; }
 .crumb:hover { color: var(--accent); }
 .csep { color: var(--tx3); flex: none; }
-.cnow { font: 600 var(--fs-body)/1 var(--sans); color: var(--tx); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cnow { font: 600 var(--fs-body)/1.3 var(--sans); color: var(--tx); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editing { display: inline-flex; align-items: center; gap: 8px; font: 600 var(--fs-body)/1 var(--sans); color: var(--warn); flex: none; }
 .dirtymark { color: var(--warn); flex: none; }
 /* One screen: a head that always fits, a row under it that takes what is left,
@@ -1548,7 +1548,7 @@ async function removeRow(c: Chapter) {
 .cmeta { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .ct1 { display: flex; align-items: baseline; min-width: 0; font: 500 var(--fs-body)/1.3 var(--sans); color: var(--tx); white-space: nowrap; }
 .ct1 .chnum { flex: none; margin-right: .5em; }
-.ctt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ctt { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .ct2 { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .ct2 .chdot { cursor: pointer; }
 .ct2 .pgcol { margin-left: auto; }
@@ -1615,7 +1615,7 @@ async function removeRow(c: Chapter) {
 .panevideo { flex: 1 1 0; min-height: 0; }
 .pagespane { flex: 1 1 0; min-width: 0; align-self: stretch; overflow: hidden; display: flex; flex-direction: column; }
 .pghead { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); flex: none; flex-wrap: wrap; }
-.pglabel { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pglabel { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 /* FLEX wrap, not grid: this Chromium mis-sizes auto grid rows under lazy
    images (tracks freeze at line-height and tiles paint over each other on
    resize/зум). Flex lines always grow with their items, and the tile's size is

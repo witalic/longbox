@@ -340,7 +340,7 @@ function took(seconds: number): string {
 .files .dim { color: var(--tx2); }
 
 .hop { flex: none; min-width: 132px; }
-.hout { font: 400 var(--fs-small)/1 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; }
+.hout { font: 400 var(--fs-small)/1.3 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; }
 .htook { margin-left: auto; }
 .hago { min-width: 76px; text-align: right; }
 

@@ -363,7 +363,7 @@ function ago(iso?: string): string {
 .mark.acc { background: var(--accentSoft); color: var(--accent); }
 .path { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); font: 400 var(--fs-ui)/1 var(--mono); color: var(--tx); min-width: 0; }
 .path > :first-child { color: var(--tx3); flex: none; }
-.path span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.path span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .status { display: flex; align-items: center; gap: 9px; font: 400 var(--fs-ui)/1.4 var(--sans); color: var(--tx2); }
 .status .t { margin-left: auto; }
 .spin { color: var(--accent); }

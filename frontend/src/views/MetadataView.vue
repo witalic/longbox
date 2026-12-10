@@ -906,8 +906,8 @@ async function applyRule() {
 .d.i { background: var(--accent); }
 .sample { padding: 8px 14px 10px; }
 .smp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; height: 24px; align-items: center; font: 500 var(--fs-small)/1 var(--sans); }
-.smp .stitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); }
-.smp .ch { font: 500 var(--fs-meta)/1 var(--mono); color: var(--tx3); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.smp .stitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); line-height: 1.3; }
+.smp .ch { font: 500 var(--fs-meta)/1.3 var(--mono); color: var(--tx3); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .smp .ch s { color: var(--adult); text-decoration: none; }
 .smp .ch i { color: var(--good); font-style: normal; }
 .cost { margin-left: auto; }
@@ -919,7 +919,7 @@ async function applyRule() {
 .rrow.drop { box-shadow: inset 0 2px 0 var(--accent); }
 .grip { color: var(--tx3); font: 700 var(--fs-small)/1 var(--sans); letter-spacing: -2px; cursor: grab; }
 .grip.held { opacity: .35; cursor: default; }
-.fld { font-size: var(--fs-small); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-ctl); height: 22px; display: inline-flex; align-items: center; padding: 0 7px; width: fit-content; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fld { font-size: var(--fs-small); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-ctl); height: 22px; display: inline-flex; align-items: center; padding: 0 7px; width: fit-content; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .rrow .arrow { color: var(--tx3); margin: 0 5px; }
 .editor { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: center; }
 .try { border: 1px dashed var(--line); border-radius: var(--r-box); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }

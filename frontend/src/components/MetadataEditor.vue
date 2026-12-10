@@ -366,7 +366,7 @@ function coverBg(preview: string) {
 .urlbad { margin-top: 5px; }
 .srcline { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .srcdom { flex: none; }
-.srcurl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.srcurl { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 
 
 .flagrow { display: flex; gap: 7px; flex-wrap: wrap; }

@@ -853,7 +853,7 @@ async function deleteTicked() {
 <style scoped>
 .bulk { background: var(--accentSoft); }
 .sel { font: 600 var(--fs-ui)/1 var(--sans); color: var(--accent); margin-right: 4px; white-space: nowrap; }
-.tool .hint { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool .hint { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .dim { color: var(--tx3); }
 .none { padding: 14px 24px; }
 
@@ -889,7 +889,7 @@ async function deleteTicked() {
 .slinks.has { color: var(--tx2); }
 
 .pane { width: 500px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; --edge: var(--sp-5); }
-.pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .pbody { flex: 1; min-height: 0; padding: 4px 16px 16px; }
 .psec { padding: 14px 0 6px; }
 .psec + .psec { border-top: 1px solid var(--line); }
@@ -912,7 +912,7 @@ async function deleteTicked() {
 .pend { height: 14px; border-radius: var(--r-ctl); }
 .pend.drop { box-shadow: inset 0 2px 0 var(--accent); }
 .prow .lname { flex: 0 1 auto; max-width: 190px; }
-.lurl { flex: 1; min-width: 0; font-size: var(--fs-small); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; }
+.lurl { flex: 1; min-width: 0; font-size: var(--fs-small); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .pedit { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 4px 2px; border: 1px solid var(--accent); border-radius: var(--r-ctl); background: var(--panel); }
 .erow { display: flex; gap: 6px; justify-content: flex-end; }
 

@@ -409,7 +409,7 @@ async function toMetadata() {
 .prow .op.add { color: var(--good); }
 .prow .op.remove, .prow .op.clear { color: var(--adult); }
 .prow .op.set { color: var(--accent); }
-.prow .ptxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow .ptxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .prow b { color: var(--tx); font-weight: 600; }
 .prow .n { margin-left: auto; }
 .nopend { margin-bottom: 8px; }

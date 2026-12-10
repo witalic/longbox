@@ -132,6 +132,6 @@ async function remove(f: FieldDef, values: boolean) {
 /* wide enough for the longest type name the registry has — a fixed 62px fit
    "text" and "list" and let "description" run over the column beside it */
 .ftype { width: 92px; justify-content: center; overflow: hidden; }
-.fwhere { flex: 1; min-width: 0; font: 400 var(--fs-small)/1 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; }
+.fwhere { flex: 1; min-width: 0; font: 400 var(--fs-small)/1.3 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; }
 .fused { flex: none; width: 78px; text-align: right; }
 </style>

@@ -370,7 +370,7 @@ function use() {
 .dyn { opacity: .75; }
 .why { color: var(--warn); font-size: var(--fs-label); }
 .anchor { align-self: flex-start; }
-.aval { overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.aval { overflow: hidden; text-overflow: ellipsis; max-width: 160px; line-height: 1.3; }
 .scope { display: flex; gap: 8px; }
 .scopeopt { flex: 1; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: var(--r-box); padding: 8px 10px; cursor: pointer; }
 .scopeopt.on { border-color: var(--accent); background: var(--accentSoft); }

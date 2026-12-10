@@ -276,7 +276,7 @@ function when(at: string): string {
 .dlbar { margin: 8px 0 6px; }
 .dlfoot { display: flex; align-items: center; gap: 8px; }
 .dlerr { font: 500 var(--fs-small)/1.3 var(--sans); color: var(--warn); }
-.dlcur { margin-top: 6px; font-size: var(--fs-small); color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dlcur { margin-top: 6px; font-size: var(--fs-small); color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .dlcur span { color: var(--tx3); }
 .dlwarn { margin: 12px 12px 0; }
 .wbody { flex: 1; min-width: 0; }
@@ -286,5 +286,5 @@ function when(at: string): string {
 .lkind { width: 32px; height: 30px; flex: none; border-radius: var(--r-ctl); display: flex; align-items: center; justify-content: center; font-size: var(--fs-label); font-weight: 700; color: var(--tx2); background: var(--bg2); border: 1px solid var(--line); }
 .lkind.subtitle { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .lmain { flex: 1; min-width: 0; }
-.lsub { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
+.lsub { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 </style>

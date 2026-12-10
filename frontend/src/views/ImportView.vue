@@ -853,7 +853,7 @@ onMounted(async () => {
 <style scoped>
 .imp { display: flex; height: 100%; overflow: hidden; }
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.path { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); color: var(--tx2); }
+.path { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); color: var(--tx2); line-height: 1.3; }
 .pname { width: 190px; }
 .dim { color: var(--tx3); }
 .errline { padding: 9px 24px; border-bottom: 1px solid var(--line); }
@@ -871,7 +871,7 @@ onMounted(async () => {
 .frow { --cols: 22px minmax(0, 1fr) 40px 48px 40px; }
 .th.frow span:nth-child(n+3) { text-align: center; }
 .frow .nm { display: flex; align-items: baseline; gap: 6px; }
-.frow .nm b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.frow .nm b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .frow .nm small { flex: none; }
 .frow .c { display: flex; justify-content: center; }
 .frow.on .nm b { color: var(--accent); font-weight: 600; }
@@ -892,12 +892,12 @@ onMounted(async () => {
 .fit { width: fit-content; }
 .adv { width: 100%; background: transparent; font: 600 var(--fs-ui)/1 var(--sans); color: var(--tx2); cursor: pointer; text-align: left; }
 .prow { display: grid; grid-template-columns: 22px 84px minmax(0, 1fr); gap: 8px; align-items: center; }
-.prow .pn { font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prow .pn { font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pgives { padding-left: 30px; }
 .row2 { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
 .stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.out { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.out { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .out b { color: var(--good); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .ck { font: 500 var(--fs-label)/1 var(--mono); color: var(--tx3); }
@@ -918,7 +918,7 @@ onMounted(async () => {
 .wtitle { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .name { border: none; background: transparent; padding: 0; font: 600 var(--fs-body)/1 var(--sans); color: var(--tx); white-space: nowrap; cursor: pointer; }
 .name:hover { color: var(--accent); }
-.wmeta { overflow: hidden; text-overflow: ellipsis; }
+.wmeta { overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .secrow { height: var(--h-ctl); display: flex; align-items: center; gap: 10px; padding: 0 16px 0 var(--indent); }
 .secrow::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .secrow b { font: 600 var(--fs-small)/1 var(--sans); letter-spacing: .02em; color: var(--tx2); }
@@ -935,7 +935,7 @@ onMounted(async () => {
 .st.replace { color: var(--warn); }
 .st.conflict, .st.unreadable { color: var(--adult); }
 .ignored { padding: 12px 24px 18px; display: flex; flex-direction: column; gap: 4px; }
-.igrow { font-size: var(--fs-small); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.igrow { font-size: var(--fs-small); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 /* the empty state's ways in: a column, the typed path above the button */
 .pick { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .pathin { width: 360px; }

@@ -609,7 +609,7 @@ function lookUp() {
 .crumb { font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx3); display: flex; align-items: center; gap: 7px; min-width: 0; }
 .crumb .cl { cursor: pointer; }
 .crumb .cl:hover { color: var(--accent); }
-.crumb b { color: var(--tx); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crumb b { color: var(--tx); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .editing { color: var(--warn); }
 /* A column, so the body below the band can GROW into what is left of the view:
    the side strip runs to the closing band however few works there are. */
@@ -673,7 +673,7 @@ function lookUp() {
 .kv .v { font-size: var(--fs-small); color: var(--tx); text-align: right; }
 .kv .bar { grid-column: 1 / -1; margin-top: -4px; }
 .src { display: flex; align-items: center; gap: 8px; height: 24px; font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx2); }
-.src .sname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src .sname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .src .bar { width: 60px; flex: none; }
 .rule { display: flex; gap: 9px; align-items: flex-start; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); font: 400 var(--fs-ui)/1.4 var(--sans); color: var(--tx2); }
 .rule:first-of-type { border-top: 0; padding-top: 0; }

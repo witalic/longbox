@@ -115,12 +115,12 @@ async function offerAgain(origin: string) {
 .lcard.open { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .lrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 12px; }
 .newav { width: 28px; height: 28px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--tx2); flex: none; }
-.who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .who b { display: block; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; }
 .chip { flex: none; }
 .never { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
 .plbl { margin-bottom: 6px; }
 .nrow { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: var(--fs-small); color: var(--tx2); }
-.nrow .mono { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nrow .mono { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .sp { flex: 1; }
 </style>

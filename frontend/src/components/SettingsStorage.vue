@@ -89,6 +89,6 @@ async function forget(p: string) {
 .ldot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--tx3); flex: none; display: flex; align-items: center; justify-content: center; }
 .ldot.on { border-color: var(--accent); }
 .ldot.on span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.lpath { flex: 1; min-width: 0; font-size: var(--fs-ui); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpath { flex: 1; min-width: 0; font-size: var(--fs-ui); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .adds { display: flex; gap: 8px; }
 </style>

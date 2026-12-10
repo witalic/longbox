@@ -723,7 +723,7 @@ async function save(asNew: boolean) {
 .ghint { margin-top: 5px; }
 .grow { width: 100%; margin-top: 6px; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); color: var(--tx); cursor: pointer; text-align: left; }
 .gmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.gmeta { overflow: hidden; text-overflow: ellipsis; }
+.gmeta { overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .grow:hover { border-color: var(--accent); }
 .gacts { margin-top: 9px; display: flex; gap: 7px; justify-content: flex-end; }
 .swatch { width: 20px; height: 28px; border-radius: var(--r-in); background: var(--panel2); border: 1px solid var(--line); flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); }
@@ -736,7 +736,7 @@ async function save(asNew: boolean) {
 .bind.newm .eyebrow { color: var(--good); }
 .mname { margin-top: 4px; font: 600 var(--fs-body)/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msub { margin-top: 5px; display: flex; align-items: center; gap: 5px; min-width: 0; }
-.srclink { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); cursor: pointer; }
+.srclink { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); cursor: pointer; line-height: 1.3; }
 .srclink:hover { color: var(--accent); }
 .dirty { color: var(--warn); font-weight: 600; }
 .newrow { display: flex; align-items: center; gap: 9px; padding: 9px 14px; border-bottom: 1px solid var(--line); font: 600 var(--fs-ui)/1 var(--sans); color: var(--accent); cursor: pointer; }
@@ -754,7 +754,7 @@ async function save(asNew: boolean) {
 .modeseg { width: 100%; }
 .modeseg .opt { flex: 1; }
 .pcrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.pcsel { flex: 1; min-width: 0; font-size: var(--fs-meta); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcsel { flex: 1; min-width: 0; font-size: var(--fs-meta); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .pcsel.unset { color: var(--tx3); font-style: italic; }
 .pcpick { height: 26px; padding: 0 10px; font-size: var(--fs-small); flex: none; }
 .pcfilter { display: flex; flex-direction: column; }
@@ -778,7 +778,7 @@ async function save(asNew: boolean) {
 .est.ok { color: var(--good); }
 .est.run { color: var(--accent); }
 .est.fail { color: var(--adult); }
-.elabel { flex: none; max-width: 118px; font: 600 var(--fs-small)/1 var(--mono); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.elabel { flex: none; max-width: 118px; font: 600 var(--fs-small)/1.3 var(--mono); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .elabel.fresh { color: var(--accent); }
 .elang { flex: none; }
 .ecnt { flex: none; width: 44px; text-align: right; }

@@ -149,7 +149,7 @@ function inSources() {
 .lp.wide { width: 430px; }
 .ki { color: var(--accent); }
 .t { flex: 1; min-width: 0; font: 600 var(--fs-body)/1.2 var(--sans); color: var(--tx); }
-.t small { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
+.t small { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .chip { flex: none; }
 .rows { padding: 6px; }
 .acct { padding-right: var(--sp-1); }

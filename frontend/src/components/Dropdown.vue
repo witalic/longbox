@@ -64,5 +64,5 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 .ddlist { max-height: 240px; display: flex; flex-direction: column; gap: 2px; }
 .ddempty { padding: 8px 10px; }
 .dd.block { display: flex; width: 100%; min-width: 0; }
-.dd.block .cur { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd.block .cur { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 </style>

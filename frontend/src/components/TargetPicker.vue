@@ -355,7 +355,7 @@ function parts(text: string, query = qt.value): { t: string; hit: boolean }[] {
 .tpl1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tpname { font: 500 var(--fs-body)/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tpl2 { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 28px; font: 400 var(--fs-ui)/1.2 var(--sans); color: var(--tx2); }
-.tpwho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tpwho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; line-height: 1.3; }
 .tpwho.none { color: var(--tx3); font-style: italic; }
 .tpl3 { font: 400 var(--fs-small)/1.2 var(--sans); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 28px; }
 .tpbadge { margin-left: auto; }
