@@ -22,7 +22,7 @@ The mockups open in any browser.
 | Document | What it settles | Mockups |
 |---|---|---|
 | [browser-refactor.md](browser-refactor.md) | the capture browser: the page, the draft and the vault apart | [browser-refactor](browser-refactor-mockup.html), [pick-inspector](pick-inspector-mockup.html) |
-| [navigation.md](navigation.md) | places, app tabs, Back and Forward | [navigation](navigation-mockup.html), [tab-strip](tab-strip-mockup.html) |
+| [navigation.md](navigation.md) | places, app tabs, Back and Forward | [navigation](navigation-mockup.html), [tab-strip](tab-strip-mockup.html), [tab-strip-many](tab-strip-many-mockup.html) |
 | [metadata-management.md](metadata-management.md) | operations on values across the library, and rules | [metadata-management](metadata-management-mockup.html) |
 | [bulk-edit.md](bulk-edit.md) | editing many titles at once | [bulk-edit](bulk-edit-mockup.html) |
 | [value-pages.md](value-pages.md) | a page for every person, studio, character, genre and tag | [value-pages](value-pages-mockup.html), [value-page-works](value-page-works-mockup.html) |

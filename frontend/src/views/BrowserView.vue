@@ -8,7 +8,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { api, ApiError } from '../api'
 import {
   activateTabAt, activeTab, browser, closeTab as closeBrowserTab, newTab, onTabNavigated, openFromPage,
-  reopenClosedTab, searchUrl, setTabAudible, setTabLoading, setTabTitle, tabById, typedAddress,
+  reopenClosedTab, searchUrl, setTabAudible, setTabIcon, setTabLoading, setTabTitle, tabById, typedAddress,
 } from '../browser'
 import AdblockPanel from '../components/AdblockPanel.vue'
 import CapturePanel from '../components/CapturePanel.vue'
@@ -1235,6 +1235,7 @@ function onReady(tabId: string) {
           @did-navigate="onNav($event, t.id)"
           @did-navigate-in-page="onNavInPage($event, t.id)"
           @page-title-updated="setTabTitle(t.id, $event.title || '')"
+          @page-favicon-updated="setTabIcon(t.id, $event.favicons || [])"
           @did-start-loading="setTabLoading(t.id, true)"
           @did-stop-loading="setTabLoading(t.id, false)"
           @dom-ready="onReady(t.id)"

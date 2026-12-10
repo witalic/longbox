@@ -378,6 +378,7 @@ frontend/src/
   updates.ts (whether a newer release is out: the user's answer, the daily check — design/update-check.md)
   tabstrip.ts (Chrome's tab strip, for both strips: where a new tab opens, which tab comes to
   the front when one closes, how wide tabs are — design/tab-strip-mockup.html)
+  striptabs.ts (the tabs of both strips in one shape, and what can be done to one)
   views/      LibraryView · AuthorsView (browse by any axis) · TitleView · ReaderView ·
               BrowserView · SourcesView (the browser's tree: groups, sites, links; a site's
               panel with its links and its browser data) · MetadataView (values, rules, history) ·
@@ -387,7 +388,9 @@ frontend/src/
               ValuePage + ValuePeek (a value's page, and its hover card) ·
               SubtitleForm (an episode's tracks, in the contents' edit mode) ·
               TabHost (an app tab's screen, kept alive) · HistoryNav (‹ › and the steps) ·
-              TabFace ·
+              TabStrip (the titlebar's tabs: docked, scrolled, dragged, a tab's menu —
+              design/tab-strip-many-mockup.html) + TabCard, TabIcon, TabFace ·
+              TabList (every open tab, found as you type) ·
               CapturePanel (draft + downloads dock) ·
               TargetPicker (the draft's edit target: under Edit existing, and as the switch menu) ·
               PassButton + ProgressBar (run/progress/stop, one grammar everywhere) ·

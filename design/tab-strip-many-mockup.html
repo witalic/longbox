@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Many tabs — mockup</title>
+<style>
+/* ---- the app's stylesheet (frontend/src/styles.css), verbatim ---- */
+/* longbox's tokens and shared parts — the one source (design/design-system.md).
+   A component's own style names these tokens; it never writes a raw size,
+   radius, colour, shadow or layer. Two themes; the active one is stamped as
+   data-theme on <html> by the store. */
+:root {
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  /* type: seven sizes; 9 and 10 are set in mono only */
+  --fs-label: 9px; --fs-meta: 10px; --fs-small: 11px; --fs-ui: 12px; --fs-body: 13px; --fs-title: 15px; --fs-display: 22px;
+  /* display type outside the scale, one role each: the name heading a title's
+     or a value's own page (TitleView, ValuePage), and a value's initials where
+     its page has no picture (ValuePage) */
+  --fs-name: 30px; --fs-initial: 40px;
+  --h-chrome: 40px; --h-band: 44px; --h-row: 36px; --h-ctl: 30px; --h-ctl-s: 26px; --h-chip: 24px; --h-inline: 20px; --h-badge: 18px;
+  --r-in: 4px; --r-ctl: 6px; --r-box: 10px; --r-pill: 999px;
+  --sp-1: 4px; --sp-2: 6px; --sp-3: 8px; --sp-4: 12px; --sp-5: 16px; --sp-6: 24px; --sp-7: 32px;
+  /* a surface's left edge, where its bands and its content start: a view's;
+     a side panel or a popover sets its own */
+  --edge: 24px;
+  /* a toast stands above a dialog, so an error from the dialog's own action is seen */
+  --z-sticky: 10; --z-menu: 100; --z-dialog: 200; --z-toast: 300; --z-veil: 900;
+  --tile-s: 104px; --tile-m: 158px; --tile-l: 220px;
+  /* a video's own black, around and behind its frame, in either theme */
+  --letterbox: #000;
+  --ring: 0 0 0 2px var(--accentSoft);
+}
+:root[data-theme='dark'] {
+  --bg: #0a0b0d; --bg2: #0f1115; --panel: #15171b; --panel2: #1b1e24;
+  --line: #262a31; --hover: #2a2e36;
+  --tx: #e8eaef; --tx2: #9aa1ad; --tx3: #697080;
+  --accent: #7089e6; --accent-ink: #0d0e11; --accentSoft: rgba(112, 137, 230, .14);
+  --fav: #e0687a; --good: #5fb88a; --warn: #d6a44f; --danger: #e0687a;
+  --adult: #e0687a; --ai: #6bb6c4; --cens: #c48fd0;
+  /* what stands in for a cover, what dims the window behind a dialog, and
+     what sits over media (a cover's badge, its title, a button on it) */
+  --stand-in: #181a1f; --scrim: rgba(9, 10, 13, .62); --shade: rgba(9, 10, 13, .82); --on-media: #f2ede6;
+  --sh-1: 0 5px 14px rgba(0, 0, 0, .35); --sh-2: 0 14px 34px rgba(0, 0, 0, .5); --sh-3: 0 22px 50px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  /* softer than pure white-on-beige: panels are just off the background, the
+     LINES carry the structure (stronger than before), text eases off black */
+  --bg: #f0eeea; --bg2: #e6e3dd; --panel: #faf9f6; --panel2: #edeae4;
+  --line: #d2cdc2; --hover: #e2ded6;
+  --tx: #2a2c31; --tx2: #575d67; --tx3: #8d95a1;
+  --accent: #5f77d4; --accent-ink: #ffffff; --accentSoft: rgba(95, 119, 212, .15);
+  --fav: #d6516a; --good: #3f9e6f; --warn: #b07d2a; --danger: #d6516a;
+  --adult: #d6516a; --ai: #3d8fa0; --cens: #9a5fb0;
+  --stand-in: #dcd7ce; --scrim: rgba(42, 44, 49, .32); --shade: rgba(9, 10, 13, .72); --on-media: #f2ede6;
+  --sh-1: 0 4px 12px rgba(70, 58, 36, .16); --sh-2: 0 12px 30px rgba(70, 58, 36, .2); --sh-3: 0 20px 48px rgba(70, 58, 36, .26);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--tx);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; }
+a { color: var(--accent); text-decoration: none; }
+
+/* themed scrollbars — global (Chromium shell), so menus and panels match too */
+.scroll { overflow: auto; }
+/* STABLE scrollbar gutter on the main scroll columns: aspect-ratio covers make
+   the content height depend on the width, so an appearing scrollbar shrinks
+   the grid enough to not need it — and flickers in a feedback loop. Reserving
+   the gutter removes the width jump (and the phantom scrollbar with it). */
+.lmain, .amain, .viewscroll, .fbody { scrollbar-gutter: stable; }
+
+/* EVERY player, everywhere. Scrubbing with the arrows flips Chromium into
+   keyboard modality, and it answers with a focus ring — on the element, on the
+   built-in timeline, on whichever control last held focus. The keys are the
+   app's (VideoSurface handles them wherever it runs), so the ring marks nothing
+   a human can act on. Separate rules on purpose: a pseudo-element this engine
+   does not know would drop a whole comma-joined group with it. */
+video:focus { outline: none; }
+video:focus-visible { outline: none; }
+video::-webkit-media-controls-panel { outline: none; }
+video::-webkit-media-controls-timeline { outline: none; }
+video::-webkit-media-controls-play-button { outline: none; }
+video::-webkit-media-controls-fullscreen-button { outline: none; }
+*::-webkit-scrollbar { width: 11px; height: 11px; }
+*::-webkit-scrollbar-thumb { background: var(--hover); border-radius: var(--r-ctl); border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--tx3); background-clip: padding-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---- shared parts ---- */
+.mono { font-family: var(--mono); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  border: 1px solid var(--line); background: var(--panel); color: var(--tx);
+  border-radius: var(--r-ctl); height: var(--h-ctl); padding: 0 12px; cursor: pointer;
+  font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
+/* a button with nothing to do must look it: a click that does nothing reads as a broken app */
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.accent:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--tx2); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+/* compact: the 26px sibling, for buttons that sit inside a panel row rather than in a band */
+.btn.small { height: var(--h-ctl-s); padding: 0 10px; gap: 5px; font-size: var(--fs-small); }
+/* a button that destroys something — never the only signal, always beside a word
+   that says what goes; filled only as the confirming button of a dialog */
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.btn.danger:hover:not(:disabled) { border-color: var(--danger); }
+.btn.danger.fill { background: var(--danger); border-color: var(--danger); color: var(--accent-ink); }
+/* a button saying, for a moment, that what it did is done ("Saved") — the
+   answer belongs on the button that was pressed (moment.ts) */
+.btn.done, .btn.done:hover:not(:disabled) { background: var(--good); border-color: var(--good); color: var(--bg); }
+/* a band button whose panel is open (Filters) */
+.btn.on { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
+/* the count badge a button or a row carries */
+.numbadge {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: 16px; height: 16px; padding: 0 5px; border-radius: var(--r-pill);
+  background: var(--accent); color: var(--accent-ink); font: 600 var(--fs-label)/1 var(--mono);
+}
+/* a text action, in prose or a section head; .quiet for the lesser one */
+.lnk { border: 0; background: none; padding: 0; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); cursor: pointer; text-align: left; }
+.lnk:disabled { color: var(--tx3); cursor: default; }
+.lnk.quiet { color: var(--tx3); }
+.lnk.quiet:hover:not(:disabled) { color: var(--tx2); }
+/* what it does cannot be taken back */
+.lnk.danger { color: var(--danger); }
+
+.iconbtn {
+  width: var(--h-ctl); height: var(--h-ctl); flex: none; padding: 0; border: 1px solid var(--line);
+  background: var(--panel); border-radius: var(--r-ctl); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--tx2);
+}
+.iconbtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.iconbtn:disabled { opacity: .35; cursor: default; }
+.iconbtn.small { width: var(--h-ctl-s); height: var(--h-ctl-s); }
+.iconbtn.plain { border-color: transparent; background: transparent; }
+.iconbtn.plain:hover:not(:disabled) { background: var(--hover); border-color: transparent; color: var(--tx); }
+/* inside a chip, a field, a tab or a row */
+.iconbtn.inline { width: var(--h-inline); height: var(--h-inline); border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx3); }
+.iconbtn.inline:hover:not(:disabled) { background: var(--hover); color: var(--tx); }
+.iconbtn.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+/* removes something: says so when pointed at */
+.iconbtn.danger:hover:not(:disabled) { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.iconbtn.plain.danger:hover:not(:disabled), .iconbtn.inline.danger:hover:not(:disabled) { border-color: transparent; }
+/* over a cover or a page */
+.iconbtn.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+.iconbtn.media.on { background: var(--shade); color: var(--fav); }
+
+/* a dropdown's trigger */
+.dd {
+  display: inline-flex; align-items: center; gap: var(--sp-3);
+  height: var(--h-ctl); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+  background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.dd:hover, .dd.on { border-color: var(--accent); }
+.dd .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+.dd .chev { color: var(--tx3); }
+
+/* segmented control — the one way to pick one of a few */
+.seg { display: inline-flex; gap: 2px; height: var(--h-ctl); padding: 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); }
+.seg .opt {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: 24px;
+  padding: 0 10px; border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.seg .opt:hover:not(:disabled) { color: var(--tx); }
+.seg .opt:disabled { opacity: .45; cursor: default; }
+.seg .opt.on { background: var(--accentSoft); color: var(--accent); }
+.seg .opt .meta { color: inherit; opacity: .7; }
+/* what the options set, named inside the track before them */
+.seg .k { align-self: center; padding: 0 var(--sp-1) 0 var(--sp-2); font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* compact: inside a panel */
+.seg.small { height: var(--h-ctl-s); }
+.seg.small .opt { padding: 0 8px; font-size: var(--fs-small); }
+.seg .opt.ic { padding: 0 6px; }
+
+/* the panels of one surface; in a 44 band, the band sets the height */
+.tabs { display: flex; flex: none; align-items: stretch; gap: 18px; height: var(--h-row); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); }
+.tabs .tab {
+  position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0; border: 0; background: none;
+  color: var(--tx2); font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.tabs .tab:hover { color: var(--tx); }
+.tabs .tab.on { color: var(--tx); }
+.tabs .tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+
+/* a value, always a pill; a long one is cut in its .v, and the chip's title holds it whole */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; height: var(--h-chip); padding: 0 9px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--panel2); color: var(--tx);
+  font: 500 var(--fs-small)/1 var(--sans); white-space: nowrap;
+}
+.chip .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* only a chip that does something when clicked says so when pointed at */
+.chip:is(button, a, .link) { cursor: pointer; }
+.chip:is(button, a, .link):hover:not(:disabled) { border-color: var(--accent); }
+.chip:disabled { cursor: default; }
+/* .chip's font shorthand would otherwise take the family back from .mono */
+.chip.mono { font-family: var(--mono); }
+/* what the value is of, inside the chip before it */
+.chip .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* a filter's value, included or ruled out */
+.chip.inc { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.chip.exc { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.chip.exc .v { text-decoration: line-through; color: var(--tx2); }
+.chip .sign { font: 600 var(--fs-small)/1 var(--mono); }
+.chip.inc .sign { color: var(--accent); }
+.chip.exc .sign { color: var(--danger); }
+/* the quieter one: a tag, a value only some hold, one given from elsewhere */
+.chip.dashed { border-style: dashed; background: transparent; color: var(--tx2); }
+.chip.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+.chip.on .meta { color: inherit; opacity: .7; }
+/* removable: an inline button at its end */
+.chip.rm { padding-right: 3px; }
+.chip .iconbtn.inline { width: 18px; height: 18px; border-radius: var(--r-pill); }
+/* a person's chip leads with their avatar */
+.chip > .av:first-child { margin-left: -7px; }
+
+/* a mark or a status; a tone is its colour, and the border follows it */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; height: var(--h-badge); padding: 0 6px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--r-in); color: var(--tx3);
+  font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+/* in a title's head */
+.badge.large { height: 22px; padding: 0 8px; }
+.badge.accent { color: var(--accent); } .badge.good { color: var(--good); } .badge.warn { color: var(--warn); }
+.badge.danger { color: var(--danger); } .badge.ai { color: var(--ai); } .badge.cens { color: var(--cens); }
+.badge.solid { border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+/* over a cover or a page */
+.badge.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+
+/* a person, drawn by Avatar: their picture, or their initials on their name's colour */
+.av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--on-media); font: 600 var(--fs-small)/1 var(--sans); }
+.av.s20 { width: 20px; height: 20px; font-size: var(--fs-label); }
+.av.s40 { width: 40px; height: 40px; font-size: var(--fs-title); }
+
+/* a text input, wherever one is typed into */
+.in {
+  width: 100%; height: var(--h-ctl); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+  background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); outline: none;
+}
+.in:focus { border-color: var(--accent); box-shadow: var(--ring); }
+.in::placeholder { color: var(--tx3); font-weight: 400; }
+.in.bad { border-color: var(--danger); }
+.in.small { height: var(--h-ctl-s); padding: 0 8px; font-size: var(--fs-small); }
+/* .in's font shorthand would otherwise take the family back from .mono */
+.in.mono { font-family: var(--mono); }
+/* longer text: grows with the rows it is given, never below three lines' worth */
+.in.area { height: auto; min-height: 64px; padding: 7px 10px; line-height: 1.45; font-weight: 400; resize: vertical; }
+/* a field with a leading icon (a search), and room for an inline clear button */
+.inbox { position: relative; display: flex; align-items: center; }
+.inbox > svg { position: absolute; left: 10px; color: var(--tx3); pointer-events: none; }
+.inbox > .in { padding-left: 30px; padding-right: 28px; }
+.inbox > .iconbtn { position: absolute; right: 5px; }
+/* a field and its label: the label above (.field), or beside it in a grid (.form) */
+.field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.flabel { font: 500 var(--fs-small)/1.2 var(--sans); color: var(--tx2); }
+.form { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px var(--sp-5); align-items: center; }
+.form > .hint { grid-column: 2; margin-top: -4px; }
+/* a checkbox or a radio with its label; a button carries one as well as a label does */
+.check {
+  display: inline-flex; align-items: center; gap: var(--sp-3); padding: 0; border: 0; background: none;
+  color: var(--tx); font: 500 var(--fs-ui)/1.2 var(--sans); text-align: left; cursor: pointer;
+}
+.check.dis, .check:disabled { opacity: .45; cursor: default; }
+/* a checkbox — the app draws its own, so it looks the same in every panel */
+.fbox { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: var(--r-in); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-ink); }
+.fbox.on { background: var(--accent); border-color: var(--accent); }
+/* ruled out: a filter's value excluded */
+.fbox.exc { background: var(--danger); border-color: var(--danger); }
+/* over a cover or a page */
+.fbox.media { width: 20px; height: 20px; border-radius: var(--r-ctl); border-color: var(--on-media); background: var(--shade); }
+.fbox.media.on { background: var(--accent); border-color: var(--accent); }
+.radio { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.radio.on { border-color: var(--accent); }
+.radio.on::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+/* an on/off switch (a rule enabled, a site shown in the browser) */
+.toggle { width: 26px; height: 15px; border-radius: var(--r-pill); background: var(--line); position: relative; flex: none; cursor: pointer; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--tx3); transition: left .12s ease; }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { left: 13px; background: var(--accent-ink); }
+
+/* every menu: the same surface, the same rows; where it hangs and how wide it is are its own */
+.menu {
+  display: flex; flex-direction: column; gap: 1px; min-width: 200px; padding: var(--sp-1);
+  border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu);
+}
+/* one line, never squeezed by a menu held to a height; a long label is cut in its .v */
+.menu .item {
+  display: flex; align-items: center; gap: var(--sp-3); flex: none; width: 100%; height: var(--h-ctl); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: none; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.menu .item > svg { color: var(--tx3); }
+.menu .item:hover:not(:disabled), .menu .item.hov { background: var(--hover); color: var(--tx); }
+.menu .item:disabled { opacity: .45; cursor: default; }
+/* the current one: the tab in front, the option chosen — the same mark as a picked row */
+.menu .item.on { background: var(--accentSoft); color: var(--tx); }
+.menu .item .v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.menu .item .meta, .menu .item .tick { margin-left: auto; flex: none; }
+.menu .item .tick { color: var(--accent); }
+.menu .item.danger, .menu .item.danger > svg { color: var(--danger); }
+.menu .sep { flex: none; height: 1px; margin: var(--sp-1) calc(-1 * var(--sp-1)); background: var(--line); }
+.menu .mlabel { flex: none; padding: 8px 10px 5px; }
+/* a popover: a menu's surface with a head */
+.pop { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu); overflow: hidden; }
+.pop .phead { display: flex; flex: none; align-items: center; gap: var(--sp-3); height: var(--h-row); padding: 0 6px 0 14px; border-bottom: 1px solid var(--line); font: 600 var(--fs-ui)/1 var(--sans); }
+.pop .phead .iconbtn { margin-left: auto; }
+.pop .pbody { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+
+/* every surface that groups settings or facts */
+.card { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+/* a setting or a fact: what it is on the left, its control on the right */
+.card .srow { display: flex; align-items: center; gap: var(--sp-5); min-height: var(--h-band); padding: 9px var(--sp-5); }
+.card .srow + .srow { border-top: 1px solid var(--line); }
+.srow .what { flex: 1; min-width: 0; }
+.srow .what > b { display: block; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
+.srow .what > span { display: block; margin-top: 2px; }
+
+/* ---- bands: 40 for the window's chrome, 44 for work ----
+   EVERY in-app view ends with the same 44px foot band (.lfoot; its line runs on
+   into the rail's foot). Browse and the reader are immersive and exempt. */
+.viewcol { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.viewscroll { flex: 1; min-height: 0; overflow-y: auto; }
+/* the window's own strips: a toolbar over a page, a window's title bar */
+.chrome { display: flex; align-items: center; gap: 9px; flex: none; height: var(--h-chrome); padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+/* a view's head, a panel's head, a tool line: the surface's edge on the left,
+   16 on the right; a button can be one */
+.band { display: flex; align-items: center; gap: 10px; flex: none; height: var(--h-band); padding: 0 var(--sp-5) 0 var(--edge); border: 0; border-bottom: 1px solid var(--line); }
+.band .right, .lfoot .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+/* tabs in a band: the band sets the height and draws the line */
+.band > .tabs { align-self: stretch; height: auto; padding: 0; border: 0; }
+.lfoot { flex: none; height: var(--h-band); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5) 0 var(--edge); border-top: 1px solid var(--line); background: var(--bg2); }
+
+/* ---- frameless chrome (desktop shell only; html gets .frameless) ----
+   ONLY the top band drags the window: the tab strip's empty stretch and the
+   brand. Every interactive child opts out explicitly. */
+html.frameless .tabbar { -webkit-app-region: drag; padding-right: 138px; }
+html.frameless .tabbar .tab,
+html.frameless .tabbar .tact,
+html.frameless .tabbar .stripbtn,
+html.frameless .tabbar .tabnew,
+html.frameless .tabbar .alltabs,
+html.frameless .tabbar .tabsmenu { -webkit-app-region: no-drag; }
+/* a browser page gone fullscreen covers the strip, which would still drag */
+html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
+
+/* ---- text roles ---- */
+.h1 { margin: 0; font: 600 var(--fs-display)/1.1 var(--sans); letter-spacing: -.4px; color: var(--tx); }
+/* a dialog's, a section's, an empty state's */
+.title { margin: 0; font: 600 var(--fs-title)/1.3 var(--sans); color: var(--tx); }
+.prose { font: 400 var(--fs-body)/1.55 var(--sans); color: var(--tx2); }
+/* beside a heading */
+.count { font: 500 var(--fs-body)/1 var(--mono); color: var(--tx3); white-space: nowrap; flex: none; }
+/* counts, sizes and dates beside a row or an option */
+.meta { font: 500 var(--fs-meta)/1 var(--mono); color: var(--tx3); white-space: nowrap; }
+/* a section's or a field's label */
+.eyebrow { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
+.hint { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
+/* flex, so a warn icon before the message sits beside it */
+.err { display: flex; align-items: flex-start; gap: var(--sp-2); font: 500 var(--fs-small)/1.45 var(--sans); color: var(--danger); }
+/* a label, its count, and actions on the right */
+.sechead { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); }
+.sechead .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+
+/* ---- status ---- */
+/* a note inside a view, led by its 14px icon */
+.callout { display: flex; align-items: flex-start; gap: var(--sp-3); padding: 8px 10px; border: 1px solid; border-radius: var(--r-ctl); color: var(--tx2); font: 400 var(--fs-ui)/1.5 var(--sans); }
+.callout > svg { margin-top: 2px; }
+.callout b { color: var(--tx); font-weight: 600; }
+.callout.info { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.callout.info > svg { color: var(--accent); }
+.callout.warn { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.callout.warn > svg { color: var(--warn); }
+.callout.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.callout.danger > svg { color: var(--danger); }
+.callout.good { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); background: color-mix(in srgb, var(--good) 7%, transparent); }
+.callout.good > svg { color: var(--good); }
+/* progress (ProgressBar); .quiet for a share of a whole, where nothing is under way */
+.bar { display: block; height: 4px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.bar.done > span { background: var(--good); }
+.bar.bad > span { background: var(--danger); }
+.bar.quiet > span { background: var(--tx3); }
+/* in the colour of the text it stands beside */
+.spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
+.spin.small { width: 12px; height: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* ---- dialog, toast, empty state ---- */
+/* behind a dialog (Dialog): the window dimmed, the dialog centred over it */
+.scrim { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; background: var(--scrim); }
+.dialog { width: 420px; max-width: calc(100vw - 40px); padding: 20px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); box-shadow: var(--sh-3); }
+.dialog .prose { margin: 8px 0 0; }
+.dialog .acts { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: 20px; }
+/* a passing answer (Toast, stacked by App.vue): led by its tone's icon; the
+   words wrap, the action and the close stay whole */
+.toast { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; max-width: 520px; padding: var(--sp-2) 6px var(--sp-2) 12px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); color: var(--tx); font: 500 var(--fs-ui)/1.35 var(--sans); }
+.toast > svg, .toast > button { flex: none; }
+.toast .v { min-width: 0; overflow-wrap: anywhere; }
+.toast.good > svg { color: var(--good); }
+.toast.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.toast.danger > svg { color: var(--danger); }
+.toast .lnk { font-size: var(--fs-ui); margin-left: 4px; }
+/* nothing here, and what to do about it (EmptyState); .inset is the dashed box inside a panel */
+.empty { display: flex; flex-direction: column; align-items: center; max-width: 440px; margin: 0 auto; padding: 40px var(--sp-6); text-align: center; }
+.empty .ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel2); color: var(--tx3); }
+.empty .prose { margin: 0; font-size: var(--fs-ui); }
+.empty .title + .prose { margin-top: 6px; }
+.empty .acts { display: flex; gap: var(--sp-3); margin-top: var(--sp-5); }
+.empty.inset { max-width: none; padding: 22px; border: 1px dashed var(--line); border-radius: var(--r-box); }
+.empty.inset .ico { display: none; }
+
+/* ---- lists: three row heights, 30 / 36 / 44 ---- */
+/* a column of rows; where it scrolls and how far it is inset are its own */
+.list { display: flex; flex-direction: column; gap: 1px; }
+/* one line, never wrapped: what it is (.main, cut when long), its marks, and at
+   its end the actions (.acts) that show when it is pointed at */
+.row {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left;
+}
+/* only a row that does something when clicked says so when pointed at */
+.row:is(button, a, .link) { cursor: pointer; }
+.row > svg { flex: none; color: var(--tx3); }
+.row .main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.row .acts { display: flex; flex: none; align-items: center; gap: 2px; visibility: hidden; }
+/* only a row that does something answers the pointer; a group head does not */
+.row:is(button, a, .link):hover { background: var(--hover); }
+.row:hover .acts, .row:focus-within .acts { visibility: visible; }
+/* picked */
+.row.on { background: var(--accentSoft); }
+.row.on .main, .row.on > svg { color: var(--accent); }
+.row.dense { height: var(--h-ctl); }
+.row.two { height: var(--h-band); }
+/* a row that adds one: quiet until pointed at */
+.row.add { color: var(--tx3); }
+.row.add:hover { color: var(--accent); }
+.row.add > svg { color: inherit; }
+/* two lines: what it is in a <b>, and a .hint or a .meta under it, each cut */
+.row.two .main > *, .table .tr.two .main > * { display: block; overflow: hidden; text-overflow: ellipsis; }
+.row.two .main > b, .table .tr.two .main > b { font-weight: 500; }
+.row.two .main > :is(.hint, .meta), .table .tr.two .main > :is(.hint, .meta) { margin-top: 3px; line-height: 1; }
+/* the rail's way to each place */
+.navitem {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 12px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-body)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.navitem > svg { flex: none; }
+.navitem:hover { background: var(--hover); color: var(--tx); }
+.navitem.on { background: var(--accentSoft); color: var(--accent); }
+.navitem .meta { margin-left: auto; }
+/* a rail section's head: its label, a hint, and the chevron when it folds */
+.railsec { display: flex; align-items: center; gap: var(--sp-2); flex: none; width: 100%; height: var(--h-ctl); padding: 0 12px; border: 0; background: none; color: inherit; text-align: left; }
+.railsec > .eyebrow { flex: 1; min-width: 0; }
+.railsec > svg { margin-left: auto; color: var(--tx3); }
+button.railsec { cursor: pointer; }
+button.railsec:hover > .eyebrow { color: var(--tx2); }
+/* rows of the same columns (--cols) under a head of .eyebrow cells; a text cell
+   is a span and is cut, a cell that holds controls is a div */
+.table { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+.table .th, .table .tr { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--sp-4); flex: none; padding: 0 14px; white-space: nowrap; }
+.table .th { height: var(--h-ctl); border-bottom: 1px solid var(--line); }
+.table .tr { height: var(--h-row); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); }
+.table .tr + .tr { border-top: 1px solid var(--line); }
+.table .tr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.table .tr.link { cursor: pointer; }
+.table .tr.link:hover { background: var(--hover); }
+.table .tr.on { background: var(--accentSoft); }
+.table .tr.dense { height: var(--h-ctl); }
+.table .tr.two { height: var(--h-band); }
+.table :is(.th, .tr) .num { text-align: right; }
+.table .tr .acts { display: flex; align-items: center; justify-content: flex-end; gap: 2px; visibility: hidden; }
+.table .tr:hover .acts, .table .tr:focus-within .acts { visibility: visible; }
+/* full-bleed in a view: no box, the rows start at the view's edge and each is
+   closed by a line; visible, so a head can stick in the scroll around it */
+.table.flush { overflow: visible; border: 0; border-radius: 0; background: none; }
+.table.flush :is(.th, .tr) { padding: 0 var(--sp-5) 0 var(--edge); }
+.table.flush .tr { border-bottom: 1px solid var(--line); }
+.table.flush .tr + .tr { border-top: 0; }
+
+/* ---- covers: one tile wherever a cover is shown, one thumbnail wherever a page is ---- */
+/* a grid of tiles, each at least --tile wide */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 20px var(--sp-5); }
+.tile { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+/* the stand-in shows until the art has come, and wherever there is none; how
+   wide a cover is is its own, its height follows */
+.cover { position: relative; display: block; flex: none; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r-ctl); background: var(--stand-in); box-shadow: var(--sh-1); }
+.cover .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* its corners: the marks top-left, the favourite top-right */
+.cover .nw { position: absolute; top: var(--sp-2); left: var(--sp-2); display: flex; gap: var(--sp-1); }
+.cover .ne { position: absolute; top: var(--sp-2); right: var(--sp-2); }
+/* no art: the title's initial, and a line where the shadow was */
+.cover.none { box-shadow: none; border: 1px solid var(--line); }
+.cover.none .art { color: var(--tx3); font: 600 26px/1 Georgia, serif; }
+/* how far it has been read or watched, along the foot of a cover or a poster */
+.prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--shade); }
+.prog > span { display: block; height: 100%; background: var(--accent); }
+/* only a tile or a cover that opens something says so when pointed at; .on is picked */
+.tile.link, .cover.link { cursor: pointer; }
+.tile.link:not(.on):hover .cover, .cover.link:not(.on):hover { outline: 1px solid var(--accent); outline-offset: 2px; }
+.tile.on .cover, .cover.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a tile's geometry never follows its title: two lines are kept whether the
+   title needs them or not, and the meta line clips rather than wraps */
+.tile .tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 2.6em; overflow: hidden; color: var(--tx); font: 600 var(--fs-ui)/1.3 var(--sans); }
+.tile .tm { display: flex; align-items: center; gap: var(--sp-2); height: 12px; margin-top: -3px; overflow: hidden; white-space: nowrap; }
+.tile .tm .meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* a page's thumbnail: the whole page on the stand-in, its number a .badge.media
+   in the corner; the image is absolute, so the tile's size never waits on it */
+.ptile {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none; aspect-ratio: 2 / 3;
+  overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--stand-in);
+}
+.ptile > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.ptile > .badge { position: absolute; right: var(--sp-1); bottom: var(--sp-1); }
+.ptile:is(button, .link) { cursor: pointer; }
+.ptile:is(button, .link):hover { border-color: var(--accent); }
+.ptile.on { border-color: var(--accent); box-shadow: var(--ring); }
+
+
+/* ==== the page around the frames ==== */
+html, body { height: auto; }
+.page { max-width: 1520px; margin: 0 auto; padding: 84px 24px 80px; }
+.page > h1 { margin: 0 0 6px; font: 600 22px/1.1 var(--sans); letter-spacing: -.4px; }
+.lede { max-width: 92ch; margin: 0 0 22px; color: var(--tx2); font: 400 13px/1.55 var(--sans); }
+.ctl { position: fixed; z-index: 1000; top: 0; left: 0; right: 0; height: 60px; display: flex; align-items: center; gap: 26px; padding: 0 24px; background: var(--panel2); border-bottom: 1px solid var(--line); }
+.ctl label { display: flex; align-items: center; gap: 10px; font: 500 12px/1 var(--sans); color: var(--tx2); }
+.ctl input[type=range] { width: 220px; accent-color: var(--accent); }
+.ctl b { min-width: 34px; font: 600 12px/1 var(--mono); color: var(--tx); }
+.block { margin-bottom: 28px; }
+.bh { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.bh h2 { margin: 0; font: 600 15px/1.3 var(--sans); }
+.note { max-width: 112ch; margin: 10px 0 0; color: var(--tx2); font: 400 12px/1.6 var(--sans); }
+.note b { color: var(--tx); font-weight: 600; }
+.stat { font: 500 11px/1 var(--mono); color: var(--tx3); }
+.stat.bad { color: var(--danger); }
+.stat.ok { color: var(--good); }
+
+/* ==== the app frame ==== */
+.frame { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: flex; flex-direction: column; }
+.fbody { display: flex; min-height: 0; flex: 1; }
+.frail { width: 220px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--bg2); min-height: 0; }
+.frail nav { display: flex; flex-direction: column; gap: 2px; padding: 10px 10px 4px; }
+.frail .rl { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px 8px; }
+.fmain { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fpage { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--tx3); font: 500 11px/1.6 var(--mono); }
+.url { flex: 1; }
+
+/* ==== the strip ==== */
+.tabbar { height: var(--h-chrome); flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding-left: 14px; }
+.brand { display: flex; align-items: center; gap: 9px; margin-right: 14px; flex: none; }
+.brand i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(#8194f4, #3e4eb2); }
+.brand b { font: 700 13px/1 var(--sans); letter-spacing: -.2px; }
+.strip { flex: 1; min-width: 0; height: 100%; display: flex; }
+.dock { flex: none; display: flex; align-items: flex-end; gap: 3px; height: 100%; padding-top: 5px; }
+.dock:not(:empty) { padding-right: 7px; margin-right: 4px; border-right: 1px solid var(--line); }
+.tabscroll { flex: 0 1 auto; min-width: 0; height: 100%; display: flex; align-items: flex-end; gap: 3px; padding-top: 5px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabscroll::-webkit-scrollbar { display: none; }
+.tab { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; height: 35px; padding: 0 9px; min-width: 0; overflow: hidden; --tb: color-mix(in srgb, var(--panel) 55%, var(--bg2)); border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: none; border-radius: 10px 10px 0 0; background: var(--tb); color: var(--tx3); font: 500 12px/1 var(--sans); cursor: pointer; user-select: none; }
+.tab:hover, .tab.hov { --tb: var(--panel); color: var(--tx); }
+.tab.on { --tb: var(--bg); color: var(--tx); border-color: var(--line); box-shadow: inset 0 2.5px 0 var(--accent); }
+.tab .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.lead { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.fv { width: 16px; height: 16px; flex: none; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font: 700 9px/1 var(--sans); }
+.fv.grey { background: var(--panel2); color: var(--tx3); }
+.snd { width: 20px; height: 20px; margin: 0 -2px; flex: none; padding: 0; border: 0; border-radius: 4px; background: var(--accentSoft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.snd.off { background: transparent; color: var(--tx3); }
+.snd:hover { background: var(--hover); color: var(--tx); }
+/* the buttons lie OVER the end of the label: pointing at a tab moves nothing in it */
+.over { position: absolute; top: 2px; right: 0; bottom: 0; display: none; align-items: center; gap: 1px; padding: 0 5px 0 20px; background: linear-gradient(to right, transparent, var(--tb) 18px); }
+.tab.on .over, .tab:hover .over, .tab.hov .over { display: flex; }
+.tab.on:not(:hover):not(.hov) .over .pinb { display: none; }
+.dock .tab { width: 40px; padding: 0; justify-content: center; }
+.tabnew { flex: none; align-self: flex-end; width: 34px; height: 35px; margin-left: 3px; border: 0; border-radius: 10px 10px 0 0; background: transparent; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tabnew:hover { background: var(--panel); color: var(--tx); }
+/* where the strip goes on, and by how many: the tabs dissolve toward the edge,
+   and what is past it is said there - bare like the +, and cut like a tab under
+   the pointer. It lies over the strip, so its coming and going moves no tab. */
+.flow { position: relative; flex: 0 1 auto; min-width: 0; height: 100%; display: flex; }
+.flow.ml .tabscroll { --l: 44px; --lf: 84px; }
+.flow.mr .tabscroll { --r: 44px; --rf: 84px; }
+.flow .tabscroll { -webkit-mask-image: linear-gradient(to right, transparent var(--l, 0px), #000 var(--lf, 0px), #000 calc(100% - var(--rf, 0px)), transparent calc(100% - var(--r, 0px))); }
+.end { position: absolute; bottom: 0; height: 35px; min-width: 44px; padding: 0 8px; gap: 4px; border: 1px solid transparent; border-bottom: none; border-radius: 10px 10px 0 0; background: transparent; color: var(--tx2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: 1; transition: opacity .15s ease; }
+.end.l { left: 0; }
+.end.r { right: 0; }
+.end .meta { color: inherit; font-size: 11px; }
+.end:hover, .end.hov { background: var(--panel); border-color: color-mix(in srgb, var(--line) 55%, transparent); color: var(--tx); }
+.end.gone { opacity: 0; pointer-events: none; }
+.end .sn { display: inline-flex; color: var(--accent); }
+.stripbtn { height: 100%; min-width: 40px; padding: 0 12px; gap: 5px; border: 0; background: transparent; color: var(--tx2); font: 500 11px/1 var(--mono); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.stripbtn:hover { background: var(--hover); color: var(--tx); }
+.stripbtn.on { background: var(--accentSoft); color: var(--accent); }
+.wc { flex: none; display: flex; align-items: center; gap: 22px; padding: 0 18px; height: 22px; border-left: 1px solid var(--line); color: var(--tx2); font: 400 13px/1 var(--sans); }
+
+/* today's: what the shipped strip does */
+.today .tab { padding: 0 10px; }
+.today.tiny .tab:not(.on) { padding: 0; justify-content: center; }
+.today .tab.on { overflow: visible; z-index: 2; }
+.today .tabscroll { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
+.today .mini { width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--tx3); }
+.today .mini.spill { outline: 1.5px solid var(--danger); border-radius: 4px; color: var(--danger); background: var(--bg2); }
+
+/* B: at an icon's width the × takes the icon's place */
+.vb .tab.slim { padding: 0; justify-content: center; }
+.vb .tab.slim .lbl { display: none; }
+.vb .tab.slim .over { left: 0; padding: 0; justify-content: center; background: var(--tb); }
+.vb .tab.slim .over .pinb { display: none; }
+
+/* the all-tabs list */
+.tlist { position: absolute; top: 44px; right: 96px; width: 420px; max-height: calc(100% - 56px); overflow: hidden; }
+.tlist .srch { flex: none; padding: 4px 4px 6px; }
+.tlist .rowsc { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 1px; }
+.tlist .item .acts { margin-left: auto; display: flex; flex: none; gap: 1px; align-items: center; }
+.tlist .item .acts .hid { visibility: hidden; }
+.tlist .item:hover .acts .hid { visibility: visible; }
+.tlist .mlabel { display: flex; align-items: center; gap: 8px; }
+.tlist .mlabel .lnk { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.ctx { position: absolute; width: 240px; }
+
+/* C: the rail carries the tabs */
+.vc .rl .row .acts { visibility: visible; }
+.vc .rl .row .acts .hid { visibility: hidden; }
+.vc .rl .row:hover .acts .hid { visibility: visible; }
+.vc .frail { width: 280px; }
+.titleonly { font: 500 12px/1.3 var(--sans); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.spec { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 16px 18px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); }
+.spec > div { display: flex; flex-direction: column; }
+.spec .cap { margin-bottom: 8px; font: 500 10px/1.3 var(--mono); color: var(--tx3); }
+.spec .hold { display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); margin-bottom: 16px; padding: 0 8px; }
+</style>
+</head>
+<body>
+<div class="ctl">
+  <label>Tabs <input type="range" id="count" min="4" max="70" value="45"><b id="countv">45</b></label>
+  <label>Window <input type="range" id="width" min="900" max="1470" value="1400" step="10"><b id="widthv">1400</b></label>
+  <button class="btn small" onclick="flip()">Light / dark</button>
+  <span class="hint">Everything is live: click, close, scroll the strip with the wheel, right-click a tab, open the list at the strip's end.</span>
+</div>
+<div class="page">
+  <h1>Many tabs</h1>
+  <p class="lede"><b>Approved 2026-12-10: A</b>, its ends redrawn. What the strip does when there are more tabs than it can hold — the browser's strip and the app's own alike.
+    No tab, close, mute or pin is ever out of reach, however many are open. Three ways to do it, the first recommended; a tab's
+    parts and its menu (the last block) are the same in all three.</p>
+
+  <div class="block">
+    <div class="bh"><h2>Today</h2><span class="stat bad" id="s-today"></span></div>
+    <div class="frame today" data-v="today"></div>
+    <p class="note">Tabs shrink to 36px and then slide off the end: <b>nothing says how many are past the edge</b>, so they seem
+      to disappear. Every tab of a site shows the same grey letter. The tab in front is held to 62px while its icon, sound
+      and × need 90, so <b>the × is drawn outside it</b> (outlined in red here). Mute and × are gone from every other tab.</p>
+  </div>
+
+  <div class="block">
+    <div class="bh"><h2>A · A readable minimum, and the strip scrolls</h2><span class="badge accent">recommended</span><span class="stat ok" id="s-a"></span></div>
+    <div class="frame va" data-v="a" style="height:540px"></div>
+    <p class="note"><b>A tab never goes below 104px</b> — its icon and enough of the name to tell it apart; past that the strip
+      scrolls. <b>Toward an edge with more behind it the tabs dissolve, and the edge says how many</b> — bare, like the +, and
+      cut like a tab under the pointer; with the speaker when one of them plays. It lies over the strip, so no tab moves when it
+      comes or goes. A click moves the strip by a screenful, the wheel scrolls it. <b>Pinned tabs stay docked at the left</b> and never scroll away.
+      <b>The count at the right opens the list</b>: every tab, found as you type, grouped by site, with its sound, pin and ×; a
+      site's tabs closed at once, and repeated pages closed at once.</p>
+  </div>
+
+  <div class="block">
+    <div class="bh"><h2>B · Down to icons, as Chrome does</h2><span class="stat ok" id="s-b"></span></div>
+    <div class="frame vb" data-v="b" style="height:340px"></div>
+    <p class="note">More tabs on screen at once, but as bare icons: past some 25 tabs nothing is named, and tabs of one site look
+      alike. Pointing at an icon puts its × in the icon's place. The ends, the dock and the list are A's.</p>
+  </div>
+
+  <div class="block">
+    <div class="bh"><h2>C · Down the side</h2><span class="stat ok" id="s-c"></span></div>
+    <div class="frame vc" data-v="c" style="height:760px"></div>
+    <p class="note">In the browser the rail carries the tabs, names and all, with the sites folded under them; the strip keeps only
+      the name of the page in front. The most tabs readable at once, but the rail is wider, and the browser's tabs no longer sit where
+      the app's do. It could also come later, as a switch in A's list.</p>
+  </div>
+
+  <div class="block">
+    <div class="bh"><h2>A tab and its parts</h2><span class="stat">the same in A, B and C</span></div>
+    <div class="spec" id="spec"></div>
+    <p class="note"><b>Nothing in a tab moves when you point at it</b>: pin and × lie over the end of the name. <b>Sound takes the
+      icon's place</b> while a page plays or is muted, so it is there at every width; a click on it mutes. <b>The icon is the page's
+      own</b> where the site has one, its letter where it has not. <b>Right-click</b> any tab for everything: pin, mute, duplicate,
+      close this one, the others, those to the right, and reopen the last one closed.</p>
+  </div>
+</div>
+
+<script>
+const P = {"library": "M4 5h11v14H4zM17 7h3v12h-3", "authors": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c0-4 4-6 8-6s8 2 8 6", "sources": "M10.5 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.6 1.6M13.5 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.6-1.6", "meta": "M4 7h9M4 12h16M4 17h6M17 5v4M13 15v4", "import": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13l3 3 3-3", "folder": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "settings": "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.6h-4l-.3 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z", "home": "M4 5h11v14H4zM17 7h3v12h-3", "plus": "M12 5v14M5 12h14", "search": "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-3.5-3.5", "chevron": "M6 9l6 6 6-6", "back": "M15 18l-6-6 6-6", "forward": "M9 18l6-6-6-6", "star": "M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z", "download": "M12 3v12m0 0l-4-4m4 4l4-4M4 21h16", "activity": "M3 12h4l3-8 4 16 3-8h4", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "refresh": "M21 12a9 9 0 1 1-2.6-6.3M21 4v4h-4", "lock": "M6 10V8a6 6 0 0 1 12 0v2M5 10h14v10H5z", "offline": "M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5-2.8M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5M12 20h.01", "x": "M6 6l12 12M18 6L6 18", "check": "M20 6L9 17l-5-5", "grid": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "rows": "M4 6h16M4 10h16M4 14h16M4 18h16", "detail": "M4 5h16v6H4zM4 13h16v6H4z", "tiles": "M3 4h10v16H3zM16 4h5v4h-5zM16 10h5v4h-5zM16 16h5v4h-5z", "pages": "M3 3h3.6v8H3zM8 3h3.6v8H8zM13 3h3.6v8H13zM18 3h3.6v8H18zM3 13h3.6v8H3zM8 13h3.6v8H8zM13 13h3.6v8H13z", "pick": "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 2v4M12 18v4M2 12h4M18 12h4", "moon": "M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z", "update": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 16V8M8.5 11.5 12 8l3.5 3.5", "image": "M4 16l5-5 4 4 3-3 4 4M4 5h16v14H4z", "film": "M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4", "expand": "M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z", "browser": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", "minus": "M5 12h14", "pin": "M9 3h6v6l3 3H6l3-3zM12 12v9", "code": "M8 6l-5 6 5 6M16 6l5 6-5 6", "panel": "M4 5h16v14H4zM15 5v14", "more": "M5 12h.01M12 12h.01M19 12h.01", "filter": "M4 5h16l-6.2 7.4V19l-3.6 2v-8.6z", "play": "M8 5l11 7-11 7z", "pause": "M9 5v14M15 5v14", "shield": "M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z", "sound": "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6", "muted": "M4 9h4l5-4v14l-5-4H4zM17 10l4 4M21 10l-4 4", "eyeoff": "M3 3l18 18M10.6 6.3A9.6 9.6 0 0 1 12 6.2c5 0 8.5 5.8 8.5 5.8a17 17 0 0 1-2.9 3.6M6.4 8.2A17 17 0 0 0 3.5 12s3.5 5.8 8.5 5.8c1 0 2-.2 2.8-.5", "eye": "M3.5 12S7 6.2 12 6.2 20.5 12 20.5 12 17 17.8 12 17.8 3.5 12 3.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5", "key": "M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M10.9 12.1L20 3M17 6l3 3M14.5 8.5l2 2", "unlock": "M6 10V8a6 6 0 0 1 11.3-2.8M5 10h14v10H5z", "copy": "M9 9h11v11H9zM5 15H4V4h11v1", "wand": "M4 20L14.5 9.5M16 3l.9 2.1L19 6l-2.1.9L16 9l-.9-2.1L13 6l2.1-.9zM20 11l.6 1.4L22 13l-1.4.6L20 15l-.6-1.4L18 13l1.4-.6z", "trash": "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", "undo": "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3", "clock": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2", "info": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01", "warn": "M12 3l10 18H2zM12 10v5M12 18h.01"}
+const SW = { 10: 2.4, 12: 2.1, 14: 1.9, 16: 1.8, 20: 1.6 }
+const ico = (n, s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${SW[s]}" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="${P[n] || ''}"/></svg>`
+const SITES = [['gallery.example', '#c0567a', 'G'], ['reader.example', '#4f7bd0', 'R'], ['clips.example', '#3f9e6f', 'C'],
+  ['forum.example', '#b07d2a', 'F'], ['wiki.example', '#6b7280', 'W'], ['studio.example', '#8a5fc0', 'S'], ['mail.example', '#3d8fa0', 'M']]
+const NAMES = ['Harbor at dusk', 'Chapter 12', 'Night market, part 2', 'New uploads', 'Seven Stairwells — episode 4', 'Paper moons',
+  'Search: lighthouse', 'Inbox (3)', 'Glass Ward, volume 1', 'Sketch dump, March', 'Iron Harbor — 018', 'Discussion: endings',
+  'Artist: Lumi', 'Collection — winter', 'Saltwind 07']
+const RUN = [0, 1, 0, 0, 0, 2, 2, 3, 0, 0, 1, 1, 1, 4, 5, 5, 0, 6, 2, 0] // runs of pages from one site
+const MIN_A = 104, MAX = 190, GAP = 3
+let seq = 0
+const mk = (i) => ({ id: ++seq, site: SITES[RUN[i % 20]], name: NAMES[(i * 7) % NAMES.length] + (i > 14 && i % 11 ? ` · ${i}` : ''), pin: i < 3,
+  play: i === 9 ? 'on' : i === 24 ? 'off' : '', load: i === 5 })
+const frames = {}
+for (const el of document.querySelectorAll('.frame')) frames[el.dataset.v] = { el, v: el.dataset.v, tabs: [], on: 0, list: false, q: '', sl: 0, ctx: null, reveal: true }
+function fill(n) {
+  for (const f of Object.values(frames)) {
+    seq = 0
+    f.tabs = Array.from({ length: n }, (_, i) => mk(i))
+    Object.assign(f, { on: f.tabs[Math.min(8, n - 1)].id, reveal: true, list: false, ctx: null })
+  }
+}
+
+// ---- what a tab is made of ----
+const fv = (t, grey) => `<span class="fv${grey ? ' grey' : ''}"${grey ? '' : ` style="background:${t.site[1]}"`}>${t.site[2]}</span>`
+const btn = (a, t, icon, title, cls = '') => `<button class="iconbtn inline ${cls}" data-a="${a}" data-id="${t.id}" title="${title}">${ico(icon, icon === 'sound' || icon === 'muted' ? 12 : 10)}</button>`
+const lead = (t) => t.play
+  ? `<button class="snd${t.play === 'off' ? ' off' : ''}" data-a="mute" data-id="${t.id}" title="${t.play === 'off' ? 'Muted — click to unmute' : 'Playing — click to mute'}">${ico(t.play === 'off' ? 'muted' : 'sound', 12)}</button>`
+  : `<span class="lead">${t.load ? '<span class="spin small" style="color:var(--accent)"></span>' : fv(t)}</span>`
+const tabEl = (t, on, w, cls = '') => `<div class="tab ${cls}${on ? ' on' : ''}" data-a="go" data-id="${t.id}" title="${t.name} — ${t.site[0]}" style="width:${w}px">${lead(t)}<span class="lbl">${t.name}</span><span class="over">${btn('pin', t, 'pin', 'Pin tab', 'pinb')}${btn('close', t, 'x', 'Close')}</span></div>`
+const pinEl = (t, on) => `<div class="tab${on ? ' on' : ''}" data-a="go" data-id="${t.id}" title="${t.name} — pinned">${lead(t)}</div>`
+
+// ---- the window around it ----
+const brand = '<div class="brand"><i></i><b>longbox</b></div>'
+const wc = '<span class="wc"><span>—</span><span>☐</span><span>✕</span></span>'
+const plus = `<button class="tabnew" data-a="new" title="New browser tab">${ico('plus')}</button>`
+const nav = [['Library', 'library'], ['Web', 'browser'], ['Sources', 'sources'], ['Metadata', 'meta'], ['Import', 'import'], ['Settings', 'settings']]
+  .map(([l, i]) => `<div class="navitem${l === 'Web' ? ' on' : ''}">${ico(i, 16)}${l}</div>`).join('')
+const pinBtn = (t) => btn('pin', t, 'pin', t.pin ? 'Unpin' : 'Pin', t.pin ? '' : 'hid').replace('<button', t.pin ? '<button style="color:var(--accent)"' : '<button')
+function rail(f) {
+  if (f.v !== 'c') {
+    return `<aside class="frail"><nav>${nav}</nav><div class="rl"><div class="railsec"><span class="eyebrow">Sites</span><span class="meta">7</span>${ico('chevron', 12)}</div>${SITES.slice(0, 5).map((s) => `<div class="row dense link"><span class="main">${s[0]}</span></div>`).join('')}</div></aside>`
+  }
+  const rows = [...f.tabs.filter((t) => t.pin), ...f.tabs.filter((t) => !t.pin)].map((t) =>
+    `<div class="row dense link${t.id === f.on ? ' on' : ''}" data-a="go" data-id="${t.id}" title="${t.name} — ${t.site[0]}">${lead(t)}<span class="main">${t.name}</span><span class="acts">${pinBtn(t)}${btn('close', t, 'x', 'Close', 'hid')}</span></div>`).join('')
+  return `<aside class="frail"><nav>${nav}</nav><div class="rl"><div class="railsec"><span class="eyebrow">Tabs · ${f.tabs.length}</span><button class="iconbtn inline" data-a="new" title="New tab">${ico('plus', 12)}</button></div><div class="list">${rows}</div><div class="railsec"><span class="eyebrow">Sites · 7</span>${ico('forward', 12)}</div></div></aside>`
+}
+function toolbar(f) {
+  const t = f.tabs.find((x) => x.id === f.on) || f.tabs[0]
+  return `<div class="chrome" style="gap:4px"><span class="iconbtn plain">${ico('back')}</span><span class="iconbtn plain">${ico('forward')}</span><span class="iconbtn plain">${ico('refresh')}</span><div class="inbox url">${ico('lock', 12)}<input class="in mono" readonly value="https://${t.site[0]}/"></div><span class="iconbtn plain">${ico('star')}</span><span class="iconbtn plain">${ico('panel')}</span><span class="iconbtn plain">${ico('more')}</span></div>`
+}
+const page = (f) => f.tabs.find((t) => t.id === f.on)?.name ?? ''
+
+// ---- the list of every tab ----
+function repeats(f) {
+  const seen = new Set()
+  return f.tabs.filter((t) => { const k = t.site[0] + t.name; if (seen.has(k) && !t.pin) return true; seen.add(k); return false })
+}
+function listEl(f) {
+  const q = f.q.toLowerCase()
+  const hit = (t) => !q || t.name.toLowerCase().includes(q) || t.site[0].includes(q)
+  const snd = (t) => t.play ? btn('mute', t, t.play === 'on' ? 'sound' : 'muted', 'Mute').replace('<button', `<button style="color:var(--${t.play === 'on' ? 'accent' : 'tx3'})"`) : ''
+  const item = (t) => `<div class="item${t.id === f.on ? ' on' : ''}" data-a="jump" data-id="${t.id}">${fv(t)}<span class="v">${t.name}</span><span class="acts">${snd(t)}${pinBtn(t)}${btn('close', t, 'x', 'Close', 'hid')}</span></div>`
+  const parts = []
+  const pins = f.tabs.filter((t) => t.pin && hit(t))
+  if (pins.length) parts.push(`<div class="mlabel eyebrow">Pinned</div>${pins.map(item).join('')}`)
+  for (const s of SITES) {
+    const rows = f.tabs.filter((t) => t.site === s && !t.pin && hit(t))
+    if (rows.length) parts.push(`<div class="mlabel eyebrow">${s[0]} · ${rows.length}${rows.length > 1 ? `<button class="lnk quiet" data-a="site" data-site="${s[0]}">Close all ${rows.length}</button>` : ''}</div>${rows.map(item).join('')}`)
+  }
+  const dup = repeats(f).length
+  return `<div class="menu tlist"><div class="srch"><div class="inbox">${ico('search')}<input class="in" data-q placeholder="Find a tab…" value="${f.q}"></div></div><div class="rowsc">${parts.join('') || '<div class="mlabel hint">No tab is called that.</div>'}</div><div class="sep"></div>${dup ? `<div class="item" data-a="dups">${ico('copy')}<span class="v">Close repeated pages</span><span class="meta">${dup}</span></div>` : ''}<div class="item" data-a="noop">${ico('undo')}<span class="v">Reopen the tab closed last</span><span class="meta">Ctrl+Shift+T</span></div><div class="item" data-a="noop">${ico('clock')}<span class="v">Restore a session…</span></div></div>`
+}
+function ctxEl(f) {
+  const t = f.tabs.find((x) => x.id === f.ctx.id)
+  if (!t) return ''
+  const it = (a, icon, label, key = '') => `<div class="item" data-a="${a}" data-id="${t.id}">${icon ? ico(icon) : '<span style="width:14px"></span>'}<span class="v">${label}</span>${key ? `<span class="meta">${key}</span>` : ''}</div>`
+  return `<div class="menu ctx" style="left:${f.ctx.x}px;top:${f.ctx.y}px">${it('pin', 'pin', t.pin ? 'Unpin tab' : 'Pin tab')}${it('mute', 'muted', t.play === 'off' ? 'Unmute tab' : 'Mute tab')}${it('dup', 'copy', 'Duplicate tab')}<div class="sep"></div>${it('close', 'x', 'Close tab', 'Ctrl+W')}${it('others', '', 'Close the others')}${it('right', '', 'Close those to the right')}<div class="sep"></div>${it('noop', 'undo', 'Reopen closed tab', 'Ctrl+Shift+T')}</div>`
+}
+
+// ---- drawing a frame ----
+function todayStrip(f, W) {
+  const room = W - 14 - 110 - 37 - 40 - 150 - GAP * f.tabs.length
+  let w = Math.min(MAX, room / f.tabs.length), front = w
+  if (w < 62) { front = 62; w = Math.max(36, (room - 62) / (f.tabs.length - 1)) }
+  const narrow = w < 110, tiny = w < 56
+  f.el.classList.toggle('tiny', tiny)
+  const one = (t) => {
+    const on = t.id === f.on, spill = on && front < 90 ? ' spill' : ''
+    return `<div class="tab${on ? ' on' : ''}" data-a="go" data-id="${t.id}" style="width:${on ? front : w}px">${fv(t, true)}${on ? `<span class="mini">${ico('sound', 10)}</span>` : ''}${tiny ? '' : `<span class="lbl">${t.name}</span>`}${on || !narrow ? `<span class="mini${spill}" data-a="close" data-id="${t.id}">${ico('x', 10)}</span>` : ''}</div>`
+  }
+  return `<div class="strip"><div class="tabscroll">${f.tabs.map(one).join('')}</div>${plus}</div><button class="stripbtn">${ico('chevron', 12)}</button>`
+}
+function layout(f) {
+  const pins = f.tabs.filter((t) => t.pin), rest = f.tabs.filter((t) => !t.pin)
+  const st = f.el.querySelector('.strip'), sc = f.el.querySelector('.tabscroll'), dock = f.el.querySelector('.dock')
+  const l = f.el.querySelector('.end.l'), r = f.el.querySelector('.end.r'), flow = f.el.querySelector('.flow')
+  const min = f.v === 'a' ? MIN_A : 36
+  const room = st.clientWidth - dock.offsetWidth - (pins.length ? 4 : 0) - 37
+  let w = Math.min(MAX, (room - GAP * (rest.length - 1)) / Math.max(1, rest.length))
+  const flows = w < min
+  if (flows) w = min
+  else { l.remove(); r.remove() }
+  const front = f.v === 'b' ? Math.max(w, 96) : w
+  sc.innerHTML = rest.map((t) => tabEl(t, t.id === f.on, t.id === f.on ? front : w, f.v === 'b' && w < 56 && t.id !== f.on ? 'slim' : '')).join('')
+  if (!flows) return stat(f, f.tabs.length)
+  const mark = () => {
+    const b = sc.getBoundingClientRect(), tabs = [...sc.children]
+    const hl = tabs.filter((e) => e.getBoundingClientRect().left + e.offsetWidth * .5 < b.left + 30), hr = tabs.filter((e) => e.getBoundingClientRect().right - e.offsetWidth * .5 > b.right - 30)
+    for (const [bt, es, left] of [[l, hl, true], [r, hr, false]]) {
+      const pl = es.some((e) => e.querySelector('.snd:not(.off)')) ? `<span class="sn">${ico('sound', 12)}</span>` : ''
+      const n = `<span class="meta">${es.length}</span>`
+      bt.classList.toggle('gone', !es.length)
+      flow.classList.toggle(left ? 'ml' : 'mr', !!es.length)
+      if (es.length) bt.innerHTML = left ? ico('back', 12) + n + pl : pl + n + ico('forward', 12)
+      bt.title = `${es.length} more ${es.length === 1 ? 'tab' : 'tabs'} this way`
+    }
+    stat(f, tabs.length - hl.length - hr.length + pins.length)
+  }
+  sc.scrollLeft = f.sl
+  const onEl = f.reveal && sc.querySelector('.tab.on')
+  if (onEl) sc.scrollLeft = onEl.offsetLeft - sc.offsetLeft - sc.clientWidth / 2
+  mark()
+  sc.onscroll = mark
+  sc.onwheel = (e) => { e.preventDefault(); sc.scrollLeft += e.deltaY + e.deltaX }
+}
+function draw(f) {
+  const was = f.el.querySelector('.tabscroll')
+  if (was && !f.reveal) f.sl = was.scrollLeft
+  const scrolled = [...f.el.querySelectorAll('.rl, .rowsc')].map((e) => e.scrollTop)
+  const pins = f.tabs.filter((t) => t.pin)
+  let strip
+  if (f.v === 'today') strip = todayStrip(f, f.el.clientWidth)
+  else if (f.v === 'c') strip = `<div class="strip" style="align-items:center;gap:9px">${fv(f.tabs.find((t) => t.id === f.on))}<span class="titleonly">${page(f)}</span></div>`
+  else strip = `<div class="strip"><div class="dock">${pins.map((t) => pinEl(t, t.id === f.on)).join('')}</div><div class="flow"><div class="tabscroll"></div><button class="end l gone" data-a="left"></button><button class="end r gone" data-a="ahead"></button></div>${plus}</div><button class="stripbtn${f.list ? ' on' : ''}" data-a="list" title="All tabs">${f.tabs.length}${ico('chevron', 12)}</button>`
+  const body = f.v === 'today' ? '' : `<div class="fbody">${rail(f)}<div class="fmain">${toolbar(f)}<div class="fpage">${page(f)}</div></div></div>`
+  f.el.innerHTML = `<div class="tabbar">${brand}${strip}${wc}</div>${body}${f.list ? listEl(f) : ''}${f.ctx ? ctxEl(f) : ''}`
+  if (f.v === 'a' || f.v === 'b') layout(f)
+  else stat(f)
+  f.el.querySelectorAll('.rl, .rowsc').forEach((e, i) => { e.scrollTop = scrolled[i] || 0 })
+  f.reveal = false
+  const inp = f.el.querySelector('[data-q]')
+  if (inp) inp.oninput = () => { f.q = inp.value; draw(f); const n = f.el.querySelector('[data-q]'); n.focus(); n.setSelectionRange(f.q.length, f.q.length) }
+}
+function stat(f, seen) {
+  const n = f.tabs.length, out = document.getElementById('s-' + f.v)
+  if (f.v === 'today') {
+    const sc = f.el.querySelector('.tabscroll'), edge = sc.getBoundingClientRect().right + 1
+    const s = [...sc.children].filter((e) => e.getBoundingClientRect().right <= edge).length
+    out.textContent = s < n ? `${s} of ${n} on screen · ${n - s} past the edge, and nothing says so` : `${n} tabs, all on screen`
+  } else if (f.v === 'c') out.textContent = `${n} tabs in the rail, all named`
+  else out.textContent = seen < n ? `${seen} of ${n} on screen${f.v === 'a' ? ', all named' : ', unnamed'} · the rest counted at the ends` : `${n} tabs, all on screen`
+}
+
+// ---- what a click does ----
+function act(f, a, id, el) {
+  const i = f.tabs.findIndex((t) => t.id === id), t = f.tabs[i], sc = f.el.querySelector('.tabscroll')
+  const keep = (fn) => {
+    f.tabs = f.tabs.filter(fn)
+    if (!f.tabs.length) f.tabs.push({ ...mk(1), pin: false })
+    if (!f.tabs.some((x) => x.id === f.on)) f.on = f.tabs[Math.min(Math.max(i, 0), f.tabs.length - 1)].id
+  }
+  if (a === 'left' || a === 'ahead') return sc.scrollBy({ left: (a === 'left' ? -1 : 1) * sc.clientWidth * .85, behavior: 'smooth' })
+  f.ctx = null
+  if (a === 'go') { f.on = id; f.list = false }
+  else if (a === 'jump') { f.on = id; f.list = false; f.reveal = true }
+  else if (a === 'close') keep((x) => x.id !== id)
+  else if (a === 'others') { f.on = id; keep((x) => x.id === id || x.pin) }
+  else if (a === 'right') keep((x) => x.pin || f.tabs.indexOf(x) <= i)
+  else if (a === 'site') keep((x) => x.site[0] !== el.dataset.site || x.pin)
+  else if (a === 'dups') { const d = new Set(repeats(f)); keep((x) => !d.has(x)) }
+  else if (a === 'pin') t.pin = !t.pin
+  else if (a === 'mute') t.play = t.play === 'off' ? 'on' : 'off'
+  else if (a === 'dup') f.tabs.splice(i + 1, 0, { ...t, id: Date.now(), pin: false, play: '' })
+  else if (a === 'new') { const n = { ...mk(40 + f.tabs.length % 20), id: Date.now(), load: true }; f.tabs.push(n); f.on = n.id; f.reveal = true }
+  else if (a === 'list') { f.list = !f.list; f.q = '' }
+  draw(f)
+}
+document.addEventListener('click', (e) => {
+  const fr = e.target.closest('.frame')
+  for (const f of Object.values(frames)) if (f.el !== fr && (f.list || f.ctx)) { f.list = false; f.ctx = null; draw(f) }
+  if (!fr) return
+  const f = frames[fr.dataset.v], b = e.target.closest('[data-a]')
+  if (b) act(f, b.dataset.a, +b.dataset.id, b)
+  else if (!e.target.closest('.menu') && (f.list || f.ctx)) { f.list = false; f.ctx = null; draw(f) }
+})
+document.addEventListener('contextmenu', (e) => {
+  const tb = e.target.closest('.frame [data-a=go]')
+  if (!tb) return
+  e.preventDefault()
+  const f = frames[tb.closest('.frame').dataset.v]
+  if (f.v === 'today') return
+  const b = f.el.getBoundingClientRect()
+  f.ctx = { id: +tb.dataset.id, x: Math.min(e.clientX - b.left, f.el.clientWidth - 250), y: Math.max(42, Math.min(e.clientY - b.top, f.el.clientHeight - 262)) }
+  f.list = false
+  draw(f)
+})
+
+const all = () => Object.values(frames).forEach(draw)
+const count = document.getElementById('count'), width = document.getElementById('width')
+count.oninput = () => { document.getElementById('countv').textContent = count.value; fill(+count.value); all() }
+width.oninput = () => {
+  document.getElementById('widthv').textContent = width.value
+  for (const f of Object.values(frames)) { f.el.style.width = `min(100%, ${width.value}px)`; f.reveal = true }
+  all()
+}
+function flip() { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark' }
+{
+  const T = (o) => ({ id: 0, site: SITES[0], name: 'Harbor at dusk, evening', pin: false, play: '', load: false, ...o })
+  const long = { name: 'Seven Stairwells — 4' }
+  const cells = [['in front', tabEl(T(), true, 170)], ['behind', tabEl(T(), false, 170)], ['pointed at', tabEl(T(), false, 170, 'hov')],
+    ['playing', tabEl(T({ play: 'on' }), false, 170)], ['muted', tabEl(T({ play: 'off' }), false, 170)], ['loading', tabEl(T({ load: true }), false, 170)],
+    ['at the minimum', tabEl(T(long), false, 104)], ['…pointed at', tabEl(T(long), false, 104, 'hov')], ['…playing, in front', tabEl(T({ play: 'on', ...long }), true, 104)]]
+  document.getElementById('spec').innerHTML = cells.map(([c, h]) => `<div><span class="cap">${c}</span><div class="hold">${h}</div></div>`).join('')
+    + `<div><span class="cap">pinned · playing · in front</span><div class="hold"><div class="dock" style="padding-top:0;border:0">${pinEl(T(), false)}${pinEl(T({ play: 'on', site: SITES[2] }), false)}${pinEl(T({ site: SITES[6] }), true)}</div></div></div>`
+    + [['an end', ''], ['…pointed at', ' hov']].map(([c, h]) => `<div><span class="cap">${c}</span><div class="hold" style="height:35px;gap:30px"><span class="end${h}" style="position:static">${ico('back', 12)}<span class="meta">6</span></span><span class="end${h}" style="position:static"><span class="sn">${ico('sound', 12)}</span><span class="meta">19</span>${ico('forward', 12)}</span></div></div>`).join('')
+}
+fill(45)
+width.oninput()
+let wide = 0
+new ResizeObserver(([e]) => { if (e.contentRect.width !== wide) { wide = e.contentRect.width; for (const f of Object.values(frames)) f.reveal = true; all() } }).observe(document.querySelector('.page'))
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 // page, its history and zoom. It carries NO capture state and no draft binding:
 // the draft is independent of navigation, and the browser is just "where I can
 // capture from right now".
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 import { confirmDiscard, draftFromTitle, draftState, newDraft } from './draft'
 import { store, titleById } from './store'
 import { showApp, showDraft } from './nav'
@@ -14,6 +14,7 @@ export interface BrowserTab {
   url: string        // current live URL — drives the address bar
   label: string      // hostname — the short fallback name
   title: string      // live page title (drives the tab caption + target matching)
+  icon: string       // the page's own icon, an address the window can load — or ''
   pinned: boolean    // pinned tabs collapse to icon-only and stick to the front
   zoom: number       // per-tab zoom factor
   loading: boolean   // a page request is in flight — the tab shows a spinner
@@ -35,7 +36,7 @@ function labelFor(url: string): string {
 }
 
 function makeTab(url: string): BrowserTab {
-  return { id: `bt-${++tabSeq}`, initialUrl: url, url, label: labelFor(url), title: '',
+  return { id: `bt-${++tabSeq}`, initialUrl: url, url, label: labelFor(url), title: '', icon: '',
            pinned: false, zoom: 1, loading: false, audible: false, muted: false, opener: null }
 }
 
@@ -52,8 +53,9 @@ function place(t: BrowserTab, how: Opening, from: string | null = null) {
 // The last few closed tabs, newest first — Ctrl+Shift+T walks back through
 // them. Only their address is kept: a restored tab is a fresh page at the URL
 // that was open, never a resurrected process.
-const closed: string[] = []
+const closed = reactive<string[]>([])
 const CLOSED_KEPT = 12
+export const canReopen = computed(() => closed.length > 0)
 
 export function activeTab(): BrowserTab | undefined {
   return browser.tabs.find((t) => t.id === browser.activeId)
@@ -65,7 +67,17 @@ export function tabById(id: string | null): BrowserTab | undefined {
 
 export function onTabNavigated(id: string, url: string) {
   const t = tabById(id)
-  if (t) { t.url = url; t.label = labelFor(url) }
+  if (!t) return
+  if (labelFor(url) !== t.label) t.icon = '' // another site: its icon is on its way
+  t.url = url
+  t.label = labelFor(url)
+}
+
+// The icons a page names, most fitting first. The window loads only what its
+// own policy lets it (shell/main.js): https and data.
+export function setTabIcon(id: string, icons: string[]) {
+  const t = tabById(id)
+  if (t) t.icon = icons.find((u) => /^(https:|data:image\/)/.test(u)) ?? ''
 }
 
 export function setTabTitle(id: string, title: string) {
@@ -95,7 +107,7 @@ export function toggleTabPin(id: string) {
   if (t) t.pinned = !t.pinned
 }
 
-// Reorder (drag & drop in the all-tabs menu): put `dragId` before `targetId`.
+// Reorder (drag & drop in the strip): put `dragId` before `targetId`.
 export function moveBrowserTabBefore(dragId: string, targetId: string) {
   if (dragId === targetId) return
   const from = browser.tabs.findIndex((t) => t.id === dragId)

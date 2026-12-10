@@ -273,7 +273,7 @@ export function toggleTabPin(id: string) {
   const tab = tabById(id)
   if (tab && id !== HOME) tab.pinned = !tab.pinned
 }
-// Reorder (drag & drop in the strip or the all-tabs menu): `dragId` before
+// Reorder (drag & drop in the strip): `dragId` before
 // `targetId` ('#end' — last). Nothing goes before the home tab.
 export function moveTabBefore(dragId: string, targetId: string) {
   if (dragId === targetId || dragId === HOME) return

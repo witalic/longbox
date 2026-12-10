@@ -101,12 +101,16 @@ and reopens your tabs.
   change there becomes yours: capture will not overwrite it.
 - **Tabs** — every place is a tab with its own Back and Forward: a library under its filters, a
   title, the reader, a value page. Middle-click opens one behind the current tab; the tabs come
-  back with the next launch, and the last sessions can be reopened from the tab menu.
+  back with the next launch, and the last sessions can be reopened from the tab list. With more
+  tabs than the strip holds, it scrolls: each edge says how many tabs are past it, and the pinned
+  ones stay at the left. Right-click a tab for everything it can do; the **tab list**, at the end
+  of the strip, finds any open tab as you type.
 
 ## Capture browser
 
 A real browser inside the app: tabs (pinning, reordering, background tabs, per-tab zoom and audio
-mute), a floating find bar, a page context menu (copy or save an image, open a link in a
+mute; the tab list groups them by site, closes a site's at once, and closes pages open twice), a
+floating find bar, a page context menu (copy or save an image, open a link in a
 background tab), and the shortcuts a browser is expected to have — `F5`, `Ctrl+R` (`Shift`
 bypasses the cache), `Ctrl+F`, `Ctrl+L`, `Ctrl+T`/`W`/`Shift+T`, `Alt+←/→`, `Ctrl+0/±`,
 `Ctrl+1…9` — working over the page itself, not only over the app's own chrome. Its sign-ins and

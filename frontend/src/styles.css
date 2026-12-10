@@ -345,9 +345,11 @@ html.frameless .tabbar { -webkit-app-region: drag; padding-right: 138px; }
 html.frameless .tabbar .tab,
 html.frameless .tabbar .tact,
 html.frameless .tabbar .stripbtn,
+html.frameless .tabbar .stripend,
 html.frameless .tabbar .tabnew,
 html.frameless .tabbar .alltabs,
-html.frameless .tabbar .tabsmenu { -webkit-app-region: no-drag; }
+/* a tab's right-click menu opens over the band */
+html.frameless .tabmenu { -webkit-app-region: no-drag; }
 /* a browser page gone fullscreen covers the strip, which would still drag */
 html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
 

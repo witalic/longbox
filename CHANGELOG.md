@@ -14,6 +14,13 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   only by dropping it on the form.
 
 ### Changed
+- **The tab strip holds any number of tabs.** A tab no longer shrinks to a nameless icon: past a
+  readable width the strip scrolls, each edge says how many tabs are past it, and pinned tabs stay
+  at the left. Nothing a tab can do is lost when it is narrow: right-click has it all — pin, mute,
+  duplicate, close the others or those to the right. Pages wear their own icons.
+- **The tab list finds a tab as you type**, groups pages by site, closes a site's tabs at once and
+  pages open more than once. It also closes on a click in the page. Tabs are reordered in the
+  strip, no longer in the list.
 - **One design system for the whole window.** Every button, field, menu, chip, badge, row, band,
   dialog, toast and cover is drawn from one set of parts, on seven type sizes and four radii.
   - Rows come in three heights. Cover titles keep two lines, so every tile's rating sits at the
@@ -32,6 +39,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   in by itself.
 
 ### Fixed
+- **A tab just opened is always in sight.** The strip scrolled to it before it had its width, so
+  with many tabs open it stayed past the edge.
 - **Add entry fits a narrow contents pane.** Its buttons stay on one row, and "add the row only" is
   a link in the drop hint.
 - **The browser toolbar's menus close on a click in the page** — logins, ad blocking and More stayed

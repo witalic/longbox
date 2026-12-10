@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch,
+  computed, defineComponent, h, onBeforeUnmount, onMounted, ref, watch,
   type Component, type PropType,
 } from 'vue'
 import Icon from './components/Icon.vue'
@@ -8,17 +8,15 @@ import ConfirmModal from './components/ConfirmModal.vue'
 import MasterDialog from './components/MasterDialog.vue'
 import Toast from './components/Toast.vue'
 import RailSection from './components/RailSection.vue'
-import { store, init, shownAxes, runningDownloads, unfinishedDownloads, vaultPass, passIcon, passPercent, pausedImports, mediaJobs, copies, DRAFT, HOME } from './store'
-import { closeTab, toggleTabPin, moveTabBefore, activeAppTab, tabById, showTab, showDraft, leaveDraft, goLibrary, goBrowse, newLibraryTab, openSection, showApp, showSources, placeLabel, goBack, goForward, appStripOrder, type AppTab, type LibraryPlace, type Section } from './nav'
-import { inStripOrder, TAB_GAP, TAB_MAX, TAB_NARROW, TAB_TINY, tabWidths } from './tabstrip'
-import {
-  browser, openBrowse, activateTab, closeTab as closeBrowserTab, newTab, toggleTabPin as toggleBrowserTabPin,
-  moveBrowserTabBefore, toggleTabMute,
-} from './browser'
-import { confirmDiscard, discardDraft, draftState } from './draft'
-import { initSessions, restoreSession, sessionHistory, sessionLabel } from './sessions'
+import { store, init, shownAxes, runningDownloads, unfinishedDownloads, vaultPass, passIcon, passPercent, pausedImports, mediaJobs, copies, DRAFT } from './store'
+import { activeAppTab, tabById, leaveDraft, goLibrary, goBrowse, newLibraryTab, openSection, showApp, showSources, goBack, goForward, type AppTab, type LibraryPlace, type Section } from './nav'
+import { openBrowse } from './browser'
+import { draftState } from './draft'
+import { initSessions, restoreSession, sessionHistory } from './sessions'
+import { draftTab, stripMode } from './striptabs'
 import { hueFor } from './data'
-import TabFace from './components/TabFace.vue'
+import TabList from './components/TabList.vue'
+import TabStrip from './components/TabStrip.vue'
 import ActivityPanel from './components/ActivityPanel.vue'
 import UpdateAsk from './components/UpdateAsk.vue'
 import UpdatePanel from './components/UpdatePanel.vue'
@@ -66,12 +64,6 @@ function navClick(key: string) {
   else if (key === 'library') { if (stripMode.value === 'web') showApp(); else goLibrary() }
   else openSection(key as Section)
 }
-
-// Two strips, never mixed (design/navigation.md, D1): the app's places in the
-// app's views, the web's pages in Web and Sources. The all-tabs menu lists both.
-const appTabs = computed(() => appStripOrder())
-const browserTabs = computed(() => inStripOrder(browser.tabs))
-const stripMode = computed(() => (['browser', 'sources'].includes(store.view) ? 'web' : 'app'))
 
 // Back / Forward for the app tab in front: Alt+← / Alt+→ and the mouse's side
 // buttons. In the web the page's own history answers them.
@@ -165,45 +157,6 @@ async function quitNow() {
   await window.longbox?.closeNow()
 }
 
-const tabScrollEl = ref<HTMLElement | null>(null)
-// Where the strip CONTINUES. A fade that is always on is just a soft edge; one
-// that appears on the side there is more of dissolves the tabs that are being
-// scrolled away and leaves the rest alone — nothing blurs for no reason, and
-// the strip says which way to look.
-const tabsMore = reactive({ left: false, right: false })
-function measureStrip() {
-  const el = tabScrollEl.value
-  if (!el) return
-  const room = el.scrollWidth - el.clientWidth
-  tabsMore.left = el.scrollLeft > 2
-  tabsMore.right = room > 2 && el.scrollLeft < room - 2
-}
-let stripWatch: ResizeObserver | null = null
-onMounted(() => {
-  stripWatch = new ResizeObserver(measureStrip)
-  if (tabScrollEl.value) stripWatch.observe(tabScrollEl.value)
-  measureStrip()
-})
-onBeforeUnmount(() => stripWatch?.disconnect())
-// a tab opening, closing or being renamed changes the strip without scrolling it
-watch(() => [browser.tabs.length, store.tabs.length, stripMode.value],
-      () => void nextTick(measureStrip))
-function onTabWheel(e: WheelEvent) {
-  tabScrollEl.value?.scrollBy({ left: e.deltaY + e.deltaX })
-}
-// keep the active tab visible when activation happens from elsewhere
-watch(() => [store.view, store.activeTab, browser.activeId], async () => {
-  await nextTick()
-  tabScrollEl.value?.querySelector('.tab.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
-})
-
-// The strip's "+" opens a new tab OF THE WORLD it belongs to: a browser tab on
-// the homepage in the web strip, a fresh library tab on the app side.
-function newStripTab() {
-  if (stripMode.value === 'web') newTab()
-  else newLibraryTab()
-}
-
 // ---- the shelves: the `type` facet, the one field a title physically lives on
 // The shelf narrows the library AND the browse groups (they are the same
 // selection), so it has to be visible in both — a filter you cannot see from the
@@ -227,58 +180,9 @@ function pickShelf(v: string) {
 
 const axisFields = computed(() => shownAxes())
 
-// An unsaved NEW title exists only in the draft — it has no id, so it cannot be
-// an open tab. Without one, leaving it meant a discard prompt with nowhere to
-// go back to. It gets a tab of its own until it is saved.
-const draftTab = computed(() => {
-  const d = draftState.cur
-  return d && !d.targetId ? (d.meta.title.trim() || 'New title') : null
-})
-const onDraft = computed(() => stripMode.value === 'app' && store.activeTab === DRAFT)
-async function closeDraft() {
-  if (await confirmDiscard()) discardDraft()
-}
 // A new title saved or discarded anywhere (the capture dock too) leaves the
 // draft's place empty: back to the tab it was started from.
 watch(draftTab, (name) => { if (!name && store.activeTab === DRAFT) leaveDraft() })
-
-// ---- how wide the tabs are (tabstrip.ts): they share the strip before it scrolls ----
-const stripEl = ref<HTMLElement | null>(null)
-const tabWidth = reactive({ w: TAB_MAX, front: TAB_MAX })
-// A tab closed with the pointer leaves the others their width while the pointer
-// stays on the strip, so the next × is right under it; leaving the strip, a new
-// tab or another window width gives them the strip again.
-const heldWidth = ref<number | null>(null)
-function layoutTabs() {
-  const strip = stripEl.value
-  const scroller = tabScrollEl.value
-  if (!strip || !scroller) return
-  const tabs = [...scroller.querySelectorAll<HTMLElement>('.tab:not(.tabslide-leave-active)')]
-  const kept = tabs.filter((el) => el.classList.contains('pinned') || el.classList.contains('home'))
-  const plus = (strip.querySelector<HTMLElement>('.tabnew')?.offsetWidth ?? 0) + TAB_GAP
-  const room = strip.clientWidth - plus - kept.reduce((n, el) => n + el.offsetWidth, 0)
-    - TAB_GAP * Math.max(0, tabs.length - 1)
-  Object.assign(tabWidth, tabWidths(room, tabs.length - kept.length, heldWidth.value))
-  void nextTick(measureStrip)
-}
-function closeFromStrip(kind: 't' | 'b', id: string) {
-  heldWidth.value = tabWidth.w
-  if (kind === 't') void closeTab(id)
-  else closeBrowserTab(id)
-}
-function releaseWidths() {
-  heldWidth.value = null
-}
-const shownCount = computed(() => (stripMode.value === 'app' ? store.tabs.length + (draftTab.value ? 1 : 0) : browser.tabs.length))
-watch(shownCount, (n, was) => { if (n > was) heldWidth.value = null })
-watch(() => [shownCount.value, stripMode.value, heldWidth.value, store.tabs.filter((t) => t.pinned).length,
-  browser.tabs.filter((t) => t.pinned).length, placeLabel(store.tabs[0].place)], () => void nextTick(layoutTabs))
-let widthWatch: ResizeObserver | null = null
-onMounted(() => {
-  widthWatch = new ResizeObserver(() => { heldWidth.value = null; layoutTabs() })
-  if (stripEl.value) widthWatch.observe(stripEl.value)
-})
-onBeforeUnmount(() => widthWatch?.disconnect())
 
 // a notice goes by itself after a while; a newer one starts the wait over
 let noticeTimer: number | undefined
@@ -287,145 +191,10 @@ watch(() => store.notice, (text) => {
   if (text) noticeTimer = window.setTimeout(() => { store.notice = null }, 9000)
 })
 
-const tabsMenu = ref(false)
-const tabsMenuRoot = ref<HTMLElement | null>(null)
-function onDocDown(e: MouseEvent) {
-  if (tabsMenuRoot.value && !tabsMenuRoot.value.contains(e.target as Node)) tabsMenu.value = false
-}
-onMounted(() => document.addEventListener('mousedown', onDocDown))
-onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
-function jumpTab(id: string) { tabsMenu.value = false; showTab(id) }
-function jumpBrowser(id: string) { tabsMenu.value = false; activateTab(id) }
-// drag & drop reordering inside the menu (within a group)
-const dragging = ref<{ kind: 't' | 'b'; id: string } | null>(null)
-function dragStart(kind: 't' | 'b', id: string) { dragging.value = { kind, id } }
-function dropOn(kind: 't' | 'b', targetId: string) {
-  const d = dragging.value
-  dragging.value = null
-  if (!d || d.kind !== kind) return
-  if (kind === 't') moveTabBefore(d.id, targetId)
-  else moveBrowserTabBefore(d.id, targetId)
-}
-
-// Chrome-style reorder IN THE STRIP, pointer-based: the tab itself slides
-// HORIZONTALLY inside the strip (no free-floating drag ghost over the app);
-// crossing a neighbor's midpoint live-reorders and the rest slide aside via
-// the TransitionGroup's FLIP `move` transition. A real drag consumes the
-// click that follows, so releasing never re-activates by accident.
-const stripDrag = ref<{ kind: 't' | 'b'; id: string } | null>(null)
-let dragEl: HTMLElement | null = null
-let dragPtr = 0
-let dragStartX = 0
-let dragStartLeft = 0
-let dragStartScroll = 0
-let dragLive = false
-let swallowClick = false
-
-function parseTx(t: string): number {
-  const m = /translateX\((-?[\d.]+)px\)/.exec(t)
-  return m ? parseFloat(m[1]) : 0
-}
-function tabPointerDown(kind: 't' | 'b', id: string, e: PointerEvent) {
-  if (e.button !== 0) return
-  if ((e.target as HTMLElement).closest('.tact')) return // ✕ / pin are clicks, never drags
-  if (kind === 't' && id === HOME) return // the home tab stays first
-  if (stripDrag.value) return // a second pointer must not orphan the live drag
-  swallowClick = false // a cancelled drag never gets its click — start clean
-  dragEl = e.currentTarget as HTMLElement
-  dragPtr = e.pointerId
-  dragStartX = e.clientX
-  dragStartLeft = dragEl.getBoundingClientRect().left
-  dragStartScroll = tabScrollEl.value?.scrollLeft ?? 0
-  dragLive = false
-  stripDrag.value = { kind, id }
-  dragEl.setPointerCapture(e.pointerId)
-}
-function tabPointerMove(e: PointerEvent) {
-  const d = stripDrag.value
-  if (!d || !dragEl || e.pointerId !== dragPtr) return
-  const dx = e.clientX - dragStartX
-  if (!dragLive && Math.abs(dx) < 5) return // click-sized wobble is not a drag
-  if (!dragLive) {
-    dragLive = true
-    // chrome selects the tab the moment its drag starts
-    if (d.kind === 't') showTab(d.id)
-    else activateTab(d.id)
-  }
-  const strip = tabScrollEl.value
-  // glue the tab to the pointer on the X axis only, clamped to the strip. The
-  // strip can auto-scroll under us, so the grab point moves with it.
-  const cur = dragEl.getBoundingClientRect()
-  const slotLeft = cur.left - parseTx(dragEl.style.transform) // layout position without our offset
-  const scrolled = (strip?.scrollLeft ?? 0) - dragStartScroll
-  let want = dragStartLeft + dx - scrolled
-  if (strip) {
-    const s = strip.getBoundingClientRect()
-    want = Math.max(s.left, Math.min(want, s.right - cur.width))
-    // nudge the strip when dragging against its edges
-    if (e.clientX > s.right - 28) strip.scrollBy({ left: 14 })
-    else if (e.clientX < s.left + 28) strip.scrollBy({ left: -14 })
-  }
-  dragEl.style.transform = `translateX(${want - slotLeft}px)`
-  // live reorder on midpoint crossing (past the last tab's right half → the end).
-  // The insert point is computed in DISPLAY order, then translated back to the
-  // raw array the move helpers splice — pinned tabs render first, so the two
-  // orders are not the same list.
-  if (!strip) return
-  const shown = d.kind === 't' ? appTabs.value.map((x) => x.id) : browserTabs.value.map((x) => x.id)
-  const from = shown.indexOf(d.id)
-  if (from < 0) return
-  for (const el of strip.querySelectorAll<HTMLElement>('.tab')) {
-    const tid = el.dataset.tabId
-    if (!tid || tid === d.id) continue
-    const r = el.getBoundingClientRect()
-    if (e.clientX < r.left || e.clientX > r.right) continue
-    const ti = shown.indexOf(tid)
-    if (ti < 0) break
-    const insert = e.clientX < r.left + r.width / 2 ? ti : ti + 1
-    if (insert === from || insert === from + 1) break // already there — keeps the live swap stable
-    // land before the next tab that still exists AFTER this one moves out
-    const rest = shown.filter((x) => x !== d.id)
-    const beforeId = rest[insert > from ? insert - 1 : insert]
-    if (d.kind === 't') moveTabBefore(d.id, beforeId ?? '#end')
-    else moveBrowserTabBefore(d.id, beforeId ?? '#end')
-    break
-  }
-}
-function tabPointerUp(e: PointerEvent) {
-  if (!stripDrag.value || e.pointerId !== dragPtr) return
-  const el = dragEl
-  // a real drag consumes the click that follows — but a CANCELLED pointer never
-  // produces one, so the flag must not outlive it
-  swallowClick = dragLive && e.type === 'pointerup'
-  stripDrag.value = null
-  dragEl = null
-  if (el) {
-    if (dragLive) {
-      // settle into the slot with a short slide instead of an instant snap
-      el.classList.add('tabsettle')
-      el.style.transform = ''
-      window.setTimeout(() => el.classList.remove('tabsettle'), 200)
-    } else {
-      el.style.transform = ''
-    }
-  }
-  dragLive = false
-}
-function tabClick(kind: 't' | 'b', id: string) {
-  if (swallowClick) { swallowClick = false; return }
-  if (kind === 't') showTab(id)
-  else activateTab(id)
-}
-
 const draftOpen = computed(() => !!draftState.cur)
 
 function toggleTheme() {
   store.theme = store.theme === 'light' ? 'dark' : 'light'
-}
-
-function doRestore(i: number) {
-  tabsMenu.value = false
-  restoreSession(i)
 }
 
 void init().then(watchUpdates)
@@ -445,105 +214,8 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         <svg class="logo" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="lbgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8194f4"/><stop offset="1" stop-color="#3e4eb2"/></linearGradient></defs><rect width="72" height="72" rx="17" fill="url(#lbgrad)"/><path d="M27 19h9v25h13v9H27z" fill="#fff"/></svg>
         <span class="name">{{ store.appMeta.name || 'longbox' }}</span>
       </div>
-      <div ref="stripEl" class="strip" @pointerleave="releaseWidths">
-      <div ref="tabScrollEl" class="tabscroll"
-           :class="{ moreL: tabsMore.left, moreR: tabsMore.right, narrow: tabWidth.w < TAB_NARROW, tiny: tabWidth.w < TAB_TINY }"
-           :style="{ '--tab-w': `${tabWidth.w}px`, '--tab-w-on': `${tabWidth.front}px` }"
-           @wheel.prevent="onTabWheel" @scroll="measureStrip">
-        <div v-if="stripMode === 'app' && draftTab" class="tab draft" :class="{ on: onDraft }"
-             :title="`${draftTab} — unsaved`" @click="showDraft">
-          <Icon name="edit" :size="12" />
-          <span class="lbl">{{ draftTab }}</span>
-          <span class="tact iconbtn inline" title="Discard this draft" @click.stop="closeDraft">
-            <Icon name="x" :size="10" />
-          </span>
-        </div>
-        <TransitionGroup v-if="stripMode === 'app'" name="tabslide">
-          <div v-for="x in appTabs" :key="x.id" class="tab" :data-tab-id="x.id"
-               :class="{ on: !onDraft && store.activeTab === x.id, pinned: x.pinned, home: x.id === HOME,
-                         dragging: stripDrag?.id === x.id }"
-               :title="x.id === HOME ? `${placeLabel(x.place)} — the library` : placeLabel(x.place)"
-               @pointerdown="tabPointerDown('t', x.id, $event)" @pointermove="tabPointerMove"
-               @pointerup="tabPointerUp" @pointercancel="tabPointerUp"
-               @auxclick.prevent="$event.button === 1 && closeFromStrip('t', x.id)"
-               @click="tabClick('t', x.id)">
-            <TabFace :tab="x" />
-            <template v-if="!x.pinned">
-              <span class="lbl">{{ placeLabel(x.place) }}</span>
-              <template v-if="x.id !== HOME">
-                <span class="tact pinbtn iconbtn inline" title="Pin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" /></span>
-                <span class="tact iconbtn inline" title="Close" @click.stop="closeFromStrip('t', x.id)"><Icon name="x" :size="10" /></span>
-              </template>
-            </template>
-            <span v-else class="tact iconbtn inline on" title="Unpin tab" @click.stop="toggleTabPin(x.id)"><Icon name="pin" :size="10" /></span>
-          </div>
-        </TransitionGroup>
-        <TransitionGroup v-else-if="stripMode === 'web'" name="tabslide">
-          <div v-for="t in browserTabs" :key="t.id" class="tab web" :data-tab-id="t.id"
-               :class="{ on: store.view === 'browser' && browser.activeId === t.id, pinned: t.pinned,
-                         dragging: stripDrag?.id === t.id }"
-               :title="t.title || t.url"
-               @pointerdown="tabPointerDown('b', t.id, $event)" @pointermove="tabPointerMove"
-               @pointerup="tabPointerUp" @pointercancel="tabPointerUp"
-               @auxclick.prevent="$event.button === 1 && closeFromStrip('b', t.id)"
-               @click="tabClick('b', t.id)">
-            <span v-if="t.loading" class="spin" title="Loading…"></span>
-            <span v-else class="fav">{{ (t.label[0] || '?').toUpperCase() }}</span>
-            <!-- what is making the noise, and the switch that stops it -->
-            <span v-if="t.audible || t.muted" class="tact snd iconbtn inline" :class="{ on: !t.muted }"
-                  :title="t.muted ? 'Unmute this tab' : 'Playing — click to mute'"
-                  @click.stop="toggleTabMute(t.id)">
-              <Icon :name="t.muted ? 'muted' : 'sound'" :size="10" />
-            </span>
-            <template v-if="!t.pinned">
-              <span class="lbl">{{ t.title || t.label }}</span>
-              <span class="tact pinbtn iconbtn inline" title="Pin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" /></span>
-              <span class="tact iconbtn inline" title="Close" @click.stop="closeFromStrip('b', t.id)"><Icon name="x" :size="10" /></span>
-            </template>
-            <span v-else class="tact iconbtn inline on" title="Unpin tab" @click.stop="toggleBrowserTabPin(t.id)"><Icon name="pin" :size="10" /></span>
-          </div>
-        </TransitionGroup>
-      </div>
-      <button class="tabnew" :title="stripMode === 'web' ? 'New browser tab' : 'New library tab'" @click="newStripTab">
-        <Icon name="plus" :size="14" />
-      </button>
-      </div>
-      <div ref="tabsMenuRoot" class="alltabs">
-        <button class="stripbtn" :class="{ on: tabsMenu }" title="All tabs" @click="tabsMenu = !tabsMenu"><Icon name="chevron" :size="12" /></button>
-        <div v-if="tabsMenu" class="menu tabsmenu scroll">
-          <div class="eyebrow mlabel">APP · {{ appTabs.length }} <span class="hint mhint">drag to reorder</span></div>
-          <div v-for="x in appTabs" :key="x.id" class="item"
-               :class="{ on: stripMode === 'app' && !onDraft && store.activeTab === x.id, drag: dragging?.id === x.id }"
-               :draggable="x.id !== HOME" @dragstart="dragStart('t', x.id)" @dragover.prevent @drop.prevent="dropOn('t', x.id)"
-               @click="jumpTab(x.id)">
-            <TabFace :tab="x" />
-            <span class="v" :title="placeLabel(x.place)">{{ placeLabel(x.place) }}</span>
-            <span v-if="x.id !== HOME" class="iconbtn inline" title="Close" @click.stop="closeTab(x.id)"><Icon name="x" :size="10" /></span>
-          </div>
-          <template v-if="browserTabs.length">
-            <div class="eyebrow mlabel">BROWSER · {{ browserTabs.length }} <span class="hint mhint">drag to reorder</span></div>
-            <div v-for="t in browserTabs" :key="t.id" class="item"
-                 :class="{ on: store.view === 'browser' && browser.activeId === t.id, drag: dragging?.id === t.id }"
-                 draggable="true" @dragstart="dragStart('b', t.id)" @dragover.prevent @drop.prevent="dropOn('b', t.id)"
-                 @click="jumpBrowser(t.id)">
-              <span class="fav">{{ (t.label[0] || '?').toUpperCase() }}</span>
-              <span class="v" :title="t.title || t.label">{{ t.title || t.label }}</span>
-              <span class="iconbtn inline" title="Close" @click.stop="closeBrowserTab(t.id)"><Icon name="x" :size="10" /></span>
-            </div>
-          </template>
-          <div class="sep"></div>
-          <div class="item" @click="tabsMenu = false; newTab()">
-            <Icon name="browser" :size="14" /><span>New browser tab</span>
-          </div>
-          <template v-if="sessionHistory.length">
-            <div class="eyebrow mlabel">RESTORE SESSION</div>
-            <div v-for="(sn, i) in sessionHistory" :key="sn.at + i" class="item" title="Reopen these tabs in the background" @click="doRestore(i)">
-              <Icon name="refresh" :size="14" />
-              <span class="v mono" style="font-size:var(--fs-small)">{{ sessionLabel(sn) }}</span>
-            </div>
-          </template>
-        </div>
-      </div>
+      <TabStrip />
+      <TabList />
       <span class="wdiv"></span>
     </div>
 
@@ -689,7 +361,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 .cap { text-transform: capitalize; }
 .draftdot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 .lfoot .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.lfoot .lib { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; }
+.lfoot .lib { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 /* the count beside the icon widens it; the part has no variant that carries a count */
 .actbtn { width: auto; padding: 0 var(--sp-1); gap: var(--sp-1); white-space: nowrap; }
 .actbtn.hot { color: var(--accent); }
@@ -707,69 +379,6 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 /* the single, browser-style tab strip */
 .tabbar { height: var(--h-chrome); flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding-left: 14px; }
 .wdiv { width: 1px; height: 22px; margin: 0 4px; background: var(--line); flex: none; }
-/* The strip ends against the window controls, so the last tab was cut mid-word
-   by a hard edge. It dissolves instead — but only on the side that actually
-   continues (.moreL / .moreR), and over a long ramp with a soft knee, so a tab
-   being scrolled away fades out instead of meeting a gradient-shaped wall.
-   With both flags off the mask is fully opaque and costs nothing. */
-/* the tabs and the + right after them; the rest of the strip is the window's to drag */
-.strip { flex: 1; min-width: 0; height: 100%; display: flex; }
-.tabscroll { flex: 0 1 auto; min-width: 0; height: 100%; display: flex; align-items: flex-end; gap: 3px; padding-top: 5px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-  --fadeL: 0px; --fadeR: 0px;
-  -webkit-mask-image: var(--strip-mask); mask-image: var(--strip-mask);
-  --strip-mask: linear-gradient(to right,
-    transparent 0, rgba(0,0,0,.55) calc(var(--fadeL) * .45), #000 var(--fadeL),
-    #000 calc(100% - var(--fadeR)), rgba(0,0,0,.55) calc(100% - var(--fadeR) * .45), transparent 100%); }
-.tabscroll.moreL { --fadeL: 48px; }
-.tabscroll.moreR { --fadeR: 64px; }
-.tabscroll::-webkit-scrollbar { display: none; }
-/* every tab reads as a tab: a visible card even when inactive; the active one
-   shares the content background so it visually connects to the page below */
-.tab { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 35px; padding: 0 10px; width: var(--tab-w, 190px); min-width: 0; overflow: hidden; transition: width .18s ease; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: none; border-radius: var(--r-box) var(--r-box) 0 0; background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--tx3); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; user-select: none; }
-.tab:hover { background: var(--panel); color: var(--tx); }
-/* the ACTIVE tab carries an accent top bar — background alone is too subtle
-   in the light theme */
-.tab.on { background: var(--bg); color: var(--tx); border-color: var(--line); box-shadow: inset 0 2.5px 0 var(--accent); width: var(--tab-w-on, var(--tab-w, 190px)); }
-.tab.pinned { width: auto; padding: 0 8px; }
-/* home: as wide as what it says it shows, and never closed */
-.tab.home { width: auto; max-width: 190px; }
-/* the draft is not a saved record yet, and says so */
-.tab.draft { border-style: dashed; color: var(--warn); }
-.tab.draft.on { color: var(--warn); box-shadow: inset 0 2.5px 0 var(--warn); }
-.tab .lbl { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-/* sharing the strip (tabstrip.ts): narrow, only the tab in front keeps its
-   buttons (a playing tab keeps its sound mark); narrower still, an icon */
-.tabscroll.narrow .tab:not(.on):not(.pinned) .tact:not(.snd),
-.tabscroll.narrow .tab .pinbtn { display: none; }
-.tabscroll.tiny .tab:not(.pinned):not(.home) .lbl { display: none; }
-.tabscroll.tiny .tab:not(.on):not(.pinned):not(.home) { padding: 0; justify-content: center; }
-.tabscroll.tiny .tab:not(.on):not(.pinned) .tact { display: none; }
-/* a tab opens from nothing and closes into nothing, as Chrome's do */
-.tab.tabslide-enter-active, .tab.tabslide-leave-active { transition: width .18s ease, padding .18s ease; }
-.tab.tabslide-enter-from, .tab.tabslide-leave-to { width: 0; padding-left: 0; padding-right: 0; border-width: 0; }
-.fav { width: 16px; height: 16px; border-radius: var(--r-in); background: var(--panel2); display: inline-flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--tx3); flex: none; }
-.tab .pinbtn { opacity: 0; }
-.tab:hover .pinbtn { opacity: 1; }
-/* strip reorder (chrome-style, pointer-based): the tab itself slides along the
-   strip — raised above its neighbors, which move aside via the FLIP transition;
-   its own transform is driven from JS, so any -move transition must not fight it */
-.tab.dragging { transition: none !important; position: relative; z-index: var(--z-sticky); box-shadow: var(--sh-1); }
-.tab.tabsettle { transition: transform .16s ease; }
-.tabslide-move { transition: transform .16s ease; }
-/* browser tab loading: the favicon slot becomes a spinner while a request is in flight */
-.tab .spin { color: var(--accent); }
-/* the + is cut like a tab — the slot the next one opens into — and lit like an
-   inactive tab under the pointer */
-.tabnew { flex: none; align-self: flex-end; width: 34px; height: 35px; margin-left: 3px; border: 1px solid transparent; border-bottom: none; border-radius: var(--r-box) var(--r-box) 0 0; background: transparent; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.tabnew:hover { background: var(--panel); border-color: color-mix(in srgb, var(--line) 55%, transparent); color: var(--tx); }
-.stripbtn { width: 40px; height: 100%; border: none; border-radius: 0; background: transparent; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.stripbtn:hover { background: var(--hover); color: var(--tx); }
-.stripbtn.on { background: var(--accentSoft); color: var(--accent); }
-.alltabs { position: relative; align-self: stretch; display: flex; flex: none; }
-.tabsmenu { position: absolute; top: calc(100% + 6px); right: 0; width: 320px; max-height: 60vh; }
-.tabsmenu .item.drag { opacity: .45; }
-/* inside the label, so it takes back the label's caps */
-.tabsmenu .mhint { letter-spacing: 0; text-transform: none; margin-left: 6px; opacity: .8; }
 .viewport { flex: 1; min-height: 0; }
 /* bottom-centred, over a dialog; the failure keeps the bottom place and the
    rest stack above it. The gaps beside and between them take no clicks. */

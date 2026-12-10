@@ -1,5 +1,6 @@
 // Chrome's tab strip, for both of the app's strips — its own tabs (store.ts) and
-// the browser's (browser.ts). design/tab-strip-mockup.html shows it working.
+// the browser's (browser.ts). design/tab-strip-mockup.html shows it working, and
+// design/tab-strip-many-mockup.html what it does with more tabs than it holds.
 //
 // - Where a new tab goes. One opened from a page in the background goes right
 //   after that page, after the tabs it opened before (its run), so they stay in
@@ -10,9 +11,10 @@
 // - Which tab comes to the front when the one in front closes: the first tab it
 //   opened; else the next tab its own page opened (right, then left); else that
 //   page; else its right neighbour (left at the end).
-// - How wide the tabs are: they share the strip, from the usual width down to an
-//   icon, before the strip scrolls. A tab closed with the pointer leaves the rest
-//   their width while the pointer stays on the strip (App.vue).
+// - How wide the tabs are: they share the strip, from the usual width down to one
+//   that can still be read, before the strip scrolls. A tab closed with the
+//   pointer leaves the rest their width while the pointer stays on the strip
+//   (TabStrip.vue).
 
 export interface StripTab {
   id: string
@@ -72,18 +74,13 @@ export function adoptChildren(tabs: StripTab[], gone: StripTab): void {
 }
 
 // ---- widths ----
-export const TAB_MAX = 190      // the usual width
-export const TAB_MIN = 36       // an icon
-export const TAB_MIN_FRONT = 62 // the tab in front keeps its ×
-export const TAB_NARROW = 110   // narrower: only the tab in front keeps its buttons
-export const TAB_TINY = 56      // narrower: an icon, no label
+export const TAB_MAX = 190 // the usual width
+const TAB_MIN = 104        // its icon and enough of its name to tell it apart
 export const TAB_GAP = 3
 
-/** How wide a shared tab is (`w`) and the one in front (`front`), for `count`
- *  tabs sharing `room` pixels — or the width a close left them (`held`). */
-export function tabWidths(room: number, count: number, held: number | null): { w: number; front: number } {
-  if (held !== null) return { w: held, front: Math.max(held, TAB_MIN_FRONT) }
-  const w = Math.min(TAB_MAX, room / Math.max(1, count))
-  if (w >= TAB_MIN_FRONT || count <= 1) return { w, front: Math.max(w, Math.min(TAB_MIN_FRONT, room)) }
-  return { w: Math.max(TAB_MIN, (room - TAB_MIN_FRONT) / (count - 1)), front: TAB_MIN_FRONT }
+/** How wide each of `count` tabs sharing `room` pixels is — or the width a close
+ *  left them (`held`). */
+export function tabWidth(room: number, count: number, held: number | null): number {
+  if (held !== null) return held
+  return Math.max(TAB_MIN, Math.min(TAB_MAX, (room - TAB_GAP * (count - 1)) / Math.max(1, count)))
 }
