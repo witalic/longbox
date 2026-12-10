@@ -21,6 +21,11 @@ def _clean_settings():
 
 
 @pytest.fixture
+def lib_state(client):
+    return client.app.state.library.state
+
+
+@pytest.fixture
 def client(tmp_path):
     lib = Library(tmp_path / "lib")
     with TestClient(create_app(lib)) as c:
@@ -129,6 +134,36 @@ def test_a_paused_download_carries_on_in_its_own_record(tmp_path, monkeypatch):
     with TestClient(create_app(lib)) as c3:
         assert c3.get("/api/downloads").json()["items"] == []
     lib.close()
+
+
+def test_a_paused_download_waits_however_many_come_after_it(client, lib_state):
+    """Its bytes are kept for its record: dropped, the next launch sweeps them."""
+    def begin():
+        return client.post("/api/downloads/start", json={"filename": "a.zip", "fileUrl": "https://cdn/a.zip"}).json()["id"]
+
+    def pause(i):
+        return client.post(f"/api/downloads/{i}/interrupted", json={
+            "reason": "paused", "resume": {"path": "p", "urlChain": ["https://cdn/a.zip"], "offset": 9}})
+
+    paused = [begin() for _ in range(25)]
+    for i in paused:
+        assert pause(i).status_code == 200
+    for _ in range(30):
+        client.post(f"/api/downloads/{begin()}/failed", json={"reason": "interrupted"})
+    items = client.get("/api/downloads").json()["items"]
+    assert {i["id"] for i in items if i["state"] == "interrupted"} == set(paused)
+    assert len([i for i in items if i["state"] == "failed"]) <= 1
+    assert len(lib_state.rows("interrupted_downloads")) == 25
+
+
+def test_only_a_running_download_can_be_put_down(client, tmp_path):
+    item = client.post("/api/downloads/start", json={"filename": "a.srt", "fileUrl": "https://cdn/a.srt"}).json()
+    src = tmp_path / "a.part"
+    src.write_text("1")
+    client.post(f"/api/downloads/{item['id']}/complete", json={"path": str(src)})
+    late = client.post(f"/api/downloads/{item['id']}/interrupted", json={"reason": "the app was closed"})
+    assert late.status_code == 409
+    assert client.get("/api/downloads").json()["items"][0]["state"] == "done"
 
 
 def test_arm_state_disarm(client):

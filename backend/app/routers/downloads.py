@@ -33,7 +33,7 @@ router = APIRouter(prefix="/api/downloads")
 log = logging.getLogger("longbox")
 
 ARM_TTL_SECONDS = 15 * 60
-KEEP_ITEMS = 20  # recent downloads the window follows; what ended is the history's (library/history.py)
+KEEP_ITEMS = 20  # downloads the window follows, past the unfinished ones: what ended is the history's
 # a transfer that has said nothing for this long is not moving, whatever it last said
 STALLED_S = 5
 
@@ -152,7 +152,7 @@ def _load_interrupted(lib: Library) -> list[DownloadItem]:
 
 def _save_interrupted(request: Request) -> None:
     """The transfers waiting to be picked up, kept in the vault they are for."""
-    keep = [i for i in _items(request).values() if i.state == "interrupted"][:KEEP_ITEMS]
+    keep = [i for i in _items(request).values() if i.state == "interrupted"]
     with _lib(request).state.edit(_INTERRUPTED) as rows:
         rows[:] = [_stored(i) for i in keep]
 
@@ -256,6 +256,8 @@ def interrupted(request: Request, download_id: str, body: InterruptIn) -> Downlo
     bound to and the offset it reached, so resuming is a continuation and not a
     fresh guess."""
     item = _item_or_404(request, download_id)
+    if item.state != "downloading":
+        raise HTTPException(status_code=409, detail="that download is not running")
     item.rest()
     item.state = "interrupted"
     item.error = body.reason or "stopped"
@@ -350,13 +352,10 @@ def start(request: Request, body: StartIn) -> DownloadItem:
     item.go()
     items = _items(request)
     items[item.id] = item
-    while len(items) > KEEP_ITEMS:  # prune the oldest finished entries
-        for key, it in list(items.items()):
-            if it.state != "downloading":
-                items.pop(key)
-                break
-        else:
-            break
+    # the oldest that are over; a paused one is not, and its bytes are kept for it
+    over = [key for key, it in items.items() if it.state in ("done", "failed")]
+    for key in over[:max(0, len(items) - KEEP_ITEMS)]:
+        items.pop(key)
     return item
 
 
@@ -402,7 +401,11 @@ def complete(request: Request, download_id: str, body: CompleteIn) -> TitleOut |
     size = src.stat().st_size
     item.received = item.total = size
     if item.loose:
-        kept = _lib(request).loose.take(src, item.filename or src.name, item.fileUrl, item.pageUrl)
+        try:
+            kept = _lib(request).loose.take(src, item.filename or src.name, item.fileUrl, item.pageUrl)
+        except Exception as exc:  # noqa: BLE001 — the row says why, rather than stand at 100% for good
+            log.exception("a download could not be kept")
+            _refused(request, item, src, f"it could not be kept: {exc}", 500)
         item.filename = kept.name  # the name it is kept under, ` (2)` and all
         item.state = "done"
         _ended(request, item, "done")

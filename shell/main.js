@@ -306,6 +306,7 @@ let appWindow = null
 // Transfers being stopped ON PURPOSE, to be picked up later: their partial file
 // is KEPT and their end is reported as interrupted, not as a failure.
 const interrupting = new Set()
+const over = new WeakSet() // the items that have ended, however they did
 let dlApi = null // the sidecar's downloads API, once the origin and token exist
 // Transfers the app asked to pick up, by their partial file → the record they
 // carry on in. A picked-up transfer belongs to no page, so this is how it is
@@ -379,7 +380,7 @@ function wireDownloads(sess, origin, token) {
     const tempFile = item.getSavePath()
     const named = item.getFilename() || 'a file'
     log.info(`download ${resumed ? 'picked up' : 'started'}: ${named} (${item.getTotalBytes() || '?'} bytes)`)
-    const carried = resumed ? resuming.get(path.resolve(tempFile)) : undefined
+    const carried = resumed ? resuming.get(path.resolve(tempFile)) : null
     resuming.delete(path.resolve(tempFile))
 
     // The page it came from — never the file's own address. A tab opened onto
@@ -391,11 +392,10 @@ function wireDownloads(sess, origin, token) {
     const pageUrl = opener ?? (/^https?:/.test(tabUrl) && !chain.includes(tabUrl) ? tabUrl : '')
 
     // Claim the binding NOW — the arm is consumed at download START. A transfer
-    // picked up carries on in the record it began in, which claimed it already.
-    const request = resumed
-      ? api(`/${carried || 'unknown'}/resumed`, {})
-      : api('/start', { filename: item.getFilename() || '', fileUrl: item.getURL(), pageUrl })
-    const claim = request.then(async (res) => {
+    // picked up carries on in the record it began in, which has taken it already.
+    const claim = resumed ? Promise.resolve(carried) : api('/start', {
+      filename: item.getFilename() || '', fileUrl: item.getURL(), pageUrl,
+    }).then(async (res) => {
       if (!res.ok) {
         // the sidecar did not take it: nowhere to put it, so drop it
         try { item.cancel() } catch { /* already done */ }
@@ -429,6 +429,7 @@ function wireDownloads(sess, origin, token) {
     })
 
     item.once('done', async (_e, state) => {
+      over.add(item)
       const id = await claim
       if (id) liveDownloads.delete(id)
       // stopped on purpose: the partial file STAYS, and the record was already
@@ -651,25 +652,50 @@ async function main(root, legacy, prof) {
     }
   })
 
+  // What a transfer has written, under a name of its own: cancelling one is the
+  // only way to stop it for later, and it deletes the file. A second name for
+  // the same bytes costs nothing; a drive that knows no links gets a copy.
+  async function keepPartial(file) {
+    const kept = path.join(partialDir(), `${Date.now()}-${path.basename(file).replace(/^\d+-/, '')}`)
+    try {
+      await fs.promises.link(file, kept)
+    } catch {
+      try { await fs.promises.copyFile(file, kept) } catch (err) {
+        log.warn(`what came of ${path.basename(file)} could not be kept: ${err.message}`)
+        return file // it starts over when it is picked up
+      }
+    }
+    return kept
+  }
+
   // A transfer stopped WITH its place kept: the partial file stays on disk and
   // the sidecar records what it takes to carry on — the URL chain, the byte
   // offset and the validators the server will be asked to match.
   async function interrupt(id, item, reason) {
-    liveDownloads.delete(id)
-    interrupting.add(id)
+    if (!liveDownloads.delete(id)) return // over, or being stopped already
+    try { item.pause() } catch { /* already finished */ }
+    const file = item.getSavePath() || ''
     const resume = {
-      path: item.getSavePath() || '',
+      path: file,
       urlChain: item.getURLChain() || [],
       offset: item.getReceivedBytes() || 0,
       total: item.getTotalBytes() || 0,
       eTag: item.getETag() || '',
       lastModified: item.getLastModifiedTime() || '',
     }
+    if (file) resume.path = await keepPartial(file)
+    if (over.has(item)) { // it ended meanwhile, and its end is told as it was
+      if (resume.path !== file) await fs.promises.unlink(resume.path).catch(() => {})
+      return
+    }
+    interrupting.add(id)
     try { item.cancel() } catch { /* already finished */ }
     try { await dlApi?.(`/${id}/interrupted`, { reason, resume }) } catch { /* the sidecar may be gone */ }
   }
   async function interruptAll(reason) {
     const jobs = [...liveDownloads.entries()]
+    // none goes on while another is put away, which may be a copy of gigabytes
+    for (const [, item] of jobs) { try { item.pause() } catch { /* already finished */ } }
     for (const [id, item] of jobs) await interrupt(id, item, reason)
     return jobs.length
   }
@@ -703,13 +729,16 @@ async function main(root, legacy, prof) {
   // The window asks before it takes unfinished transfers down with it. The app
   // decides what to show; the shell only refuses to close until it is told to.
   let closeApproved = false
+  let closing = false // told to close: the transfers are being put away
   win.on('close', (e) => {
-    if (closeApproved || !liveDownloads.size) return
+    if (closeApproved || (!closing && !liveDownloads.size)) return
     e.preventDefault()
-    win.webContents.send('lb-close-blocked', liveDownloads.size)
+    if (!closing) win.webContents.send('lb-close-blocked', liveDownloads.size)
   })
   ipcMain.handle('lb-close-now', async (e) => {
     if (e.sender !== win.webContents) return false
+    if (closing) return true
+    closing = true
     await interruptAll('the app was closed')
     closeApproved = true
     win.close()
@@ -720,11 +749,20 @@ async function main(root, legacy, prof) {
   // file at the same offset; the server decides whether it still honours it —
   // an expired cookie or a rotated CDN link answers from scratch, and then the
   // app offers to start over instead.
-  ipcMain.handle('lb-resume-download', (e, rec) => {
+  ipcMain.handle('lb-resume-download', async (e, rec) => {
     if (e.sender !== win.webContents) return false
     const r = (rec && rec.resume) || {}
     if (!rec || !rec.id || !r.path || !Array.isArray(r.urlChain) || !r.urlChain.length) return false
-    resuming.set(path.resolve(r.path), String(rec.id))
+    const id = String(rec.id)
+    const file = path.resolve(r.path)
+    if (resuming.has(file) || liveDownloads.has(id)) return true // asked for already
+    resuming.set(file, id)
+    // its record first: one the sidecar would not take back keeps its bytes
+    const taken = await dlApi?.(`/${id}/resumed`, {}).catch(() => null)
+    if (!taken?.ok) {
+      resuming.delete(file)
+      return false
+    }
     try {
       sess.createInterruptedDownload({
         path: r.path,
@@ -736,8 +774,9 @@ async function main(root, legacy, prof) {
       })
       return true
     } catch (err) {
-      resuming.delete(path.resolve(r.path))
+      resuming.delete(file)
       log.error('resume failed:', err)
+      await dlApi(`/${id}/interrupted`, { reason: 'paused', resume: r }).catch(() => {})
       return false
     }
   })

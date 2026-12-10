@@ -44,6 +44,10 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   in by itself.
 
 ### Fixed
+- **A paused download carries on from where it stopped.** Pausing one, or closing the window on it,
+  threw away what had come, so it always started over.
+- **A paused download waits however many come after it.** Past twenty, the oldest was forgotten and
+  what had come of it deleted at the next launch.
 - **A tab just opened is always in sight.** The strip scrolled to it before it had its width, so
   with many tabs open it stayed past the edge.
 - **Add entry fits a narrow contents pane.** Its buttons stay on one row, and "add the row only" is

@@ -313,7 +313,7 @@ Endpoints run sync on FastAPI's threadpool, so races are real and handled struct
   answered as 409 with what to close.
 - **Interrupted transfers outlive the run.** Pausing one, or stopping everything for a quit, keeps
   each transfer's partial file (in the vault, `.longbox/partial-downloads/` — never the system
-  temp folder) and records — in the vault's `.longbox/state.json`, not in memory — the chapter it was claiming, the
+  temp folder; given a second name first, since cancelling a transfer deletes its file) and records — in the vault's `.longbox/state.json`, not in memory — the chapter it was claiming, the
   byte offset, the URL chain and the `ETag`/`Last-Modified` it would have to match. Resuming asks
   the session to re-open the file at that offset, and the transfer carries on in its OWN record
   (`/{id}/resumed`, no arm consumed); whether the range is honoured is the source's call, and the
