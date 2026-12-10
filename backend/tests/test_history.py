@@ -117,6 +117,33 @@ def test_a_forgotten_failure_is_not_remembered_twice(client):
     assert len(past(client)) == 1
 
 
+def test_one_stopped_while_it_is_being_stored_ends_once(client, tmp_path, monkeypatch):
+    item = begin(client)
+    store = Library.attach_chapter_media
+
+    def stopped_meanwhile(self, *args, **kw):
+        client.delete(f"/api/downloads/{item['id']}")
+        return store(self, *args, **kw)
+
+    monkeypatch.setattr(Library, "attach_chapter_media", stopped_meanwhile)
+    client.post(f"/api/downloads/{item['id']}/complete", json={"path": str(make_zip(tmp_path))})
+    assert [(r["id"], r["state"]) for r in past(client)] == [(item["id"], "done")]
+
+
+def test_one_that_cannot_be_moved_in_is_a_failure_not_a_row_that_never_ends(client, lib, tmp_path, monkeypatch):
+    def full(*args):
+        raise OSError("no space left")
+
+    monkeypatch.setattr(lib.loose, "take", full)
+    item = begin(client, armed=False, name="extra.srt")
+    src = tmp_path / "t.part"
+    src.write_text("1")
+    assert client.post(f"/api/downloads/{item['id']}/complete", json={"path": str(src)}).status_code == 500
+    assert client.get("/api/downloads").json()["items"][0]["state"] == "failed"
+    [row] = past(client)
+    assert row["state"] == "failed" and "no space left" in row["why"]
+
+
 def test_a_pause_is_not_time_spent_downloading(client, tmp_path, monkeypatch):
     clock = [100.0]
     monkeypatch.setattr(downloads_router.time, "monotonic", lambda: clock[0])
@@ -201,11 +228,10 @@ def test_captured_pages_are_a_download_too(client):
         "images": [{"key": "1.png", "url": "https://site/1.png", "contentType": "image/png",
                     "data": base64.b64encode(buf.getvalue()).decode()}]})
     assert client.post("/api/history/captures", json={
-        "titleId": "berserk", "chapterId": "b-5-en", "pages": 1, "pageUrl": "https://site/read/5",
+        "titleId": "berserk", "chapterId": "b-5-en", "pages": 1, "size": 900, "pageUrl": "https://site/read/5",
         "seconds": 12}).status_code == 204
     [row] = past(client)
-    assert (row["pages"], row["num"], row["site"], row["file"]) == (1, "5", "site", "")
-    assert row["size"] > 0
+    assert (row["pages"], row["num"], row["site"], row["file"], row["size"]) == (1, "5", "site", "", 900)
     assert client.post("/api/history/captures", json={
         "titleId": "berserk", "chapterId": "nope", "pages": 1}).status_code == 404
 

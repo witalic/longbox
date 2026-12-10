@@ -49,6 +49,7 @@ import HistoryNav from '../components/HistoryNav.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { api } from '../api'
 import { pauseImport, refreshLibrary, runVaultPass, stopVaultPass, store, vaultPass, watchVaultPass } from '../store'
+import { folderToImport } from '../activity'
 import { goLibrary, useShown } from '../nav'
 import type { ImportEntry, ImportRole, ImportWork } from '../data'
 import { readLocal, readLocalOne, writeLocal, writeLocalOne } from '../local'
@@ -130,6 +131,12 @@ async function scanDownloads() {
     scanErr.value = failed(e)
   }
 }
+// a folder handed over from Activity: an import to look at again, the files with no title
+watch(folderToImport, (root) => {
+  if (!root) return
+  folderToImport.value = ''
+  void scanFolder(root)
+}, { immediate: true })
 async function scanFolder(root: string) {
   scanning.value = true
   scanErr.value = ''
@@ -465,7 +472,7 @@ onMounted(async () => {
         <button class="row dense add" @click="newProfile"><Icon name="plus" :size="12" />New profile</button>
       </RailSection>
       <RailSection v-if="runs.length" label="LAST RUNS">
-        <button v-for="r in runs" :key="r.at + r.root" class="row dense" :class="{ on: report === r }"
+        <button v-for="r in runs.slice(0, 10)" :key="r.at + r.root" class="row dense" :class="{ on: report === r }"
                 :title="`${r.root} — ${r.at.slice(0, 10)}`" @click="report = r">
           <span class="main">{{ baseName(r.root) }}</span>
           <span class="meta">{{ r.imported + r.replaced }}<template v-if="r.failed.length"> · {{ r.failed.length }}✕</template></span>

@@ -68,8 +68,16 @@ function write(key: string, value: string | null): void {
 
 // the window closing takes the last change with it — and the app quitting
 // asks for it first, while the library still takes writes (the shell waits)
-window.addEventListener('pagehide', () => void flushPrefs(true))
-window.longbox?.onQuitting(() => flushPrefs())
+// — and so does whatever else holds something back
+const lastWrites: ((keepalive: boolean) => Promise<unknown>)[] = []
+export function onLastWrite(fn: (keepalive: boolean) => Promise<unknown>) {
+  lastWrites.push(fn)
+}
+async function writeLast(keepalive: boolean): Promise<void> {
+  await Promise.all([flushPrefs(keepalive), ...lastWrites.map((fn) => fn(keepalive))])
+}
+window.addEventListener('pagehide', () => void writeLast(true))
+window.longbox?.onQuitting(() => writeLast(false))
 
 export function readLocal<T>(key: string, valid: (v: unknown) => v is T, fallback: T): T {
   const raw = prefs.get(key)

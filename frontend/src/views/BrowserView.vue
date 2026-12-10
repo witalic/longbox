@@ -25,9 +25,9 @@ import {
   applyCapture, applyCoverCapture, applyCoverUrlAuto, draftState, isEditableField,
   mergeCapture, mergeSnapshotRuled, noteCaptureSource, type EditableField, type Snapshot,
 } from '../draft'
-import { isBoolMap, readLocal, writeLocal } from '../local'
+import { isBoolMap, onLastWrite, readLocal, writeLocal } from '../local'
 import { loginsState, settled, suggestInForms } from '../logins'
-import { pageCapture, pageKeyFor, stopCaptureFor, type PickField } from '../pagecapture'
+import { pageCapture, pageKeyFor, pagesStored, sittingsOver, stopCaptureFor, stopPageCapture, type PickField } from '../pagecapture'
 import { PAGE_PRESS } from '../popover'
 import { hostOf, matchTitles, type Candidate, type FieldRule, type Recipe } from '../data'
 import type { CleanFlags } from '../normalize'
@@ -965,6 +965,8 @@ async function drainQueue(): Promise<void> {
       const saved = await api.capturePages(run.titleId, run.chapterId, from, payload)
       cache([saved])
       for (const [at] of fetched) stored.add(at)
+      // base64: four characters for every three bytes
+      pagesStored(run.chapterId, payload.length, Math.round(payload.reduce((n, p) => n + p.data.length, 0) * 0.75), from)
       const total = saved.chapters.find((c) => c.id === run.chapterId)?.pages
       // the vault is authoritative about what it stored — never a local guess
       if (run.chapterId === st.chapterId) st.added = total ?? st.added + payload.length
@@ -993,10 +995,25 @@ async function drainQueue(): Promise<void> {
   } finally {
     draining = false
     st.busy = false
+    void recordSittings()
     // pages that arrived while this drain was finishing
     if (queued.size) window.setTimeout(() => { void drainQueue() }, 0)
   }
 }
+
+// What was captured into an entry goes into Activity's history, once its last
+// page is in the vault. An entry deleted meanwhile has nothing to remember.
+async function recordSittings(closing = false, keepalive = false) {
+  const waiting = new Set([...queued.values()].map((p) => p.chapterId))
+  await Promise.all(sittingsOver((id) => !closing && (draining || waiting.has(id))).map((s) =>
+    api.recordCapture({ titleId: s.titleId, chapterId: s.chapterId, pages: s.pages, size: s.size, pageUrl: s.pageUrl,
+      seconds: Math.round((s.last - s.began) / 1000) }, keepalive).catch(() => { /* the entry is gone */ })))
+}
+// a sitting the window closes on is over too
+onLastWrite((keepalive) => {
+  stopPageCapture()
+  return recordSittings(true, keepalive)
+})
 
 // A reader page keeps loading images while the human scrolls (long strips,
 // lazy loaders), so the page is re-scanned on a slow tick as well as on
@@ -1004,7 +1021,7 @@ async function drainQueue(): Promise<void> {
 let captureTimer: number | undefined
 watch(() => pageCapture.active, (on) => {
   window.clearInterval(captureTimer)
-  if (!on) return
+  if (!on) return void recordSittings()
   scanNow(pageCapture.tabId)
   captureTimer = window.setInterval(() => {
     scanNow(pageCapture.tabId)

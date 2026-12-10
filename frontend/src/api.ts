@@ -5,7 +5,7 @@ import type {
   Bookmark, BrowseGroup, DraftCommit, Facets, FieldDef, FieldValues, FrameKind, ImportOverrides,
   ImportPlan, ImportProfile, ImportReport, ImportScan, LooseFile, MetaAction, MetaField, MetaHeld, MetaPreview,
   MetaRun, MetaScope, MetaValue, PageFilter, PageLink, PausedImport, Recipe, Rule, RuleApply, RuleStats, Source,
-  CopyJob,
+  CopyJob, PastDownload, PastJob,
   StoredPage, Subtitle, Title, TitleCard, UserPatch, ValuePage, ValuePeek,
 } from './data'
 
@@ -209,6 +209,15 @@ export const api = {
   // failed one). Stopping the transfer itself is the shell's — it owns it.
   forgetDownload: (id: string) => req<void>(`/downloads/${id}`, { method: 'DELETE' }),
   downloadsState: () => req<DownloadsState>('/downloads'),
+  // what is over (design/activity.md); clearing it takes the list, never a file
+  pastDownloads: () => req<PastDownload[]>('/history/downloads'),
+  pastJobs: () => req<PastJob[]>('/history/jobs'),
+  forgetPast: (id: string) => reqVoid(`/history/downloads/${id}`, { method: 'DELETE' }),
+  clearPast: (kind: PastKind, what: PastWhat) => reqVoid(`/history/${kind}${qs({ what })}`, { method: 'DELETE' }),
+  // pages captured off a reader, one sitting's worth
+  recordCapture: (body: { titleId: string; chapterId: string; pages: number; size: number; pageUrl: string; seconds: number },
+                  keepalive = false) =>
+    reqVoid('/history/captures', { ...jsonBody('POST', body), keepalive }),
   disarmDownload: () => reqVoid('/downloads/arm', { method: 'DELETE' }),
   // the library's downloads folder: what came with nothing armed
   looseFiles: () => req<LooseFile[]>('/downloads/files'),
@@ -439,6 +448,10 @@ export interface Gap {
   missing: number[]
 }
 
+export type PastKind = 'downloads' | 'imports' | 'jobs'
+// everything, what is older than a month, or what failed or was stopped
+export type PastWhat = 'all' | 'old' | 'failed'
+
 export interface ArmInfo {
   titleId: string
   num: string
@@ -464,6 +477,7 @@ export interface DownloadItem {
   state: 'downloading' | 'done' | 'failed' | 'interrupted'
   error: string
   loose: boolean // nobody armed it: it goes to the library's downloads folder
+  speed: number  // bytes a second; 0 while it is not moving
   resume?: {
     path: string; urlChain: string[]; offset: number; total: number
     eTag: string; lastModified: string

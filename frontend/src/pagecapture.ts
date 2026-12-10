@@ -39,10 +39,33 @@ export const pageCapture = reactive<PageCaptureState>({
   active: false, busy: false, status: '', added: 0, error: '',
 })
 
+// One sitting of a capture, from its arm to its last page stored — what
+// Activity's history remembers of it. The pages still on their way when it is
+// finished are its own, so it is over only once they are in.
+interface Sitting {
+  titleId: string; chapterId: string; pageUrl: string
+  pages: number; size: number; began: number; last: number
+  over: boolean
+}
+let sittings: Sitting[] = []
+
+export function pagesStored(chapterId: string, pages: number, size: number, pageUrl: string) {
+  const s = sittings.filter((x) => x.chapterId === chapterId).pop()
+  if (s) Object.assign(s, { pages: s.pages + pages, size: s.size + size, pageUrl, last: Date.now() })
+}
+/** The sittings that are over, with no page left to store (`waiting`: whether
+ *  an entry still has some). Each is answered once. */
+export function sittingsOver(waiting: (chapterId: string) => boolean): Sitting[] {
+  const done = sittings.filter((s) => s.over && !waiting(s.chapterId))
+  sittings = sittings.filter((s) => !done.includes(s))
+  return done.filter((s) => s.pages > 0)
+}
+
 export function startPageCapture(opts: {
   titleId: string; chapterId: string; label: string; selector: string
   domain: string; tabId: string | null
 }) {
+  sittings.push({ titleId: opts.titleId, chapterId: opts.chapterId, pageUrl: '', pages: 0, size: 0, began: Date.now(), last: 0, over: false })
   Object.assign(pageCapture, {
     ...opts, active: true, busy: false,
     status: 'open the first page of this chapter…', added: 0, error: '',
@@ -50,6 +73,7 @@ export function startPageCapture(opts: {
 }
 
 export function stopPageCapture() {
+  for (const s of sittings) s.over = true
   pageCapture.active = false
   pageCapture.busy = false
   pageCapture.chapterId = null

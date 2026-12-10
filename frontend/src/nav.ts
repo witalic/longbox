@@ -29,7 +29,7 @@ export interface PagePlace {
 // the titles it was handed (null — the filters of library tab `lib`, the one it
 // was opened from), and a value to open on
 export interface MetadataPlace { kind: 'metadata'; ids: string[] | null; focus: ValueRef | null; lib: string }
-export interface SectionPlace { kind: 'import' | 'settings' }
+export interface SectionPlace { kind: 'import' | 'activity' | 'settings' }
 export type Place = LibraryPlace | TitlePlace | ReaderPlace | PagePlace | MetadataPlace | SectionPlace
 export interface AppTab {
   id: string
@@ -366,7 +366,7 @@ export function showInLibrary(field: string, value: string, filters: LibraryFilt
 }
 
 // ---- sections: one tab each; Metadata also opens on exactly what it is handed ----
-export type Section = 'metadata' | 'import' | 'settings'
+export type Section = 'metadata' | 'import' | 'activity' | 'settings'
 export function openSection(kind: Section, background = false) {
   const tab = store.tabs.find((t) => t.place.kind === kind
     && (t.place.kind !== 'metadata' || (!t.place.ids && !t.place.focus)))
@@ -405,6 +405,7 @@ export function placeLabel(p: Place): string {
     case 'metadata':
       return p.ids ? `Metadata · ${p.ids.length} titles` : p.focus ? `Metadata · ${p.focus.value}` : 'Metadata'
     case 'import': return 'Import'
+    case 'activity': return 'Activity'
     case 'settings': return 'Settings'
   }
 }

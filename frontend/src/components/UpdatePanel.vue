@@ -1,32 +1,14 @@
 <script setup lang="ts">
 // A release is out: what it is, and the two ways to it — both in the system's
 // browser (design/update-check.md). Opened from the sidebar's footer, above it.
-import { onBeforeUnmount, onMounted, ref } from 'vue'
 import Icon from './Icon.vue'
 import { ago } from '../data'
+import { usePanel } from '../popover'
 import { store } from '../store'
 import { available, dismiss, openRelease } from '../updates'
 
 const emit = defineEmits<{ close: [] }>()
-const root = ref<HTMLElement | null>(null)
-
-// a click anywhere else closes it — except on the button that toggles it
-function outside(e: PointerEvent) {
-  const at = e.target as HTMLElement | null
-  if (root.value?.contains(at) || at?.closest('.updbtn')) return
-  emit('close')
-}
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') emit('close')
-}
-onMounted(() => {
-  document.addEventListener('pointerdown', outside, true)
-  document.addEventListener('keydown', onKey)
-})
-onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', outside, true)
-  document.removeEventListener('keydown', onKey)
-})
+const root = usePanel('.updbtn', () => emit('close'))
 
 function later() {
   dismiss()

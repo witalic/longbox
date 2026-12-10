@@ -117,7 +117,7 @@ function reopen(raw: unknown): boolean {
       else openSection('metadata', true)
       return true
     }
-    case 'import': case 'settings':
+    case 'import': case 'activity': case 'settings':
       openSection(raw.kind, true)
       return true
   }

@@ -762,6 +762,30 @@ export function bytes(n: number): string {
   return `${Math.max(n > 0 ? 1 : 0, Math.round(n / 1024))} KB`
 }
 
+// How fast bytes go.
+export const rate = (perSecond: number): string => `${bytes(perSecond)}/s`
+
+// A stretch of time, in words: "9 s", "1 min 46 s", "2 h 5 min". `rough` leaves
+// the seconds out past a minute — what is still to come is a guess anyway.
+export function stretch(seconds: number, rough = false): string {
+  const s = Math.max(1, Math.round(seconds))
+  if (s < 60) return `${s} s`
+  const m = Math.floor(s / 60)
+  if (s < 3600) return rough ? `${Math.round(s / 60)} min` : `${m} min${s % 60 ? ` ${s % 60} s` : ''}`
+  return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`
+}
+
+// When something happened, for a list: the time alone today, the day with it before.
+export function whenAt(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const now = new Date()
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  if (d.toDateString() === now.toDateString()) return time
+  const day = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return d.getFullYear() === now.getFullYear() ? `${day} ${time}` : `${day} ${d.getFullYear()}`
+}
+
 // Running time, as a human reads it.
 export function formatDuration(seconds: number): string {
   if (!seconds || !Number.isFinite(seconds)) return ''
@@ -1097,6 +1121,8 @@ export interface ImportReport {
   copied: number
   copiedWhy: string
   later: number // episodes whose index is moved to the front after the import, in the background
+  bytes: number // of what was stored
+  seconds: number
   stopped: boolean
   paused: boolean // stopped to be carried on — it waits in Activity
 }
@@ -1111,6 +1137,34 @@ export interface PausedImport {
   total: number
   doneBytes: number
   totalBytes: number
+}
+
+// ---- what is over, as the vault remembers it (backend: library/history.py) ----
+export type PastState = 'done' | 'failed' | 'stopped'
+export interface PastDownload {
+  id: string
+  at: string
+  state: PastState
+  titleId: string // '' — nobody armed it: it went to the library's downloads folder
+  title: string   // the title's name then, for one that is gone since
+  num: string
+  lang: string
+  file: string
+  pageUrl: string
+  site: string
+  size: number
+  seconds: number // while it moved, pauses left out
+  pages: number   // captured off a reader page one by one; 0 — a file
+  why: string
+}
+export interface PastJob {
+  id: string
+  at: string
+  state: PastState
+  key: string // which kind: the pass's own key, 'copy' or 'media'
+  op: string
+  outcome: string
+  seconds: number
 }
 
 export function blankImportProfile(): ImportProfile {

@@ -68,7 +68,7 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | Part | Variants | For |
 |---|---|---|
 | `.btn` | `.accent`, `.ghost`, `.danger`, `.danger.fill`, `.on`, `.done`, `.small` | A labelled action. `.accent` once per area. `.danger.fill` only as the confirming button of a dialog that deletes. `.on` when the button's panel is open. |
-| `.lnk` | `.quiet`, `.danger` | A text action inside prose or a section head. `.danger` when it cannot be taken back. |
+| `.lnk` | `.quiet`, `.plain`, `.danger` | A text action inside prose or a section head. `.plain` reads as the text it stands among until pointed at. `.danger` when it cannot be taken back. |
 | `.iconbtn` | `.small` (26), `.inline` (20), `.plain`, `.on`, `.media`, `.danger` | An action without a word. `.inline` sits inside a chip, field, tab or row. `.media` sits over a cover. `.danger` turns red when pointed at, for an action that removes something. |
 | `.seg` | `.small`; `.opt.ic`; `.k` (what it sets, inside the track) | One of a few. The only segmented control. |
 | `.tabs` / `.tab` | — | Panels of one surface |
@@ -77,16 +77,16 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 | `.check` + `.fbox` / `.radio`; `.toggle` | `.fbox.media` over a cover | Choices |
 | `.chip` | `.on`, `.inc`, `.exc`, `.dashed`, `.rm`, `.link`; `.k`, `.v`, `.sign` inside | A value, always a pill. Only a button, a link or `.link` shows it can be clicked; a long value is cut in its `.v`. |
 | `.badge` | `.large`, tones, `.solid`, `.media`; `.numbadge` | A mark or a count |
-| `.eyebrow`, `.sechead`, `.hint`, `.err`, `.meta`, `.count`, `.h1`, `.title`, `.prose` | — | Text roles |
+| `.eyebrow`, `.sechead`, `.hint`, `.err`, `.meta`, `.count`, `.h1`, `.title`, `.prose` | `.meta.hot` (something is going on) | Text roles |
 | `.callout` | `.info`, `.warn`, `.danger`, `.good` | A note inside a view |
 | `.bar` (`ProgressBar`), `.spin` | `.done`, `.bad`, `.quiet` (a share of a whole, nothing under way); `.small` | Progress |
 | `.card` + `.srow` | — | A group of settings or facts |
 | `.menu` / `.item` | `.sep`, `.mlabel`, `.on`, `.danger`; `.v` (the label, cut when long), `.meta`, `.tick` inside | Every menu: `MenuButton`, `Dropdown`, the tab list, context menus |
 | `.pop` | — | A popover with a head; same surface as a menu |
-| `Dialog` (`.scrim`, `.dialog`) | `form` (Enter in a field submits) | Every modal question: one component, under `ConfirmModal` and `MasterDialog`. The Activity panel and the vault-lost veil keep their own layout on its scrim and surface. |
+| `Dialog` (`.scrim`, `.dialog`) | `form` (Enter in a field submits) | Every modal question: one component, under `ConfirmModal` and `MasterDialog`. The vault-lost veil keeps its own layout on its scrim and surface. |
 | `Toast` (`.toast`), in App.vue's stack | note, `.good`, `.danger`; an `icon` of its own | Every passing answer: the store's error and notice; a view's own (the library's Undo) is teleported into the stack |
 | `EmptyState` | `.inset` | Nothing here, and what to do about it |
-| `.list` + `.row`, `.navitem`, `.railsec`, `.table` (`.th`, `.tr` on `--cols`) | `.dense` (30), `.two` (44), `.on`, `.link` (says it can be clicked), `.row.add`; `.table.flush` (full-bleed in a view, a line under each row) | Lists. Three heights only; a row never wraps, its `.main` is cut. Actions (`.acts`) at the end, shown on hover. |
+| `.list` + `.row`, `.navitem`, `.railsec`, `.table` (`.th`, `.tr` on `--cols`; `.grp`, a line between groups of rows) | `.dense` (30), `.two` (44), `.on`, `.link` (says it can be clicked), `.row.add`; `.table.flush` (full-bleed in a view, a line under each row), `.fig` (a cell of figures: `.dim`, `.warn`, `.bad`); a row's icon takes `.hot`, `.good`, `.warn`, `.bad` | Lists. Three heights only; a row never wraps, its `.main` is cut. Actions (`.acts`) at the end, shown on hover. |
 | `.chrome`, `.band`, `.lfoot` | `.right`; `.tabs` inside a `.band` | The 40 / 44 / 44 bands: the surface's `--edge` on the left, 16 on the right. `.chrome` is the window's own strip (the browser toolbar, the launcher's title bar; the tab strip takes it when it is redrawn); `.band` is every head and tool line, a button included; `.lfoot` closes a view or a panel |
 | `.tiles`, `.tile` + `.cover`, `.ptile` | three sizes (`--tile`); `.cover.none` (an initial, no art); `.nw` / `.ne` corners, `.prog`; `.tt` (two lines kept), `.tm`; `.link`, `.on` | Every cover and every page thumbnail; a page's number is a `.badge.media` |
 | `Avatar` | 20, 28, 40; `src` for their picture | A person, with one hue per name everywhere (`nameColor` in `data.ts`) |

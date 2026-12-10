@@ -368,13 +368,14 @@ backend/app/
             sources.py (sources.json) · covers.py (fallback fetch)
   routers/  library.py · downloads.py · history.py · recipes.py · settings.py · metadata.py · imports.py
 frontend/src/
-  App.vue (the frame: views, tabs, activity panel, close guard) · styles.css (the design tokens)
+  App.vue (the frame: views, tabs, the activity corner) · styles.css (the design tokens)
   store.ts (app state: library data, facets, user layer, downloads) ·
   nav.ts (navigation: the app tabs and their places, Back and Forward, the openers) ·
   draft.ts (THE draft) · browser.ts (the web's tabs)
   api.ts (the sidecar client) · local.ts (the window's preferences, kept in the vault) ·
   data.ts (domain helpers)
   sessions.ts (tab-session restore) · keys.ts (physical-key bindings) · normalize.ts
+  activity.ts (what is running, as rows of one shape, and what is over: Activity's) ·
   pagecapture.ts (the page-capture activity) · frames.ts (episode stills, cut in the window) ·
   moment.ts (a state that lapses: "Saved" on the button that saved) ·
   focus.ts (v-focus: a field that appears on a click gets the focus)
@@ -386,7 +387,8 @@ frontend/src/
   views/      LibraryView · AuthorsView (browse by any axis) · TitleView · ReaderView ·
               BrowserView · SourcesView (the browser's tree: groups, sites, links; a site's
               panel with its links and its browser data) · MetadataView (values, rules, history) ·
-              ImportView (a folder on disk: structure, metadata, preview, run) · SettingsView
+              ImportView (a folder on disk: structure, metadata, preview, run) ·
+              ActivityView (what runs and what has run, a section a kind) · SettingsView
   components/ MetadataEditor (the one editor) · ImportMeta (its fields over an import's values) ·
               BulkEdit (the library's editor for many picked titles) ·
               ValuePage + ValuePeek (a value's page, and its hover card) ·
@@ -399,7 +401,10 @@ frontend/src/
               TargetPicker (the draft's edit target: under Edit existing, and as the switch menu) ·
               PassButton + ProgressBar (run/progress/stop, one grammar everywhere) ·
               Settings* (one component per settings section) ·
-              VideoSurface (preview + player, one per app) · ActivityPanel · PickInspector ·
+              VideoSurface (preview + player, one per app) · PickInspector ·
+              Activity* (Activity's sections; ActivityLive — what runs, in one table; ActivityPast —
+              the downloads that are over; ActivityQuick — the corner's quick look) ·
+              ClearHistory · CloseAsk (the window closing on a download) ·
               CoverArt (covers, rotating on hover) · EntryPreview (an entry card's 16:9 picture:
               poster, a wide first page, or three seeded pages) · EntryFields · FilterBlock · FieldVisibility ·
               MenuButton · RailSection · SearchBox · Pager · Combo · Dropdown ·

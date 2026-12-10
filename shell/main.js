@@ -425,6 +425,7 @@ function wireDownloads(sess, origin, token) {
       api(`/${id}/progress`, {
         received: item.getReceivedBytes(),
         total: item.getTotalBytes(),
+        speed: Math.round(item.getCurrentBytesPerSecond()),
       }).catch(() => {})
     })
 
@@ -848,13 +849,18 @@ async function main(root, legacy, prof) {
 
   // Show a title's folder in the system's file manager. A FOLDER only: opening
   // a file this way would run it, and the path comes from the renderer.
-  ipcMain.handle('lb-open-folder', async (e, dir) => {
+  // With a file's name it opens with that file picked out.
+  ipcMain.handle('lb-open-folder', async (e, dir, name) => {
     if (e.sender !== win.webContents) return false
     const target = String(dir || '')
+    const file = name ? path.join(target, path.basename(String(name))) : ''
     try {
       if (!path.isAbsolute(target) || !fs.statSync(target).isDirectory()) return false
+      if (file && !fs.existsSync(file)) return false
     } catch { return false }
-    return (await shell.openPath(target)) === ''
+    if (!file) return (await shell.openPath(target)) === ''
+    shell.showItemInFolder(file)
+    return true
   })
 
   // Page capture: fetch ONE image with the browser session's cookies and the

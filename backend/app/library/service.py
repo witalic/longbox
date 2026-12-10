@@ -307,9 +307,8 @@ class Library:
                     if self._mirror_comicinfo(title_id, doc, ch, path, known):
                         changed += 1
         stopped = cut_short(stop, seen, total)
-        self.health.record("mirror", "update metadata", started,
-                           f"{changed} archive(s) updated" if changed else "already up to date",
-                           stopped=stopped)
+        self.health.record("mirror", "update metadata", started, stopped=stopped,
+                           outcome=f"{changed} archive(s) updated" if changed else "already up to date")
         return {"written": changed, "stopped": stopped}
 
     @property
@@ -747,9 +746,8 @@ class Library:
                     self._index(title_id, doc)
                     cleared += 1
         stopped = cut_short(stop, seen, total)
-        self.health.record("clear", f"clear {field_id}", started,
-                           f"{cleared} title(s) cleared" if cleared else "nothing to clear",
-                           stopped=stopped)
+        self.health.record("clear", f"clear {field_id}", started, stopped=stopped,
+                           outcome=f"{cleared} title(s) cleared" if cleared else "nothing to clear")
         return {"cleared": cleared, "stopped": stopped}
 
     def join_conflicts(self, field_id: str, join: str, limit: int = 5) -> dict:
@@ -828,9 +826,8 @@ class Library:
                     self._index(title_id, doc)
                     changed += 1
         stopped = cut_short(stop, seen, total)
-        self.health.record("retype", f"retype {field_id}", started,
-                           f"{changed} title(s) converted" if changed else "nothing to convert",
-                           stopped=stopped)
+        self.health.record("retype", f"retype {field_id}", started, stopped=stopped,
+                           outcome=f"{changed} title(s) converted" if changed else "nothing to convert")
         return {"converted": changed, "stopped": stopped}
 
     def field_usage(self) -> dict[str, int]:

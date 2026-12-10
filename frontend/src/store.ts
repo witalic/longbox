@@ -20,7 +20,7 @@ import { stopCaptureFor } from './pagecapture'
 import type { AppTab } from './nav'
 
 export type View = 'library' | 'title' | 'reader' | 'authors' | 'page' | 'sources' | 'metadata' | 'import'
-  | 'settings' | 'browser'
+  | 'activity' | 'settings' | 'browser'
 export type Density = 'grid' | 'dense' | 'expanded'
 export type ThemePref = 'dark' | 'light' | 'system'
 
@@ -660,7 +660,7 @@ export async function pollDownloads(force = false): Promise<void> {
   } catch { /* the sidecar is busy or gone — keep what we have */ }
 }
 
-// One transfer's controls, for the activity panel and the capture dock alike.
+// One transfer's controls, for Activity and the capture dock alike.
 // The transfer is the SHELL's (it owns the Electron item), the record the
 // sidecar's — both are told, in that order.
 export async function stopDownload(id: string): Promise<void> {
@@ -751,15 +751,14 @@ export async function forgetPausedImport(id: string): Promise<void> {
   await refreshPausedImports()
 }
 
-// What a pass is and where it was started — one answer for the corner and the
-// activity panel, by the key the row that started it gave the server.
+// What a job is, by the key the row that started it gave the server — one answer
+// for the corner, Activity's lists and its history.
 export function passIcon(key: string): string {
   if (key === 'import') return 'import'
+  if (key === 'copy') return 'film'
+  if (key === 'media') return 'plus'
   if (['metadata', 'mirror', 'retype', 'clear'].includes(key)) return 'meta'
   return key === 'check' ? 'check' : 'refresh'
-}
-export function passHome(key: string): 'import' | 'metadata' | 'settings' {
-  return key === 'import' || key === 'metadata' ? key : 'settings'
 }
 /** How far the running pass is, 0–100 — by bytes where it counts them. */
 export function passPercent(): number {

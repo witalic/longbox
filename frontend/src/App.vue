@@ -14,10 +14,12 @@ import { openBrowse } from './browser'
 import { draftState } from './draft'
 import { initSessions, restoreSession, sessionHistory } from './sessions'
 import { draftTab, stripMode } from './striptabs'
+import { liveRows, moving, openActivity } from './activity'
 import { hueFor } from './data'
 import TabList from './components/TabList.vue'
 import TabStrip from './components/TabStrip.vue'
-import ActivityPanel from './components/ActivityPanel.vue'
+import ActivityQuick from './components/ActivityQuick.vue'
+import CloseAsk from './components/CloseAsk.vue'
 import UpdateAsk from './components/UpdateAsk.vue'
 import UpdatePanel from './components/UpdatePanel.vue'
 import { available, canCheck, noticed, updates, watchUpdates } from './updates'
@@ -40,6 +42,7 @@ const nav = [
   { key: 'sources', label: 'Sources', icon: 'sources' },
   { key: 'metadata', label: 'Metadata', icon: 'meta' },
   { key: 'import', label: 'Import', icon: 'import' },
+  { key: 'activity', label: 'Activity', icon: 'activity' },
   { key: 'settings', label: 'Settings', icon: 'settings' },
 ] as const
 
@@ -123,12 +126,10 @@ watch(() => store.tabs.map((t) => t.id), (open) => {
   for (const id of hosts.keys()) if (!open.includes(id)) hosts.delete(id)
 })
 
-// Activity: what the app is doing — the library job and the transfers — in the
-// footer, the panel over everything, and the one case where the WINDOW asks
-// first: closing with transfers still running.
-const actOpen = ref(false)
+// What the app is doing — the library job and the transfers — in the footer: a
+// quick look over the page in front, and from it the way into Activity.
+const quick = ref(false)
 const updOpen = ref(false) // the panel of a release that is out
-const closeWarning = ref('')
 const unfinished = computed(() => unfinishedDownloads())
 const runningCount = computed(() => runningDownloads().length)
 const mediaRunning = computed(() => mediaJobs.some((j) => j.state === 'running')
@@ -142,20 +143,6 @@ const activityTitle = computed(() => [
   pausedImports.value.length ? `${pausedImports.value.length} import${pausedImports.value.length === 1 ? '' : 's'} paused` : '',
   store.loose ? `${store.loose} in the library's downloads` : '',
 ].filter(Boolean).join(' · '))
-let dropCloseHook: (() => void) | null = null
-onMounted(() => {
-  dropCloseHook = window.longbox?.onCloseBlocked((n) => {
-    closeWarning.value = n === 1
-      ? 'One download is still running.'
-      : `${n} downloads are still running.`
-    actOpen.value = true
-  }) ?? null
-})
-onBeforeUnmount(() => dropCloseHook?.())
-async function quitNow() {
-  closeWarning.value = ''
-  await window.longbox?.closeNow()
-}
 
 // ---- the shelves: the `type` facet, the one field a title physically lives on
 // The shelf narrows the library AND the browse groups (they are the same
@@ -227,6 +214,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
                 @click="navClick(n.key)" @auxclick.prevent="$event.button === 1 && n.key === 'library' && newLibraryTab({}, true)">
           <Icon :name="n.icon" :size="16" />{{ n.label }}
           <span v-if="n.key === 'web' && draftOpen" class="draftdot" title="A draft is open"></span>
+          <span v-if="n.key === 'activity' && moving(liveRows)" class="meta hot">{{ moving(liveRows) }}</span>
         </button>
       </nav>
       <!-- Contextual rail: whichever view is on screen teleports its own
@@ -266,7 +254,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         <!-- what the app is doing right now, and the way into all of it: a library
              job draws how far it is around its own icon, the transfers their count -->
         <button v-if="vaultPass.running || unfinished.length || mediaJobs.length || copies.jobs.length || pausedImports.length || store.loose"
-                class="actbtn iconbtn small plain" :class="{ hot: vaultPass.running || !!runningCount || mediaRunning }" :title="activityTitle" @click="actOpen = true">
+                class="actbtn iconbtn small plain" :class="{ hot: vaultPass.running || !!runningCount || mediaRunning }" :title="activityTitle" @click="quick = !quick">
           <template v-if="vaultPass.running">
             <span class="ring"><svg class="rs" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" class="track" />
               <circle cx="10" cy="10" r="8.5" class="arc" :style="{ strokeDasharray: RING, strokeDashoffset: RING * (1 - passPercent() / 100) }" /></svg>
@@ -310,9 +298,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
     <UpdatePanel v-if="updOpen && noticed" @close="updOpen = false" />
     <UpdateAsk v-if="canCheck && updates.check === null" />
 
-    <!-- over everything, because it is about what the whole app is doing -->
-    <ActivityPanel v-if="actOpen" :warning="closeWarning"
-                   @close="actOpen = false; closeWarning = ''" @quit="quitNow" />
+    <ActivityQuick v-if="quick" @close="quick = false" />
 
     <!-- main -->
     <main class="appmain">
@@ -335,10 +321,11 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
     <div id="toasts" class="toasts">
       <Toast v-if="store.error" tone="danger" class="failed" @click="store.error = null">{{ store.error }}</Toast>
       <Toast v-if="store.notice" tone="good" @close="store.notice = null">{{ store.notice }}
-        <template #action><button class="lnk" @click="actOpen = true; store.notice = null">Show</button></template>
+        <template #action><button class="lnk" @click="openActivity('loose'); store.notice = null">Show</button></template>
       </Toast>
     </div>
-    <!-- after every panel a question is asked from (Activity's): on one layer, the later is drawn on top -->
+    <CloseAsk />
+    <!-- after every panel a question is asked from: on one layer, the later is drawn on top -->
     <ConfirmModal />
     <MasterDialog />
     <ValuePeek />

@@ -9,7 +9,7 @@ import { cardById } from '../store'
 import { type AppTab } from '../nav'
 
 const props = defineProps<{ tab: AppTab }>()
-const SECTION_ICON: Record<string, string> = { library: 'library', metadata: 'meta', import: 'import', settings: 'settings' }
+const SECTION_ICON: Record<string, string> = { library: 'library', metadata: 'meta', import: 'import', activity: 'activity', settings: 'settings' }
 
 const cover = computed(() => {
   const p = props.tab.place

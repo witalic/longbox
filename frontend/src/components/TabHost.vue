@@ -9,6 +9,7 @@ import LibraryView from '../views/LibraryView.vue'
 import AuthorsView from '../views/AuthorsView.vue'
 import MetadataView from '../views/MetadataView.vue'
 import ImportView from '../views/ImportView.vue'
+import ActivityView from '../views/ActivityView.vue'
 import SettingsView from '../views/SettingsView.vue'
 import ValuePage from './ValuePage.vue'
 
@@ -41,6 +42,7 @@ onActivated(() => {
     <ValuePage v-else-if="tab.place.kind === 'page'" />
     <MetadataView v-else-if="tab.place.kind === 'metadata'" />
     <ImportView v-else-if="tab.place.kind === 'import'" />
+    <ActivityView v-else-if="tab.place.kind === 'activity'" />
     <SettingsView v-else-if="tab.place.kind === 'settings'" />
   </div>
 </template>

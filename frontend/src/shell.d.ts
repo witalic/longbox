@@ -70,8 +70,9 @@ declare global {
       openLauncher: () => Promise<boolean>
       quit: () => Promise<void>
       onVault: (fn: (v: VaultEvent) => void) => () => void
-      // a folder in the system's file manager; false when it is not one
-      openFolder: (dir: string) => Promise<boolean>
+      // a folder in the system's file manager, with the file of that name in it
+      // picked out; false when there is none
+      openFolder: (dir: string, name?: string) => Promise<boolean>
       clearBrowsing: (what: 'cookies' | 'cache') => Promise<boolean>
       // where this vault's sign-ins live (design/sign-ins.md): where the profile in
       // use is, the move this computer owes the vault (made the next time it opens

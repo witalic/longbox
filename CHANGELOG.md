@@ -7,6 +7,14 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 ## [Unreleased]
 
 ### Added
+- **Activity is a place of its own**, with a tab and a line in the sidebar, in place of the panel.
+  Downloads, imports, library jobs and the files with no title yet have a section each.
+  - Downloads show their speed and the time left, and can all be paused at once.
+  - What ends stays in a history kept in the vault: downloads by day, with a search and the page
+    each came from; imports with their reports; library jobs with what they came to. **Clear…**
+    takes the list, never the files.
+  - The corner opens a quick look over the page you are on.
+  - Closing the window while something downloads asks in a dialog that names what is running.
 - **Background tabs sleep.** A tab left alone for half an hour gives its memory back and is there
   again when you open it, where it was scrolled and with its way back; a reopened session's tabs
   load only as you open them. Pinned and playing tabs stay awake. Settings → Browser sets how long,

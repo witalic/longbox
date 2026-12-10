@@ -13,6 +13,32 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 // (`page-press`), and BrowserView passes it on as this window event.
 export const PAGE_PRESS = 'lb-page-press'
 
+// A panel standing by itself, with no trigger to hang from (the corner's quick
+// look, a release that is out): a press outside it, in a page too, or Esc
+// closes it — but not one on the button that opened it, which does that itself.
+export function usePanel(opener: string, close: () => void) {
+  const panel = ref<HTMLElement | null>(null)
+  function outside(e: PointerEvent) {
+    const at = e.target
+    if (at instanceof Element && (panel.value?.contains(at) || at.closest(opener))) return
+    close()
+  }
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape') close()
+  }
+  onMounted(() => {
+    document.addEventListener('pointerdown', outside, true)
+    document.addEventListener('keydown', onKey)
+    window.addEventListener(PAGE_PRESS, close)
+  })
+  onBeforeUnmount(() => {
+    document.removeEventListener('pointerdown', outside, true)
+    document.removeEventListener('keydown', onKey)
+    window.removeEventListener(PAGE_PRESS, close)
+  })
+  return panel
+}
+
 export function usePopover(width: () => number) {
   const open = ref(false)
   const root = ref<HTMLElement | null>(null)

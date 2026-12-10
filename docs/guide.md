@@ -14,6 +14,7 @@ bringing things home.
 - [Sources](#sources)
 - [Downloads and page capture](#downloads-and-page-capture)
 - [Import](#import)
+- [Activity](#activity)
 - [Titles and their contents](#titles-and-their-contents)
 - [Reader](#reader)
 - [Episodes (video)](#episodes-video)
@@ -213,19 +214,20 @@ browser as you would anywhere: longbox intercepts it and files it into that chap
 (zip, cbz, 7z, rar) are normalized to zip, single images accumulate into the chapter page by page,
 a video is stored as itself (by what its bytes hold, whatever the site called it), and a subtitle
 file for a downloaded episode becomes its subtitles. A file the library cannot store — a PDF, a web
-page a site answered with — is not thrown away: it waits in the library's downloads, and the panel
-says what the file is, so it can be converted and filed by hand.
+page a site answered with — is not thrown away: it waits in the library's downloads, and
+[Activity](#activity) says what the file is, so it can be converted and filed by hand.
 Tick **Name after the downloaded file** to let the file name the entry — beside the number you
 typed (**With a number**), or as its whole label.
 
 The vault renames every stored file to its chapter's id, so the name it arrived under is recorded
-with it and shown on the entry. A panel lists every transfer with its title, chapter and progress.
-Any one can be paused, and closing the window with transfers running warns first: each keeps its
-place and is picked up later in its own row — after a restart too — or started over.
+with it and shown on the entry. [Activity](#activity) lists every transfer with its title, chapter,
+speed and the time left. Any one can be paused, and closing the window with transfers running asks
+first: each keeps what has come and is picked up later in its own row — after a restart too — if
+the site allows it; one that does not has it start over.
 
-**Downloads nobody armed** are kept: a subtitle, an archive, an image or a video lands in the
-vault's own `downloads/` folder (anything else is refused, and the Activity panel says so). The
-activity corner counts what waits there; the panel lists it, with where it came from.
+**Downloads nobody armed** are kept, whatever the file: they land in the vault's own `downloads/`
+folder. The activity corner counts what waits there, and Activity lists it under **Unfiled**, with
+where it came from.
 
 **Page capture** — for sites that never serve a file. Teach once which images on a reader page are
 the pages, arm a chapter, and read: every page you open is fetched with the browser's own session
@@ -257,6 +259,28 @@ left to that background pass. Profiles keep the answer and travel with the libra
 The library's own **downloads** — what the browser saved with nothing armed — can be imported too:
 *or the library's downloads* under *Choose a folder…*. An entry made from one keeps the page it was
 downloaded from.
+
+## Activity
+
+What longbox is doing, and what it has done: a tab of its own — **Activity** in the sidebar, which
+counts what is running — with a section for each kind of work.
+
+- **Now** — everything that runs or is paused, and the last few downloads that ended.
+- **Downloads** — every transfer, with its speed and the time left; pause, carry on or stop one, or
+  all of them at once. Under them is the history, by day: what was stored, what failed and why,
+  what you stopped, the pages you captured off a reader. Search it by title, file or site. A click
+  on a row opens the title, and on the site's name the page the file came from.
+- **Imports** — the one under way, or paused to be carried on, and each one before it: how much it
+  stored, how long it took, and — opened — which works it filled and which files it could not take.
+- **Library jobs** — checks, conversions, metadata runs, playable copies, media added by hand.
+- **Unfiled** — the files downloaded with nothing armed. Import them into works, or delete them.
+
+The history is the vault's, so it outlives a restart and moves with the library; the newest 2,000
+downloads are kept. **Clear…** takes the list — all of it, what is older than a month, or only what
+failed or was stopped — and never the files.
+
+While something runs, the corner at the foot of the sidebar shows how far it is. Click it for a
+quick look without leaving the page you are on.
 
 ## Titles and their contents
 

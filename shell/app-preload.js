@@ -20,7 +20,7 @@ contextBridge.exposeInMainWorld('longbox', {
     return () => ipcRenderer.removeListener('lb-vault', h)
   },
   // a folder (never a file) opened in the system's file manager
-  openFolder: (dir) => ipcRenderer.invoke('lb-open-folder', String(dir || '')),
+  openFolder: (dir, name) => ipcRenderer.invoke('lb-open-folder', String(dir || ''), String(name || '')),
   // global embedded-browser hygiene: 'cookies' (site cookies; the app's own
   // auth cookie survives) or 'cache' (HTTP cache)
   clearBrowsing: (what) => ipcRenderer.invoke('lb-clear-browsing', String(what || '')),

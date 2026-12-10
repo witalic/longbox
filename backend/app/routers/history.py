@@ -37,6 +37,7 @@ class CaptureIn(BaseModel):
     titleId: str
     chapterId: str
     pages: int
+    size: int = 0
     pageUrl: str = ""
     seconds: float = 0
 
@@ -48,12 +49,11 @@ def captured(request: Request, body: CaptureIn) -> Response:
     row = next((c for c in title.chapters if c.id == body.chapterId), None) if title else None
     if title is None or row is None:
         raise HTTPException(status_code=404, detail="that entry is gone")
-    side = lib.vault.chapter_sidecar(body.titleId, body.chapterId) or {}
     lib.history.add_download(history.Download(
         id=uuid.uuid4().hex[:12], at=history.now(), state="done", titleId=title.id, title=title.title,
         num=row.num, lang=row.lang, pageUrl=body.pageUrl,
         site=(urlsplit(body.pageUrl).hostname or "").removeprefix("www."),
-        size=int(side.get("size") or 0), seconds=body.seconds, pages=body.pages))
+        size=body.size, seconds=body.seconds, pages=body.pages))
     return Response(status_code=204)
 
 

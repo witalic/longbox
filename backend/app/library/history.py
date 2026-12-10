@@ -88,6 +88,7 @@ class History:
         return self._read("jobs", Job)
 
     def add_download(self, row: Download) -> None:
+        """A download ends once: stopped as it was being stored, its last word counts."""
         self._add("downloads", row, KEEP_DOWNLOADS)
 
     def add_job(self, key: str, op: str, outcome: str, seconds: float, state: Outcome = "done") -> None:
@@ -114,11 +115,12 @@ class History:
                 continue  # a row from another shape is not worth a failed page
         return out
 
-    def _add(self, key: str, row: BaseModel, keep: int) -> None:
+    def _add(self, key: str, row: Download | Job, keep: int) -> None:
         """Never the thing that fails: what the row tells of is done already."""
         try:
             with self._records.edit(key) as rows:
-                rows[:] = [row.model_dump(), *rows][:keep]
+                rest = [r for r in rows if not (isinstance(r, dict) and r.get("id") == row.id)]
+                rows[:] = [row.model_dump(), *rest][:keep]
         except (OSError, UnreadableDocument) as e:
             log.warning("the history of %s could not be written: %s", key, e)
 
