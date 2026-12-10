@@ -40,22 +40,45 @@ const dockEl = ref<HTMLElement | null>(null)
 const flowEl = ref<HTMLElement | null>(null) // what scrolls
 const plusEl = ref<HTMLElement | null>(null)
 const width = ref(TAB_MAX)
-// A tab closed with the pointer leaves the others their width while the pointer
-// stays on the strip, so the next × is right under it; leaving the strip, a new
-// tab or another window width gives them the strip again.
+// Closing tabs one after another with the pointer: while it stays on the strip
+// the strip HOLDS — the tabs keep their width, nothing slides, the strip does not
+// go after the tab now in front — and the tab beside the closed one is brought
+// to where it stood, so the next × is right under the pointer. Leaving the strip,
+// a new tab or another window width lets it go.
 const held = ref<number | null>(null)
+const pad = reactive({ left: 0, right: 0 }) // room the strip has not, to hold a tab in place
+function release() {
+  if (held.value === null) return
+  held.value = null
+  Object.assign(pad, { left: 0, right: 0 })
+  void nextTick(reveal)
+}
 function layout() {
   if (!stripEl.value || !dockEl.value || !plusEl.value) return
   const room = stripEl.value.clientWidth - dockEl.value.offsetWidth - plusEl.value.offsetWidth - TAB_GAP
   width.value = tabWidth(room, flowing.value.length, held.value)
   void nextTick(measure)
 }
-function closeFromStrip(t: Tab) {
+const cardOf = (id: string) => flowEl.value?.querySelector<HTMLElement>(`[data-tab-id="${id}"]`)
+async function closeFromStrip(t: Tab) {
   if (t.home) return
   held.value = width.value
-  void closeStripTab(t)
+  const i = flowing.value.findIndex((x) => x.id === t.id)
+  const beside = flowing.value[i + 1] ?? flowing.value[i - 1]
+  const stood = cardOf(t.id)?.getBoundingClientRect().right
+  await closeStripTab(t)
+  await nextTick()
+  const el = flowEl.value
+  const card = beside && cardOf(beside.id)
+  if (held.value === null || stood === undefined || !el || !card || flowing.value.some((x) => x.id === t.id)) return
+  // how far the strip has to go for its × to stand there
+  const to = el.scrollLeft + card.getBoundingClientRect().right - stood
+  pad.left += Math.max(0, -to)
+  pad.right += Math.max(0, to - (el.scrollWidth - el.clientWidth))
+  await nextTick()
+  el.scrollLeft = Math.max(0, to)
 }
-watch(() => tabs.value.length, (n, was) => { if (n > was) held.value = null })
+watch(() => tabs.value.length, (n, was) => { if (n > was) release() })
 watch(() => [tabs.value.length, docked.value.map((t) => t.label).join(), stripMode.value, draftTab.value, held.value],
       () => void nextTick(layout))
 
@@ -97,22 +120,24 @@ function reveal() {
   stripEl.value?.querySelector('.tab.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
 }
 function onSettled(e: TransitionEvent) {
-  if (e.propertyName === 'width' && (e.target as HTMLElement).matches('.tab.on')) reveal()
+  if (held.value === null && e.propertyName === 'width' && (e.target as HTMLElement).matches('.tab.on')) reveal()
   measure()
 }
-watch(() => [stripMode.value, tabs.value.find((t) => t.on)?.id], () => void nextTick(reveal))
+watch(() => [stripMode.value, tabs.value.find((t) => t.on)?.id], () => { if (held.value === null) void nextTick(reveal) })
+watch(stripMode, release)
 
 let sizes: ResizeObserver | null = null
 onMounted(() => {
-  sizes = new ResizeObserver((seen) => {
-    if (seen.some((e) => e.target === stripEl.value)) held.value = null
-    layout()
-  })
+  sizes = new ResizeObserver(layout)
   // the dock too: a tab pinned takes its room only as it grows into it
   for (const el of [stripEl.value, dockEl.value]) if (el) sizes.observe(el)
+  window.addEventListener('resize', release)
   reveal()
 })
-onBeforeUnmount(() => sizes?.disconnect())
+onBeforeUnmount(() => {
+  sizes?.disconnect()
+  window.removeEventListener('resize', release)
+})
 
 // ---- a tab's own menu ----
 const menu = ref<{ tab: Tab; left: number; top: number } | null>(null)
@@ -259,7 +284,7 @@ function card(t: Tab) {
       else showStripTab(t)
     },
     onAuxclick: (e: MouseEvent) => {
-      if (e.button === 1) { e.preventDefault(); closeFromStrip(t) }
+      if (e.button === 1) { e.preventDefault(); void closeFromStrip(t) }
     },
     onContextmenu: (e: MouseEvent) => { e.preventDefault(); void openMenu(t, e) },
   }
@@ -267,8 +292,8 @@ function card(t: Tab) {
 </script>
 
 <template>
-  <div ref="stripEl" class="strip" :class="{ over: past.left.more || past.right.more }"
-       :style="{ '--tab-w': `${width}px` }" @pointerleave="held = null">
+  <div ref="stripEl" class="strip" :class="{ over: past.left.more || past.right.more, held: held !== null }"
+       :style="{ '--tab-w': `${width}px`, '--pad-l': `${pad.left}px`, '--pad-r': `${pad.right}px` }" @pointerleave="release">
     <div ref="dockEl" class="dock" @wheel.prevent="onWheel">
       <TabCard v-if="stripMode === 'app' && draftTab" draft fit :label="draftTab" :tip="`${draftTab} — unsaved`"
                :on="onDraft" @click="showDraft">
@@ -277,7 +302,7 @@ function card(t: Tab) {
           <button class="tact iconbtn inline" title="Discard this draft" @click.stop="closeDraft"><Icon name="x" :size="10" /></button>
         </template>
       </TabCard>
-      <TransitionGroup name="tabslide">
+      <TransitionGroup name="tabslide" :css="held === null">
         <TabCard v-for="t in docked" :key="t.id" v-bind="card(t)">
           <!-- what is making the noise, and the switch that stops it -->
           <button v-if="t.web && (t.web.audible || t.web.muted)" class="tact snd iconbtn inline" :class="{ on: !t.web.muted }"
@@ -292,7 +317,7 @@ function card(t: Tab) {
     <div class="flow">
       <div ref="flowEl" class="tabscroll" :class="{ moreL: past.left.more, moreR: past.right.more }"
            @wheel.prevent="onWheel" @scroll.passive="measure" @transitionend="onSettled">
-        <TransitionGroup name="tabslide">
+        <TransitionGroup name="tabslide" :css="held === null">
           <TabCard v-for="t in flowing" :key="t.id" v-bind="card(t)">
             <button v-if="t.web && (t.web.audible || t.web.muted)" class="tact snd iconbtn inline" :class="{ on: !t.web.muted }"
                     :title="t.web.muted ? 'Unmute this tab' : 'Playing — click to mute'" @click.stop="toggleTabMute(t.id)">
@@ -301,7 +326,7 @@ function card(t: Tab) {
             <span v-else-if="t.web?.loading" class="spin" title="Loading…"></span>
             <TabIcon v-else :tab="t" />
             <template #buttons>
-              <button class="tact iconbtn inline when-pointed" title="Pin tab" @click.stop="pinStripTab(t)"><Icon name="pin" :size="10" /></button>
+              <button class="tact iconbtn inline pin" title="Pin tab" @click.stop="pinStripTab(t)"><Icon name="pin" :size="10" /></button>
               <button class="tact iconbtn inline" title="Close" @click.stop="closeFromStrip(t)"><Icon name="x" :size="10" /></button>
             </template>
           </TabCard>
@@ -360,9 +385,9 @@ function card(t: Tab) {
 .dock, .tabscroll { height: 100%; display: flex; align-items: flex-end; gap: 3px; padding-top: 5px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 /* many pinned tabs scroll within their half */
 .dock { flex: none; max-width: 50%; }
-.dock:has(.tab) { margin-right: 3px; }
+.dock:has(.tab) { padding-right: 6px; border-right: 1px solid transparent; }
 /* what scrolls goes under this edge, and the line says where it is */
-.strip.over .dock:has(.tab) { padding-right: 6px; margin-right: 0; border-right: 1px solid var(--line); }
+.strip.over .dock:has(.tab) { border-right-color: var(--line); }
 .flow { position: relative; flex: 0 1 auto; min-width: 0; height: 100%; display: flex; }
 /* Toward an edge that goes on, the tabs dissolve over a long ramp with a soft
    knee; under the edge's own button (44px) nothing of them is left. With both
@@ -401,6 +426,11 @@ function card(t: Tab) {
 .tab.dragging { transition: none !important; position: relative; z-index: var(--z-sticky); box-shadow: var(--sh-1); }
 .tab.tabsettle { transition: transform .16s ease; }
 .tabslide-move { transition: transform .16s ease; }
+/* tabs being closed one after another (held): each takes its place at once, and
+   an × that missed by a little does not pin the next one */
+.strip.held :is(.tab, .tabslide-move) { transition: none !important; }
+.strip.held .pin { display: none; }
+.strip.held .tabscroll { padding-inline: var(--pad-l) var(--pad-r); }
 
 .tabmenu { position: fixed; width: 232px; }
 .noicon { width: 14px; flex: none; }

@@ -32,8 +32,11 @@ defineProps<{ label: string; tip: string; on: boolean; slim?: boolean; fit?: boo
 .tab.draft.on { box-shadow: inset 0 2.5px 0 var(--warn); }
 .lead { flex: none; width: 16px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
 .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
-.over { position: absolute; top: 3px; right: 0; bottom: 0; display: none; align-items: center; gap: 1px; padding: 0 5px 0 20px; background: linear-gradient(to right, transparent, var(--face) 18px); }
-.tab.on .over, .tab:hover .over { display: flex; }
+/* there even when it is not seen: a tab that slides under a still pointer is
+   pressed before it knows it is pointed at */
+.over { position: absolute; top: 3px; right: 0; bottom: 0; display: flex; align-items: center; gap: 1px; padding: 0 5px 0 20px; background: linear-gradient(to right, transparent, var(--face) 18px); opacity: 0; pointer-events: none; }
+.over > :slotted(*) { pointer-events: auto; }
+.tab.on .over, .tab:hover .over { opacity: 1; }
 /* in front and not pointed at, a tab shows only its × */
-.tab.on:not(:hover) .over :slotted(.when-pointed) { display: none; }
+.tab.on:not(:hover) .over :slotted(.pin) { display: none; }
 </style>

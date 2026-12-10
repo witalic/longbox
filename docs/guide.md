@@ -103,7 +103,8 @@ and reopens your tabs.
   title, the reader, a value page. Middle-click opens one behind the current tab; the tabs come
   back with the next launch, and the last sessions can be reopened from the tab list. With more
   tabs than the strip holds, it scrolls: each edge says how many tabs are past it, and the pinned
-  ones stay at the left. Right-click a tab for everything it can do; the **tab list**, at the end
+  ones stay at the left. Closing tabs one after another needs no aiming: the next one's × comes
+  under the pointer. Right-click a tab for everything it can do; the **tab list**, at the end
   of the strip, finds any open tab as you type.
 
 ## Capture browser

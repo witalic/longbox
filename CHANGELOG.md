@@ -17,7 +17,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 - **The tab strip holds any number of tabs.** A tab no longer shrinks to a nameless icon: past a
   readable width the strip scrolls, each edge says how many tabs are past it, and pinned tabs stay
   at the left. Nothing a tab can do is lost when it is narrow: right-click has it all — pin, mute,
-  duplicate, close the others or those to the right. Pages wear their own icons.
+  duplicate, close the others or those to the right. Pages wear their own icons. Closing tabs one
+  after another, the next × comes under the pointer.
 - **The tab list finds a tab as you type**, groups pages by site, closes a site's tabs at once and
   pages open more than once. It also closes on a click in the page. Tabs are reordered in the
   strip, no longer in the list.

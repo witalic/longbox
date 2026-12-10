@@ -122,7 +122,8 @@ const count = computed(() => (stripMode.value === 'web' ? webTabs.value : appTab
 <style scoped>
 .alltabs { align-self: stretch; display: flex; flex: none; }
 .stripbtn { min-width: 40px; height: 100%; padding: 0 var(--sp-4); gap: var(--sp-2); border: none; background: transparent; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.stripbtn .meta { color: inherit; }
+/* as wide for 9 tabs as for 99: the strip beside it keeps its width while tabs are closed */
+.stripbtn .meta { min-width: 2ch; text-align: right; color: inherit; }
 .stripbtn:hover { background: var(--hover); color: var(--tx); }
 .stripbtn.on { background: var(--accentSoft); color: var(--accent); }
 .tablist { position: fixed; width: 400px; max-height: min(680px, calc(100vh - 56px)); }
