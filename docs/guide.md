@@ -117,6 +117,12 @@ bypasses the cache), `Ctrl+F`, `Ctrl+L`, `Ctrl+T`/`W`/`Shift+T`, `Alt+←/→`, 
 `Ctrl+1…9` — working over the page itself, not only over the app's own chrome. Its sign-ins and
 cache are the vault's own — in the vault, or on each computer, as the vault chose (above).
 
+A tab left alone for half an hour **goes to sleep**: its page gives its memory back, its icon dims,
+and the page is there again — scrolled where it was, Back and all — when you open the tab. The
+tabs of a reopened session wait asleep too, so only the ones you open load. Pinned and playing
+tabs stay awake, and so does a page with text typed into it and not sent. Settings → Browser sets
+how long, or never; a tab's right-click menu does it now.
+
 **Visual capture.** A page is captured into an explicit **draft**. Auto-fill it from the site's
 recipe, or pick any element on the page and refine its selector in the inspector (scope, position,
 cleanup, and the separator a list picked into a one-value field is joined with). Per-field

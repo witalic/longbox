@@ -21,6 +21,7 @@ const launcher = require('./launcher')
 const log = require('./log')
 const netguard = require('./netguard')
 const passwords = require('./passwords')
+const tabsAsleep = require('./tabs-asleep')
 const tabsSeen = require('./tabs-seen')
 const profile = require('./profile')
 const updates = require('./updates')
@@ -674,6 +675,7 @@ async function main(root, legacy, prof) {
   }
 
   tabsSeen.wire(win)
+  tabsAsleep.wire(win)
 
   // the app has made room for a guest page's fullscreen: grant it now
   ipcMain.on('lb-page-fullscreen-ready', (e, token) => {

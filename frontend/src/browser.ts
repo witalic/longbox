@@ -2,7 +2,7 @@
 // page, its history and zoom. It carries NO capture state and no draft binding:
 // the draft is independent of navigation, and the browser is just "where I can
 // capture from right now".
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { confirmDiscard, draftFromTitle, draftState, newDraft } from './draft'
 import { store, titleById } from './store'
 import { showApp, showDraft } from './nav'
@@ -21,6 +21,9 @@ export interface BrowserTab {
   audible: boolean   // something is playing in it — the strip says which tab
   muted: boolean     // …and the same mark is the switch that silences it
   opener: string | null // the tab it was opened from, while the run lasts (tabstrip.ts)
+  asleep: boolean    // its page is out of memory until the tab is opened (tabsleep.ts)
+  kept: boolean      // …and the shell keeps what the page was
+  leftAt: number     // when it was last in front, or made
 }
 
 export const browser = reactive<{
@@ -37,7 +40,8 @@ function labelFor(url: string): string {
 
 function makeTab(url: string): BrowserTab {
   return { id: `bt-${++tabSeq}`, initialUrl: url, url, label: labelFor(url), title: '', icon: '',
-           pinned: false, zoom: 1, loading: false, audible: false, muted: false, opener: null }
+           pinned: false, zoom: 1, loading: false, audible: false, muted: false, opener: null,
+           asleep: false, kept: false, leftAt: Date.now() }
 }
 
 // A new tab into the strip where Chrome would put it (tabstrip.ts), opened
@@ -64,6 +68,27 @@ export function activeTab(): BrowserTab | undefined {
 export function tabById(id: string | null): BrowserTab | undefined {
   return browser.tabs.find((t) => t.id === id)
 }
+
+// ---- asleep (tabsleep.ts) ----
+/** The page leaves; `kept`: the shell holds what it was. */
+export function layDown(t: BrowserTab, kept: boolean) {
+  Object.assign(t, { asleep: true, kept, loading: false, audible: false })
+}
+// A <webview> made with this address gets back the page the shell kept of the
+// tab, or else loads the address in it (shell/tabs-asleep.js).
+const wakeAddress = (t: BrowserTab) => `about:blank#lb-wake:${t.id}:${encodeURIComponent(t.url)}`
+function wake(t: BrowserTab) {
+  t.initialUrl = t.kept ? wakeAddress(t) : t.url
+  Object.assign(t, { asleep: false, kept: false })
+}
+// The tab that comes to the front wakes — at once, or the browser would show an
+// empty place where its page belongs.
+watch(() => [browser.activeId, store.view] as const, ([id, view], [was]) => {
+  const left = tabById(was)
+  if (left && was !== id) left.leftAt = Date.now()
+  const t = tabById(id)
+  if (t?.asleep && view === 'browser') wake(t)
+}, { flush: 'sync' })
 
 export function onTabNavigated(id: string, url: string) {
   const t = tabById(id)
@@ -148,9 +173,9 @@ export function typedAddress() {
 }
 
 // Add a tab WITHOUT activating it or leaving the current view (session restore).
-export function newTabBackground(url: string, pinned = false) {
-  const t = makeTab(url)
-  t.pinned = pinned
+// Asleep, it wears the name and the icon its page had.
+export function newTabBackground(url: string, had: Partial<Pick<BrowserTab, 'pinned' | 'title' | 'icon' | 'asleep'>> = {}) {
+  const t = Object.assign(makeTab(url), had)
   place(t, 'end')
   if (!browser.activeId) browser.activeId = t.id
 }

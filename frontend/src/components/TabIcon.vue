@@ -11,12 +11,14 @@ const broken = ref('') // the icon that would not load
 
 <template>
   <TabFace v-if="tab.app" :tab="tab.app" />
-  <img v-else-if="tab.web.icon && tab.web.icon !== broken" class="pageicon" :src="tab.web.icon" alt=""
+  <img v-else-if="tab.web.icon && tab.web.icon !== broken" class="pageicon" :class="{ asleep: tab.web.asleep }" :src="tab.web.icon" alt=""
        referrerpolicy="no-referrer" draggable="false" @error="broken = tab.web.icon" />
-  <span v-else class="letter">{{ (tab.web.label[0] || '?').toUpperCase() }}</span>
+  <span v-else class="letter" :class="{ asleep: tab.web.asleep }">{{ (tab.web.label[0] || '?').toUpperCase() }}</span>
 </template>
 
 <style scoped>
 .pageicon { width: 16px; height: 16px; flex: none; object-fit: contain; border-radius: var(--r-in); }
 .letter { width: 16px; height: 16px; border-radius: var(--r-in); background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--tx3); flex: none; }
+/* its page is out of memory until the tab is opened (tabsleep.ts) */
+.asleep { opacity: .4; }
 </style>

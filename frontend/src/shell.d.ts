@@ -62,6 +62,10 @@ declare global {
       switchVault: (root: string) => Promise<boolean>
       // a browser tab shown: what its pages start playing from now on is not held back (shell/tabs-seen.js)
       tabShown: (guestId: number) => void
+      // may this tab's page be put to sleep? what it was is kept when it may (shell/tabs-asleep.js);
+      // and the tab is closed for good
+      tabSleep: (tab: string, guestId: number, asked: boolean) => Promise<boolean>
+      tabGone: (tab: string) => void
       // a restart into the launch window
       openLauncher: () => Promise<boolean>
       quit: () => Promise<void>

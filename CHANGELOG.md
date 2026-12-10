@@ -7,6 +7,10 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 ## [Unreleased]
 
 ### Added
+- **Background tabs sleep.** A tab left alone for half an hour gives its memory back and is there
+  again when you open it, where it was scrolled and with its way back; a reopened session's tabs
+  load only as you open them. Pinned and playing tabs stay awake. Settings → Browser sets how long,
+  or never.
 - **Import from the library's downloads.** What the browser saved with nothing armed can be filed
   into works through Import — *or the library's downloads* under *Choose a folder…* — and an entry
   made from one keeps the page it was downloaded from.

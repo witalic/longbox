@@ -46,7 +46,7 @@ export const appTabs = computed<Tab[]>(() => appStripOrder().map((t) => {
   }
 }))
 export const webTabs = computed<Tab[]>(() => inStripOrder(browser.tabs).map((t) => ({
-  id: t.id, label: t.title || t.label, tip: t.title || t.url, home: false, pinned: t.pinned, app: null, web: t,
+  id: t.id, label: t.title || t.label, tip: `${t.title || t.url}${t.asleep ? ' — asleep until you open it' : ''}`, home: false, pinned: t.pinned, app: null, web: t,
   on: store.view === 'browser' && browser.activeId === t.id,
 })))
 

@@ -378,7 +378,8 @@ frontend/src/
   updates.ts (whether a newer release is out: the user's answer, the daily check — design/update-check.md)
   tabstrip.ts (Chrome's tab strip, for both strips: where a new tab opens, which tab comes to
   the front when one closes, how wide tabs are — design/tab-strip-mockup.html)
-  striptabs.ts (the tabs of both strips in one shape, and what can be done to one)
+  striptabs.ts (the tabs of both strips in one shape, and what can be done to one) ·
+  tabsleep.ts (which background tabs' pages leave the memory, and when)
   views/      LibraryView · AuthorsView (browse by any axis) · TitleView · ReaderView ·
               BrowserView · SourcesView (the browser's tree: groups, sites, links; a site's
               panel with its links and its browser data) · MetadataView (values, rules, history) ·
@@ -417,6 +418,8 @@ shell/
                the one-time move with its progress)
   log.js (the shell's lines in the app's log: held until the sidecar answers, appended to the
           file once there is none; the launch's steps, its pages for a while, transfers)
+  tabs-asleep.js (what a sleeping tab's page was, kept in memory and given back to it) ·
+  tabs-seen.js (the tabs shown at least once: what one plays before that is held back)
   updates.js (one request to GitHub for the latest release, when the window asks)
   netguard.js (whether an address is on the public internet — what an image fetched for a page
                may reach)

@@ -7,12 +7,13 @@ import { reactive, watch } from 'vue'
 import { browser, newTabBackground } from './browser'
 import { isRecord, onBeforeFlush, readLocal, writeLocal } from './local'
 import { HOME, store } from './store'
+import { sleepAfter } from './tabsleep'
 import { editInMetadata, editValueInMetadata, newLibraryTab, openSection, openTitleBackground, openValuePage, type Place } from './nav'
 
 export interface SessionSnap {
   at: string // ISO — when the snapshot was last updated
   places: Place[] // the app tabs but the home tab, which is always there
-  web: { url: string; title: string; pinned?: boolean }[]
+  web: { url: string; title: string; icon?: string; pinned?: boolean }[]
 }
 
 const CUR = 'lb.session.current'
@@ -45,7 +46,7 @@ export function initSessions() {
   if (prev && (listOf(prev.places).length || listOf(prev.web).length > pinned.length)) hist.unshift(prev)
   sessionHistory.splice(0, sessionHistory.length, ...hist.slice(0, MAX))
   writeLocal(HIST, [...sessionHistory])
-  for (const url of pinned) newTabBackground(url, true)
+  for (const url of pinned) newTabBackground(url, { pinned: true })
 
   // live snapshot of THIS session — taken at once, so pinned pages that nothing
   // touches this run are still there for the next one
@@ -57,7 +58,12 @@ export function initSessions() {
       at: new Date().toISOString(),
       places: store.tabs.filter((t) => t.id !== HOME).map((t) => t.place),
       web: browser.tabs.filter((t) => t.url)
-        .map((t) => ({ url: t.url, title: t.title || t.label, ...(t.pinned ? { pinned: true } : {}) })),
+        .map((t) => ({
+          url: t.url, title: t.title || t.label,
+          // an icon that is an address: one spelled out in full would grow the settings
+          ...(t.icon.startsWith('https:') ? { icon: t.icon } : {}),
+          ...(t.pinned ? { pinned: true } : {}),
+        })),
     } satisfies SessionSnap)
   }
   watch(
@@ -118,17 +124,24 @@ function reopen(raw: unknown): boolean {
   return false
 }
 
-// Reopen a past session's tabs IN THE BACKGROUND — the current view stays put;
-// titles that no longer exist in the library are skipped silently.
+// Reopen a past session's tabs IN THE BACKGROUND — the current view stays put,
+// and a page loads when its tab is opened; titles that no longer exist in the
+// library are skipped silently.
 export function restoreSession(index: number): number {
   const s = sessionHistory[index]
   if (!s) return 0
   let opened = 0
   for (const p of listOf(s.places)) if (reopen(p)) opened++
   for (const w of listOf(s.web)) {
-    const url = isRecord(w) ? str(w.url) : ''
+    if (!isRecord(w)) continue
+    const url = str(w.url)
     if (url && !browser.tabs.some((t) => t.url === url)) {
-      newTabBackground(url, isRecord(w) && w.pinned === true)
+      const pinned = w.pinned === true
+      const icon = str(w.icon)
+      newTabBackground(url, {
+        pinned, title: str(w.title), icon: icon.startsWith('https:') ? icon : '',
+        asleep: !pinned && sleepAfter.value !== 'never',
+      })
       opened++
     }
   }

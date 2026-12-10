@@ -9,7 +9,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import Icon from './Icon.vue'
 import TabCard from './TabCard.vue'
 import TabIcon from './TabIcon.vue'
-import { newTab, reopenClosedTab, toggleTabMute } from '../browser'
+import { browser, newTab, reopenClosedTab, toggleTabMute } from '../browser'
 import { confirmDiscard, discardDraft } from '../draft'
 import { newLibraryTab, showDraft } from '../nav'
 import { PAGE_PRESS } from '../popover'
@@ -17,6 +17,7 @@ import {
   appTabs, closeStripTab, closeStripTabs, draftTab, duplicatePage, moveStripTab, onDraft, pinStripTab,
   showStripTab, stripMode, webTabs, type Tab,
 } from '../striptabs'
+import { putToSleep } from '../tabsleep'
 import { TAB_GAP, TAB_MAX, tabWidth } from '../tabstrip'
 
 const tabs = computed(() => (stripMode.value === 'web' ? webTabs.value : appTabs.value))
@@ -352,6 +353,10 @@ function card(t: Tab) {
         <template v-if="menu.tab.web">
           <button class="item" @click="run((t) => toggleTabMute(t.id))">
             <Icon :name="menu.tab.web.muted ? 'sound' : 'muted'" :size="14" /><span class="v">{{ menu.tab.web.muted ? 'Unmute tab' : 'Mute tab' }}</span>
+          </button>
+          <button class="item" :disabled="menu.tab.web.asleep || menu.tab.id === browser.activeId"
+                  title="Its page leaves the memory until you open the tab" @click="run((t) => t.web && putToSleep(t.web, true))">
+            <Icon name="moon" :size="14" /><span class="v">Put to sleep</span>
           </button>
           <button class="item" @click="run((t) => t.web && duplicatePage(t.web))">
             <Icon name="copy" :size="14" /><span class="v">Duplicate tab</span>

@@ -36,6 +36,9 @@ contextBridge.exposeInMainWorld('longbox', {
   forgetSignins: (root) => ipcRenderer.invoke('lb-signins-forget', String(root || '')),
   // a browser tab shown: what its pages start playing from now on is not held back
   tabShown: (guestId) => ipcRenderer.send('lb-tab-shown', Number(guestId)),
+  // may this tab's page be put to sleep? what it was is kept when it may; and a tab closed for good
+  tabSleep: (tab, guestId, asked) => ipcRenderer.invoke('lb-tab-sleep', String(tab), Number(guestId), !!asked),
+  tabGone: (tab) => ipcRenderer.send('lb-tab-gone', String(tab)),
   // the vault's logins (design/password-manager.md): every answer is { ok, value }
   // or { ok: false, code, message }. A password reaches the window only when the
   // owner reveals it; copying and filling happen in the shell

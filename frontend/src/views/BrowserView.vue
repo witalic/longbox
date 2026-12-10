@@ -9,6 +9,7 @@ import { api, ApiError } from '../api'
 import {
   activateTabAt, activeTab, browser, closeTab as closeBrowserTab, newTab, onTabNavigated, openFromPage,
   reopenClosedTab, searchUrl, setTabAudible, setTabIcon, setTabLoading, setTabTitle, tabById, typedAddress,
+  type BrowserTab,
 } from '../browser'
 import AdblockPanel from '../components/AdblockPanel.vue'
 import CapturePanel from '../components/CapturePanel.vue'
@@ -30,6 +31,7 @@ import { pageCapture, pageKeyFor, stopCaptureFor, type PickField } from '../page
 import { PAGE_PRESS } from '../popover'
 import { hostOf, matchTitles, type Candidate, type FieldRule, type Recipe } from '../data'
 import type { CleanFlags } from '../normalize'
+import { servePages, watchIdleTabs } from '../tabsleep'
 import { cache, pageFilter, refreshSources, sourceGroupNames, sourcesKnown, store, vault } from '../store'
 
 const isElectron = !!window.longbox
@@ -42,6 +44,16 @@ function wvRef(id: string): (el: any) => void {
   if (!fn) { fn = (el: any) => { if (el) wvRefs.set(id, el); else wvRefs.delete(id) }; wvSetters.set(id, fn) }
   return fn
 }
+servePages((id) => {
+  try { return wvRefs.get(id)?.getWebContentsId?.() ?? null } catch { return null } // not attached yet
+})
+// One <webview> per tab awake (tabsleep.ts), in the order they were made: a
+// <webview> moved in the document loads its page anew, so the strip's order is
+// not theirs.
+const made = (t: BrowserTab) => Number(t.id.slice(3)) // bt-<n>
+const pages = computed(() => (vault.lost ? [] : browser.tabs.filter((t) => !t.asleep).sort((a, b) => made(a) - made(b))))
+const stopIdle = watchIdleTabs()
+onBeforeUnmount(stopIdle)
 function wv(): any { return browser.activeId ? wvRefs.get(browser.activeId) : null }
 // the tab whose page the shell names by its webContents id
 function tabOfGuest(guestId: number): string | undefined {
@@ -134,6 +146,9 @@ function offerAnswered(guestId: number) {
 watch(() => browser.tabs.map((t) => t.id).join(), () => {
   for (const map of [offers, pwFields]) for (const id of [...map.keys()]) if (!tabById(id)) map.delete(id)
   for (const id of [...quiet]) if (!tabById(id)) quiet.delete(id)
+})
+watch(() => browser.tabs.map((t) => t.id), (now, was) => {
+  for (const id of was) if (!now.includes(id)) window.longbox?.tabGone(id)
 })
 // The sign-in field the owner clicked on the page in front, and when it was
 // last told of where it stands: the site's logins are drawn under it
@@ -1226,7 +1241,7 @@ function onReady(tabId: string) {
              (or, for a sign-in popup, a window of its own).
              None while the vault is gone: a page writes into the vault's browser profile. -->
         <webview
-          v-for="t in (vault.lost ? [] : browser.tabs)" :key="t.id" :ref="wvRef(t.id)" allowpopups
+          v-for="t in pages" :key="t.id" :ref="wvRef(t.id)" allowpopups
           v-show="t.id === browser.activeId" :src="t.initialUrl" class="wv"
           :class="{ full: t.id === fullTab }" :style="t.id === fullTab ? screenBox() : undefined"
           @enter-html-full-screen="fullTab = t.id"

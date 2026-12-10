@@ -8,6 +8,8 @@ import { store } from '../store'
 import { askChoice, askConfirm } from '../confirm'
 import { restart, restartRefused, restartStops } from '../restart'
 import { bytes } from '../data'
+import { SLEEP_OPTIONS, sleepAfter } from '../tabsleep'
+import Dropdown from './Dropdown.vue'
 
 const homepage = defineModel<string>('homepage', { default: '' })
 
@@ -141,6 +143,14 @@ async function clearBrowsing(what: 'cookies' | 'cache') {
       </div>
       <input v-model="homepage" class="in mono hpin" placeholder="https://www.google.com"
              @blur="saveHomepage" @keydown.enter="saveHomepage" />
+    </div>
+    <div class="srow">
+      <div class="what">
+        <b>Background tabs sleep</b>
+        <span class="hint">A tab left alone gives its memory back and loads again when you open it, and a reopened
+          session's tabs wait to be opened. Pinned and playing tabs stay awake.</span>
+      </div>
+      <Dropdown :model-value="sleepAfter" :options="SLEEP_OPTIONS" @update:model-value="sleepAfter = $event as typeof sleepAfter" />
     </div>
     <div class="srow">
       <div class="what">
