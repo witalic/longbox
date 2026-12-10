@@ -175,7 +175,7 @@ def normalize_archives(request: Request) -> NormalizeOut:
     """Re-run the archive sweep by hand: convert anything in the vault that is
     not a plain zip (retrying archives that failed before — e.g. after
     installing an unrar backend). Normally this runs once per vault."""
-    with _pass("converting archives", "convert") as (progress, stop):
+    with _pass(_lib(request), "converting archives", "convert") as (progress, stop):
         converted = _lib(request).normalize_archives(force=True, progress=progress, stop=stop)
     if converted < 0:
         raise HTTPException(status_code=409, detail="a conversion pass is already running")
@@ -300,7 +300,7 @@ def check_vault(request: Request, deep: bool = False, backfill: bool = False) ->
     # the name is what the UI shows beside the progress: switching the mode
     # mid-run must not change what the RUNNING pass says it is doing
     what = "full check + record" if backfill else ("full check" if deep else "quick check")
-    with _pass(what, "check") as (progress, stop):
+    with _pass(_lib(request), what, "check") as (progress, stop):
         return CheckOut(**_lib(request).health.check(deep=deep, backfill=backfill, name=what,
                                               progress=progress, stop=stop))
 
@@ -333,7 +333,7 @@ def delete_leftovers(request: Request) -> SweptOut:
                    "are — run a check first")
     if not scope:
         return SweptOut(deleted=0, failed=0, bytes=0)
-    with _pass("deleting leftovers", "sweep") as (progress, stop):
+    with _pass(lib, "deleting leftovers", "sweep") as (progress, stop):
         return SweptOut(**lib.health.delete_leftovers(scope, progress=progress, stop=stop))
 
 
@@ -347,7 +347,7 @@ def refresh_comicinfo(request: Request) -> MirrorOut:
     """Bring every archive's ComicInfo.xml in line with the library. Ingest and
     page edits keep it current for free; a metadata edit does not, because
     rewriting archives to carry a changed tag is not a quiet cost."""
-    with _pass("updating metadata", "mirror") as (progress, stop):
+    with _pass(_lib(request), "updating metadata", "mirror") as (progress, stop):
         return MirrorOut(**_lib(request).refresh_comicinfo(progress=progress, stop=stop))
 
 
@@ -371,6 +371,6 @@ def numbering_gaps(request: Request, title_id: str) -> list[Gap]:
 def rebuild_index(request: Request) -> SettingsOut:
     """Rebuild the SQLite index purely from the files on disk (reads every
     title, writes nothing)."""
-    with _pass("rebuilding the index", "rebuild") as (progress, stop):
+    with _pass(_lib(request), "rebuilding the index", "rebuild") as (progress, stop):
         _lib(request).rescan(progress, stop)
     return _out(request)

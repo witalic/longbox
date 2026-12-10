@@ -27,6 +27,7 @@ The mockups open in any browser.
 | [bulk-edit.md](bulk-edit.md) | editing many titles at once | [bulk-edit](bulk-edit-mockup.html) |
 | [value-pages.md](value-pages.md) | a page for every person, studio, character, genre and tag | [value-pages](value-pages-mockup.html), [value-page-works](value-page-works-mockup.html) |
 | [folder-import.md](folder-import.md) | bringing in a folder already on disk | [folder-import](folder-import-mockup.html), [import-structure](import-structure-mockup.html) |
+| [activity.md](activity.md) | what is running, and the history of downloads, imports and jobs | [activity-window](activity-window-mockup.html) |
 | [subtitles.md](subtitles.md) | an episode's subtitle tracks, and downloads nobody armed | [subtitles](subtitles-mockup.html) |
 | [playable-copies.md](playable-copies.md) | a copy the window can play, for an episode it cannot | — |
 | [update-check.md](update-check.md) | asking once whether to check for new versions, and saying when one is out | [update-check](update-check-mockup.html) |

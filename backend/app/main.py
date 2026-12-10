@@ -23,6 +23,7 @@ from .library.service import Library
 from .library.vault import APP_DIR, UnreadableDocument, VaultGone, is_vault
 from .passes import stop_event
 from .routers import downloads as downloads_router
+from .routers import history as history_router
 from .routers import imports as imports_router
 from .routers import library as library_router
 from .routers import metadata as metadata_router
@@ -152,6 +153,7 @@ def create_app(library: Library | None = None) -> FastAPI:
     app.include_router(settings_router.router)
     app.include_router(recipes_router.router)
     app.include_router(downloads_router.router)
+    app.include_router(history_router.router)
     app.include_router(metadata_router.router)
     app.include_router(imports_router.router)
     app.include_router(pages_router.router)

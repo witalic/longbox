@@ -74,19 +74,21 @@ class AppSettings:
                 doc["window"] = {**{k: v for k, v in window.items() if k.startswith(WINDOW_PREFIX)}, **mine}
 
 
-class AppState:
-    """Lists of records the app keeps between runs, each under its own key.
-    A record this build cannot read is the caller's to skip: an older shape is
-    not worth a failed page."""
+class Records:
+    """Lists of records kept in one document of the vault, each under its own
+    key. A record this build cannot read is the caller's to skip: an older
+    shape is not worth a failed page."""
 
-    def __init__(self, vault: Vault) -> None:
+    def __init__(self, vault: Vault, name: str, schema: int) -> None:
         self.vault = vault
+        self.name = name
+        self.schema = schema
 
     def rows(self, key: str) -> list:
-        doc = self.vault.read_doc(STATE_DOC)
-        got = doc.get("schema", STATE_SCHEMA)
-        if not isinstance(got, int) or got > STATE_SCHEMA:
-            raise UnreadableDocument(f"{STATE_DOC} was written by a newer longbox — this one does not use it")
+        doc = self.vault.read_doc(self.name)
+        got = doc.get("schema", self.schema)
+        if not isinstance(got, int) or got > self.schema:
+            raise UnreadableDocument(f"{self.name} was written by a newer longbox — this one does not use it")
         rows = doc.get(key)
         return rows if isinstance(rows, list) else []
 
@@ -94,7 +96,12 @@ class AppState:
     def edit(self, key: str) -> Iterator[list]:
         """Load → change → save one list, as one step. The caller changes the
         list it is handed in place."""
-        with self.vault.doc_transaction(STATE_DOC, schema=STATE_SCHEMA) as doc:
+        with self.vault.doc_transaction(self.name, schema=self.schema) as doc:
             rows = doc.get(key) if isinstance(doc.get(key), list) else []
             yield rows
             doc[key] = rows
+
+
+class AppState(Records):
+    def __init__(self, vault: Vault) -> None:
+        super().__init__(vault, STATE_DOC, STATE_SCHEMA)

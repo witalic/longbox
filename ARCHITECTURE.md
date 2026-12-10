@@ -92,6 +92,8 @@ library/
                              when the vault keeps it — else on each computer, in the app's
                              folder under browsers/<vault id>/
     state.json               interrupted transfers, paused imports, import reports
+    history.json             the downloads that ended and the jobs that ran, until the owner
+                             clears them (library/history.py; design/activity.md)
     partial-downloads/       transfers being written
     adblock/                 the ad blocker's switch, paused sites and compiled lists
     secrets.json             the logins of the password manager: encrypted under the master
@@ -351,6 +353,7 @@ backend/app/
             transcode.py (ffmpeg: finding it, reading streams, remux or H.264 encode) ·
             loose.py (the library's downloads folder: what came with nothing armed) ·
             app_docs.py (the app's own documents: settings.json, .longbox/state.json) ·
+            history.py (the downloads that ended and the jobs that ran: what Activity lists) ·
             folder_import.py (a folder already on disk: profiles, scan, plan, run) ·
             models.py (layers + flat DTO + the card a list shows) ·
             cards.py (a title on the wire: the whole DTO and its card, stand-in covers) ·
@@ -363,7 +366,7 @@ backend/app/
             comicinfo.py (the ComicInfo.xml mirror: build, parse, write into an archive)
   scraper/  models.py (recipe v2, page filter) · recipes.py (recipes.json) ·
             sources.py (sources.json) · covers.py (fallback fetch)
-  routers/  library.py · downloads.py · recipes.py · settings.py · metadata.py · imports.py
+  routers/  library.py · downloads.py · history.py · recipes.py · settings.py · metadata.py · imports.py
 frontend/src/
   App.vue (the frame: views, tabs, activity panel, close guard) · styles.css (the design tokens)
   store.ts (app state: library data, facets, user layer, downloads) ·

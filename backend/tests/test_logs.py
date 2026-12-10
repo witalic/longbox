@@ -115,11 +115,13 @@ def test_a_step_says_when_it_started_how_long_it_took_and_what_it_did(caplog):
     assert lines[3].startswith("reading — failed after ") and lines[3].endswith(": the share went away")
 
 
-def test_a_pass_says_how_far_it_got_and_whether_it_was_stopped(caplog):
+def test_a_pass_says_how_far_it_got_and_whether_it_was_stopped(caplog, tmp_path):
+    lib = Library(tmp_path)
     caplog.set_level(logging.INFO)
-    with _pass("checking the library") as (progress, stop):
+    with _pass(lib, "checking the library") as (progress, stop):
         progress(4, 10)
         stop.set()
+    lib.close()
     assert _said(caplog)[0] == "checking the library — started"
     assert _said(caplog)[1].endswith(": 4 of 10, stopped")
     stop.clear()

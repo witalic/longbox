@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
@@ -26,9 +27,9 @@ log = logging.getLogger("longbox")
 router = APIRouter(prefix="/api/import")
 
 KEEP_SCANS = 4   # trees held for the preview; an old one is scanned again on demand
-KEEP_RUNS = 10   # reports kept in the vault they went into
+KEEP_RUNS = 100  # reports kept in the vault they went into
 KEEP_PAUSED = 10
-_RUNS = "import_runs"
+RUNS = "import_runs"
 _PAUSED = "paused_imports"
 _SCANS_LOCK = threading.Lock()
 # Set with the pass's stop event by Pause: the run stops between two entries as
@@ -149,7 +150,8 @@ def _run(request: Request, root: Path, profile: fi.Profile, overrides: fi.Overri
     the same folder that was put down, and a run carried on from one counts on
     from where that one stopped."""
     lib = _lib(request)
-    with _pass(f"importing {root.name}", "import") as (progress, stop):
+    started = time.monotonic()
+    with _pass(lib, f"importing {root.name}", "import") as (progress, stop):
         _PAUSE.clear()
         try:
             s = fi.scan(root, skip=lib.root.resolve())
@@ -177,7 +179,8 @@ def _run(request: Request, root: Path, profile: fi.Profile, overrides: fi.Overri
                 overrides=overrides, at=report.at, done=PASS["done"], total=PASS["total"],
                 doneBytes=PASS["doneBytes"], totalBytes=PASS["totalBytes"])
             _keep_paused(lib, lambda rows: [held, *rows])
-    with lib.state.edit(_RUNS) as rows:
+    report.seconds = round(time.monotonic() - started, 1)
+    with lib.state.edit(RUNS) as rows:
         rows[:] = [report.model_dump(), *rows][:KEEP_RUNS]
     return report
 
@@ -238,7 +241,7 @@ def forget_paused(request: Request, paused_id: str) -> Response:
 @router.get("/runs", response_model=list[fi.Report])
 def runs(request: Request) -> list[fi.Report]:
     out = []
-    for raw in _lib(request).state.rows(_RUNS):
+    for raw in _lib(request).state.rows(RUNS):
         try:
             out.append(fi.Report.model_validate(raw))
         except ValueError:

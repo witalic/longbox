@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Activity as a window of its own — mockup</title>
+<style>
+/* ---- the app's stylesheet (frontend/src/styles.css), verbatim ---- */
+/* longbox's tokens and shared parts — the one source (design/design-system.md).
+   A component's own style names these tokens; it never writes a raw size,
+   radius, colour, shadow or layer. Two themes; the active one is stamped as
+   data-theme on <html> by the store. */
+:root {
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  /* type: seven sizes; 9 and 10 are set in mono only */
+  --fs-label: 9px; --fs-meta: 10px; --fs-small: 11px; --fs-ui: 12px; --fs-body: 13px; --fs-title: 15px; --fs-display: 22px;
+  /* display type outside the scale, one role each: the name heading a title's
+     or a value's own page (TitleView, ValuePage), and a value's initials where
+     its page has no picture (ValuePage) */
+  --fs-name: 30px; --fs-initial: 40px;
+  --h-chrome: 40px; --h-band: 44px; --h-row: 36px; --h-ctl: 30px; --h-ctl-s: 26px; --h-chip: 24px; --h-inline: 20px; --h-badge: 18px;
+  --r-in: 4px; --r-ctl: 6px; --r-box: 10px; --r-pill: 999px;
+  --sp-1: 4px; --sp-2: 6px; --sp-3: 8px; --sp-4: 12px; --sp-5: 16px; --sp-6: 24px; --sp-7: 32px;
+  /* a surface's left edge, where its bands and its content start: a view's;
+     a side panel or a popover sets its own */
+  --edge: 24px;
+  /* a toast stands above a dialog, so an error from the dialog's own action is seen */
+  --z-sticky: 10; --z-menu: 100; --z-dialog: 200; --z-toast: 300; --z-veil: 900;
+  --tile-s: 104px; --tile-m: 158px; --tile-l: 220px;
+  /* a video's own black, around and behind its frame, in either theme */
+  --letterbox: #000;
+  --ring: 0 0 0 2px var(--accentSoft);
+}
+:root[data-theme='dark'] {
+  --bg: #0a0b0d; --bg2: #0f1115; --panel: #15171b; --panel2: #1b1e24;
+  --line: #262a31; --hover: #2a2e36;
+  --tx: #e8eaef; --tx2: #9aa1ad; --tx3: #697080;
+  --accent: #7089e6; --accent-ink: #0d0e11; --accentSoft: rgba(112, 137, 230, .14);
+  --fav: #e0687a; --good: #5fb88a; --warn: #d6a44f; --danger: #e0687a;
+  --adult: #e0687a; --ai: #6bb6c4; --cens: #c48fd0;
+  /* what stands in for a cover, what dims the window behind a dialog, and
+     what sits over media (a cover's badge, its title, a button on it) */
+  --stand-in: #181a1f; --scrim: rgba(9, 10, 13, .62); --shade: rgba(9, 10, 13, .82); --on-media: #f2ede6;
+  --sh-1: 0 5px 14px rgba(0, 0, 0, .35); --sh-2: 0 14px 34px rgba(0, 0, 0, .5); --sh-3: 0 22px 50px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  /* softer than pure white-on-beige: panels are just off the background, the
+     LINES carry the structure (stronger than before), text eases off black */
+  --bg: #f0eeea; --bg2: #e6e3dd; --panel: #faf9f6; --panel2: #edeae4;
+  --line: #d2cdc2; --hover: #e2ded6;
+  --tx: #2a2c31; --tx2: #575d67; --tx3: #8d95a1;
+  --accent: #5f77d4; --accent-ink: #ffffff; --accentSoft: rgba(95, 119, 212, .15);
+  --fav: #d6516a; --good: #3f9e6f; --warn: #b07d2a; --danger: #d6516a;
+  --adult: #d6516a; --ai: #3d8fa0; --cens: #9a5fb0;
+  --stand-in: #dcd7ce; --scrim: rgba(42, 44, 49, .32); --shade: rgba(9, 10, 13, .72); --on-media: #f2ede6;
+  --sh-1: 0 4px 12px rgba(70, 58, 36, .16); --sh-2: 0 12px 30px rgba(70, 58, 36, .2); --sh-3: 0 20px 48px rgba(70, 58, 36, .26);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--tx);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; }
+a { color: var(--accent); text-decoration: none; }
+
+/* themed scrollbars — global (Chromium shell), so menus and panels match too */
+.scroll { overflow: auto; }
+/* STABLE scrollbar gutter on the main scroll columns: aspect-ratio covers make
+   the content height depend on the width, so an appearing scrollbar shrinks
+   the grid enough to not need it — and flickers in a feedback loop. Reserving
+   the gutter removes the width jump (and the phantom scrollbar with it). */
+.lmain, .amain, .viewscroll, .fbody { scrollbar-gutter: stable; }
+
+/* EVERY player, everywhere. Scrubbing with the arrows flips Chromium into
+   keyboard modality, and it answers with a focus ring — on the element, on the
+   built-in timeline, on whichever control last held focus. The keys are the
+   app's (VideoSurface handles them wherever it runs), so the ring marks nothing
+   a human can act on. Separate rules on purpose: a pseudo-element this engine
+   does not know would drop a whole comma-joined group with it. */
+video:focus { outline: none; }
+video:focus-visible { outline: none; }
+video::-webkit-media-controls-panel { outline: none; }
+video::-webkit-media-controls-timeline { outline: none; }
+video::-webkit-media-controls-play-button { outline: none; }
+video::-webkit-media-controls-fullscreen-button { outline: none; }
+*::-webkit-scrollbar { width: 11px; height: 11px; }
+*::-webkit-scrollbar-thumb { background: var(--hover); border-radius: var(--r-ctl); border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--tx3); background-clip: padding-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---- shared parts ---- */
+.mono { font-family: var(--mono); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  border: 1px solid var(--line); background: var(--panel); color: var(--tx);
+  border-radius: var(--r-ctl); height: var(--h-ctl); padding: 0 12px; cursor: pointer;
+  font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
+/* a button with nothing to do must look it: a click that does nothing reads as a broken app */
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.accent:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--tx2); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+/* compact: the 26px sibling, for buttons that sit inside a panel row rather than in a band */
+.btn.small { height: var(--h-ctl-s); padding: 0 10px; gap: 5px; font-size: var(--fs-small); }
+/* a button that destroys something — never the only signal, always beside a word
+   that says what goes; filled only as the confirming button of a dialog */
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.btn.danger:hover:not(:disabled) { border-color: var(--danger); }
+.btn.danger.fill { background: var(--danger); border-color: var(--danger); color: var(--accent-ink); }
+/* a button saying, for a moment, that what it did is done ("Saved") — the
+   answer belongs on the button that was pressed (moment.ts) */
+.btn.done, .btn.done:hover:not(:disabled) { background: var(--good); border-color: var(--good); color: var(--bg); }
+/* a band button whose panel is open (Filters) */
+.btn.on { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
+/* the count badge a button or a row carries */
+.numbadge {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: 16px; height: 16px; padding: 0 5px; border-radius: var(--r-pill);
+  background: var(--accent); color: var(--accent-ink); font: 600 var(--fs-label)/1 var(--mono);
+}
+/* a text action, in prose or a section head; .quiet for the lesser one */
+.lnk { border: 0; background: none; padding: 0; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); cursor: pointer; text-align: left; }
+.lnk:disabled { color: var(--tx3); cursor: default; }
+.lnk.quiet { color: var(--tx3); }
+.lnk.quiet:hover:not(:disabled) { color: var(--tx2); }
+/* what it does cannot be taken back */
+.lnk.danger { color: var(--danger); }
+
+.iconbtn {
+  width: var(--h-ctl); height: var(--h-ctl); flex: none; padding: 0; border: 1px solid var(--line);
+  background: var(--panel); border-radius: var(--r-ctl); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--tx2);
+}
+.iconbtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.iconbtn:disabled { opacity: .35; cursor: default; }
+.iconbtn.small { width: var(--h-ctl-s); height: var(--h-ctl-s); }
+.iconbtn.plain { border-color: transparent; background: transparent; }
+.iconbtn.plain:hover:not(:disabled) { background: var(--hover); border-color: transparent; color: var(--tx); }
+/* inside a chip, a field, a tab or a row */
+.iconbtn.inline { width: var(--h-inline); height: var(--h-inline); border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx3); }
+.iconbtn.inline:hover:not(:disabled) { background: var(--hover); color: var(--tx); }
+.iconbtn.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+/* removes something: says so when pointed at */
+.iconbtn.danger:hover:not(:disabled) { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.iconbtn.plain.danger:hover:not(:disabled), .iconbtn.inline.danger:hover:not(:disabled) { border-color: transparent; }
+/* over a cover or a page */
+.iconbtn.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+.iconbtn.media.on { background: var(--shade); color: var(--fav); }
+
+/* a dropdown's trigger */
+.dd {
+  display: inline-flex; align-items: center; gap: var(--sp-3);
+  height: var(--h-ctl); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+  background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.dd:hover, .dd.on { border-color: var(--accent); }
+.dd .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+.dd .chev { color: var(--tx3); }
+
+/* segmented control — the one way to pick one of a few */
+.seg { display: inline-flex; gap: 2px; height: var(--h-ctl); padding: 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); }
+.seg .opt {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: 24px;
+  padding: 0 10px; border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.seg .opt:hover:not(:disabled) { color: var(--tx); }
+.seg .opt:disabled { opacity: .45; cursor: default; }
+.seg .opt.on { background: var(--accentSoft); color: var(--accent); }
+.seg .opt .meta { color: inherit; opacity: .7; }
+/* what the options set, named inside the track before them */
+.seg .k { align-self: center; padding: 0 var(--sp-1) 0 var(--sp-2); font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* compact: inside a panel */
+.seg.small { height: var(--h-ctl-s); }
+.seg.small .opt { padding: 0 8px; font-size: var(--fs-small); }
+.seg .opt.ic { padding: 0 6px; }
+
+/* the panels of one surface; in a 44 band, the band sets the height */
+.tabs { display: flex; flex: none; align-items: stretch; gap: 18px; height: var(--h-row); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); }
+.tabs .tab {
+  position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0; border: 0; background: none;
+  color: var(--tx2); font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.tabs .tab:hover { color: var(--tx); }
+.tabs .tab.on { color: var(--tx); }
+.tabs .tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+
+/* a value, always a pill; a long one is cut in its .v, and the chip's title holds it whole */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; height: var(--h-chip); padding: 0 9px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--panel2); color: var(--tx);
+  font: 500 var(--fs-small)/1 var(--sans); white-space: nowrap;
+}
+.chip .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+/* only a chip that does something when clicked says so when pointed at */
+.chip:is(button, a, .link) { cursor: pointer; }
+.chip:is(button, a, .link):hover:not(:disabled) { border-color: var(--accent); }
+.chip:disabled { cursor: default; }
+/* .chip's font shorthand would otherwise take the family back from .mono */
+.chip.mono { font-family: var(--mono); }
+/* what the value is of, inside the chip before it */
+.chip .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* a filter's value, included or ruled out */
+.chip.inc { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.chip.exc { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.chip.exc .v { text-decoration: line-through; color: var(--tx2); }
+.chip .sign { font: 600 var(--fs-small)/1 var(--mono); }
+.chip.inc .sign { color: var(--accent); }
+.chip.exc .sign { color: var(--danger); }
+/* the quieter one: a tag, a value only some hold, one given from elsewhere */
+.chip.dashed { border-style: dashed; background: transparent; color: var(--tx2); }
+.chip.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+.chip.on .meta { color: inherit; opacity: .7; }
+/* removable: an inline button at its end */
+.chip.rm { padding-right: 3px; }
+.chip .iconbtn.inline { width: 18px; height: 18px; border-radius: var(--r-pill); }
+/* a person's chip leads with their avatar */
+.chip > .av:first-child { margin-left: -7px; }
+
+/* a mark or a status; a tone is its colour, and the border follows it */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; height: var(--h-badge); padding: 0 6px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--r-in); color: var(--tx3);
+  font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+/* in a title's head */
+.badge.large { height: 22px; padding: 0 8px; }
+.badge.accent { color: var(--accent); } .badge.good { color: var(--good); } .badge.warn { color: var(--warn); }
+.badge.danger { color: var(--danger); } .badge.ai { color: var(--ai); } .badge.cens { color: var(--cens); }
+.badge.solid { border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+/* over a cover or a page */
+.badge.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+
+/* a person, drawn by Avatar: their picture, or their initials on their name's colour */
+.av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--on-media); font: 600 var(--fs-small)/1 var(--sans); }
+.av.s20 { width: 20px; height: 20px; font-size: var(--fs-label); }
+.av.s40 { width: 40px; height: 40px; font-size: var(--fs-title); }
+
+/* a text input, wherever one is typed into */
+.in {
+  width: 100%; height: var(--h-ctl); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+  background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); outline: none;
+}
+.in:focus { border-color: var(--accent); box-shadow: var(--ring); }
+.in::placeholder { color: var(--tx3); font-weight: 400; }
+.in.bad { border-color: var(--danger); }
+.in.small { height: var(--h-ctl-s); padding: 0 8px; font-size: var(--fs-small); }
+/* .in's font shorthand would otherwise take the family back from .mono */
+.in.mono { font-family: var(--mono); }
+/* longer text: grows with the rows it is given, never below three lines' worth */
+.in.area { height: auto; min-height: 64px; padding: 7px 10px; line-height: 1.45; font-weight: 400; resize: vertical; }
+/* a field with a leading icon (a search), and room for an inline clear button */
+.inbox { position: relative; display: flex; align-items: center; }
+.inbox > svg { position: absolute; left: 10px; color: var(--tx3); pointer-events: none; }
+.inbox > .in { padding-left: 30px; padding-right: 28px; }
+.inbox > .iconbtn { position: absolute; right: 5px; }
+/* a field and its label: the label above (.field), or beside it in a grid (.form) */
+.field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.flabel { font: 500 var(--fs-small)/1.2 var(--sans); color: var(--tx2); }
+.form { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px var(--sp-5); align-items: center; }
+.form > .hint { grid-column: 2; margin-top: -4px; }
+/* a checkbox or a radio with its label; a button carries one as well as a label does */
+.check {
+  display: inline-flex; align-items: center; gap: var(--sp-3); padding: 0; border: 0; background: none;
+  color: var(--tx); font: 500 var(--fs-ui)/1.2 var(--sans); text-align: left; cursor: pointer;
+}
+.check.dis, .check:disabled { opacity: .45; cursor: default; }
+/* a checkbox — the app draws its own, so it looks the same in every panel */
+.fbox { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: var(--r-in); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-ink); }
+.fbox.on { background: var(--accent); border-color: var(--accent); }
+/* ruled out: a filter's value excluded */
+.fbox.exc { background: var(--danger); border-color: var(--danger); }
+/* over a cover or a page */
+.fbox.media { width: 20px; height: 20px; border-radius: var(--r-ctl); border-color: var(--on-media); background: var(--shade); }
+.fbox.media.on { background: var(--accent); border-color: var(--accent); }
+.radio { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.radio.on { border-color: var(--accent); }
+.radio.on::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+/* an on/off switch (a rule enabled, a site shown in the browser) */
+.toggle { width: 26px; height: 15px; border-radius: var(--r-pill); background: var(--line); position: relative; flex: none; cursor: pointer; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--tx3); transition: left .12s ease; }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { left: 13px; background: var(--accent-ink); }
+
+/* every menu: the same surface, the same rows; where it hangs and how wide it is are its own */
+.menu {
+  display: flex; flex-direction: column; gap: 1px; min-width: 200px; padding: var(--sp-1);
+  border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu);
+}
+/* one line, never squeezed by a menu held to a height; a long label is cut in its .v */
+.menu .item {
+  display: flex; align-items: center; gap: var(--sp-3); flex: none; width: 100%; height: var(--h-ctl); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: none; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.menu .item > svg { color: var(--tx3); }
+.menu .item:hover:not(:disabled), .menu .item.hov { background: var(--hover); color: var(--tx); }
+.menu .item:disabled { opacity: .45; cursor: default; }
+/* the current one: the tab in front, the option chosen — the same mark as a picked row */
+.menu .item.on { background: var(--accentSoft); color: var(--tx); }
+.menu .item .v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.menu .item .meta, .menu .item .tick { margin-left: auto; flex: none; }
+.menu .item .tick { color: var(--accent); }
+.menu .item.danger, .menu .item.danger > svg { color: var(--danger); }
+.menu .sep { flex: none; height: 1px; margin: var(--sp-1) calc(-1 * var(--sp-1)); background: var(--line); }
+.menu .mlabel { flex: none; padding: 8px 10px 5px; }
+/* a popover: a menu's surface with a head */
+.pop { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu); overflow: hidden; }
+.pop .phead { display: flex; flex: none; align-items: center; gap: var(--sp-3); height: var(--h-row); padding: 0 6px 0 14px; border-bottom: 1px solid var(--line); font: 600 var(--fs-ui)/1 var(--sans); }
+.pop .phead .iconbtn { margin-left: auto; }
+.pop .pbody { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+
+/* every surface that groups settings or facts */
+.card { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+/* a setting or a fact: what it is on the left, its control on the right */
+.card .srow { display: flex; align-items: center; gap: var(--sp-5); min-height: var(--h-band); padding: 9px var(--sp-5); }
+.card .srow + .srow { border-top: 1px solid var(--line); }
+.srow .what { flex: 1; min-width: 0; }
+.srow .what > b { display: block; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
+.srow .what > span { display: block; margin-top: 2px; }
+
+/* ---- bands: 40 for the window's chrome, 44 for work ----
+   EVERY in-app view ends with the same 44px foot band (.lfoot; its line runs on
+   into the rail's foot). Browse and the reader are immersive and exempt. */
+.viewcol { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.viewscroll { flex: 1; min-height: 0; overflow-y: auto; }
+/* the window's own strips: a toolbar over a page, a window's title bar */
+.chrome { display: flex; align-items: center; gap: 9px; flex: none; height: var(--h-chrome); padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+/* a view's head, a panel's head, a tool line: the surface's edge on the left,
+   16 on the right; a button can be one */
+.band { display: flex; align-items: center; gap: 10px; flex: none; height: var(--h-band); padding: 0 var(--sp-5) 0 var(--edge); border: 0; border-bottom: 1px solid var(--line); }
+.band .right, .lfoot .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+/* tabs in a band: the band sets the height and draws the line */
+.band > .tabs { align-self: stretch; height: auto; padding: 0; border: 0; }
+.lfoot { flex: none; height: var(--h-band); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5) 0 var(--edge); border-top: 1px solid var(--line); background: var(--bg2); }
+
+/* ---- frameless chrome (desktop shell only; html gets .frameless) ----
+   ONLY the top band drags the window: the tab strip's empty stretch and the
+   brand. Every interactive child opts out explicitly. */
+html.frameless .tabbar { -webkit-app-region: drag; padding-right: 138px; }
+html.frameless .tabbar .tab,
+html.frameless .tabbar .tact,
+html.frameless .tabbar .stripbtn,
+html.frameless .tabbar .stripend,
+html.frameless .tabbar .tabnew,
+html.frameless .tabbar .alltabs,
+/* a tab's right-click menu opens over the band */
+html.frameless .tabmenu { -webkit-app-region: no-drag; }
+/* a browser page gone fullscreen covers the strip, which would still drag */
+html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
+
+/* ---- text roles ---- */
+.h1 { margin: 0; font: 600 var(--fs-display)/1.1 var(--sans); letter-spacing: -.4px; color: var(--tx); }
+/* a dialog's, a section's, an empty state's */
+.title { margin: 0; font: 600 var(--fs-title)/1.3 var(--sans); color: var(--tx); }
+.prose { font: 400 var(--fs-body)/1.55 var(--sans); color: var(--tx2); }
+/* beside a heading */
+.count { font: 500 var(--fs-body)/1 var(--mono); color: var(--tx3); white-space: nowrap; flex: none; }
+/* counts, sizes and dates beside a row or an option */
+.meta { font: 500 var(--fs-meta)/1 var(--mono); color: var(--tx3); white-space: nowrap; }
+/* a section's or a field's label */
+.eyebrow { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
+.hint { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
+/* flex, so a warn icon before the message sits beside it */
+.err { display: flex; align-items: flex-start; gap: var(--sp-2); font: 500 var(--fs-small)/1.45 var(--sans); color: var(--danger); }
+/* a label, its count, and actions on the right */
+.sechead { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); }
+.sechead .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+
+/* ---- status ---- */
+/* a note inside a view, led by its 14px icon */
+.callout { display: flex; align-items: flex-start; gap: var(--sp-3); padding: 8px 10px; border: 1px solid; border-radius: var(--r-ctl); color: var(--tx2); font: 400 var(--fs-ui)/1.5 var(--sans); }
+.callout > svg { margin-top: 2px; }
+.callout b { color: var(--tx); font-weight: 600; }
+.callout.info { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.callout.info > svg { color: var(--accent); }
+.callout.warn { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.callout.warn > svg { color: var(--warn); }
+.callout.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.callout.danger > svg { color: var(--danger); }
+.callout.good { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); background: color-mix(in srgb, var(--good) 7%, transparent); }
+.callout.good > svg { color: var(--good); }
+/* progress (ProgressBar); .quiet for a share of a whole, where nothing is under way */
+.bar { display: block; height: 4px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.bar.done > span { background: var(--good); }
+.bar.bad > span { background: var(--danger); }
+.bar.quiet > span { background: var(--tx3); }
+/* in the colour of the text it stands beside */
+.spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
+.spin.small { width: 12px; height: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* ---- dialog, toast, empty state ---- */
+/* behind a dialog (Dialog): the window dimmed, the dialog centred over it */
+.scrim { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; background: var(--scrim); }
+.dialog { width: 420px; max-width: calc(100vw - 40px); padding: 20px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); box-shadow: var(--sh-3); }
+.dialog .prose { margin: 8px 0 0; }
+.dialog .acts { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: 20px; }
+/* a passing answer (Toast, stacked by App.vue): led by its tone's icon; the
+   words wrap, the action and the close stay whole */
+.toast { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; max-width: 520px; padding: var(--sp-2) 6px var(--sp-2) 12px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); color: var(--tx); font: 500 var(--fs-ui)/1.35 var(--sans); }
+.toast > svg, .toast > button { flex: none; }
+.toast .v { min-width: 0; overflow-wrap: anywhere; }
+.toast.good > svg { color: var(--good); }
+.toast.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.toast.danger > svg { color: var(--danger); }
+.toast .lnk { font-size: var(--fs-ui); margin-left: 4px; }
+/* nothing here, and what to do about it (EmptyState); .inset is the dashed box inside a panel */
+.empty { display: flex; flex-direction: column; align-items: center; max-width: 440px; margin: 0 auto; padding: 40px var(--sp-6); text-align: center; }
+.empty .ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel2); color: var(--tx3); }
+.empty .prose { margin: 0; font-size: var(--fs-ui); }
+.empty .title + .prose { margin-top: 6px; }
+.empty .acts { display: flex; gap: var(--sp-3); margin-top: var(--sp-5); }
+.empty.inset { max-width: none; padding: 22px; border: 1px dashed var(--line); border-radius: var(--r-box); }
+.empty.inset .ico { display: none; }
+
+/* ---- lists: three row heights, 30 / 36 / 44 ---- */
+/* a column of rows; where it scrolls and how far it is inset are its own */
+.list { display: flex; flex-direction: column; gap: 1px; }
+/* one line, never wrapped: what it is (.main, cut when long), its marks, and at
+   its end the actions (.acts) that show when it is pointed at */
+.row {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left;
+}
+/* only a row that does something when clicked says so when pointed at */
+.row:is(button, a, .link) { cursor: pointer; }
+.row > svg { flex: none; color: var(--tx3); }
+.row .main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.row .acts { display: flex; flex: none; align-items: center; gap: 2px; visibility: hidden; }
+/* only a row that does something answers the pointer; a group head does not */
+.row:is(button, a, .link):hover { background: var(--hover); }
+.row:hover .acts, .row:focus-within .acts { visibility: visible; }
+/* picked */
+.row.on { background: var(--accentSoft); }
+.row.on .main, .row.on > svg { color: var(--accent); }
+.row.dense { height: var(--h-ctl); }
+.row.two { height: var(--h-band); }
+/* a row that adds one: quiet until pointed at */
+.row.add { color: var(--tx3); }
+.row.add:hover { color: var(--accent); }
+.row.add > svg { color: inherit; }
+/* two lines: what it is in a <b>, and a .hint or a .meta under it, each cut */
+.row.two .main > *, .table .tr.two .main > * { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.row.two .main > b, .table .tr.two .main > b { font-weight: 500; }
+.row.two .main > :is(.hint, .meta), .table .tr.two .main > :is(.hint, .meta) { margin-top: 1px; line-height: 1.3; }
+/* the rail's way to each place */
+.navitem {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 12px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-body)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.navitem > svg { flex: none; }
+.navitem:hover { background: var(--hover); color: var(--tx); }
+.navitem.on { background: var(--accentSoft); color: var(--accent); }
+.navitem .meta { margin-left: auto; }
+/* a rail section's head: its label, a hint, and the chevron when it folds */
+.railsec { display: flex; align-items: center; gap: var(--sp-2); flex: none; width: 100%; height: var(--h-ctl); padding: 0 12px; border: 0; background: none; color: inherit; text-align: left; }
+.railsec > .eyebrow { flex: 1; min-width: 0; }
+.railsec > svg { margin-left: auto; color: var(--tx3); }
+button.railsec { cursor: pointer; }
+button.railsec:hover > .eyebrow { color: var(--tx2); }
+/* rows of the same columns (--cols) under a head of .eyebrow cells; a text cell
+   is a span and is cut, a cell that holds controls is a div */
+.table { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+.table .th, .table .tr { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--sp-4); flex: none; padding: 0 14px; white-space: nowrap; }
+.table .th { height: var(--h-ctl); border-bottom: 1px solid var(--line); }
+.table .tr { height: var(--h-row); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); }
+.table .tr + .tr { border-top: 1px solid var(--line); }
+.table .tr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.table .tr.link { cursor: pointer; }
+.table .tr.link:hover { background: var(--hover); }
+.table .tr.on { background: var(--accentSoft); }
+.table .tr.dense { height: var(--h-ctl); }
+.table .tr.two { height: var(--h-band); }
+.table :is(.th, .tr) .num { text-align: right; }
+.table .tr .acts { display: flex; align-items: center; justify-content: flex-end; gap: 2px; visibility: hidden; }
+.table .tr:hover .acts, .table .tr:focus-within .acts { visibility: visible; }
+/* full-bleed in a view: no box, the rows start at the view's edge and each is
+   closed by a line; visible, so a head can stick in the scroll around it */
+.table.flush { overflow: visible; border: 0; border-radius: 0; background: none; }
+.table.flush :is(.th, .tr) { padding: 0 var(--sp-5) 0 var(--edge); }
+.table.flush .tr { border-bottom: 1px solid var(--line); }
+.table.flush .tr + .tr { border-top: 0; }
+
+/* ---- covers: one tile wherever a cover is shown, one thumbnail wherever a page is ---- */
+/* a grid of tiles, each at least --tile wide */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 20px var(--sp-5); }
+.tile { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+/* the stand-in shows until the art has come, and wherever there is none; how
+   wide a cover is is its own, its height follows */
+.cover { position: relative; display: block; flex: none; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r-ctl); background: var(--stand-in); box-shadow: var(--sh-1); }
+.cover .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* its corners: the marks top-left, the favourite top-right */
+.cover .nw { position: absolute; top: var(--sp-2); left: var(--sp-2); display: flex; gap: var(--sp-1); }
+.cover .ne { position: absolute; top: var(--sp-2); right: var(--sp-2); }
+/* no art: the title's initial, and a line where the shadow was */
+.cover.none { box-shadow: none; border: 1px solid var(--line); }
+.cover.none .art { color: var(--tx3); font: 600 26px/1 Georgia, serif; }
+/* how far it has been read or watched, along the foot of a cover or a poster */
+.prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--shade); }
+.prog > span { display: block; height: 100%; background: var(--accent); }
+/* only a tile or a cover that opens something says so when pointed at; .on is picked */
+.tile.link, .cover.link { cursor: pointer; }
+.tile.link:not(.on):hover .cover, .cover.link:not(.on):hover { outline: 1px solid var(--accent); outline-offset: 2px; }
+.tile.on .cover, .cover.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a tile's geometry never follows its title: two lines are kept whether the
+   title needs them or not, and the meta line clips rather than wraps */
+.tile .tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 2.6em; overflow: hidden; color: var(--tx); font: 600 var(--fs-ui)/1.3 var(--sans); }
+.tile .tm { display: flex; align-items: center; gap: var(--sp-2); height: 12px; margin-top: -3px; overflow: hidden; white-space: nowrap; }
+.tile .tm .meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+/* a page's thumbnail: the whole page on the stand-in, its number a .badge.media
+   in the corner; the image is absolute, so the tile's size never waits on it */
+.ptile {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none; aspect-ratio: 2 / 3;
+  overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--stand-in);
+}
+.ptile > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.ptile > .badge { position: absolute; right: var(--sp-1); bottom: var(--sp-1); }
+.ptile:is(button, .link) { cursor: pointer; }
+.ptile:is(button, .link):hover { border-color: var(--accent); }
+.ptile.on { border-color: var(--accent); box-shadow: var(--ring); }
+
+
+/* ==== the page around the frame ==== */
+html, body { height: auto; }
+.page { max-width: 1520px; margin: 0 auto; padding: 84px 24px 80px; }
+.page > h1 { margin: 0 0 6px; font: 600 22px/1.1 var(--sans); letter-spacing: -.4px; }
+.lede { max-width: 96ch; margin: 0 0 20px; color: var(--tx2); font: 400 13px/1.55 var(--sans); }
+.ctl { position: fixed; z-index: 1000; top: 0; left: 0; right: 0; height: 60px; display: flex; align-items: center; gap: 22px; padding: 0 24px; background: var(--panel2); border-bottom: 1px solid var(--line); }
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; margin-top: 20px; color: var(--tx2); font: 400 12px/1.6 var(--sans); }
+.notes b { display: block; color: var(--tx); font-weight: 600; }
+
+/* ==== the app's frame, as it is ==== */
+.frame { position: relative; overflow: hidden; height: 860px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: flex; flex-direction: column; }
+.frame.narrow { width: 1020px; }
+.tabbar { height: var(--h-chrome); flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding-left: 14px; }
+.brand { display: flex; align-items: center; gap: 9px; padding-right: 18px; }
+.brand i { width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(#8194f4, #3e4eb2); }
+.brand b { font: 700 13px/1 var(--sans); letter-spacing: -.2px; }
+.ftab { align-self: flex-end; display: inline-flex; align-items: center; gap: 7px; height: 35px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: 0; border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--panel) 55%, var(--bg2)); color: var(--tx3); font: 500 12px/1 var(--sans); margin-right: 3px; }
+.ftab.on { background: var(--bg); color: var(--tx); border-color: var(--line); box-shadow: inset 0 2.5px 0 var(--accent); }
+.approw { flex: 1; min-height: 0; display: flex; }
+.side { width: 220px; flex: none; background: var(--bg2); border-right: 1px solid var(--line); display: flex; flex-direction: column; --edge: var(--sp-5); }
+.nav { padding: 12px 10px 6px; display: flex; flex-direction: column; gap: 2px; }
+.siderail { flex: 1; min-height: 0; overflow-y: auto; }
+.railgroup { padding: var(--sp-1) 10px 0; }
+.appmain { flex: 1; min-width: 0; position: relative; container-type: inline-size; }
+.hist { display: flex; gap: 2px; margin-left: -8px; }
+.lfoot .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+.actbtn { width: auto !important; padding: 0 4px; gap: 4px; }
+.actbtn.hot { color: var(--accent); }
+.actbtn .meta { color: inherit; }
+.row .meta.hot, .navitem .meta.hot { color: var(--accent); }
+
+/* ==== Activity's own ==== */
+.wrap { padding: 18px 24px 40px; display: flex; flex-direction: column; gap: 22px; }
+.speed { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font: 600 var(--fs-body)/1 var(--mono); white-space: nowrap; }
+.sec { display: flex; flex-direction: column; gap: 8px; }
+/* what is going on: one grid for a download, an import and a library job alike */
+.live { --cols: 16px minmax(0, 1fr) 210px 150px 92px 92px 66px; }
+.past { --cols: 16px minmax(0, 1fr) 150px 84px 150px 52px 82px; }
+.imps { --cols: 16px minmax(0, 1fr) 70px 70px 70px 84px 92px 92px 24px; }
+.jobs { --cols: 16px minmax(0, 1fr) minmax(0, 1fr) 92px 92px; }
+.loose { --cols: 44px minmax(0, 1fr) 150px 84px 110px 62px; }
+.table .tr > span, .table .th > span { min-width: 0; }
+.table .tr .fig { font: 500 var(--fs-small)/1.3 var(--mono); color: var(--tx2); white-space: nowrap; }
+.table .tr .fig.dim { color: var(--tx3); }
+.table .tr .fig.warn { color: var(--warn); }
+.table .tr .fig.bad { color: var(--danger); }
+.table .tr > svg { color: var(--tx3); }
+.table .tr > svg.good { color: var(--good); } .table .tr > svg.bad { color: var(--danger); } .table .tr > svg.hot { color: var(--accent); } .table .tr > svg.warn { color: var(--warn); }
+.table .tr .main .bad { color: var(--danger); }
+/* what runs keeps its buttons in sight; the history's come with the pointer */
+.live .tr .acts { visibility: visible; }
+.pcell { display: grid; grid-template-columns: minmax(0, 1fr) 34px; align-items: center; gap: 10px; }
+.pcell .meta { text-align: right; font-size: var(--fs-small); color: var(--tx2); }
+/* a day of the history, a kind of work: a line of the same table */
+.grp { display: flex; align-items: center; gap: 8px; height: var(--h-ctl); padding: 0 var(--sp-5); background: var(--bg2); border-top: 1px solid var(--line); }
+.th + .grp { border-top: 0; }
+.grp + .tr { border-top: 1px solid var(--line); }
+.grp .lnk { margin-left: auto; }
+.rep + .tr { border-top: 1px solid var(--line); }
+.tools { display: flex; align-items: center; gap: 8px; }
+.tools .inbox { width: 230px; }
+.chev { transition: transform .12s ease; transform: rotate(-90deg); }
+.tr.open .chev { transform: none; }
+.rep { grid-column: 1 / -1; padding: 10px 16px 14px 44px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.rep .l { display: flex; gap: 8px; align-items: baseline; font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx2); min-width: 0; }
+.rep .l b { font-weight: 500; color: var(--tx); }
+.rep .l.bad { color: var(--danger); }
+.kind { display: inline-flex; align-items: center; justify-content: center; width: 40px; }
+.from { color: var(--tx2); font: 500 var(--fs-ui)/1.3 var(--sans); }
+.from:hover { color: var(--accent); }
+.seelink { margin-left: auto; }
+@container (max-width: 980px) {
+  .live { --cols: 16px minmax(0, 1fr) 150px 92px 66px; }
+  .live .c-left, .live .c-size { display: none; }
+  .past { --cols: 16px minmax(0, 1fr) 120px 84px 52px 82px; }
+  .past .c-took { display: none; }
+  .imps { --cols: 16px minmax(0, 1fr) 64px 64px 84px 92px 24px; }
+  .imps .c-skip, .imps .c-took { display: none; }
+  .loose { --cols: 44px minmax(0, 1fr) 84px 110px 62px; }
+  .loose .c-from { display: none; }
+}
+.wrap .empty.inset { width: 100%; }
+.over { position: absolute; inset: 0; z-index: 20; background: var(--scrim); display: flex; align-items: center; justify-content: center; }
+.opts { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.quick { position: absolute; z-index: 15; left: 12px; bottom: 52px; width: 340px; }
+.quick .phead .iconbtn { margin-left: 0; }
+.quick .qr { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; }
+.quick .qr svg { color: var(--accent); }
+.quick .qr .nm { font: 500 var(--fs-ui)/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick .qr .bar { grid-column: 2 / -1; }
+.quick .qr.off svg { color: var(--tx3); }
+.listin { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.listin li { display: flex; gap: 10px; font: 500 var(--fs-ui)/1.4 var(--sans); }
+.listin .meta { margin-left: auto; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="ctl">
+  <span class="seg" id="scene"><span class="k">NOW</span></span>
+  <span class="seg" id="width"><span class="k">WINDOW</span></span>
+  <span class="seg" id="theme"><span class="k">THEME</span></span>
+  <button class="btn" id="closing">Close the window while it downloads</button>
+  <button class="btn" id="quick">The corner's quick look</button>
+</div>
+<div class="page">
+  <h1>Activity, a window of its own</h1>
+  <p class="lede">A place like Import or Settings: its own tab, its own line in the rail, with sections for downloads,
+    imports, library jobs and the files no title has yet. What runs stands at the top of a section, with its speed and the time left;
+    under it is the history. Everything here works: the sections, pause and stop, the search and the filter, clearing, a past import's report.</p>
+  <div class="frame" id="frame"></div>
+  <div class="notes" id="notes">
+    <div><b>Now is the overview.</b> Whatever is running or paused, of every kind, and the last few things that finished. Nothing is clicked away: a thing that ends moves to its section's history.</div>
+    <div><b>The history is the vault's.</b> It survives a restart and moves with the library. Clearing it takes the list only; the files stay. Kept until cleared, up to the last 2,000.</div>
+    <div><b>The corner stays.</b> While something runs it shows there as it does today, and a click opens a quick look over the page you are on — so the web need not be left to see how far a file is.</div>
+  </div>
+</div>
+<script>
+const P = {"library": "M4 5h11v14H4zM17 7h3v12h-3", "authors": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c0-4 4-6 8-6s8 2 8 6", "sources": "M10.5 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.6 1.6M13.5 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.6-1.6", "meta": "M4 7h9M4 12h16M4 17h6M17 5v4M13 15v4", "import": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13l3 3 3-3", "folder": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "settings": "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.6h-4l-.3 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z", "home": "M4 5h11v14H4zM17 7h3v12h-3", "plus": "M12 5v14M5 12h14", "search": "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-3.5-3.5", "chevron": "M6 9l6 6 6-6", "back": "M15 18l-6-6 6-6", "forward": "M9 18l6-6-6-6", "star": "M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z", "download": "M12 3v12m0 0l-4-4m4 4l4-4M4 21h16", "activity": "M3 12h4l3-8 4 16 3-8h4", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "refresh": "M21 12a9 9 0 1 1-2.6-6.3M21 4v4h-4", "lock": "M6 10V8a6 6 0 0 1 12 0v2M5 10h14v10H5z", "offline": "M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5-2.8M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5M12 20h.01", "x": "M6 6l12 12M18 6L6 18", "check": "M20 6L9 17l-5-5", "grid": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "rows": "M4 6h16M4 10h16M4 14h16M4 18h16", "detail": "M4 5h16v6H4zM4 13h16v6H4z", "tiles": "M3 4h10v16H3zM16 4h5v4h-5zM16 10h5v4h-5zM16 16h5v4h-5z", "pages": "M3 3h3.6v8H3zM8 3h3.6v8H8zM13 3h3.6v8H13zM18 3h3.6v8H18zM3 13h3.6v8H3zM8 13h3.6v8H8zM13 13h3.6v8H13z", "pick": "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 2v4M12 18v4M2 12h4M18 12h4", "moon": "M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z", "update": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 16V8M8.5 11.5 12 8l3.5 3.5", "image": "M4 16l5-5 4 4 3-3 4 4M4 5h16v14H4z", "film": "M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4", "expand": "M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z", "browser": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", "minus": "M5 12h14", "pin": "M9 3h6v6l3 3H6l3-3zM12 12v9", "code": "M8 6l-5 6 5 6M16 6l5 6-5 6", "panel": "M4 5h16v14H4zM15 5v14", "more": "M5 12h.01M12 12h.01M19 12h.01", "filter": "M4 5h16l-6.2 7.4V19l-3.6 2v-8.6z", "play": "M8 5l11 7-11 7z", "pause": "M9 5v14M15 5v14", "shield": "M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z", "sound": "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6", "muted": "M4 9h4l5-4v14l-5-4H4zM17 10l4 4M21 10l-4 4", "eyeoff": "M3 3l18 18M10.6 6.3A9.6 9.6 0 0 1 12 6.2c5 0 8.5 5.8 8.5 5.8a17 17 0 0 1-2.9 3.6M6.4 8.2A17 17 0 0 0 3.5 12s3.5 5.8 8.5 5.8c1 0 2-.2 2.8-.5", "eye": "M3.5 12S7 6.2 12 6.2 20.5 12 20.5 12 17 17.8 12 17.8 3.5 12 3.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5", "key": "M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M10.9 12.1L20 3M17 6l3 3M14.5 8.5l2 2", "unlock": "M6 10V8a6 6 0 0 1 11.3-2.8M5 10h14v10H5z", "copy": "M9 9h11v11H9zM5 15H4V4h11v1", "wand": "M4 20L14.5 9.5M16 3l.9 2.1L19 6l-2.1.9L16 9l-.9-2.1L13 6l2.1-.9zM20 11l.6 1.4L22 13l-1.4.6L20 15l-.6-1.4L18 13l1.4-.6z", "trash": "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", "undo": "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3", "clock": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2", "info": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01", "warn": "M12 3l10 18H2zM12 10v5M12 18h.01"}
+const SW = { 10: 2.4, 12: 2.1, 14: 1.9, 16: 1.8, 20: 1.6 }
+const ico = (n, s = 14, c = '') => `<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${SW[s]}" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="${P[n] || ''}"/></svg>`
+const MB = 1e6, GB = 1e9
+const size = (n) => n >= GB ? (n / GB).toFixed(1) + ' GB' : n >= MB ? Math.round(n / MB) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'
+const rate = (n) => n >= MB ? (n / MB).toFixed(1) + ' MB/s' : Math.round(n / 1e3) + ' KB/s'
+const left = (s) => s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`
+const st = { sec: 'now', scene: 'busy', width: 'wide', theme: 'dark', q: '', f: 'all', open: -1, quick: false, dlg: '', clear: 'all' }
+
+/* ---- what is going on ---- */
+const fresh = () => ({
+  downloads: [
+    { id: 'd1', icon: 'download', name: 'Glass Ward', sub: 'ch. 13 · EN', file: 'glass-ward-013.zip', host: 'reader.example', got: 412 * MB, all: 980 * MB, v: 8.2 * MB, base: 8.2 * MB },
+    { id: 'd2', icon: 'download', name: 'Seven Stairwells', sub: 'episode 4 · JA', file: 'stairwells-e04.mkv', host: 'clips.example', got: 1.9 * GB, all: 4.6 * GB, v: 10.3 * MB, base: 10.3 * MB },
+    { id: 'd3', icon: 'pages', name: 'Night Market', sub: 'ch. 7 · EN', file: 'pages captured one by one', host: 'gallery.example', pages: 18 },
+    { id: 'd4', icon: 'download', name: 'Paper Moons', sub: 'ch. 2 · EN', file: 'paper-moons-02.zip', host: 'reader.example', got: 120 * MB, all: 640 * MB, v: 0, base: 6.4 * MB, paused: true },
+  ],
+  imports: [
+    { id: 'i1', icon: 'import', name: 'Harbour archive', sub: 'Harbour Lights / v02 / ch-014.cbz', got: 38.1 * GB, all: 96.4 * GB, v: 142 * MB, base: 142 * MB, files: [214, 902] },
+  ],
+  jobs: [
+    { id: 'j1', icon: 'film', name: 'Seven Stairwells', sub: 'a copy that plays here · episode 2', got: 61, all: 100, v: .35, base: .35, pct: true },
+    { id: 'j2', icon: 'plus', name: 'Tideline', sub: '24 images for ch. 5 · 86 MB', queued: true },
+  ],
+})
+let live = fresh()
+const none = () => ({ downloads: [], imports: [], jobs: [] })
+
+/* ---- what has been ---- */
+const H = [
+  ['Today', [
+    ['ok', 'Glass Ward', 'ch. 12 · EN · glass-ward-012.zip', 'reader.example', 874 * MB, '1 min 46 s · 8.2 MB/s', '14:32'],
+    ['ok', 'Seven Stairwells', 'episode 3 · JA · stairwells-e03.mkv', 'clips.example', 4.4 * GB, '7 min 10 s · 10.2 MB/s', '14:20'],
+    ['bad', 'Paper Moons', 'ch. 1 · EN', 'reader.example', 212 * MB, '—', '13:58', 'the server closed the connection'],
+    ['ok', 'lantern-sketches.zip', 'nothing was armed — it waits in Unfiled', 'gallery.example', 64 * MB, '9 s · 7.1 MB/s', '13:41'],
+    ['ok', 'Night Market', 'ch. 6 · EN · 42 pages captured', 'gallery.example', 51 * MB, '3 min 5 s', '11:07'],
+  ]],
+  ['Yesterday', [
+    ['ok', 'Glass Ward', 'ch. 11 · EN · glass-ward-011.zip', 'reader.example', 902 * MB, '1 min 52 s · 8.1 MB/s', '22:15'],
+    ['off', 'Seven Stairwells', 'episode 3 · JA', 'clips.example', 1.1 * GB, '—', '22:04', 'stopped'],
+    ['ok', 'stairwells-e02.en.ass', 'episode 2 · EN subtitles', 'clips.example', 84e3, '1 s', '21:50'],
+    ['ok', 'Seven Stairwells', 'episode 2 · JA · stairwells-e02.mkv', 'clips.example', 4.2 * GB, '6 min 58 s · 10.0 MB/s', '21:44'],
+  ]],
+  ['Monday, 7 December', [
+    ['bad', 'Iron Harbor', 'ch. 18 · EN · iron-harbor-018.rar', 'forum.example', 340 * MB, '41 s · 8.3 MB/s', '19:12', 'this archive type cannot be read — kept in Unfiled'],
+    ['ok', 'Iron Harbor', 'ch. 17 · EN · iron-harbor-017.zip', 'forum.example', 322 * MB, '39 s · 8.2 MB/s', '19:08'],
+    ['ok', 'Saltwind', 'ch. 7 · EN · saltwind-07.cbz', 'reader.example', 188 * MB, '24 s · 7.8 MB/s', '18:55'],
+  ]],
+]
+let past = H
+const IMP = [
+  { ok: 'ok', name: 'Winter scans', path: 'D:\\Shelf\\Winter scans', prof: 'Author / Work', n: [64, 2, 0], size: 18.2 * GB, took: '4 min 2 s', when: '10:15',
+    works: [['Saltwind', 'new', 12], ['Tideline', '', 8], ['Paper Moons', 'new', 44]], failed: [] },
+  { ok: 'bad', name: 'From the old phone', path: 'E:\\Old phone\\Comics', prof: 'Flat folder', n: [118, 0, 3], size: 9.7 * GB, took: '6 min 48 s', when: 'Dec 9 20:31',
+    works: [['Iron Harbor', '', 16], ['Glass Ward', '', 10], ['Night Market', 'new', 92]], failed: [['iron harbor\\019.rar', 'this archive type cannot be read'], ['night market\\x.pdf', 'this file type is not stored'], ['misc\\broken.zip', 'the archive is damaged']] },
+  { ok: 'off', name: 'Harbour archive', path: 'D:\\Harbour archive', prof: 'Author / Work', n: [31, 0, 0], size: 4.1 * GB, took: '51 s', when: 'Dec 5',
+    works: [['Harbour Lights', 'new', 31]], failed: [], stopped: true },
+  { ok: 'ok', name: "The library's downloads", path: 'downloads', prof: 'Flat folder', n: [7, 0, 0], size: 820 * MB, took: '3 s', when: 'Dec 2', works: [['Seven Stairwells', '', 7]], failed: [] },
+]
+let imps = IMP
+const JOB = [
+  ['ok', 'check', 'Library check', '1,204 titles · everything in place', '1 min 20 s', '09:02'],
+  ['ok', 'meta', 'Metadata', 'tag “night” merged into “nocturne” in 38 titles', '2 s', 'Dec 9 23:10'],
+  ['ok', 'film', 'A copy that plays here', 'Seven Stairwells · episode 1', '3 min 41 s', 'Dec 9 21:40'],
+  ['bad', 'refresh', 'Archive conversion', '211 of 214 chapters · 3 could not be read', '12 min', 'Dec 5'],
+  ['ok', 'refresh', 'Index rebuild', '1,188 titles', '34 s', 'Nov 29'],
+]
+let jobs = JOB
+const LOOSE = [
+  ['ZIP', 'lantern-sketches.zip', 'gallery.example', 64 * MB, '13:41'],
+  ['RAR', 'iron-harbor-018.rar', 'forum.example', 340 * MB, 'Dec 7 19:12'],
+  ['ASS', 'stairwells-e05.en.ass', 'clips.example', 91e3, 'Dec 6 22:30'],
+]
+let loose = LOOSE
+
+/* ---- the parts ---- */
+const total = () => live.downloads.reduce((n, d) => n + (d.paused ? 0 : d.v || 0), 0)
+const moving = (l) => l.filter((x) => !x.paused && !x.queued).length
+const count = () => moving(live.downloads) + moving(live.imports) + moving(live.jobs)
+function liveRow(x) {
+  const pct = x.all ? Math.floor(x.got / x.all * 100) : 0
+  const sub = [x.sub, x.file].filter(Boolean).join(' · ') + (x.host ? ` · from ${x.host}` : '')
+  const prog = x.pages ? `<span class="pcell"><span class="fig">page ${x.pages} so far</span></span>`
+    : x.queued ? '<span class="fig dim">waiting for its turn</span>'
+      : `<span class="pcell"><span class="bar ${x.paused ? 'quiet' : ''}"><span style="width:${pct}%"></span></span><span class="meta">${pct}%</span></span>`
+  const amount = x.files ? `${x.files[0]} of ${x.files[1]} files` : x.pct || !x.all ? '' : `${size(x.got)} of ${size(x.all)}`
+  const speed = x.paused ? '<span class="fig warn">paused</span>' : x.v && !x.pct ? rate(x.v) : ''
+  const rest = !x.paused && x.v ? left((x.all - x.got) / x.v) : ''
+  const acts = x.pages ? '' : `${x.pct || x.queued ? '' : x.paused ? btn('resume', x.id, 'play', 'Carry on from where it stopped') : btn('pause', x.id, 'pause', 'Pause — carry it on any time, after a restart too')}${btn('stop', x.id, 'x', x.queued ? 'Cancel' : 'Stop', true)}`
+  return `<div class="tr two" data-id="${x.id}">${ico(x.icon, 14, x.paused || x.queued ? (x.paused ? 'warn' : '') : 'hot')}
+    <span class="main" title="${x.name} — ${sub}"><b>${x.name}</b><span class="hint">${sub}</span></span>
+    <span class="c-prog">${prog}</span><span class="fig num c-size">${amount}</span><span class="fig num c-speed">${speed}</span><span class="fig num c-left">${rest}</span>
+    <span class="acts">${acts}</span></div>`
+}
+const btn = (act, id, icon, title, danger) => `<button class="iconbtn small plain ${danger ? 'danger' : ''}" data-act="${act}" data-arg="${id}" title="${title}">${ico(icon, 14)}</button>`
+const liveHead = '<div class="th"><span></span><span></span><span class="eyebrow">PROGRESS</span><span class="eyebrow num c-size">AMOUNT</span><span class="eyebrow num">SPEED</span><span class="eyebrow num c-left">LEFT</span><span></span></div>'
+const grp = (label, n, right = '') => `<div class="grp"><span class="eyebrow">${label}</span>${n ? `<span class="meta">${n}</span>` : ''}${right}</div>`
+const liveTable = (rows) => `<div class="table live">${liveHead}${rows.map(liveRow).join('')}</div>`
+const sechead = (label, n, right = '') => `<div class="sechead"><span class="eyebrow">${label}</span>${n ? `<span class="meta">${n}</span>` : ''}${right ? `<span class="right">${right}</span>` : ''}</div>`
+const inset = (title, text) => `<div class="empty inset"><div class="title">${title}</div><p class="prose">${text}</p></div>`
+const mark = { ok: ['check', 'good'], bad: ['warn', 'bad'], off: ['minus', ''] }
+function pastRow(r, di, i) {
+  const [s, name, sub, host, n, took, when, why] = r
+  return `<div class="tr two link">${ico(mark[s][0], 14, mark[s][1])}<span class="main" title="${name} — ${sub}${why ? ` — ${why}` : ''}"><b>${name}</b><span class="hint">${s === 'bad' ? `<span class="bad">${why}</span> · ` : why ? why + ' · ' : ''}${sub}</span></span>
+    <span><a class="from" title="Open the page it came from">${host}</a></span><span class="fig num">${size(n)}</span><span class="fig num dim c-took">${took}</span><span class="fig num dim">${when}</span>
+    <span class="acts">${btn('', '', 'tiles', 'Open the title')}${btn('', '', 'browser', 'Open the page it came from')}${btn('drop', di + ':' + i, 'x', 'Take it off the list', true)}</span></div>`
+}
+const pastHead = '<div class="th"><span></span><span></span><span class="eyebrow">FROM</span><span class="eyebrow num">SIZE</span><span class="eyebrow num c-took">TOOK</span><span class="eyebrow num">AT</span><span></span></div>'
+function pastTables() {
+  const want = (r) => (st.f === 'all' || r[0] === st.f) && (!st.q || r.join(' ').toLowerCase().includes(st.q.toLowerCase()))
+  const days = past.map(([d, rows], di) => [d, rows.map((r, i) => [r, di, i]).filter(([r]) => want(r))]).filter(([, rows]) => rows.length)
+  if (!days.length) return inset(past.length ? 'Nothing like that' : 'No downloads yet', past.length ? 'No download in the history matches.' : 'Everything you download is remembered here, until you clear it.')
+  return `<div class="table past">${pastHead}${days.map(([d, rows]) => grp(d, rows.length) + rows.map((x) => pastRow(...x)).join('')).join('')}</div>`
+}
+const nPast = () => past.reduce((n, [, r]) => n + r.length, 0)
+
+/* ---- the sections ---- */
+const VIEWS = {
+  now() {
+    const parts = []
+    const kinds = [['DOWNLOADS', 'downloads'], ['IMPORT', 'imports'], ['LIBRARY JOBS', 'jobs']].filter(([, k]) => live[k].length)
+    if (kinds.length) parts.push(`<div class="table live">${liveHead}${kinds.map(([l, k]) => grp(l, live[k].length > 1 ? live[k].length : '', `<button class="lnk quiet" data-act="go" data-arg="${k}">History</button>`) + live[k].map(liveRow).join('')).join('')}</div>`)
+    else parts.push(inset('Nothing is running', 'Downloads, imports and library jobs show here while they go.'))
+    if (past.length) parts.push(`<div class="sec">${sechead('JUST FINISHED', '', '<button class="lnk quiet" data-act="go" data-arg="downloads">All downloads</button>')}<div class="table past">${pastHead}${past[0][1].slice(0, 4).map((r, i) => pastRow(r, 0, i)).join('')}</div></div>`)
+    return parts.join('')
+  },
+  downloads() {
+    const run = live.downloads.length
+      ? `<div class="sec">${sechead('RUNNING', live.downloads.length, '<button class="btn ghost small" data-act="all">' + (moving(live.downloads) > 1 ? 'Pause all' : 'Resume all') + '</button>')}${liveTable(live.downloads)}</div>` : ''
+    const seg = [['all', 'All'], ['ok', 'Stored'], ['bad', 'Failed'], ['off', 'Stopped']].map(([k, l]) => `<button class="opt ${st.f === k ? 'on' : ''}" data-act="f" data-arg="${k}">${l}</button>`).join('')
+    return `${run}<div class="sec">${sechead('HISTORY', nPast() || '', `<span class="tools"><span class="inbox">${ico('search', 14)}<input class="in small" id="q" placeholder="Title, file or site" value="${st.q}"></span><span class="seg small">${seg}</span><button class="btn ghost small" data-act="clear" ${past.length ? '' : 'disabled'}>${ico('trash', 12)}Clear…</button></span>`)}<div id="past">${pastTables()}</div></div>`
+  },
+  imports() {
+    const run = live.imports.length ? `<div class="sec">${sechead('RUNNING')}${liveTable(live.imports)}</div>` : ''
+    const head = '<div class="th"><span></span><span></span><span class="eyebrow num">STORED</span><span class="eyebrow num c-skip">SKIPPED</span><span class="eyebrow num">FAILED</span><span class="eyebrow num">SIZE</span><span class="eyebrow num c-took">TOOK</span><span class="eyebrow num">WHEN</span><span></span></div>'
+    const rows = imps.map((r, i) => `<div class="tr two link ${st.open === i ? 'open' : ''}" data-act="rep" data-arg="${i}">${ico(mark[r.ok][0], 14, mark[r.ok][1])}<span class="main" title="${r.path}"><b>${r.name}</b><span class="hint">${r.stopped ? 'stopped · ' : ''}${r.path} · ${r.prof}</span></span>
+      <span class="fig num">${r.n[0]}</span><span class="fig num dim c-skip">${r.n[1] || '—'}</span><span class="fig num ${r.n[2] ? 'bad' : 'dim'}">${r.n[2] || '—'}</span><span class="fig num">${size(r.size)}</span><span class="fig num dim c-took">${r.took}</span><span class="fig num dim">${r.when}</span>${ico('chevron', 12, 'chev')}</div>${st.open === i ? report(r) : ''}`).join('')
+    return `${run}<div class="sec">${sechead('HISTORY', imps.length || '', `<button class="btn ghost small" data-act="clear" ${imps.length ? '' : 'disabled'}>${ico('trash', 12)}Clear…</button>`)}${imps.length ? `<div class="table imps">${head}${rows}</div>` : inset('No imports yet', 'A folder brought in through Import is remembered here, with what it stored and what it could not.')}</div>`
+  },
+  jobs() {
+    const run = live.jobs.length ? `<div class="sec">${sechead('RUNNING', live.jobs.length)}${liveTable(live.jobs)}</div>` : ''
+    const wait = live.imports.length ? `<div class="callout info">${ico('info', 14)}<span>An import is running. Checks, conversions and metadata runs can start when it is done.</span></div>` : ''
+    const head = '<div class="th"><span></span><span></span><span class="eyebrow">RESULT</span><span class="eyebrow num">TOOK</span><span class="eyebrow num">WHEN</span></div>'
+    const rows = jobs.map(([s, ic, name, res, took, when]) => `<div class="tr">${ico(ic, 14, s === 'bad' ? 'bad' : '')}<span>${name}</span><span class="hint">${res}</span><span class="fig num dim">${took}</span><span class="fig num dim">${when}</span></div>`).join('')
+    return `${wait}${run}<div class="sec">${sechead('HISTORY', jobs.length || '', `<button class="btn ghost small" data-act="clear" ${jobs.length ? '' : 'disabled'}>${ico('trash', 12)}Clear…</button>`)}${jobs.length ? `<div class="table jobs">${head}${rows}</div>` : inset('Nothing has run yet', 'Checks, conversions, metadata runs and playable copies are remembered here.')}</div>`
+  },
+  loose() {
+    if (!loose.length) return inset('Nothing waiting', 'A file downloaded with no entry armed lands here, until you add it to a title or delete it.')
+    const head = '<div class="th"><span></span><span></span><span class="eyebrow c-from">FROM</span><span class="eyebrow num">SIZE</span><span class="eyebrow num">ARRIVED</span><span></span></div>'
+    const rows = loose.map(([k, n, host, s, at], i) => `<div class="tr"><span class="kind"><span class="badge">${k}</span></span><span title="${n}">${n}</span><span class="c-from"><a class="from">${host}</a></span><span class="fig num">${size(s)}</span><span class="fig num dim">${at}</span><span class="acts">${btn('', '', 'folder', 'Show it in its folder')}${btn('unfile', i, 'trash', 'Delete the file', true)}</span></div>`).join('')
+    return `<div class="sec">${sechead('FILES WITH NO TITLE YET', loose.length, `<button class="btn small">${ico('import', 12)}Import them…</button><button class="btn ghost small">${ico('folder', 12)}Open the folder</button>`)}<div class="table loose">${head}${rows}</div></div>`
+  },
+}
+const NAMES = { now: 'Activity', downloads: 'Downloads', imports: 'Imports', jobs: 'Library jobs', loose: 'Unfiled' }
+const headCount = () => ({
+  now: count() ? `${count()} running` : '', downloads: live.downloads.length ? `${moving(live.downloads)} running` : '',
+  imports: live.imports.length ? '1 running' : '', jobs: moving(live.jobs) ? `${moving(live.jobs)} running` : '', loose: loose.length ? `${loose.length} file${loose.length > 1 ? 's' : ''}` : '',
+})[st.sec]
+const FOOT = () => ({ now: '', downloads: nPast() ? 'Today 5.4 GB in 4 files · this week 12.4 GB in 10' : '', imports: imps.length ? '220 entries stored from 4 folders · 32.8 GB' : '', jobs: '', loose: loose.length ? `${size(loose.reduce((n, f) => n + f[3], 0))} in the library's downloads folder` : '' })[st.sec]
+
+function draw() {
+  document.documentElement.dataset.theme = st.theme
+  const q = document.activeElement?.id === 'q'
+  const scrolled = document.querySelector('.viewscroll')?.scrollTop ?? 0
+  const rail = (k, icon, label, n, hot) => `<button class="row dense ${st.sec === k ? 'on' : ''}" data-act="go" data-arg="${k}">${ico(icon, 12)}<span class="main">${label}</span>${n ? `<span class="meta ${hot ? 'hot' : ''}">${n}</span>` : ''}</button>`
+  const navs = [['library', 'Library'], ['browser', 'Web'], ['sources', 'Sources'], ['meta', 'Metadata'], ['import', 'Import'], ['activity', 'Activity'], ['settings', 'Settings']]
+  const f = document.getElementById('frame')
+  f.className = 'frame ' + (st.width === 'narrow' ? 'narrow' : '')
+  f.innerHTML = `
+  <div class="tabbar"><span class="brand"><i></i><b>longbox</b></span><span class="ftab">${ico('library', 14)}Library</span><span class="ftab on">${ico('activity', 14)}Activity</span></div>
+  <div class="approw">
+    <aside class="side">
+      <nav class="nav">${navs.map(([i, l]) => `<button class="navitem ${l === 'Activity' ? 'on' : ''}">${ico(i, 16)}${l}${l === 'Activity' && count() ? `<span class="meta hot">${count()}</span>` : ''}</button>`).join('')}</nav>
+      <div class="siderail scroll">
+        <div class="railgroup"><div class="railsec"><span class="eyebrow">ACTIVITY</span></div><div class="list">
+          ${rail('now', 'activity', 'Now', count() || '', true)}${rail('downloads', 'download', 'Downloads', moving(live.downloads) || '', true)}${rail('imports', 'import', 'Imports', live.imports.length ? Math.floor(live.imports[0].got / live.imports[0].all * 100) + '%' : '', true)}${rail('jobs', 'refresh', 'Library jobs', live.jobs.length || '', true)}
+        </div></div>
+        <div class="railgroup"><div class="railsec"><span class="eyebrow">FILES</span></div><div class="list">${rail('loose', 'folder', 'Unfiled', loose.length || '')}</div></div>
+      </div>
+      <div class="lfoot"><span class="dot"></span><span class="hint">Local library</span><span style="flex:1"></span>
+        ${count() ? `<button class="actbtn iconbtn small plain hot" data-act="quick" title="What is going on">${ico('download', 12)}<span class="meta">${moving(live.downloads)}</span></button>` : ''}
+        <button class="iconbtn small plain" data-act="theme">${ico('moon', 12)}</button></div>
+    </aside>
+    <main class="appmain"><div class="viewcol">
+      <div class="band"><span class="hist"><button class="iconbtn small plain" disabled>${ico('back', 14)}</button><button class="iconbtn small plain" disabled>${ico('forward', 14)}</button></span>
+        <h1 class="h1">${NAMES[st.sec]}</h1><span class="count">${headCount()}</span>
+        <span class="right">${total() && (st.sec === 'now' || st.sec === 'downloads') ? `<span class="speed">${ico('download', 14)}<span id="total">${rate(total())}</span></span>` : ''}</span></div>
+      <div class="viewscroll scroll"><div class="wrap">${VIEWS[st.sec]()}</div></div>
+      <div class="lfoot"><span class="hint">${FOOT()}</span></div>
+    </div></main>
+  </div>${st.quick ? quick() : ''}${st.dlg ? `<div class="over">${DIALOG[st.dlg]()}</div>` : ''}`
+  f.querySelector('.viewscroll').scrollTop = scrolled
+  if (q) { const el = document.getElementById('q'); el.focus(); el.setSelectionRange(st.q.length, st.q.length) }
+  segs()
+}
+const report = (r) => `<div class="rep">${r.failed.map(([p, why]) => `<div class="l bad">${p} — ${why}</div>`).join('')}${r.works.map(([t, nw, n]) => `<div class="l"><b>${t}</b>${nw ? '<span class="badge accent">new</span>' : ''}<span>${n} ${n === 1 ? 'entry' : 'entries'}</span></div>`).join('')}<div class="l"><button class="lnk">Open this folder in Import</button></div></div>`
+function quick() {
+  const all = [...live.downloads, ...live.imports, ...live.jobs].filter((x) => !x.queued)
+  return `<div class="pop quick"><div class="phead"><span class="eyebrow">ACTIVITY</span><span class="speed" style="margin-left:auto;font-size:11px">${total() ? rate(total()) : ''}</span><button class="iconbtn small plain" data-act="quick">${ico('x', 14)}</button></div>
+    <div class="pbody">${all.map((x) => `<div class="qr ${x.paused ? 'off' : ''}">${ico(x.icon, 14)}<span class="nm">${x.name} · ${x.sub.split(' · ')[0]}</span><span class="meta">${x.paused ? 'paused' : x.pages ? x.pages + ' pages' : x.v ? left((x.all - x.got) / x.v) + ' left' : ''}</span>${x.all ? `<span class="bar ${x.paused ? 'quiet' : ''}"><span style="width:${x.got / x.all * 100}%"></span></span>` : ''}</div>`).join('') || '<span class="hint">Nothing is running.</span>'}
+    <button class="btn small" data-act="now">Open Activity</button></div></div>`
+}
+const DIALOG = {
+  clear: () => {
+    const what = st.sec === 'imports' ? 'imports' : st.sec === 'jobs' ? 'library jobs' : 'downloads'
+    const opt = (k, l) => `<button class="check" data-act="cl" data-arg="${k}"><span class="radio ${st.clear === k ? 'on' : ''}"></span>${l}</button>`
+    return `<div class="dialog"><div class="title">Clear the history of ${what}</div><p class="prose">Only the list goes. The files stay in the library.</p>
+      <div class="opts">${opt('all', 'All of it')}${opt('old', 'What is older than a month')}${opt('bad', 'Only what failed or was stopped')}</div>
+      <div class="acts"><button class="btn ghost" data-act="dlg">Cancel</button><button class="btn danger fill" data-act="doclear">Clear</button></div></div>`
+  },
+  quit: () => {
+    const on = live.downloads.filter((d) => d.all && !d.paused)
+    return `<div class="dialog"><div class="title">${on.length} download${on.length === 1 ? ' is' : 's are'} still running</div>
+    <ul class="listin">${on.map((d) => `<li>${d.name} · ${d.sub.split(' · ')[0]}<span class="meta">${Math.floor(d.got / d.all * 100)}% · ${left((d.all - d.got) / d.v)} left</span></li>`).join('')}</ul>
+    <p class="prose">Closing pauses them. What has come is kept, and they can be carried on next time if the site allows it.</p>
+    <div class="acts"><button class="btn ghost" data-act="dlg">Keep downloading</button><button class="btn accent" data-act="dlg">Close anyway</button></div></div>`
+  },
+}
+
+/* ---- what can be done ---- */
+const find = (id) => [...live.downloads, ...live.imports, ...live.jobs].find((x) => x.id === id)
+const ACT = {
+  go: (k) => { st.sec = k; st.open = -1 }, now: () => { st.sec = 'now'; st.quick = false }, quick: () => { st.quick = !st.quick }, theme: () => { st.theme = st.theme === 'dark' ? 'light' : 'dark' },
+  f: (k) => { st.f = k }, cl: (k) => { st.clear = k }, dlg: () => { st.dlg = '' }, clear: () => { st.dlg = 'clear' }, rep: (i) => { st.open = st.open === +i ? -1 : +i },
+  doclear: () => {
+    st.dlg = ''
+    const keep = (s) => st.clear === 'bad' ? s === 'ok' : st.clear === 'old'
+    if (st.sec === 'imports') imps = imps.filter((r) => keep(r.ok))
+    else if (st.sec === 'jobs') jobs = jobs.filter((r) => keep(r[0]))
+    else past = past.map(([d, rows]) => [d, rows.filter((r) => keep(r[0]))]).filter(([, rows]) => rows.length)
+  },
+  drop: (at) => { const [d, i] = at.split(':').map(Number); past = past.map(([n, rows], di) => [n, rows.filter((_, k) => di !== d || k !== i)]).filter(([, rows]) => rows.length) },
+  unfile: (i) => { loose = loose.filter((_, k) => k !== +i) },
+  pause: (id) => { Object.assign(find(id), { paused: true, v: 0 }) }, resume: (id) => { const x = find(id); Object.assign(x, { paused: false, v: x.base }) },
+  stop: (id) => {
+    const d = live.downloads.find((x) => x.id === id)
+    if (d?.all) { if (past[0]?.[0] !== 'Today') past = [['Today', []], ...past]; past = [[past[0][0], [['off', d.name, d.sub, d.host, d.got, '—', '14:36', 'stopped'], ...past[0][1]]], ...past.slice(1)] }
+    for (const k of Object.keys(live)) live[k] = live[k].filter((x) => x.id !== id)
+  },
+  all: () => { const stop = moving(live.downloads) > 1; for (const d of live.downloads) if (d.all) Object.assign(d, { paused: stop, v: stop ? 0 : d.base }) },
+}
+document.getElementById('frame').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]')
+  if (el && ACT[el.dataset.act]) { ACT[el.dataset.act](el.dataset.arg); draw() }
+})
+document.getElementById('frame').addEventListener('input', (e) => { if (e.target.id === 'q') { st.q = e.target.value; document.getElementById('past').innerHTML = pastTables() } })
+document.getElementById('closing').onclick = () => { st.dlg = 'quit'; draw() }
+document.getElementById('quick').onclick = () => { st.quick = !st.quick; draw() }
+const SEGS = { scene: [['busy', 'Busy'], ['quiet', 'Quiet'], ['first', 'First launch']], width: [['wide', 'Wide'], ['narrow', 'Narrow']], theme: [['dark', 'Dark'], ['light', 'Light']] }
+for (const [k, opts] of Object.entries(SEGS)) for (const [v, l] of opts) {
+  const b = document.createElement('button')
+  Object.assign(b, { className: 'opt', textContent: l })
+  b.dataset.v = v
+  b.onclick = () => {
+    st[k] = v
+    if (k === 'scene') {
+      live = v === 'busy' ? fresh() : none()
+      past = v === 'first' ? [] : H; imps = v === 'first' ? [] : IMP; jobs = v === 'first' ? [] : JOB; loose = v === 'first' ? [] : LOOSE
+    }
+    draw()
+  }
+  document.getElementById(k).append(b)
+}
+function segs() { for (const k of Object.keys(SEGS)) for (const b of document.getElementById(k).querySelectorAll('.opt')) b.classList.toggle('on', st[k] === b.dataset.v) }
+/* it moves: only the figures are written over, so the pointer loses nothing */
+setInterval(() => {
+  for (const x of [...live.downloads, ...live.imports, ...live.jobs]) {
+    if (!x.all || x.paused || x.queued) continue
+    x.v = x.base * (.88 + Math.random() * .24); x.got = Math.min(x.all, x.got + x.v)
+    if (x.files) x.files[0] = Math.floor(x.got / x.all * x.files[1])
+    const row = document.querySelector(`.tr[data-id="${x.id}"]`)
+    if (!row) continue
+    const t = document.createElement('div'); t.innerHTML = liveRow(x)
+    for (const c of ['.c-prog', '.c-size', '.c-speed', '.c-left']) { const was = row.querySelector(c), now = t.querySelector(c); if (was.innerHTML !== now.innerHTML) was.innerHTML = now.innerHTML }
+  }
+  const el = document.getElementById('total'); if (el) el.textContent = rate(total())
+}, 1000)
+draw()
+</script>
+</body>
+</html>

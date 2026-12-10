@@ -262,9 +262,10 @@ class CopyQueue:
                 finally:
                     with self._lock:
                         self._running = None
+                    took = time.perf_counter() - started
                     log.info("playable copy of %s/%s — %s after %.1fs", job.title_id, job.chapter_id,
-                             f"failed: {job.error}" if job.state == "failed" else ended,
-                             time.perf_counter() - started)
+                             f"failed: {job.error}" if job.state == "failed" else ended, took)
+                    self._remember(job, ended, took)
         finally:
             with self._lock:
                 self._thread = None  # the next job starts a new worker
@@ -334,6 +335,15 @@ class CopyQueue:
         if got is not None:
             self.offer(job.title_id, got[0], got[1])
         return "dropped: the episode changed meanwhile"
+
+    def _remember(self, job: CopyJob, ended: str, took: float) -> None:
+        """A copy made, stopped or failed, in Activity's history — but not one
+        put down because the library is closing: it is made after all, next time."""
+        what = " · ".join(x for x in (job.title, job.label) if x)
+        if job.state == "failed":
+            self._lib.history.add_job("copy", "playable copy", f"{what}: {job.error}", took, "failed")
+        elif ended in ("made", "stopped") and not self._closing.is_set():
+            self._lib.history.add_job("copy", "playable copy", what, took, "done" if ended == "made" else "stopped")
 
     def _forget(self, job: CopyJob) -> None:
         with self._lock:

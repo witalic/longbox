@@ -18,12 +18,12 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import NoReturn
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 from fastapi import APIRouter, HTTPException, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, PrivateAttr
 
-from ..library import media
+from ..library import history, media
 from ..library.loose import LooseFile
 from ..library.models import TitleOut
 from ..library.service import Library
@@ -33,7 +33,9 @@ router = APIRouter(prefix="/api/downloads")
 log = logging.getLogger("longbox")
 
 ARM_TTL_SECONDS = 15 * 60
-KEEP_ITEMS = 20  # recent downloads shown in the panel
+KEEP_ITEMS = 20  # recent downloads the window follows; what ended is the history's (library/history.py)
+# a transfer that has said nothing for this long is not moving, whatever it last said
+STALLED_S = 5
 
 # The armed-download slot and the items map are app-global mutable state hit
 # from the threadpool — consume-the-arm must be atomic or two started downloads
@@ -82,6 +84,18 @@ class DownloadItem(BaseModel):
     error: str = ""
     resume: Resume | None = None
     loose: bool = False  # nobody armed it: it goes to the library's downloads folder
+    speed: int = 0       # bytes a second, as the shell last measured it
+    seconds: float = 0   # how long it moved, up to its last rest — a pause is not counted
+    _since: float | None = PrivateAttr(None)  # when it began or was picked up; None while it rests
+    _heard: float = PrivateAttr(0)            # its last progress
+
+    def go(self) -> None:
+        self._since = self._heard = time.monotonic()
+
+    def rest(self) -> None:
+        if self._since is not None:
+            self.seconds += time.monotonic() - self._since
+        self._since = None
 
 
 class DownloadsOut(BaseModel):
@@ -184,6 +198,9 @@ def arm(request: Request, body: ArmIn) -> DownloadsOut:
 def state_out(request: Request) -> DownloadsOut:
     items = list(_items(request).values())
     items.reverse()  # newest first
+    for i in items:
+        if i.state != "downloading" or time.monotonic() - i._heard > STALLED_S:
+            i.speed = 0
     return DownloadsOut(armed=_armed(request), items=items)
 
 
@@ -239,6 +256,7 @@ def interrupted(request: Request, download_id: str, body: InterruptIn) -> Downlo
     bound to and the offset it reached, so resuming is a continuation and not a
     fresh guess."""
     item = _item_or_404(request, download_id)
+    item.rest()
     item.state = "interrupted"
     item.error = body.reason or "stopped"
     item.resume = body.resume
@@ -258,6 +276,7 @@ def resumed(request: Request, download_id: str) -> DownloadItem:
         raise HTTPException(status_code=404, detail="that title is gone")
     item.state = "downloading"
     item.error = ""
+    item.go()
     _save_interrupted(request)
     return item
 
@@ -268,9 +287,23 @@ def forget(request: Request, download_id: str) -> Response:
     the transfer); this removes the record afterwards — and clears a failed one
     the human has read. Declared AFTER /arm: a wildcard swallows it otherwise."""
     dropped = _items(request).pop(download_id, None)
+    if dropped is not None and dropped.state in ("downloading", "interrupted"):
+        _ended(request, dropped, "stopped")
     if dropped is not None and dropped.state == "interrupted":
         _save_interrupted(request)
     return Response(status_code=204)
+
+
+def _ended(request: Request, item: DownloadItem, state: history.Outcome, why: str = "") -> None:
+    """A download that is over, in Activity's history."""
+    lib = _lib(request)
+    item.rest()
+    title = None if item.loose else lib.get(item.titleId)
+    site = urlsplit(item.pageUrl or item.fileUrl).hostname or ""
+    lib.history.add_download(history.Download(
+        id=item.id, at=history.now(), state=state, titleId=item.titleId, title=title.title if title else "",
+        num=item.num, lang=item.lang, file=item.filename, pageUrl=item.pageUrl, site=site.removeprefix("www."),
+        size=item.received, seconds=round(item.seconds, 1), why=why))
 
 
 def _entry_name(filename: str, file_url: str) -> str:
@@ -314,6 +347,7 @@ def start(request: Request, body: StartIn) -> DownloadItem:
         name = body.filename or Path(body.fileUrl.split("?")[0]).name
         item = DownloadItem(id=uuid.uuid4().hex[:12], titleId="", num="", loose=True,
                             filename=name, fileUrl=body.fileUrl, pageUrl=body.pageUrl)
+    item.go()
     items = _items(request)
     items[item.id] = item
     while len(items) > KEEP_ITEMS:  # prune the oldest finished entries
@@ -336,6 +370,7 @@ def _item_or_404(request: Request, download_id: str) -> DownloadItem:
 class ProgressIn(BaseModel):
     received: int = 0
     total: int = 0
+    speed: int = 0
 
 
 @router.post("/{download_id}/progress", response_model=DownloadItem)
@@ -343,6 +378,8 @@ def progress(request: Request, download_id: str, body: ProgressIn) -> DownloadIt
     item = _item_or_404(request, download_id)
     item.received = body.received
     item.total = body.total
+    item.speed = body.speed
+    item._heard = time.monotonic()
     return item
 
 
@@ -359,13 +396,16 @@ def complete(request: Request, download_id: str, body: CompleteIn) -> TitleOut |
     if not src.is_file():
         item.state = "failed"
         item.error = "downloaded file not found"
+        _ended(request, item, "failed", item.error)
         raise HTTPException(status_code=400, detail=item.error)
+    item.rest()  # storing it is not the transfer
     size = src.stat().st_size
+    item.received = item.total = size
     if item.loose:
         kept = _lib(request).loose.take(src, item.filename or src.name, item.fileUrl, item.pageUrl)
         item.filename = kept.name  # the name it is kept under, ` (2)` and all
         item.state = "done"
-        item.received = item.total = size
+        _ended(request, item, "done")
         return kept
     # pages/size are stamped by the vault at ingest, from the stored zip
     sidecar = {
@@ -391,8 +431,7 @@ def complete(request: Request, download_id: str, body: CompleteIn) -> TitleOut |
     if result is None:
         _refused(request, item, src, "its title is no longer in the library", 404)
     item.state = "done"
-    item.received = size
-    item.total = size
+    _ended(request, item, "done")
     log.info("download %s stored in %s (%.1f MB)", item.filename or src.name, item.titleId, size / 1e6)
     return result
 
@@ -410,6 +449,7 @@ def _refused(request: Request, item: DownloadItem, src: Path, why: str, status: 
             item.error = f"{why}. Kept in the library's downloads as “{kept.name}”"
         except Exception:  # noqa: BLE001 — the reason still stands, the file is the shell's again
             log.exception("a refused download could not be kept")
+    _ended(request, item, "failed", item.error)
     raise HTTPException(status_code=status, detail=item.error)
 
 
@@ -420,6 +460,11 @@ class FailedIn(BaseModel):
 @router.post("/{download_id}/failed", response_model=DownloadItem)
 def failed(request: Request, download_id: str, body: FailedIn) -> DownloadItem:
     item = _item_or_404(request, download_id)
-    item.state = "failed"
-    item.error = body.reason or "interrupted"
+    if item.state != "failed":
+        item.state = "failed"
+        item.error = body.reason or "interrupted"
+        if item.error == "cancelled":  # the owner's Stop: it is forgotten next
+            _ended(request, item, "stopped")
+        else:
+            _ended(request, item, "failed", item.error)
     return item

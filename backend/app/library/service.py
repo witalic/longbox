@@ -27,6 +27,7 @@ from ..scraper.sources import SourcePrefs
 from . import cards, comicinfo, copies, faststart, fields, media, previews, session, subtitles
 from .app_docs import AppSettings, AppState
 from .health import Health, Progress, cut_short
+from .history import History
 from .loose import LooseStore
 from . import rules as rules_mod
 from .index import LibraryIndex
@@ -130,6 +131,7 @@ class Library:
         # …and what the app itself keeps: nothing of it stays on this computer
         self.settings = AppSettings(self.vault)
         self.state = AppState(self.vault)
+        self.history = History(self.vault)
         # the index file as this session found it — the session marker's check
         self._index_found = session.stamp_of(root / "index.db")
         self.index = LibraryIndex(root / "index.db")
@@ -250,8 +252,8 @@ class Library:
             if not self._closing.is_set():
                 self.vault.mark_normalized()
             self.reindex(touched)
-            self.health.record("convert archives", started,
-                         f"{changed} converted" if changed else "everything already zip")
+            self.health.record("convert", "convert archives", started,
+                               f"{changed} converted" if changed else "everything already zip")
             return changed
         finally:
             self._normalize_lock.release()
@@ -305,9 +307,9 @@ class Library:
                     if self._mirror_comicinfo(title_id, doc, ch, path, known):
                         changed += 1
         stopped = cut_short(stop, seen, total)
-        self.health.record("update metadata", started,
-                     f"{changed} archive(s) updated" if changed else "already up to date",
-                     stopped=stopped)
+        self.health.record("mirror", "update metadata", started,
+                           f"{changed} archive(s) updated" if changed else "already up to date",
+                           stopped=stopped)
         return {"written": changed, "stopped": stopped}
 
     @property
@@ -483,7 +485,7 @@ class Library:
             if progress:
                 progress(i + 1, len(ids))
         self.index.rebuild(held, docs, touched, media, media_at, covers)
-        self.health.record("rebuild index", started, f"{len(docs)} title(s) re-read")
+        self.health.record("rebuild", "rebuild index", started, f"{len(docs)} title(s) re-read")
 
     def lose(self) -> None:
         """The vault stopped answering (app/vault_watch.py). Everything that works
@@ -745,9 +747,9 @@ class Library:
                     self._index(title_id, doc)
                     cleared += 1
         stopped = cut_short(stop, seen, total)
-        self.health.record(f"clear {field_id}", started,
-                     f"{cleared} title(s) cleared" if cleared else "nothing to clear",
-                     stopped=stopped)
+        self.health.record("clear", f"clear {field_id}", started,
+                           f"{cleared} title(s) cleared" if cleared else "nothing to clear",
+                           stopped=stopped)
         return {"cleared": cleared, "stopped": stopped}
 
     def join_conflicts(self, field_id: str, join: str, limit: int = 5) -> dict:
@@ -826,9 +828,9 @@ class Library:
                     self._index(title_id, doc)
                     changed += 1
         stopped = cut_short(stop, seen, total)
-        self.health.record(f"retype {field_id}", started,
-                     f"{changed} title(s) converted" if changed else "nothing to convert",
-                     stopped=stopped)
+        self.health.record("retype", f"retype {field_id}", started,
+                           f"{changed} title(s) converted" if changed else "nothing to convert",
+                           stopped=stopped)
         return {"converted": changed, "stopped": stopped}
 
     def field_usage(self) -> dict[str, int]:

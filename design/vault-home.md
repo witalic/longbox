@@ -51,6 +51,7 @@ without them, and two vaults on one computer share them.
     browser/                 the embedded browser's profile: sign-ins (cookies), site storage,
                              service workers, HTTP and code cache
     state.json               transfers a quit cut short, paused imports, import reports
+    history.json             downloads that ended and jobs that ran (design/activity.md)
     partial-downloads/       transfers being written (an ingest is then a rename, not a copy)
     adblock/                 the ad blocker's switch and paused sites, and its compiled lists
     cache/thumbs/            downscaled previews

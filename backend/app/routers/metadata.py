@@ -201,7 +201,7 @@ class RunOut(BaseModel):
 
 def _run(lib: Library, docs, scope: dict, acts: list[Action], own: bool = False) -> dict:
     summary = ops.describe(acts)
-    with _pass(f"metadata: {summary}", "metadata") as (progress, stop):
+    with _pass(lib, f"metadata: {summary}", "metadata") as (progress, stop):
         return ops.run(lib, docs, acts, summary=summary, scope=scope, own=own,
                        progress=progress, stop=stop)
 
@@ -233,7 +233,7 @@ def revert(run_id: int, request: Request) -> dict:
         # a second revert could roll back a later change that happens to equal
         # what this run wrote
         raise HTTPException(status_code=409, detail="this run has already been reverted")
-    with _pass(f"metadata: revert run {run_id}", "metadata") as (progress, stop):
+    with _pass(lib, f"metadata: revert run {run_id}", "metadata") as (progress, stop):
         return ops.revert(lib, run_id, progress=progress, stop=stop)
 
 

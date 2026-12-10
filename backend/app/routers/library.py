@@ -8,6 +8,7 @@ import binascii
 import os
 import re
 import tempfile
+import time
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -175,7 +176,7 @@ def put_field(field_id: str, body: FieldIn, request: Request) -> list[FieldOut]:
     # changes nothing does not claim the pass slot or leave a line in its log.
     if (Library.retype_moves_data(was.type if was else body.type, body.type)
             and lib.retype_candidates(field_id, body.type, body.join)):
-        with _pass(f"converting {body.label.strip()}", "retype") as (progress, stop):
+        with _pass(lib, f"converting {body.label.strip()}", "retype") as (progress, stop):
             lib.retype_field(field_id, body.type, body.join, progress=progress, stop=stop)
     return list_fields()
 
@@ -195,7 +196,7 @@ def delete_field(field_id: str, request: Request, values: bool = False) -> list[
     if values:
         # asked for explicitly, and only then: the default remains that removing
         # a definition is not a licence to shred what the user typed
-        with _pass(f"clearing {field_id}", "clear") as (progress, stop):
+        with _pass(lib, f"clearing {field_id}", "clear") as (progress, stop):
             lib.clear_field(field_id, progress=progress, stop=stop)
     _save_fields(lib, [d for d in defs if d.id != field_id])
     return list_fields()
@@ -424,6 +425,7 @@ async def import_chapter_archive(
     if not num.strip() and not chapter_id:
         raise HTTPException(status_code=422, detail="a chapter number (or chapter_id) is required")
     tmp = tempfile.NamedTemporaryFile(prefix="longbox-import-", suffix=Path(filename).suffix or ".zip", delete=False)
+    started = time.monotonic()
     try:
         # streamed to disk, never buffered: a 2 GB archive must not become 2 GB
         # of process memory just to be written out again
@@ -452,6 +454,8 @@ async def import_chapter_archive(
             raise HTTPException(status_code=422, detail=str(exc))
         if result is None:
             raise HTTPException(status_code=404, detail="title or chapter not found")
+        num = next((c.num for c in result.chapters if c.id == chapter_id), num)
+        await run_in_threadpool(_added, _lib(request), result, num, filename or "a file", started)
         return result
     finally:
         Path(tmp.name).unlink(missing_ok=True)  # no-op when ingest moved it
@@ -541,6 +545,7 @@ async def add_chapter_pages(
             payload.append((data, ext))
     if not payload:
         raise HTTPException(status_code=422, detail="no image files in the upload")
+    started = time.monotonic()
     try:
         # a folder import decodes and rewrites the whole archive — off the loop
         result = await run_in_threadpool(
@@ -549,7 +554,16 @@ async def add_chapter_pages(
         raise HTTPException(status_code=409, detail=str(exc))
     if result is None:
         raise HTTPException(status_code=404, detail="title or chapter not found")
+    num = next((c.num for c in result.chapters if c.id == chapter_id), "")
+    await run_in_threadpool(_added, _lib(request), result, num,
+                            f"{len(payload)} image{'' if len(payload) == 1 else 's'}", started)
     return result
+
+
+def _added(lib: Library, title: TitleOut, num: str, what: str, started: float) -> None:
+    """Media the owner gave an entry by hand, in Activity's history."""
+    into = " · ".join(x for x in (title.title, num and f"ch. {num}") if x)
+    lib.history.add_job("media", "media added", f"{into}: {what}", time.monotonic() - started)
 
 
 @router.post("/titles/{title_id}/chapters/{chapter_id}/pages/move", response_model=TitleOut)

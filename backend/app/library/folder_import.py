@@ -932,6 +932,8 @@ class Report(BaseModel):
     copied: int = 0
     copiedWhy: str = ""
     later: int = 0                # episodes whose index is moved to the front after the import
+    bytes: int = 0                # of what was stored
+    seconds: float = 0
     stopped: bool = False
     paused: bool = False          # stopped to be carried on (routers/imports.py)
 
@@ -1068,6 +1070,7 @@ def _store(lib: Library, s: Scan, tid: str, wp: WorkPlan, ep: EntryPlan, e: _Ent
         report.skipped += 1
         return
     wd.added += 1
+    report.bytes += ep.size
     report.later += bool(how.get("later"))
     if move and how.get("linked"):
         report.inPlace += 1

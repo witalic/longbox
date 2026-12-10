@@ -12,11 +12,16 @@ routers report and stop exactly the same way.
 from __future__ import annotations
 
 import threading
+import time
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
 
 from fastapi import HTTPException
 
 from . import logs
+
+if TYPE_CHECKING:
+    from .library.service import Library
 
 # The vault passes — one at a time, whichever it is: they all walk the whole
 # library, and on a network share two of them only get in each other's way.
@@ -39,9 +44,11 @@ _PASS_STOP = threading.Event()
 
 
 @contextmanager
-def _pass(op: str, key: str = ""):
+def _pass(lib: Library, op: str, key: str = ""):
     """Claim the one pass slot, or refuse. Yields the progress callback and the
-    stop event the pass should poll."""
+    stop event the pass should poll. One that ends says what it came to itself
+    (Health.record, an import's report); one that breaks is put in the history
+    here."""
     if not _LOCK.acquire(blocking=False):
         raise HTTPException(status_code=409,
                             detail=f"{PASS['op'] or 'a vault pass'} is already running")
@@ -51,12 +58,18 @@ def _pass(op: str, key: str = ""):
     def progress(done: int, total: int, detail: str = "", done_bytes: int = 0, total_bytes: int = 0) -> None:
         PASS.update(done=done, total=total, detail=detail, doneBytes=done_bytes, totalBytes=total_bytes)
 
+    started = time.monotonic()
     try:
         with logs.step(op) as said:
             try:
                 yield progress, _PASS_STOP
             finally:
                 said.append(f"{PASS['done']} of {PASS['total']}" + (", stopped" if _PASS_STOP.is_set() else ""))
+    except HTTPException:
+        raise  # refused before it began: whoever asked has the reason
+    except Exception as e:
+        lib.history.add_job(key, op, str(e) or type(e).__name__, time.monotonic() - started, "failed")
+        raise
     finally:
         PASS.update(running=False, op="", key="", detail="", doneBytes=0, totalBytes=0)
         _LOCK.release()

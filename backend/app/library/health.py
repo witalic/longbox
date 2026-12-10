@@ -212,6 +212,7 @@ class Health:
         self.vault = lib.vault
         self.index = lib.index
         self.copies = lib.copies
+        self.history = lib.history
 
     # ---- the record of what has been done ------------------------------------
     #
@@ -220,15 +221,17 @@ class Health:
     # a thing you have to re-earn every time you open the panel, and "has this
     # library ever been checked" has no answer at all.
 
-    def record(self, op: str, started: float, outcome: str, *, stopped: bool = False,
+    def record(self, key: str, op: str, started: float, outcome: str, *, stopped: bool = False,
                last_check: dict | None = None) -> None:
         """A line in what has been done to this library — every pass that walks
-        it leaves one, here or elsewhere (service.py, operations.py)."""
+        it leaves one, here or elsewhere (service.py, operations.py) — and in
+        Activity's history, under the pass's own key."""
+        seconds = round(time.monotonic() - started, 1)
         self.vault.write_health(
             entry={"op": op, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                   "seconds": round(time.monotonic() - started, 1),
-                   "outcome": outcome, "stopped": stopped},
+                   "seconds": seconds, "outcome": outcome, "stopped": stopped},
             last_check=last_check)
+        self.history.add_job(key, op, outcome, seconds, "stopped" if stopped else "done")
 
     def read(self) -> dict:
         """What has been done to this library, newest first, and the last report."""
@@ -463,7 +466,7 @@ class Health:
         # The REPORT is stored, not just its summary: it is already capped, and
         # a count with no rows would mean re-reading the whole library to find
         # out which titles it was talking about.
-        self.record(name, started, _check_outcome(out), stopped=out["stopped"], last_check=out)
+        self.record("check", name, started, _check_outcome(out), stopped=out["stopped"], last_check=out)
         return out
 
     def delete_leftovers(self, title_ids: list[str] | None = None, progress: Progress = None,
@@ -519,9 +522,9 @@ class Health:
                     deleted += 1
                     freed += size
         stopped = cut_short(stop, seen, total)
-        self.record("delete leftovers", started,
-                     f"{deleted} file(s) deleted, {_mb(freed)} freed" if deleted
-                     else "nothing to delete", stopped=stopped)
+        self.record("sweep", "delete leftovers", started,
+                    f"{deleted} file(s) deleted, {_mb(freed)} freed" if deleted
+                    else "nothing to delete", stopped=stopped)
         if not stopped:
             self._forget_swept(set(scope), survivors)
         return {"deleted": deleted, "failed": failed, "bytes": freed}
