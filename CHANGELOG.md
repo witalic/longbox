@@ -44,8 +44,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   **Manage sites**, and a site's settings, logins included, open from its gear.
 - **An author's or a tag's page shows its works as the library does**: the same covers over the
   whole width, with their ratings and what is new, the dense list and the detailed rows, and
-  several titles picked at once to edit or delete. What the page says about the value stands above
-  them in a few lines; **More** shows the rest.
+  several titles picked at once to edit or delete, and narrowed by type in its filters. What the page
+  says about the value stands above them in a few lines; **More** shows the rest.
 - **One design system for the whole window.** Every button, field, menu, chip, badge, row, band,
   dialog, toast and cover is drawn from one set of parts, on seven type sizes and four radii.
   - Rows come in three heights. Cover titles keep two lines, so every tile's rating sits at the

@@ -357,11 +357,15 @@ export function goBrowse(axis: string) {
 // "Show in library": a NEW library tab, its grid filtered to exactly this
 // value — the library tab already open keeps its own filters, and closing the
 // new one goes back to where it was opened. From a value page it carries the
-// page's own filters along, so the library shows what the page did.
+// page's own filters along, so the library shows what the page did: the one
+// type it was narrowed to is the library's shelf.
 export function showInLibrary(field: string, value: string, filters: LibraryFilters | null = null) {
   const f: LibraryFilters = JSON.parse(JSON.stringify(filters ?? blankLibrary()))
+  const types = f.include.type ?? []
+  const shelf = types.length === 1 && !f.exclude.type?.length ? types[0] : ''
+  if (shelf) delete f.include.type
   newLibraryTab({
-    search: f.search, favOnly: f.favOnly, progress: f.progress, minRating: f.minRating, shelf: '',
+    search: f.search, favOnly: f.favOnly, progress: f.progress, minRating: f.minRating, shelf,
     include: { ...f.include, [field]: [...new Set([...(f.include[field] ?? []), value])] },
     exclude: f.exclude,
     ...(filters ? { sort: f.sort } : {}),

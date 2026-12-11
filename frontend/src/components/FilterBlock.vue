@@ -43,8 +43,12 @@ const VALUE_LABELS: Record<string, Record<string, string>> = { flags: FLAG_LABEL
 function picked(bag: Record<string, string[]>, key: FacetKey): string[] {
   return bag[key] ?? []
 }
+// In the library the shelf in the rail owns the type. A value page has no shelf
+// of its own, and a type it carried into the library stays in sight here until
+// it is dropped.
+const listed = (id: string) => id !== 'type' || !!props.sel || selCount('type') > 0
 const SECTIONS = computed(() => [...visibleFields('filters', facetFields())]
-  .filter((f) => f.id !== 'type') // the shelf in the rail owns this one
+  .filter((f) => listed(f.id))
   .sort((a, b) => ((FACET_ORDER.indexOf(a.id) + 1) || 99) - ((FACET_ORDER.indexOf(b.id) + 1) || 99))
   .map((f) => ({
     key: f.id as FacetKey,
@@ -66,7 +70,7 @@ const curField = computed<FacetKey>(() => {
 const curSection = computed(() => SECTIONS.value.find((x) => x.key === curField.value))
 const fieldRows = computed(() => {
   const q = fq.value.trim().toLowerCase()
-  const list = visibleFields('filters', facetFields()).filter((f) => f.id !== 'type')
+  const list = visibleFields('filters', facetFields()).filter((f) => listed(f.id))
   return q ? list.filter((f) => f.label.toLowerCase().includes(q)) : list
 })
 const fieldCounts = computed(() => Object.fromEntries(

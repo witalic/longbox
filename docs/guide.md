@@ -373,7 +373,9 @@ already stored.
 
 Every person, studio, character, genre, tag and list value of your own has a page. Its works are
 shown as the library shows them — the same covers, dense list or detailed rows, searched, sorted,
-filtered, rated, and picked several at once to edit or delete (**⋯ → Select titles**).
+filtered, rated, and picked several at once to edit or delete (**⋯ → Select titles**). A page has
+no shelf, so its filters narrow by type too; **⋯ → Show in library** opens the library on the
+type you picked.
 
 Above them is what the value is: its name, how many you have read and how you rated them, and what
 you write about it with **Edit** — a description, links (they open in the built-in browser) and an
