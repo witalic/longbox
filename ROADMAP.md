@@ -42,10 +42,10 @@ moves to the [changelog](CHANGELOG.md). What longbox will not do is at the end.
   (`tools/screenshots.py`) already drives the real app through thirteen scenes over a generated
   vault; it becomes a test that fails when a scene does. It also starts the real shell twice over
   the same app folder, as a user does: 3.5.0 to 3.6.1 opened no vault after the first start.
-- **Unit tests for the window's logic** (Vitest, run in CI with the type-check). First the pure
-  modules where a mistake costs most: `data.ts` (chapter order, title matching, grouping),
-  `normalize.ts`, `tabstrip.ts`, `local.ts` (what a stored preference is accepted as) and
-  `updates.ts`. From then on a change to one of them comes with its test, as the sidecar's do.
+- **Unit tests for the window's logic** — landed in 3.7.0: Vitest, run in CI with the type-check,
+  over the pure modules where a mistake costs most — `data.ts` (chapter order, title matching,
+  addresses), `normalize.ts`, `tabstrip.ts`, `local.ts` (what a stored preference is accepted as)
+  and `updates.ts`. From now on a change to one of them comes with its test, as the sidecar's do.
 - **The monoliths, split by plan — one cut a release.** A file over 1,500 lines does not grow: new
   code for it goes into the module it is being split into. The first cut — the vault's health out
   of `library/service.py` into `library/health.py` — landed in 3.4.0. 3.5.0 took smaller ones out

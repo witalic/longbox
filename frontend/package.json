@@ -8,6 +8,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
     "lint:css": "stylelint \"src/**/*.vue\""
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "stylelint": "^18.2.0",
     "typescript": "^5.7.2",
     "vite": "^6.4.6",
+    "vitest": "^5.1.2",
     "vue-tsc": "^2.2.0"
   }
 }

@@ -11,10 +11,11 @@ Run everything that can be verified without launching the app (live testing is t
    ```bash
    cd backend && ../.venv/Scripts/python.exe -m pytest -q
    ```
-2. **Frontend type-check + build + style tokens** (strict TS — unused imports fail here; a
-   component style that writes a raw size, radius, colour, shadow or layer fails the lint)
+2. **Frontend type-check + build + unit tests + style tokens** (strict TS — unused imports fail
+   here; Vitest runs the `src/*.test.ts`; a component style that writes a raw size, radius, colour,
+   shadow or layer fails the lint)
    ```bash
-   cd frontend && npx vue-tsc --noEmit && npm run build && npm run lint:css
+   cd frontend && npx vue-tsc --noEmit && npm run build && npm test && npm run lint:css
    ```
 3. **Shell scripts** — only if `shell/*.js` changed:
    ```bash

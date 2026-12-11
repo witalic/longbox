@@ -8,7 +8,9 @@ Loaded every session (global rule — no `paths`).
   — then hand over.
 - Verification pipeline after any change:
   - backend: `cd backend && ../.venv/Scripts/python.exe -m pytest`
-  - frontend: `cd frontend && npx vue-tsc --noEmit && npm run build && npm run lint:css`
+  - frontend: `cd frontend && npx vue-tsc --noEmit && npm run build && npm test && npm run lint:css`
+    (a change to `data.ts`, `normalize.ts`, `tabstrip.ts`, `local.ts` or `updates.ts` comes with its
+    test in `<module>.test.ts`)
   - shell scripts: `node --check shell/<file>.js`
 - **UI redesigns are mockup-first:** build a self-contained HTML mockup in `design/`, screenshot
   it to verify it actually looks right, get the owner's approval, only then implement. When the
