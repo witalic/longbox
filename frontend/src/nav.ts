@@ -3,7 +3,7 @@
 // tab a page was opened from. It moved here from store.ts, which it reads and
 // writes (`store.tabs`, `store.activeTab`, `store.view`); store.ts knows only
 // the AppTab type, so this module is the one that depends on the other.
-import { inject, onActivated, onDeactivated, ref, watch, type InjectionKey, type Ref } from 'vue'
+import { inject, ref, watch, type InjectionKey, type Ref } from 'vue'
 import { api } from './api'
 import { askConfirm } from './confirm'
 import {
@@ -310,9 +310,12 @@ export function keepReaderSpot(chapterId: string, page: number) {
 function pageKey(field: string, value: string): string {
   return `${field}\n${value.trim().toLowerCase()}`
 }
-// a page opens on all its works: another page's filters are that page's own
+// a page opens on all its works — another page's filters are that page's own —
+// in the view it was reached from: another page's, or the library's
 function pagePlace(field: string, value: string): PagePlace {
-  return { kind: 'page', field, value, sel: blankLibrary(), page: 1 }
+  const here = activeAppTab()?.place
+  const density = here?.kind === 'page' ? here.sel.density : store.library.density
+  return { kind: 'page', field, value, sel: { ...blankLibrary(), density }, page: 1 }
 }
 export function openValuePage(field: string, value: string, background = false, from: OpenedFrom = 'page') {
   const k = pageKey(field, value)
@@ -421,16 +424,16 @@ export function useTab(): AppTab {
 // A view kept alive behind another tab holds what it shows and stops answering
 // to the library: `whenShown` runs a load now, or once as the view comes back
 // (each load is owed once, however often it was asked for meanwhile).
+export const SHOWN: InjectionKey<Ref<boolean>> = Symbol('shown') // TabHost's: its tab is the one in front
 export function useShown(): { shown: Ref<boolean>; whenShown: (fn: () => void) => void } {
-  const shown = ref(true)
+  const shown = inject(SHOWN, () => ref(true), true)
   const owed = new Set<() => void>()
-  onActivated(() => {
-    shown.value = true
+  watch(shown, (on) => {
+    if (!on) return
     const due = [...owed]
     owed.clear()
     for (const fn of due) fn()
-  })
-  onDeactivated(() => { shown.value = false })
+  }, { flush: 'post' })
   return { shown, whenShown: (fn) => { if (shown.value) fn(); else owed.add(fn) } }
 }
 

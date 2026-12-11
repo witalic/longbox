@@ -1,6 +1,8 @@
 # longbox — value pages: a page for a person, a tag, a character
 
-Status: **built** — mockup `design/value-pages-mockup.html` approved with D1–D3 as proposed (§10).
+Status: **built** — mockup `design/value-pages-mockup.html` approved with D1–D3 as proposed (§10);
+drawn anew over the library's own grid, `design/value-grid-mockup.html` (owner, 2026-12-11), which
+is how §6 now describes the page.
 Companion to `design/metadata-management.md` (values, operations, rules) and
 `design/metadata-model.md` (the field registry). The user layer of titles is untouched.
 
@@ -54,16 +56,17 @@ The favourite mark people already have (`authors.json`) is shown on a person's p
 **Worked out every time (never stored):**
 
 - **Works** — every title holding the value: the library's own query, with the value as a
-  filter the page always carries (`design/value-page-works-mockup.html`). A page at a time (48,
-  the pager in the view's closing band), with the library's search, sort and filter block —
-  its counts are the value's works', and the value shows among its chips, dashed, as what the
-  page is rather than a filter to drop. The selection belongs to the page's tab: Back and
+  filter the page always carries. It is the library's own list (`TitleGrid`, `TitleControls`):
+  covers, a dense table or detailed rows, in the view the page was reached from; rated,
+  favourited, picked, edited and deleted as there; a page at a time, with its search, sort and
+  filter block — its counts are the value's works', and the value shows among its chips, dashed,
+  as what the page is rather than a filter to drop. The selection belongs to the page's tab: Back and
   Forward keep it, another page starts clean, the library's own filters are never touched;
   *Show in library* carries it along. A list the owner keeps out of the filter block still
   scopes its pages.
-- **In your library** — titles, chapters, how many are read, the average of your ratings,
-  first and last added, and the sources that brought the value in (`mangadex.org 6 · typed 2`)
-  — for an unknown tag, often the best clue to what it means.
+- **In your library** — titles, chapters, how many are read, the average of your ratings, and
+  the sources that brought the value in (`mangadex.org 6 · typed 2`) — for an unknown tag, often
+  the best clue to what it means.
 - **Often together** — the values most often on the same titles: tags beside a tag;
   collaborators and studios beside a person; series and fellow characters beside a character.
   Each opens its own page.
@@ -123,12 +126,14 @@ In the vault, so it travels with the library like recipes and rules:
 ## 6. Surfaces
 
 1. **The page** — a tab of its own (design/navigation.md), opened from anywhere a value is
-   shown; a neighbour followed from it continues in the same tab, and Back returns. The head band speaks the title page's grammar: image, kind badge,
-   name, other spellings, counts, links, description. Actions: **Edit**, **Show in library**,
-   **In Metadata** (that value selected, for rename / merge), ★ for a person. Below: works and
-   often-together; a side column with the numbers and the rules, running to the bottom of the
-   view, which a button beside the works' Filters hides (remembered on this machine) to give the
-   works the width.
+   shown; a neighbour followed from it continues in the same tab, and Back returns. It is the
+   library with a head on it. **One band**, which stays while the page scrolls, holds what the
+   library's does — search, order, view, filters — and its ⋯ menu *Select titles*, *Show in
+   library* and *Rename or merge in Metadata*. **The head** scrolls away with the works: image,
+   name and kind, **Edit** and a person's ★, the numbers, then the first two lines of the
+   description, the links in one line and what it goes with in another. **More** (remembered)
+   shows the head whole, as on a title's page: all of that, where the value came from and its
+   rules. **Below it, the works**, over the whole width.
 2. **Edit** — explicit, like a title: Save / Cancel in the band. Description; links (paste a
    URL and the site names itself; drag to order); image (drop or paste a file, or pick a cover
    of its works); other spellings as chips — each one a rename rule, offered to apply to the
@@ -149,7 +154,7 @@ The case this starts from: a tag nobody explained. Its page opens WITH the answe
 already has — the works that carry it, the tags it travels with, the sites it came from — and a
 description that says it is empty: *Nothing written about "iyashikei" yet*, with **Write what it
 means** and **Look it up** (a web search for the value in the embedded browser — a button,
-never automatic).
+never automatic). *(Drawn anew: one line, "Nothing written yet", with the two buttons.)*
 
 ## 8. API (sketch)
 

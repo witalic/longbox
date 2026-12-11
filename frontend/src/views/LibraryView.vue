@@ -6,27 +6,19 @@
 // column scrolls independently and is paginated in the footer bar (page memory
 // survives view switches). Middle-click opens a title's tab in the background.
 import { computed, ref, watch } from 'vue'
-import Icon from '../components/Icon.vue'
-import SearchBox from '../components/SearchBox.vue'
-import FilterBlock from '../components/FilterBlock.vue'
-import MenuButton from '../components/MenuButton.vue'
-import Stars from '../components/Stars.vue'
-import Avatar from '../components/Avatar.vue'
-import Dropdown from '../components/Dropdown.vue'
-import Pager from '../components/Pager.vue'
 import BulkEdit from '../components/BulkEdit.vue'
-import HistoryNav from '../components/HistoryNav.vue'
 import EmptyState from '../components/EmptyState.vue'
-import Toast from '../components/Toast.vue'
-import { store, toggleFav, resetFilters, activeFilterCount, setRating, refreshLibrary, runVaultPass, opening, loadTitles } from '../store'
-import { openTitle, openTitleBackground, openReader, deleteTitles, openValuePage, useShown, useTab, type LibraryPlace } from '../nav'
-import { askConfirm } from '../confirm'
+import FilterBlock from '../components/FilterBlock.vue'
+import HistoryNav from '../components/HistoryNav.vue'
+import Icon from '../components/Icon.vue'
+import Pager from '../components/Pager.vue'
+import TitleControls from '../components/TitleControls.vue'
+import TitleGrid from '../components/TitleGrid.vue'
 import { startNewTitle } from '../browser'
-import { api } from '../api'
-import { ensurePoster, ensurePostersFor } from '../frames'
+import { usePages, usePicking } from '../listing'
 import { readLocalOne, writeLocalOne } from '../local'
-import { TITLE_SORTS, coverStyle, mediaLabel, orderedChaptersOf, statusColor, type Chapter, type TitleCard } from '../data'
-import CoverArt from '../components/CoverArt.vue'
+import { useTab, type LibraryPlace } from '../nav'
+import { opening, resetFilters, store } from '../store'
 
 // this tab's own selection — the one the library shows while the tab is in front
 const place = useTab().place as LibraryPlace
@@ -35,145 +27,20 @@ const lib = place.sel
 // the filter block can hide (a preference shared with the browse view)
 const fsideOpen = ref(readLocalOne('lb.fside', ['0', '1'] as const, '1') === '1')
 watch(fsideOpen, (v) => writeLocalOne('lb.fside', v ? '1' : '0'))
-const activeCount = computed(() => activeFilterCount())
 const results = computed(() => store.titles)
-const shown = computed(() =>
-  results.value.slice((curPage.value - 1) * pageSize.value, curPage.value * pageSize.value))
-const total = computed(() => store.total)
-
-// ---- PAGINATION (hard page limit — the expanded previews are heavy) ----
+const pages = usePages(() => results.value, () => place)
+const picking = usePicking(() => results.value)
 const lmainEl = ref<HTMLElement | null>(null)
-const pageSize = computed(() => (lib.density === 'expanded' ? 12 : lib.density === 'dense' ? 60 : 48))
-const totalPages = computed(() => Math.max(1, Math.ceil(results.value.length / pageSize.value)))
-const curPage = computed(() => Math.min(Math.max(1, place.page), totalPages.value))
 function goPage(v: number) {
-  place.page = Math.min(Math.max(1, Math.floor(v) || 1), totalPages.value)
+  pages.go(v)
   lmainEl.value?.scrollTo({ top: 0 })
 }
-const rangeLabel = computed(() => {
-  const n = results.value.length
-  if (!n) return '0 titles'
-  const a = (curPage.value - 1) * pageSize.value + 1
-  const b = Math.min(curPage.value * pageSize.value, n)
-  return `${a}–${b} of ${n} titles`
-})
 // a changed selection (or density) starts from page 1
 watch(
   () => JSON.stringify([lib.search, lib.progress, lib.favOnly, lib.minRating, lib.sort,
                         lib.shelf, lib.include, lib.exclude, lib.density]),
   () => goPage(1),
 )
-
-function unreadLabel(t: TitleCard): string {
-  return t.unread > 0 ? `${t.unread} new` : '—'
-}
-// The expanded strip previews the FIRST downloaded chapter: its first pages as
-// fixed-proportion tiles (2:3), horizontally scrollable when they overflow —
-// same cached server-side thumbnails as the title page's pane.
-const PREVIEW_PAGES = 10
-// A list holds cards; a detailed row is drawn from its WHOLE title, asked for
-// with the page it is on — nothing until it has come.
-function orderedChapterRows(t: TitleCard): Chapter[] {
-  const whole = store.byId[t.id]
-  return whole ? orderedChaptersOf(whole.chapters, whole.chapterOrder) : []
-}
-function previewChapter(t: TitleCard): Chapter | undefined {
-  // the expanded strip previews PAGES; an episode has no page tiles to show
-  return orderedChapterRows(t).find((c) => c.dl && c.kind !== 'video' && c.pages > 0)
-}
-// A downloaded EPISODE has no page to show, but it is not nothing: the strip
-// names it and plays it. (A real poster frame would have to be extracted and
-// stored at ingest — the app has no decoder, so it does not pretend to have one.)
-// Cutting a frame is the window's job (frames.ts) and it happens once, for the
-// episodes actually on screen.
-// a library tab behind another one cuts no frames for results that are not its own
-const { shown: inFront, whenShown } = useShown()
-watch([shown, () => lib.density], () => whenShown(() => void postersNow()), { immediate: true })
-async function postersNow() {
-  ensurePostersFor(shown.value)
-  if (lib.density !== 'expanded') return
-  const page = shown.value
-  await loadTitles(page.map((t) => t.id))
-  // the detailed row's strip wears its episodes' posters
-  for (const t of page) {
-    if (!previewChapter(t)) for (const c of previewEpisodes(t)) ensurePoster(t.id, c)
-  }
-}
-
-function previewEpisodes(t: TitleCard): Chapter[] {
-  return orderedChapterRows(t).filter((c) => c.dl && c.kind === 'video').slice(0, PREVIEW_PAGES)
-}
-function recent(t: TitleCard): Chapter[] {
-  return orderedChapterRows(t).slice(0, 8)
-}
-function pageThumb(t: TitleCard, c: Chapter, index: number): string {
-  // cap 1.5 crops webtoon-length pages to the tiles' 2:3 shape (previews only)
-  return api.chapterPageSrc(t.id, c.id, index, c.v, 240, 1.5)
-}
-
-// ---- select mode: edit or delete many, "all" = everything matching the filters ----
-const selMode = ref(false)
-const selIds = ref<string[]>([])
-// the bulk editor docks where the filters are (design/bulk-edit.md)
-const bulkOpen = ref(false)
-function toggleSelMode() {
-  selMode.value = !selMode.value
-  selIds.value = []
-  bulkOpen.value = false
-}
-function isSel(id: string): boolean {
-  return selIds.value.includes(id)
-}
-function toggleSel(id: string) {
-  const i = selIds.value.indexOf(id)
-  if (i >= 0) selIds.value.splice(i, 1)
-  else selIds.value.push(id)
-}
-// select-mode-aware card click: toggle instead of navigating
-function cardClick(t: TitleCard) {
-  if (selMode.value) toggleSel(t.id)
-  else void openTitle(t.id)
-}
-function selectAllFiltered() {
-  selIds.value = results.value.map((t) => t.id)
-}
-async function deleteSelected() {
-  const n = selIds.value.length
-  if (!n) return
-  const ok = await askConfirm({
-    title: 'Delete titles', danger: true, okLabel: `Delete ${n}`,
-    message: `Delete ${n} title${n === 1 ? '' : 's'} from the library? This removes their files on disk.`,
-  })
-  if (!ok) return
-  await deleteTitles([...selIds.value])
-  selIds.value = []
-  selMode.value = false
-  bulkOpen.value = false
-}
-
-// What an Apply did, with the way to take it back while it is fresh — the run
-// stays in Metadata › History either way.
-const applied = ref<{ id: number; text: string } | null>(null)
-let appliedTimer: number | undefined
-function onApplied(run: { id: number; text: string }) {
-  applied.value = run
-  window.clearTimeout(appliedTimer)
-  appliedTimer = window.setTimeout(() => { applied.value = null }, 12000)
-}
-async function undoApplied() {
-  const run = applied.value
-  if (!run) return
-  applied.value = null
-  await runVaultPass(async () => {
-    const out = await api.metaRevert(run.id)
-    const left = [
-      out.kept ? `${out.kept} changed since, kept as they are now` : '',
-      out.failed ? `${out.failed} could not be written (unreadable or in use)` : '',
-    ].filter(Boolean).join('; ')
-    if (left) store.error = `Undone in ${out.reverted}; ${left}.`
-  })
-  await refreshLibrary()
-}
 </script>
 
 <template>
@@ -182,40 +49,12 @@ async function undoApplied() {
     <div class="band">
         <HistoryNav />
         <h1 class="h1">Library</h1>
-        <span class="count">{{ results.length }} of {{ total }} titles</span>
-        <div class="controls">
-          <template v-if="selMode">
-            <span class="meta selinfo">{{ selIds.length }} selected</span>
-            <button class="btn ghost" :disabled="selIds.length === results.length" title="Select everything matching the current filters" @click="selectAllFiltered">All {{ results.length }}</button>
-            <button class="btn" :class="bulkOpen ? 'on' : 'accent'" :disabled="!selIds.length && !bulkOpen"
-                    title="See what these titles hold and change it on all of them" @click="bulkOpen = !bulkOpen">
-              <Icon name="edit" :size="14" />Edit fields
-            </button>
-            <button class="btn danger" :disabled="!selIds.length" @click="deleteSelected"><Icon name="x" :size="14" />Delete</button>
-            <button class="btn ghost" @click="toggleSelMode">Cancel</button>
+        <span class="count">{{ results.length }} of {{ store.total }} titles</span>
+        <TitleControls v-model:filters="fsideOpen" :sel="lib" :picking="picking" :found="results.length">
+          <template #menu="{ close }">
+            <button class="item" @click="close(); startNewTitle()"><Icon name="plus" :size="14" />Add title</button>
           </template>
-          <template v-else>
-            <SearchBox v-model="lib.search" placeholder="Search title, author…" />
-            <Dropdown :model-value="lib.sort" :options="TITLE_SORTS" @update:model-value="lib.sort = String($event)" />
-            <div class="seg">
-              <button class="opt ic" :class="{ on: lib.density === 'grid' }" title="Covers" @click="lib.density = 'grid'"><Icon name="grid" :size="16" /></button>
-              <button class="opt ic" :class="{ on: lib.density === 'dense' }" title="Dense list" @click="lib.density = 'dense'"><Icon name="rows" :size="16" /></button>
-              <button class="opt ic" :class="{ on: lib.density === 'expanded' }" title="Detailed rows" @click="lib.density = 'expanded'"><Icon name="detail" :size="16" /></button>
-            </div>
-            <button class="btn" :class="{ on: fsideOpen }" title="Filters" @click="fsideOpen = !fsideOpen">
-              <Icon name="filter" :size="14" />Filters
-              <span v-if="activeCount" class="numbadge">{{ activeCount }}</span>
-            </button>
-            <MenuButton v-slot="{ close }">
-              <button class="item" :disabled="!results.length" @click="close(); toggleSelMode()">
-                <Icon name="check" :size="14" />Select titles…
-              </button>
-              <button class="item" @click="close(); startNewTitle()">
-                <Icon name="plus" :size="14" />Add title
-              </button>
-            </MenuButton>
-          </template>
-        </div>
+        </TitleControls>
     </div>
     <div ref="lmainEl" class="lmain scroll">
       <!-- LOADING: a big vault takes a moment to compose — show its shape, not a blank page -->
@@ -236,160 +75,28 @@ async function undoApplied() {
         <template #actions><button class="btn ghost" @click="resetFilters()">Clear filters</button></template>
       </EmptyState>
 
-      <!-- GRID -->
-      <div v-else-if="lib.density === 'grid'" class="tiles grid">
-        <div v-for="t in shown" :key="t.id" class="tile link" :class="{ on: isSel(t.id) }" @click="cardClick(t)"
-             @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <CoverArt :covers="t.covers" :title="t.title">
-            <span v-if="t.unread && !selMode" class="badge solid nw">{{ t.unread }} new</span>
-            <span v-if="selMode" class="fbox media nw" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
-            <button v-if="!selMode" class="ne iconbtn media" :class="{ on: t.fav }" @click.stop="toggleFav(t)">
-              <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
-            </button>
-          </CoverArt>
-          <div class="tt" :title="t.title">{{ t.title }}</div>
-          <div class="tm">
-            <Stars :value="t.rating" :size="12" interactive @set="setRating(t, $event)" />
-            <span class="meta">{{ t.type }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- DENSE -->
-      <div v-else-if="lib.density === 'dense'" class="dense table flush" :class="{ sel: selMode }">
-        <div class="th">
-          <span v-if="selMode"></span>
-          <span></span><span class="eyebrow">TITLE</span>
-          <span class="eyebrow">AUTHOR</span>
-          <span class="eyebrow">TYPE · STATUS</span>
-          <span class="eyebrow num">CH</span>
-          <span class="eyebrow num">PAGES</span>
-          <span class="eyebrow num">MY RATING</span>
-          <span class="eyebrow num">UNREAD</span><span></span>
-        </div>
-        <div v-for="t in shown" :key="t.id" class="tr link" :class="{ on: isSel(t.id) }" @click="cardClick(t)"
-             @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <span v-if="selMode" class="fbox" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
-          <span class="cover thumb" :class="{ none: !t.cover }" :style="coverStyle(t.cover, 96)"></span>
-          <span :title="t.title">{{ t.title }}</span>
-          <span class="dpeople">
-            <span v-if="t.authors.length" class="pline">
-              <span class="eyebrow prole">BY</span>
-              <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><Avatar :name="a" :size="20" /><span class="v">{{ a }}</span></a>
-            </span>
-            <span v-else style="color:var(--tx3)">—</span>
-          </span>
-          <span class="dts">
-            <span class="eyebrow">{{ t.type }}</span>
-            <span class="sdot" :style="{ background: statusColor(t.status) }"></span><span class="cap">{{ t.status }}</span>
-          </span>
-          <span class="mono num dnum" :style="{ color: t.chapterCount ? 'var(--tx2)' : 'var(--tx3)' }">{{ t.chapterCount || '—' }}</span>
-          <span class="mono num dnum" :style="{ color: t.pageCount ? 'var(--tx2)' : 'var(--tx3)' }">{{ t.pageCount || '—' }}</span>
-          <div class="drate"><Stars :value="t.rating" :size="13" interactive @set="setRating(t, $event)" /></div>
-          <span class="mono num" :style="{ color: t.unread ? 'var(--accent)' : 'var(--tx3)' }">{{ unreadLabel(t) }}</span>
-          <button class="iconbtn plain" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
-            <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
-          </button>
-        </div>
-      </div>
-
-      <!-- EXPANDED -->
-      <div v-else class="exp">
-        <div v-for="t in shown" :key="t.id" class="card ecard" :class="{ selon: isSel(t.id) }" @click="cardClick(t)"
-             @mousedown.middle.prevent="!selMode && openTitleBackground(t.id)">
-          <span v-if="selMode" class="fbox rowsel" :class="{ on: isSel(t.id) }"><Icon v-if="isSel(t.id)" name="check" :size="10" /></span>
-          <CoverArt class="ecover" :covers="t.covers" :title="t.title" :w="320" />
-          <div class="emeta">
-            <div class="etitlerow"><span class="etitle">{{ t.title }}</span><span v-if="t.type" class="badge accent">{{ t.type }}</span></div>
-            <div class="estatus">
-              <span class="sdot" :style="{ background: statusColor(t.status) }"></span><span class="cap">{{ t.status }}</span>
-              <template v-if="t.authors.length">
-                <span class="edot">·</span><span class="eyebrow prole">BY</span>
-                <a v-for="a in t.authors" :key="a" class="chip pchip" :title="`${a} — open the page`" @click.stop="openValuePage('authors', a)" @mousedown.middle.prevent.stop="openValuePage('authors', a, true)"><Avatar :name="a" :size="20" /><span class="v">{{ a }}</span></a>
-              </template>
-              <template v-if="t.year"><span class="edot">·</span><span style="color:var(--tx3)">{{ t.year }}</span></template>
-            </div>
-            <div class="egenres">
-              <span v-for="g in t.genres" :key="g" class="chip" :title="g"><span class="v">{{ g }}</span></span>
-              <span v-for="tg in t.tags.slice(0, 8)" :key="'t' + tg" class="chip dashed" :title="tg"><span class="v">{{ tg }}</span></span>
-              <span v-if="t.tags.length > 8" class="chip">+{{ t.tags.length - 8 }}</span>
-            </div>
-            <div class="efoot">
-              <button class="iconbtn plain" :style="{ color: t.fav ? 'var(--fav)' : 'var(--tx3)' }" @click.stop="toggleFav(t)">
-                <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
-              </button>
-              <Stars :value="t.rating" :size="15" interactive @set="setRating(t, $event)" />
-              <span class="meta">{{ t.chapterCount }} ch<template v-if="t.pageCount"> · {{ t.pageCount }} pg</template></span>
-              <span class="meta" :style="{ color: t.unread ? 'var(--accent)' : 'var(--tx3)' }">{{ unreadLabel(t) }}</span>
-            </div>
-          </div>
-          <div class="estrip scroll">
-            <template v-if="previewChapter(t)">
-              <!-- a page tile opens the READER right at that page (.stop keeps
-                   the card's own click from also opening the title view) -->
-              <div v-for="i in Math.min(previewChapter(t)!.pages, PREVIEW_PAGES)" :key="i" class="ptile link"
-                   :title="`Read ch. ${previewChapter(t)!.num} from page ${i}`"
-                   @click.stop="selMode ? toggleSel(t.id) : openReader(t.id, previewChapter(t)!.id, i - 1)">
-                <img :src="pageThumb(t, previewChapter(t)!, i - 1)" loading="lazy" alt="" />
-                <span class="badge media">{{ i }}</span>
-              </div>
-            </template>
-            <template v-else-if="previewEpisodes(t).length">
-              <div v-for="c in previewEpisodes(t)" :key="c.id" class="ptile link ep"
-                   :class="{ shot: c.poster }"
-                   :title="`Play ep. ${c.num}${c.lang ? ' · ' + c.lang : ''}`"
-                   @click.stop="selMode ? toggleSel(t.id) : openReader(t.id, c.id, 0)">
-                <img v-if="c.poster" :src="api.chapterFramesSrc(t.id, c.id, 'poster', c.stills, 240)" loading="lazy" alt="" />
-                <Icon v-else name="film" :size="20" />
-                <div class="eplbl mono">{{ c.num || '—' }}</div>
-                <div class="meta eplen">{{ mediaLabel(c) }}</div>
-                <span v-if="c.read === 'unread'" class="pgnew"></span>
-              </div>
-            </template>
-            <template v-else>
-              <div v-for="c in recent(t)" :key="c.id" class="ptile"
-                   :title="`Chapter ${c.num}${c.lang ? ' · ' + c.lang : ''} · not downloaded`">
-                <div class="pgempty mono">{{ c.num || '—' }}</div>
-                <span v-if="c.read === 'unread'" class="pgnew"></span>
-              </div>
-            </template>
-          </div>
-        </div>
-      </div>
+      <TitleGrid v-else :titles="pages.titles" :density="lib.density" :picking="picking" />
 
     </div>
     <div class="lfoot">
-      <span class="meta">{{ rangeLabel }}</span>
+      <span class="meta">{{ pages.range }}</span>
       <div style="flex:1"></div>
-      <Pager :page="curPage" :pages="totalPages" @go="goPage" />
+      <Pager :page="pages.page" :pages="pages.total" @go="goPage" />
     </div>
     </div>
 
-    <BulkEdit v-if="selMode && bulkOpen" :ids="selIds" @close="bulkOpen = false" @applied="onApplied" />
+    <BulkEdit v-if="picking.on && picking.editing" :ids="picking.ids" @close="picking.editing = false" @applied="picking.done" />
     <FilterBlock v-else-if="fsideOpen" @close="fsideOpen = false" />
-
-    <!-- this tab's own: it shows only while the tab is in front, as the tab's
-         screen would; deferred, because the stack is drawn after the views -->
-    <Teleport defer to="#toasts">
-      <Toast v-if="applied && inFront" icon="undo" @close="applied = null">{{ applied.text }}
-        <template #action><button class="lnk" @click="undoApplied">Undo</button></template>
-      </Toast>
-    </Teleport>
   </div>
 </template>
 
 <style scoped>
 .lib { display: flex; height: 100%; overflow: hidden; position: relative; }
 
-/* the search that belongs to the BAND (the block's own search is for fields) */
-
 .lmaincol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
 /* results column */
 .lmain { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
-.controls { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
-.sdot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
-.cap { text-transform: capitalize; }
 /* footer + pager styles are GLOBAL (styles.css — the chrome line grid) */
 
 /* loading state: placeholders in the shape of the density that is coming */
@@ -405,52 +112,4 @@ async function undoApplied() {
 }
 @keyframes skelsweep { to { background-position: -300% 0; } }
 @media (prefers-reduced-motion: reduce) { .skelitem { animation: none; } }
-
-/* grid */
-.grid { --tile: var(--tile-m); padding: 20px 24px 24px; }
-
-/* dense */
-.dense { padding: 12px 0 24px; --cols: 20px minmax(0, 1.4fr) minmax(0, 1fr) 118px 38px 56px 96px 64px 30px; }
-.dense.sel { --cols: 14px 20px minmax(0, 1.4fr) minmax(0, 1fr) 118px 38px 56px 96px 64px 30px; }
-/* a cover the row's height allows, at the cover's 2:3 */
-.thumb { width: 20px; }
-.dts { display: flex; align-items: center; gap: 7px; font-size: var(--fs-small); color: var(--tx2); }
-.dnum { font-size: var(--fs-small); }
-.drate { display: flex; justify-content: flex-end; }
-
-/* people: every name a proper CHIP (like the title page) — unmistakably
-   clickable, opens the Authors tab focused on that person */
-.dpeople { display: flex; flex-direction: column; gap: 4px; }
-.pline { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
-.prole { flex: none; }
-.pchip { min-width: 0; }
-.edot { color: var(--tx3); }
-
-/* select mode */
-.selinfo { color: var(--accent); }
-.rowsel { align-self: center; }
-.ecard.selon { outline: 2px solid var(--accent); outline-offset: 1px; }
-
-/* expanded */
-.exp { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
-.ecard { display: flex; gap: 20px; padding: 16px; cursor: pointer; align-items: stretch; }
-.ecard:hover { border-color: color-mix(in srgb, var(--tx3) 35%, var(--line)); }
-.ecover { width: 132px; align-self: flex-start; }
-.emeta { flex: 0 1 300px; min-width: 180px; display: flex; flex-direction: column; }
-.etitlerow { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.etitle { font: 600 var(--fs-title)/1.1 var(--sans); color: var(--tx); }
-.estatus { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-small)/1 var(--sans); color: var(--tx2); }
-.egenres { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 5px; }
-.efoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 8px; }
-/* the strip scrolls horizontally when its thumbnails overflow */
-.estrip { flex: 1; min-width: 0; display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; align-items: flex-start; }
-.estrip .ptile { width: 130px; }
-/* an episode: its number and length, on its poster when there is one */
-.ptile.ep { flex-direction: column; gap: 5px; color: var(--tx3); }
-.ptile.ep img { object-fit: cover; }
-/* over a frame the label needs its own ground */
-.ptile.ep.shot .eplbl, .ptile.ep.shot .eplen { position: relative; padding: 2px 6px; border-radius: var(--r-in); background: var(--shade); color: var(--on-media); }
-.eplbl { font: 600 var(--fs-ui)/1 var(--mono); color: var(--tx); }
-.pgempty { font: 600 var(--fs-title)/1 var(--mono); color: var(--tx3); opacity: .6; }
-.pgnew { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--shade); }
 </style>

@@ -1,30 +1,31 @@
 <script setup lang="ts">
 // A VALUE PAGE (design/value-pages.md): one person, tag, character, studio,
-// genre or list value of the owner's. What the library knows about it is
-// worked out by the sidecar every time — works, numbers, neighbours, where it
-// came from, the rules about it; what the owner writes (a description, links,
-// an image, other spellings) is edited here, explicitly, and kept in the vault.
+// genre or list value of the owner's. It is the library's own list, of the
+// titles that hold the value, under a head that says what the value is: what
+// the owner writes about it (a description, links, an image, other spellings —
+// edited here, explicitly, and kept in the vault), and what the sidecar works
+// out every time — numbers, neighbours, where it came from, the rules about it.
 // A page is a tab of its own (design/navigation.md): a neighbour followed from
 // here continues in it, and its Back returns.
-import { computed, onActivated, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import Avatar from './Avatar.vue'
+import BulkEdit from './BulkEdit.vue'
 import HistoryNav from './HistoryNav.vue'
 import FilterBlock from './FilterBlock.vue'
-import SearchBox from './SearchBox.vue'
-import Dropdown from './Dropdown.vue'
 import Pager from './Pager.vue'
-import ProgressBar from './ProgressBar.vue'
 import EmptyState from './EmptyState.vue'
-import CoverArt from './CoverArt.vue'
+import TitleControls from './TitleControls.vue'
+import TitleGrid from './TitleGrid.vue'
 import { api } from '../api'
 import { newTab, searchUrl } from '../browser'
+import { usePages, usePicking } from '../listing'
 import { readLocalOne, writeLocalOne } from '../local'
-import { activeFilterCount, buildQuery, cacheCards, resetFilters, runVaultPass, store } from '../store'
-import { editValueInMetadata, followValue, openAxis, openTitle, openTitleBackground, openValuePage, showInLibrary, useShown, useTab } from '../nav'
+import { buildQuery, cacheCards, resetFilters, runVaultPass, store } from '../store'
+import { editValueInMetadata, followValue, openAxis, openValuePage, showInLibrary, useShown, useTab } from '../nav'
 import { askConfirm } from '../confirm'
 import {
-  TITLE_SORTS, coverAt, coverStyle, emptyFacets, hueFor, initials, linkLabel, nameColor, siteOf,
+  coverAt, coverStyle, emptyFacets, hueFor, initials, linkLabel, nameColor, siteOf,
   type Facets, type PageLink, type PageRuleNote, type TitleCard, type ValuePage,
 } from '../data'
 
@@ -38,17 +39,20 @@ function failed(e: unknown): string {
   return e instanceof Error ? e.message : String(e)
 }
 
+// true: the page read now is the one in front
 let seq = 0
-async function load() {
+async function load(): Promise<boolean> {
   const r = at.value
-  if (!r) return
+  if (!r) return false
   const n = ++seq
   loading.value = true
   try {
     const got = await api.page(r.field, r.value)
     if (n === seq) p.value = got
+    return n === seq
   } catch (e) {
     if (n === seq) store.error = failed(e)
+    return false
   } finally {
     if (n === seq) loading.value = false
   }
@@ -64,7 +68,6 @@ const isPerson = computed(() => p.value?.vocab === 'authors')
 // own search, sort and filter block. The page's selection and the page number
 // live in its place: Back and Forward keep them, another page starts clean, and
 // the library's own filters are never touched.
-const PAGE_SIZE = 48
 function worksQuery() {
   const r = at.value!
   const q = buildQuery(r.sel)
@@ -104,28 +107,24 @@ watch(() => [at.value, at.value ? JSON.stringify(worksQuery()) : ''] as const, (
 }, { immediate: true })
 onBeforeUnmount(() => clearTimeout(worksTimer))
 
-const totalPages = computed(() => Math.max(1, Math.ceil(results.value.length / PAGE_SIZE)))
-const curPage = computed(() => Math.min(Math.max(1, at.value?.page ?? 1), totalPages.value))
-const pageWorks = computed(() => results.value.slice((curPage.value - 1) * PAGE_SIZE, curPage.value * PAGE_SIZE))
+const pages = usePages(() => results.value, () => at.value)
+const picking = usePicking(() => results.value)
+watch(() => [at.value, at.value?.sel.density] as const, ([place], [was]) => {
+  if (place && place === was) place.page = 1 // another view holds another number of them
+})
 const worksEl = ref<HTMLElement | null>(null)
 function goPage(v: number) {
-  if (!at.value) return
-  at.value.page = Math.min(Math.max(1, Math.floor(v) || 1), totalPages.value)
+  pages.go(v)
   worksEl.value?.scrollIntoView({ block: 'start' })
 }
 // narrowed below what holds the value — not yet known while the first answer is on its way
 const filtered = computed(() => !!p.value && !(worksLoading.value && !results.value.length)
   && results.value.length !== p.value.titles)
-const rangeLabel = computed(() => {
-  const n = results.value.length
-  const all = filtered.value ? ` · ${p.value?.titles} in all` : ''
-  if (!n) return `0 works${all}`
-  const a = (curPage.value - 1) * PAGE_SIZE + 1
-  const b = Math.min(curPage.value * PAGE_SIZE, n)
-  return `${a}–${b} of ${n} work${n === 1 ? '' : 's'}${all}`
+const countLabel = computed(() => {
+  const n = p.value?.titles ?? 0
+  return `${filtered.value ? `${results.value.length} of ` : ''}${n} title${n === 1 ? '' : 's'}`
 })
 const filtersOpen = ref(false)
-const filterCount = computed(() => (at.value ? activeFilterCount(at.value.sel) : 0))
 // shown first among the filter block's chips: what the page IS, not a filter
 const baseChip = computed(() => (p.value ? `${p.value.kind.toLowerCase()}: ${p.value.value}` : ''))
 function clearWorkFilters() {
@@ -133,9 +132,28 @@ function clearWorkFilters() {
   resetFilters(at.value.sel)
 }
 
-// the side strip can hide — this machine's preference, the same on every page
-const sideOpen = ref(readLocalOne('lb.pageSide', ['0', '1'] as const, '1') === '1')
-watch(sideOpen, (v) => writeLocalOne('lb.pageSide', v ? '1' : '0'))
+// ---- the head: a few lines of it, or all ----
+const headOpen = ref(readLocalOne('lb.pageHead', ['on', 'off'] as const, 'off') === 'on')
+watch(headOpen, (v) => writeLocalOne('lb.pageHead', v ? 'on' : 'off'))
+// what it goes with, in one line while the head is folded
+const near = computed(() => (p.value?.groups ?? []).flatMap((g) => g.items))
+const infoEl = ref<HTMLElement | null>(null)
+const cut = ref(false) // a line of it is cut short while it is folded
+function measure() {
+  if (infoEl.value && !headOpen.value) {
+    cut.value = [...infoEl.value.querySelectorAll('.desc p, .fits')].some((el) => el.scrollHeight > el.clientHeight + 1)
+  }
+}
+const resized = new ResizeObserver(measure)
+watch(infoEl, (el, was) => {
+  if (was) resized.unobserve(was)
+  if (el) resized.observe(el)
+})
+watch([p, headOpen], () => void nextTick(measure))
+onBeforeUnmount(() => resized.disconnect())
+// whether the head folded leaves anything out
+const more = computed(() => headOpen.value || cut.value || paragraphs.value.length > 1 || near.value.length > 0
+  || !!p.value?.sources.length || !!p.value?.rules.length)
 
 // the library filtered to this value — and to what the page has filtered it to
 function inLibrary() {
@@ -223,15 +241,16 @@ const edImage = ref<PendingImage | null>(null) // null: the image stays as it is
 // Edit what is stored NOW: spellings are rules, and a rule added elsewhere while
 // this tab waited must not be dropped by a save that sends the whole list.
 async function startEdit() {
-  await load()
+  const read = await load()
   const v = p.value
-  if (!v) return
+  if (!read || !v) return
   edDesc.value = v.desc
   edLinks.value = v.links.map((l) => ({ ...l }))
   edSpell.value = [...v.spellings]
   spellInput.value = ''
   linkInput.value = ''
   setImage(null)
+  picking.turn(false)
   editing.value = true
 }
 function cancelEdit() {
@@ -247,7 +266,7 @@ onBeforeUnmount(() => setImage(null))
 
 // Below the edit state on purpose: the first run is immediate, and it leaves
 // edit mode — which must exist by then.
-watch(at, () => { cancelEdit(); void load() }, { immediate: true })
+watch(at, () => { cancelEdit(); picking.turn(false); void load() }, { immediate: true })
 // a commit or a metadata run changes the works and the counts — a page behind
 // another tab reads itself again when it comes back (below)
 watch(() => store.titles, () => {
@@ -257,10 +276,25 @@ watch(() => store.titles, () => {
 function reloadIdle() {
   if (!editing.value) void load()
 }
-// A page being edited holds its tab: Back waits, and closing it asks.
-watch(editing, (on) => {
-  tab.hold = on ? `The page of “${at.value?.value ?? ''}” is being edited.` : ''
+// A page being edited holds its tab, and so do its works in the bulk editor:
+// Back waits, and closing it asks.
+watch([editing, () => picking.editing], ([page, works]) => {
+  tab.hold = page ? `The page of “${at.value?.value ?? ''}” is being edited.`
+    : works ? `Titles on the page of “${at.value?.value ?? ''}” are being edited.` : ''
 })
+// a work rated here counts in what the head says of them all
+let rateTimer: ReturnType<typeof setTimeout> | undefined
+watch(() => [results.value, results.value.map((t) => t.rating).join()] as const, ([list], [was]) => {
+  if (list !== was) return // other works, not another rating
+  clearTimeout(rateTimer)
+  rateTimer = setTimeout(() => { if (shown.value) reloadIdle() }, 600)
+})
+onBeforeUnmount(() => clearTimeout(rateTimer))
+// a neighbour continues in this tab — unless titles are picked in it
+function follow(field: string, value: string) {
+  if (picking.on) openValuePage(field, value)
+  else followValue(field, value)
+}
 onBeforeUnmount(() => { tab.hold = '' })
 // back in front: what was written here or about it elsewhere is read again
 onActivated(() => { if (p.value) reloadIdle() })
@@ -368,32 +402,32 @@ function lookUp() {
 
 <template>
   <div class="vp">
-    <div class="band">
-      <HistoryNav />
-      <span class="crumb"><span class="cl" :title="`All ${axisLabel.toLowerCase()} — Browse by`" @click="toList">{{ axisLabel }}</span>
-        <span class="csep">/</span><b>{{ p?.value ?? at?.value }}</b></span>
-      <span v-if="editing" class="eyebrow editing">EDITING</span>
-      <div style="flex:1"></div>
-      <template v-if="!editing">
-        <button v-if="p && isPerson" class="iconbtn"
-                :title="p.fav ? 'Unfavourite' : 'Favourite this person'" @click="toggleFav">
-          <Icon name="star" :size="14" :fill="p.fav ? 'var(--fav)' : 'none'" />
-        </button>
-        <button class="btn" :disabled="!p?.titles" @click="inLibrary"><Icon name="filter" :size="14" />Show in library</button>
-        <button v-if="p" class="btn" title="This value in the Metadata view — to rename or merge it"
-                @click="editValueInMetadata(p.field, p.value)"><Icon name="meta" :size="14" />In Metadata</button>
-        <button class="btn accent" :disabled="!p" @click="startEdit"><Icon name="edit" :size="14" />Edit</button>
-      </template>
-      <template v-else>
-        <button class="btn ghost" :disabled="saving" @click="cancelEdit">Cancel</button>
-        <button class="btn accent" :disabled="saving" @click="saveEdit">
-          <Icon name="check" :size="14" />{{ saving ? 'Saving…' : 'Save' }}</button>
-      </template>
-    </div>
+    <div class="col">
+      <div class="band">
+        <HistoryNav />
+        <span class="crumb"><span class="cl axis" :title="`All ${axisLabel.toLowerCase()} — Browse by`" @click="toList">{{ axisLabel }}</span>
+          <span class="axis">›</span><b :title="p?.value ?? at?.value">{{ p?.value ?? at?.value }}</b></span>
+        <template v-if="editing">
+          <span class="eyebrow editing">Editing</span>
+          <div class="right">
+            <button class="btn ghost" :disabled="saving" @click="cancelEdit">Cancel</button>
+            <button class="btn accent" :disabled="saving" @click="saveEdit">
+              <Icon name="check" :size="14" />{{ saving ? 'Saving…' : 'Save' }}</button>
+          </div>
+        </template>
+        <template v-else-if="p && at">
+          <span class="count">{{ countLabel }}</span>
+          <TitleControls v-model:filters="filtersOpen" :sel="at.sel" :picking="picking" :found="results.length" :bare="!p.titles">
+            <template #menu="{ close }">
+              <button v-if="p.titles" class="item" @click="close(); inLibrary()"><Icon name="library" :size="14" />Show in library</button>
+              <button class="item" @click="close(); editValueInMetadata(p.field, p.value)"><Icon name="meta" :size="14" />Rename or merge in Metadata</button>
+            </template>
+          </TitleControls>
+        </template>
+      </div>
 
-    <div v-if="p" class="vbody scroll">
-      <!-- the head band, in the title page's grammar -->
-      <div class="hero">
+      <div v-if="p" class="viewscroll">
+        <div class="hero">
         <!-- EDIT: the image is a copy — dropped, pasted, or a cover of its works -->
         <div v-if="editing" class="facecol">
           <div class="drop" :class="{ round: isPerson, has: !!shownImage }" @click="fileEl?.click()"
@@ -461,186 +495,162 @@ function lookUp() {
           </div>
         </div>
 
-        <div v-else class="info">
-          <div class="badges">
-            <span class="badge large accent">{{ p.kind }}</span>
+        <div v-else ref="infoEl" class="info">
+          <div class="idline">
+            <h1 class="pname">{{ p.value }}</h1><span class="badge large accent">{{ p.kind }}</span>
+            <div v-if="!picking.on" class="idacts">
+              <button v-if="isPerson" class="iconbtn" :title="p.fav ? 'Unfavourite' : 'Favourite this person'" @click="toggleFav">
+                <Icon name="star" :size="14" :fill="p.fav ? 'var(--fav)' : 'none'" />
+              </button>
+              <button class="btn" @click="startEdit"><Icon name="edit" :size="14" />Edit</button>
+            </div>
           </div>
-          <h1 class="pname">{{ p.value }}</h1>
-          <div v-if="alsoWritten.length" class="also">{{ isPerson ? 'also known as' : 'also written' }}
-            <template v-for="(a, i) in alsoWritten" :key="a.value"><template v-if="i"> · </template>
-              <span class="sp">{{ a.value }}</span> <span class="meta rl">rule {{ a.rules.join(', ') }}</span></template>
+          <div class="stats">
+            <template v-if="p.titles">
+              <span class="mono"><b>{{ p.chapters.toLocaleString() }}</b> chapter{{ p.chapters === 1 ? '' : 's' }}</span>
+              <span class="mono"><b>{{ p.read }}</b> of {{ p.titles }} read</span>
+              <span v-if="p.rated" class="mono" :title="`${p.rated} rated`">your rating <b>{{ p.rating }}</b></span>
+            </template>
+            <span v-if="alsoWritten.length" class="also">{{ isPerson ? 'also known as' : 'also written' }}
+              <template v-for="(a, i) in alsoWritten" :key="a.value"><template v-if="i">, </template><span :title="`rule ${a.rules.join(', ')}`">{{ a.value }}</span></template></span>
           </div>
-          <div class="stats mono">
-            <span><b>{{ p.titles }}</b> title{{ p.titles === 1 ? '' : 's' }}</span>
-            <span><b>{{ p.chapters.toLocaleString() }}</b> ch.</span>
-            <span><b>{{ p.read }}</b> read</span>
-            <span v-if="p.rated">your rating <b>{{ p.rating }}</b></span>
-          </div>
-          <div v-if="p.links.length" class="links">
-            <a v-for="l in p.links" :key="l.url" class="lk" :title="l.url" @click="newTab(l.url)">
-              <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span>
-              {{ l.label || siteOf(l.url).name }}<span class="meta">{{ siteOf(l.url).host }}</span>
-            </a>
-          </div>
-          <div v-if="paragraphs.length" class="prose desc">
-            <p v-for="(para, i) in paragraphs" :key="i">
+          <!-- its description: the first lines of it, or all -->
+          <div v-if="p.rulesError" class="err">{{ p.rulesError }}</div>
+          <div v-if="paragraphs.length" class="prose desc" :class="{ cut: !headOpen }">
+            <p v-for="(para, i) in (headOpen ? paragraphs : paragraphs.slice(0, 1))" :key="i">
               <template v-for="(bit, j) in pieces(para)" :key="j"><a v-if="bit.url" @click="newTab(bit.url)">{{ bit.t }}</a><template v-else>{{ bit.t }}</template></template>
             </p>
           </div>
           <!-- the unknown value: an empty description that says so -->
-          <EmptyState v-else-if="!p.links.length" inset class="nodesc" :title="`Nothing written about “${p.value}” yet`">
-            {{ p.titles ? 'The works below are the library\'s answer.' : 'No title holds it any more.' }}
-            Add what it means — or look it up first.
-            <template #actions>
-              <button class="btn" @click="lookUp">Look it up</button>
-              <button class="btn accent" @click="startEdit">Write what it means</button>
-            </template>
-          </EmptyState>
-        </div>
-      </div>
-
-      <!-- while editing, the page around the form is not a way out of it -->
-      <div class="body" :class="{ inert: editing, noside: !sideOpen }">
-        <div class="colmain">
-          <div v-if="at" ref="worksEl" class="sec">
-            <div class="sechead">
-              <span class="eyebrow">Works</span>
-              <span class="meta">{{ filtered ? `${results.length} of ${p.titles}` : p.titles }}</span>
-              <div class="right">
-                <SearchBox v-model="at.sel.search" placeholder="Search these works…" :width="220" />
-                <Dropdown :model-value="at.sel.sort" :options="TITLE_SORTS" @update:model-value="at.sel.sort = String($event)" />
-                <button class="btn" :class="{ on: filtersOpen }" title="Filters" @click="filtersOpen = !filtersOpen">
-                  <Icon name="filter" :size="14" />Filters
-                  <span v-if="filterCount" class="numbadge">{{ filterCount }}</span>
-                </button>
-                <button class="iconbtn" :class="{ on: sideOpen }"
-                        :title="sideOpen ? 'Hide the side strip — the works take the width' : 'Show the side strip'"
-                        @click="sideOpen = !sideOpen"><Icon name="panel" :size="14" /></button>
-              </div>
-            </div>
-            <div v-if="!results.length && worksLoading" class="hint">Loading…</div>
-            <div v-else-if="!results.length && !p.titles" class="hint">No title holds it now.</div>
-            <div v-else-if="!results.length" class="nomatch">
-              <span class="hint">No work matches these filters.</span>
-              <button class="btn ghost small" @click="clearWorkFilters">Clear filters</button>
-            </div>
-            <div v-else class="tiles works">
-              <div v-for="t in pageWorks" :key="t.id" class="tile link"
-                   :title="t.title" @click="openTitle(t.id)" @mousedown.middle.prevent="openTitleBackground(t.id)">
-                <CoverArt :covers="t.cover ? [t.cover] : []" :title="t.title" :w="220" />
-                <div class="tt">{{ t.title }}</div>
-              </div>
+          <div v-else-if="!p.links.length" class="unsaid">
+            <span class="hint">Nothing written yet.</span>
+            <button class="btn small" @click="lookUp">Look it up</button>
+            <button class="btn small" @click="startEdit">Write about it</button>
+          </div>
+          <div v-if="p.links.length" class="oneline" :class="{ whole: headOpen }"><span class="eyebrow">Links</span>
+            <div class="fits">
+              <button v-for="l in p.links" :key="l.url" class="chip" :title="l.url" @click="newTab(l.url)">
+                <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span><span class="v">{{ l.label || siteOf(l.url).name }}</span></button>
             </div>
           </div>
-          <div v-for="g in p.groups" :key="g.label" class="sec">
-            <div class="sechead"><span class="eyebrow">{{ g.label }}</span><span class="hint">on the same titles</span></div>
-            <div class="chips">
-              <button v-for="n in g.items" :key="n.field + n.value" class="chip" :title="n.value" @click="followValue(n.field, n.value)"
-                      @mousedown.middle.prevent="openValuePage(n.field, n.value, true)">
+          <!-- what it goes with: one line of it all, or its kinds line by line -->
+          <div v-for="g in (headOpen ? p.groups : near.length ? [{ label: 'Often with', items: near }] : [])" :key="g.label"
+               class="oneline" :class="{ whole: headOpen }"><span class="eyebrow">{{ g.label }}</span>
+            <div class="fits">
+              <button v-for="n in g.items" :key="n.field + n.value" class="chip" :title="`${n.value} — ${labelOf(n.field).toLowerCase()}, on ${n.n} of the same titles`"
+                      @click="follow(n.field, n.value)" @mousedown.middle.prevent="openValuePage(n.field, n.value, true)">
                 <Avatar v-if="isPerson && n.field === 'authors'" :name="n.value" :size="20" />
-                <span class="v">{{ n.value }}</span><span class="meta">{{ n.n }}<template v-if="p.vocab !== n.field"> · {{ labelOf(n.field).toLowerCase() }}</template></span>
+                <span class="v">{{ n.value }}</span><span class="meta">{{ n.n }}</span>
               </button>
             </div>
           </div>
+          <div v-if="headOpen" class="known">
+            <div v-if="p.sources.length">
+              <div class="sechead"><span class="eyebrow">Came from</span></div>
+              <div v-for="s in p.sources" :key="s.source + s.typed" class="src">
+                <span class="sname">{{ s.typed ? 'typed by you' : s.source || 'no source' }}</span>
+                <span class="meta">{{ s.n }}</span>
+                <span class="bar quiet"><span :style="{ width: `${Math.round(100 * s.n / Math.max(1, p.titles))}%` }"></span></span>
+              </div>
+            </div>
+            <div>
+              <div class="sechead"><span class="eyebrow">Rules</span>
+                <div class="right"><button class="lnk" @click="startEdit">{{ isPerson ? 'Add a name' : 'Add a spelling' }}</button></div></div>
+              <div v-if="!p.rules.length && !p.rulesError" class="hint">No rule mentions it.</div>
+              <div v-for="n in p.rules" :key="n.id" class="rule" :class="{ off: !n.enabled }">
+                <span class="eyebrow k">{{ n.kind === 'spelling' && isPerson ? 'NAME' : RULE_KIND[n.kind] }}</span>
+                <span class="rt">
+                  <template v-if="n.kind === 'spelling'"><b>{{ n.values.join(', ') }}</b> → {{ p.value }}</template>
+                  <template v-else>{{ ruleText(n) }}</template>
+                  <template v-if="n.domains.length"> · on {{ n.domains.join(', ') }}</template>
+                  <template v-if="!n.enabled"> · off</template>
+                  <template v-if="n.kind === 'spelling' && heldBy(n)">
+                    <br /><span class="held">{{ heldBy(n) }} title{{ heldBy(n) === 1 ? '' : 's' }} still hold it —
+                      <a class="lnk" @click="applySpelling(n)">rename them</a></span></template>
+                </span>
+                <span class="meta rn">rule {{ n.n }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button v-if="!editing && more" class="btn ghost small headmore" :title="headOpen ? 'Show less of it' : 'Show everything known about it'"
+                @click="headOpen = !headOpen">
+          <Icon name="chevron" :size="12" :style="headOpen ? 'transform:rotate(180deg)' : ''" />{{ headOpen ? 'Less' : 'More' }}</button>
         </div>
 
-        <div v-if="sideOpen" class="colside">
-          <div class="sec">
-            <div class="sechead"><span class="eyebrow">In your library</span></div>
-            <div class="kv">
-              <span>Titles</span><span class="v mono">{{ p.titles }}</span>
-              <span>Chapters</span><span class="v mono">{{ p.chapters.toLocaleString() }}</span>
-              <span>Read</span><span class="v mono">{{ p.read }} of {{ p.titles }}</span>
-              <ProgressBar :done="p.read" :total="p.titles" wide class="done" />
-              <span>Your rating</span><span class="v mono">{{ p.rated ? `${p.rating} · ${p.rated} rated` : '—' }}</span>
-            </div>
-          </div>
-          <div v-if="p.sources.length" class="sec">
-            <div class="sechead"><span class="eyebrow">Came from</span></div>
-            <div v-for="s in p.sources" :key="s.source + s.typed" class="src">
-              <span class="sname">{{ s.typed ? 'typed by you' : s.source || 'no source' }}</span>
-              <span class="meta">{{ s.n }}</span>
-              <span class="bar quiet"><span :style="{ width: `${Math.round(100 * s.n / Math.max(1, p.titles))}%` }"></span></span>
-            </div>
-          </div>
-          <div class="sec">
-            <div class="sechead"><span class="eyebrow">Rules</span>
-              <div class="right"><a v-if="!editing" class="lnk" @click="startEdit">{{ isPerson ? 'Add a name' : 'Add a spelling' }}</a></div></div>
-            <div v-if="p.rulesError" class="err">{{ p.rulesError }}</div>
-            <div v-else-if="!p.rules.length" class="hint">No rule mentions it.</div>
-            <div v-for="n in p.rules" :key="n.id" class="rule" :class="{ off: !n.enabled }">
-              <span class="eyebrow k">{{ n.kind === 'spelling' && isPerson ? 'NAME' : RULE_KIND[n.kind] }}</span>
-              <span class="rt">
-                <template v-if="n.kind === 'spelling'"><b>{{ n.values.join(', ') }}</b> → {{ p.value }}</template>
-                <template v-else>{{ ruleText(n) }}</template>
-                <template v-if="n.domains.length"> · on {{ n.domains.join(', ') }}</template>
-                <template v-if="!n.enabled"> · off</template>
-                <template v-if="n.kind === 'spelling' && heldBy(n)">
-                  <br /><span class="held">{{ heldBy(n) }} title{{ heldBy(n) === 1 ? '' : 's' }} still hold it —
-                    <a class="lnk" @click="applySpelling(n)">rename them</a></span></template>
-              </span>
-              <span class="meta rn">rule {{ n.n }}</span>
-            </div>
-          </div>
+        <!-- its works: the library's own list. While editing, they are not a way out of the form -->
+        <div ref="worksEl" :class="{ inert: editing }">
+          <div v-if="!results.length && worksLoading" class="hint pad">Loading…</div>
+          <EmptyState v-else-if="!results.length && !p.titles" title="No title holds it now">
+            What is written here is kept, and shows again with the next title that has it.
+          </EmptyState>
+          <EmptyState v-else-if="!results.length" title="No titles match these filters">
+            <template #actions><button class="btn ghost" @click="clearWorkFilters">Clear filters</button></template>
+          </EmptyState>
+          <TitleGrid v-else-if="at" :titles="pages.titles" :density="at.sel.density" :picking="picking" />
         </div>
       </div>
-    </div>
-    <div v-else-if="loading" class="hint pad">Loading…</div>
+      <div v-else-if="loading" class="hint pad">Loading…</div>
 
-    <!-- the view's closing band: where the works are, page by page -->
-    <div v-if="p" class="lfoot">
-      <span class="meta">{{ rangeLabel }}</span>
-      <div style="flex:1"></div>
-      <Pager :page="curPage" :pages="totalPages" @go="goPage" />
+      <div v-if="p" class="lfoot">
+        <span class="meta">{{ pages.range }}</span>
+        <div style="flex:1"></div>
+        <Pager :page="pages.page" :pages="pages.total" @go="goPage" />
+      </div>
     </div>
 
+    <BulkEdit v-if="picking.on && picking.editing" :ids="picking.ids" @close="picking.editing = false" @applied="picking.done" />
     <!-- the library's own filter block, on this page's selection and its works' counts -->
-    <FilterBlock v-if="filtersOpen && at && !editing" :sel="at.sel" :facets="workFacets" :base="baseChip"
+    <FilterBlock v-else-if="filtersOpen && at && !editing" :sel="at.sel" :facets="workFacets" :base="baseChip"
                  @close="filtersOpen = false" />
   </div>
 </template>
 
 <style scoped>
-/* The whole height of the tab, as every view in a TabHost takes it — a block
-   parent, so flex: 1 sized it to its content, and the side strip and the
-   closing band ended wherever the works did. Relative: the filter block floats
-   over the page, as it does over the library. */
-.vp { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
-.crumb { font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx3); display: flex; align-items: center; gap: 7px; min-width: 0; }
+/* relative: the filter block floats over the page, as it does over the library */
+.vp { position: relative; display: flex; height: 100%; overflow: hidden; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.crumb { display: flex; align-items: center; gap: 7px; min-width: 60px; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx3); white-space: nowrap; }
+.crumb .axis { flex: none; }
 .crumb .cl { cursor: pointer; }
 .crumb .cl:hover { color: var(--accent); }
-.crumb b { color: var(--tx); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.crumb b { min-width: 0; color: var(--tx); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .editing { color: var(--warn); }
-/* A column, so the body below the band can GROW into what is left of the view:
-   the side strip runs to the closing band however few works there are. */
-.vbody { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 
-.hero { flex: none; display: flex; gap: 24px; padding: 24px 24px 22px; border-bottom: 1px solid var(--line); }
-.face { width: 132px; height: 132px; flex: none; border-radius: var(--r-box); border: 1px solid var(--line); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: var(--line); }
+/* ---- what it is: a few lines, or all of it ---- */
+.hero { position: relative; display: flex; gap: var(--sp-6); padding: 22px 24px 20px; border-bottom: 1px solid var(--line); }
+.face { width: 104px; height: 104px; flex: none; border-radius: var(--r-box); border: 1px solid var(--line); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: var(--line); }
 .face.round { border-radius: 50%; }
 .face img { grid-column: 1 / -1; grid-row: 1 / -1; width: 100%; height: 100%; object-fit: cover; }
 .face .ini { grid-column: 1 / -1; grid-row: 1 / -1; display: flex; align-items: center; justify-content: center; font: 600 var(--fs-initial)/1 var(--sans); color: var(--on-media); }
 .info { flex: 1; min-width: 0; }
-.badges { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.pname { margin: 0; font: 600 var(--fs-name)/1.08 var(--sans); letter-spacing: -.6px; color: var(--tx); overflow-wrap: anywhere; }
-.also { margin-top: 6px; font: 400 var(--fs-body)/1.4 var(--sans); color: var(--tx3); }
-.also .sp { color: var(--tx2); }
-.also .rl { color: var(--accent); }
-.stats { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 14px; font-size: var(--fs-small); color: var(--tx2); }
+.idline { display: flex; align-items: center; gap: var(--sp-4); min-height: 34px; }
+.idline > .badge { margin-top: 5px; }
+.pname { margin: 0; min-width: 0; font: 600 var(--fs-name)/1.1 var(--sans); letter-spacing: -.6px; color: var(--tx); overflow-wrap: anywhere; }
+.idacts { display: flex; flex: none; align-self: flex-start; gap: var(--sp-3); margin-left: auto; }
+.stats { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-small); line-height: 1.4; color: var(--tx2); }
 .stats b { color: var(--tx); font-weight: 600; }
-.links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
-.lk { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px 0 4px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--panel); font: 500 var(--fs-small)/1 var(--sans); color: var(--tx); cursor: pointer; }
-.lk:hover { border-color: var(--accent); }
-.g { width: 18px; height: 18px; flex: none; border-radius: var(--r-in); display: inline-flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--on-media); }
-.g.add { background: var(--line); color: var(--tx3); }
-.desc { margin-top: 14px; max-width: 74ch; }
+.stats .also { color: var(--tx3); }
+.desc { margin-top: 10px; max-width: 78ch; }
 .desc p { margin: 0 0 8px; white-space: pre-line; }
+.desc p:last-child { margin-bottom: 0; }
+.desc.cut p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .desc a { color: var(--accent); cursor: pointer; }
-.nodesc { margin: 14px 0 0; max-width: 820px; }
+.unsaid { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); margin-top: 10px; }
+/* one row of chips: those that do not fit it are there when the head is whole */
+.oneline { display: flex; align-items: flex-start; gap: var(--sp-3); margin-top: 12px; }
+.oneline > .eyebrow { flex: none; line-height: var(--h-chip); }
+.fits { min-width: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); height: var(--h-chip); overflow: hidden; }
+.oneline.whole > .fits { height: auto; }
+.g { width: 16px; height: 16px; margin-left: -4px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--on-media); }
+/* beside the last line, whichever it is */
+.headmore { position: absolute; right: 24px; bottom: 18px; }
+.info > :last-child { padding-right: 96px; }
+.known { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5) var(--sp-7); margin-top: 18px; }
 
 /* edit */
-.facecol { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; flex: none; }
-.drop { width: 132px; height: 132px; border-radius: var(--r-box); border: 1.5px dashed var(--accent); background: var(--accentSoft); display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; color: var(--accent); font: 600 var(--fs-small)/1.35 var(--sans); cursor: pointer; overflow: hidden; }
+.facecol { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 104px; flex: none; }
+.drop { width: 104px; height: 104px; border-radius: var(--r-box); border: 1.5px dashed var(--accent); background: var(--accentSoft); display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; color: var(--accent); font: 600 var(--fs-small)/1.35 var(--sans); cursor: pointer; overflow: hidden; }
 .drop.round { border-radius: 50%; }
 .drop.has { padding: 0; border-style: solid; }
 .drop img { width: 100%; height: 100%; object-fit: cover; }
@@ -652,26 +662,15 @@ function lookUp() {
 .ta { min-height: 104px; }
 .lrow { display: grid; grid-template-columns: 14px 22px minmax(0, 1fr) 150px 26px; gap: 8px; align-items: center; margin-bottom: 6px; }
 .lrow .grip { color: var(--tx3); font: 700 var(--fs-small)/1 var(--sans); letter-spacing: -1px; cursor: grab; }
-.lrow .g { width: 22px; height: 22px; border-radius: var(--r-ctl); font-size: var(--fs-label); }
+.lrow .g { width: 22px; height: 22px; margin: 0; border-radius: var(--r-ctl); }
+.g.add { background: var(--line); color: var(--tx3); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .spellin { width: 160px; }
 .chips + .hint { margin-top: 6px; }
 .hint b { color: var(--tx2); font-weight: 600; }
 
-/* below the band */
-.body { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 286px; }
-.body.noside { grid-template-columns: minmax(0, 1fr); }
-.body.inert { opacity: .45; pointer-events: none; }
-.colmain { padding: 18px 24px 24px; min-width: 0; }
-.colside { border-left: 1px solid var(--line); padding: 18px 18px 24px; background: var(--bg2); }
-.sec + .sec { margin-top: 22px; }
-.sechead { margin-bottom: 10px; }
+.inert { opacity: .45; pointer-events: none; }
 .pad { padding: 24px; }
-.works { --tile: var(--tile-s); }
-.nomatch { display: flex; align-items: center; gap: 12px; }
-.kv { display: grid; grid-template-columns: 1fr auto; row-gap: 9px; column-gap: 10px; font: 500 var(--fs-ui)/1.2 var(--sans); color: var(--tx2); }
-.kv .v { font-size: var(--fs-small); color: var(--tx); text-align: right; }
-.kv .bar { grid-column: 1 / -1; margin-top: -4px; }
 .src { display: flex; align-items: center; gap: 8px; height: 24px; font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx2); }
 .src .sname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .src .bar { width: 60px; flex: none; }
@@ -683,4 +682,7 @@ function lookUp() {
 .rule b { color: var(--tx); font-weight: 600; }
 .rule .rn { line-height: 1.5; color: var(--accent); }
 .rule .held { color: var(--warn); font-size: var(--fs-small); }
+
+/* a narrower page, or the bulk editor beside it */
+@container (max-width: 860px) { .crumb .axis, .count { display: none; } }
 </style>

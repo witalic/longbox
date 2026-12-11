@@ -371,12 +371,16 @@ already stored.
 
 ## Value pages
 
-Every person, studio, character, genre, tag and list value of your own has a page: its works (all
-of them, a page at a time, searched, sorted and narrowed with the library's own filter block), how
-many you have read and how you rated them, the sites it came from, the values it travels with, and
-the rules about it. Add a description, links (they open in the built-in browser) and an image; a
-person's other names are kept as rules, so every spelling lands as one. Hovering a chip on a title
-page shows its page in brief; a rename in Metadata takes the page along.
+Every person, studio, character, genre, tag and list value of your own has a page. Its works are
+shown as the library shows them — the same covers, dense list or detailed rows, searched, sorted,
+filtered, rated, and picked several at once to edit or delete (**⋯ → Select titles**).
+
+Above them is what the value is: its name, how many you have read and how you rated them, and what
+you write about it with **Edit** — a description, links (they open in the built-in browser) and an
+image; a person's other names are kept as rules, so every spelling lands as one. Below that, the
+values it most often goes with, a click from their own pages. **More** shows all of it, with the
+sites it came from and the rules about it. Hovering a chip on a title page shows its page in brief;
+a rename in Metadata takes the page along.
 
 ## Fields you define
 

@@ -395,6 +395,8 @@ frontend/src/
   components/ MetadataEditor (the one editor) · ImportMeta (its fields over an import's values) ·
               BulkEdit (the library's editor for many picked titles) ·
               ValuePage + ValuePeek (a value's page, and its hover card) ·
+              TitleGrid + TitleControls (a list of titles and what narrows and picks it — the
+              library's and a value page's; listing.ts pages and picks) ·
               SubtitleForm (an episode's tracks, in the contents' edit mode) ·
               TabHost (an app tab's screen, kept alive) · HistoryNav (‹ › and the steps) ·
               TabStrip (the titlebar's tabs: docked, scrolled, dragged, a tab's menu —

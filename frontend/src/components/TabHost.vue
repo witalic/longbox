@@ -3,8 +3,8 @@
 // open, so what was done in it — a search, the values picked, an operation half
 // set up — is there when the tab comes back. The view inside reads its place
 // from here, and every box it scrolled is scrolled back.
-import { onActivated, provide } from 'vue'
-import { TAB, type AppTab } from '../nav'
+import { onActivated, onDeactivated, provide, ref } from 'vue'
+import { SHOWN, TAB, type AppTab } from '../nav'
 import LibraryView from '../views/LibraryView.vue'
 import AuthorsView from '../views/AuthorsView.vue'
 import MetadataView from '../views/MetadataView.vue'
@@ -15,6 +15,11 @@ import ValuePage from './ValuePage.vue'
 
 const props = defineProps<{ tab: AppTab }>()
 provide(TAB, props.tab)
+// told from here, so a part drawn while the tab is behind knows that it is
+const shown = ref(true)
+provide(SHOWN, shown)
+onActivated(() => { shown.value = true })
+onDeactivated(() => { shown.value = false })
 
 // A box loses its scroll while its tab is put away, so the last one is noted
 // as it happens and put back on the way in.
