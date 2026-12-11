@@ -43,15 +43,17 @@ const plusEl = ref<HTMLElement | null>(null)
 const width = ref(TAB_MAX)
 // Closing tabs one after another with the pointer: while it stays on the strip
 // the strip HOLDS — the tabs keep their width, nothing slides, the strip does not
-// go after the tab now in front — and the tab beside the closed one is brought
-// to where it stood, so the next × is right under the pointer. Leaving the strip,
-// a new tab or another window width lets it go.
+// go after the tab now in front — and the tab after the closed one comes to where
+// it stood, so the next × is right under the pointer. The last one closed, the
+// rest stay where they are and the room is at the end, as Chrome leaves it: the
+// strip never moves its tabs off its start. Leaving the strip, a new tab or
+// another window width lets it go.
 const held = ref<number | null>(null)
-const pad = reactive({ left: 0, right: 0 }) // room the strip has not, to hold a tab in place
+const pad = ref(0) // room past the end the strip has not, to hold the tabs in place
 function release() {
   if (held.value === null) return
   held.value = null
-  Object.assign(pad, { left: 0, right: 0 })
+  pad.value = 0
   void nextTick(reveal)
 }
 function layout() {
@@ -74,8 +76,7 @@ async function closeFromStrip(t: Tab) {
   if (held.value === null || stood === undefined || !el || !card || flowing.value.some((x) => x.id === t.id)) return
   // how far the strip has to go for its × to stand there
   const to = el.scrollLeft + card.getBoundingClientRect().right - stood
-  pad.left += Math.max(0, -to)
-  pad.right += Math.max(0, to - (el.scrollWidth - el.clientWidth))
+  pad.value += Math.max(0, to - (el.scrollWidth - el.clientWidth))
   await nextTick()
   el.scrollLeft = Math.max(0, to)
 }
@@ -296,7 +297,7 @@ function card(t: Tab) {
 
 <template>
   <div ref="stripEl" class="strip" :class="{ over: past.left.more || past.right.more, held: held !== null }"
-       :style="{ '--tab-w': `${width}px`, '--pad-l': `${pad.left}px`, '--pad-r': `${pad.right}px` }" @pointerleave="release">
+       :style="{ '--tab-w': `${width}px`, '--pad-r': `${pad}px` }" @pointerleave="release">
     <div ref="dockEl" class="dock" @wheel.prevent="onWheel">
       <TabCard v-if="stripMode === 'app' && draftTab" draft fit :label="draftTab" :tip="`${draftTab} — unsaved`"
                :on="onDraft" @click="showDraft">
@@ -305,7 +306,8 @@ function card(t: Tab) {
           <button class="tact iconbtn inline" title="Discard this draft" @click.stop="closeDraft"><Icon name="x" :size="10" /></button>
         </template>
       </TabCard>
-      <TransitionGroup name="tabslide" :css="held === null">
+      <!-- keyed by the world: going to the other strip replaces the tabs, it does not slide them -->
+      <TransitionGroup :key="stripMode" name="tabslide" :css="held === null">
         <TabCard v-for="t in docked" :key="t.id" v-bind="card(t)">
           <!-- what is making the noise, and the switch that stops it -->
           <button v-if="t.web && (t.web.audible || t.web.muted)" class="tact snd iconbtn inline" :class="{ on: !t.web.muted }"
@@ -320,7 +322,7 @@ function card(t: Tab) {
     <div class="flow">
       <div ref="flowEl" class="tabscroll" :class="{ moreL: past.left.more, moreR: past.right.more }"
            @wheel.prevent="onWheel" @scroll.passive="measure" @transitionend="onSettled">
-        <TransitionGroup name="tabslide" :css="held === null">
+        <TransitionGroup :key="stripMode" name="tabslide" :css="held === null">
           <TabCard v-for="t in flowing" :key="t.id" v-bind="card(t)">
             <button v-if="t.web && (t.web.audible || t.web.muted)" class="tact snd iconbtn inline" :class="{ on: !t.web.muted }"
                     :title="t.web.muted ? 'Unmute this tab' : 'Playing — click to mute'" @click.stop="toggleTabMute(t.id)">
@@ -427,6 +429,8 @@ function card(t: Tab) {
 /* a tab opens from nothing and closes into nothing, as Chrome's do */
 .tab.tabslide-enter-active, .tab.tabslide-leave-active { transition: width .18s ease, padding .18s ease; }
 .tab.tabslide-enter-from, .tab.tabslide-leave-to { width: 0; padding-left: 0; padding-right: 0; border-width: 0; }
+/* a tab a few pixels wide would wear its bar as a blot over the strip */
+.tab.on:is(.tabslide-enter-active, .tabslide-leave-active)::after { content: none; }
 /* the tab being dragged is raised above its neighbours, which move aside via the
    FLIP transition; its own transform is driven from JS, so any -move transition
    must not fight it */
@@ -437,7 +441,7 @@ function card(t: Tab) {
    an × that missed by a little does not pin the next one */
 .strip.held :is(.tab, .tabslide-move) { transition: none !important; }
 .strip.held .pin { display: none; }
-.strip.held .tabscroll { padding-inline: var(--pad-l) var(--pad-r); }
+.strip.held .tabscroll { padding-right: var(--pad-r); }
 
 .tabmenu { position: fixed; width: 232px; }
 .noicon { width: 14px; flex: none; }
