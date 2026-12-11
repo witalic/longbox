@@ -720,6 +720,16 @@ export function hostOf(url: string): string {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' }
 }
 
+// What makes two addresses the same one, whatever the slash or the anchor — but
+// a site that routes by its anchor (#/…) has a page at each.
+export function addressKey(url: string): string {
+  try {
+    const u = new URL(url)
+    const route = /^#!?\//.test(u.hash) ? u.hash : ''
+    return `${u.protocol}//${u.host.toLowerCase()}${u.pathname.replace(/\/+$/, '')}${u.search}${route}`
+  } catch { return url.trim() }
+}
+
 // An address as it is — host and port, `www.` kept: where a login was saved.
 export function addressOf(url: string): string {
   try { return new URL(url).host } catch { return '' }
@@ -766,6 +776,13 @@ export function ago(when: string | number): string {
   if (s < 5400) return `${Math.round(s / 60)} min ago`
   if (s < 172800) return `${Math.round(s / 3600)} h ago`
   return `${Math.round(s / 86400)} days ago`
+}
+
+// A day, whole: "7 Dec 2026" — or "earlier", for what was not dated.
+export function dayOf(iso?: string): string {
+  const d = new Date(iso || NaN)
+  return Number.isNaN(d.getTime()) ? 'earlier'
+    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 // A size, as a human reads it: GB, MB, or KB for anything smaller.

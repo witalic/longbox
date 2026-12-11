@@ -1,929 +1,530 @@
 <script setup lang="ts">
-// Sources (design/sources-mockup.html): the page that manages the browser's
-// tree — the groups, the sites in them and each site's links, in the order the
-// browser's rail draws them — and everything kept about a site: its homepage,
-// its recipe and what it left in the browser (cookies, storage, cache).
-// Opening a link is the rail's job; this page arranges and cleans.
-//
-// A site row never unfolds: a site with a hundred links would bury the list.
-// Its links live in the site's panel, which is built for a hundred.
-import { computed, reactive, ref, watch } from 'vue'
-import Combo from '../components/Combo.vue'
+// Sources (design/sources.md): every link saved from the browser, as one tree
+// in the order the browser's side panel draws it — the groups, the sites in
+// each, a site's folders, the links in them, then the links in none. A line
+// folds what is under it; the site listed is the dropdown's. Links are picked
+// here, several at once, and filed, moved, changed or deleted, and each change
+// can be taken back. The sites themselves are managed in a window of their own
+// (ManageSites.vue), and one site's settings in another (SiteSettings.vue).
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import AddLink from '../components/AddLink.vue'
 import Dropdown from '../components/Dropdown.vue'
-import Icon from '../components/Icon.vue'
-import RailSection from '../components/RailSection.vue'
-import SearchBox from '../components/SearchBox.vue'
-import SourcesLogins from '../components/SourcesLogins.vue'
 import EmptyState from '../components/EmptyState.vue'
-import { sourceGroupNames, sourcesKnown, store } from '../store'
-import { askConfirm } from '../confirm'
-import { newTab } from '../browser'
-import { api } from '../api'
-import { faviconFor, movedBefore, type Bookmark, type Source } from '../data'
+import Icon from '../components/Icon.vue'
+import LinkRow from '../components/LinkRow.vue'
+import ManageSites from '../components/ManageSites.vue'
+import MenuButton from '../components/MenuButton.vue'
+import PlaceMenu from '../components/PlaceMenu.vue'
+import SearchBox from '../components/SearchBox.vue'
+import SiteSettings from '../components/SiteSettings.vue'
+import Toast from '../components/Toast.vue'
+import { newTab, newTabBackground } from '../browser'
+import { addressKey, hostOf, movedBefore, type Bookmark, type SitePrefs, type Source } from '../data'
 import { vFocus } from '../focus'
-import { readLocalOne, writeLocalOne } from '../local'
-import { loginsOf, loginsState, showLoginsIn } from '../logins'
+import { showLoginsIn } from '../logins'
+import {
+  changed, changeSources, folderLine, many, siteLine, siteOf, siteTyped, sourcesPage, takeBack, wholeAddress,
+} from '../sources'
+import { sourceGroupNames, store } from '../store'
 
-const mode = ref(readLocalOne('lb.sourcesMode', ['tree', 'links'] as const, 'tree'))
-watch(mode, (m) => writeLocalOne('lb.sourcesMode', m))
+// ---- what is listed ----
+// A link is addressed by its place in its site's list (`i`): the same page can
+// be saved twice. So a change to the list drops what pointed into the old one.
+interface Link { key: string; s: Source; b: Bookmark; i: number }
+// a line over what it holds, or one link; `in`: the folder a link dropped on it goes into
+type Line =
+  | { kind: 'group' | 'name' | 'same'; key: string; name: string; links: Link[] }
+  | { kind: 'site' | 'folder' | 'loose'; key: string; s: Source; name: string; in: string; links: Link[]; shut: boolean }
+  | { kind: 'link'; key: string; link: Link }
+type Branch = Extract<Line, { in: string }>
+
 const q = ref('')
-const needle = computed(() => q.value.trim().toLowerCase())
-const noIcon = reactive<Record<string, boolean>>({})
-const busy = ref(false)
+const words = computed(() => q.value.trim().toLowerCase().split(/\s+/).filter(Boolean))
+const hit = (b: Bookmark) => words.value.every((w) => `${b.name} ${b.url}`.toLowerCase().includes(w))
+const bare = (url: string) => url.replace(/^https?:\/\//, '')
+const naming = ref<{ domain: string; folder: string } | null>(null) // a folder's name being typed; '' for a new one
 
-async function run(work: () => Promise<Source[] | void>) {
-  if (!sourcesKnown()) return
-  busy.value = true
-  try {
-    const got = await work()
-    if (got) store.sources = got
-  } catch (e) {
-    store.error = e instanceof Error ? e.message : String(e)
-  } finally {
-    busy.value = false
-  }
-}
-const linkCount = computed(() => store.sources.reduce((n, s) => n + s.bookmarks.length, 0))
-
-// ---- groups ----
-const groupNames = computed(() => sourceGroupNames())
-const picked = ref<string | null>(null) // the rail narrows to one group; '' = no group
-const groupCount = (name: string) => store.sources.filter((s) => (s.group || '') === name).length
-
-// The group list is written whole, so only on top of a list that was read.
-async function saveGroups(next: string[]): Promise<boolean> {
-  if (!sourcesKnown()) return false
-  const was = store.sourceGroups
-  store.sourceGroups = next // the change shows now; the server is told after
-  try {
-    store.sourceGroups = await api.putSourceGroups(next)
-    return true
-  } catch (e) {
-    store.error = String(e)
-    store.sourceGroups = was
-    return false
-  }
-}
-// A name typed that does not exist yet CREATES the group: filing a site only
-// into groups made somewhere else is not filing, it is paperwork.
-async function ensureGroup(name: string): Promise<boolean> {
-  return !name || store.sourceGroups.includes(name) || saveGroups([...store.sourceGroups, name])
-}
-
-const addingGroup = ref(false)
-const newGroup = ref('')
-async function commitNewGroup() {
-  const name = newGroup.value.trim()
-  addingGroup.value = false
-  newGroup.value = ''
-  if (name) await ensureGroup(name)
-}
-function cancelNewGroup() {
-  newGroup.value = '' // the blur that follows then has nothing to create
-  addingGroup.value = false
-}
-
-const renaming = ref<string | null>(null)
-const renameTo = ref('')
-function startRename(name: string) {
-  renaming.value = name
-  renameTo.value = name
-}
-async function commitRename() {
-  const from = renaming.value
-  const to = renameTo.value.trim()
-  renaming.value = null
-  if (!from || !to || to === from || !sourcesKnown()) return
-  if (groupNames.value.includes(to)) {
-    store.error = `A group called "${to}" already exists.`
-    return
-  }
-  // the group and every site in it, in one write
-  await run(async () => {
-    const got = await api.renameSourceGroup(from, to)
-    store.sourceGroups = await api.sourceGroups()
-    return got
-  })
-  if (picked.value === from) picked.value = to
-}
-async function deleteGroup(name: string) {
-  const members = store.sources.filter((s) => s.group === name).map((s) => s.domain)
-  const ok = await askConfirm({
-    title: 'Delete group', okLabel: 'Delete',
-    message: members.length
-      ? `Delete "${name}"? Its ${members.length} site${members.length === 1 ? '' : 's'} move to No group.`
-      : `Delete "${name}"?`,
-  })
-  if (!ok) return
-  await run(async () => {
-    const got = await api.deleteSourceGroup(name)
-    store.sourceGroups = await api.sourceGroups()
-    return got
-  })
-  if (picked.value === name) picked.value = null
-}
-
-// the group order: dragging a header writes the whole list; "No group" is the
-// absence of one and stays last by construction
-const dragGroup = ref<string | null>(null)
-const groupDrop = ref<string | null>(null)
-async function onGroupDrop(target: string) {
-  const from = dragGroup.value
-  dragGroup.value = groupDrop.value = null
-  if (from === null || from === target || !target) return
-  const names = [...groupNames.value]
-  const at = names.indexOf(from)
-  const onto = names.indexOf(target)
-  // the header dropped on lights up whole: the moved group takes ITS place
-  await saveGroups(movedBefore(names, at, onto > at ? onto + 1 : onto))
-}
-
-// ---- the list of sites ----
-const FILTERS = [
-  { v: 'all', l: 'All' }, { v: 'recipe', l: 'With recipe' }, { v: 'norecipe', l: 'No recipe' },
-  { v: 'hidden', l: 'Hidden' },
-] as const
-const filter = ref<(typeof FILTERS)[number]['v']>('all')
-// what the band says the list does, cut short where it has no room (its title says it whole)
-const TREE_HINT = "Drag to reorder — the browser's rail follows · Ctrl/Shift-click picks several"
-const LINKS_HINT = 'Double-click a name or an address to edit it'
-function passes(s: Source): boolean {
-  if (filter.value === 'recipe' && !s.hasRecipe) return false
-  if (filter.value === 'norecipe' && s.hasRecipe) return false
-  if (filter.value === 'hidden' && !s.frozen) return false
-  if (picked.value !== null && (s.group || '') !== picked.value) return false
-  return !needle.value || s.domain.toLowerCase().includes(needle.value)
-    || s.bookmarks.some((b) => `${b.name} ${b.url}`.toLowerCase().includes(needle.value))
-}
-const filtering = computed(() => !!needle.value || filter.value !== 'all' || picked.value !== null)
-const dragSite = ref<string | null>(null)
-// Sections in the owner's order. An empty group still shows while nothing
-// narrows the list — it is where a site is dragged into — and so does an
-// empty "No group" while a site is being dragged.
-const sections = computed(() => [...groupNames.value, ''].map((name) => ({
-  name,
-  rows: store.sources.filter((s) => (s.group || '') === name && passes(s)),
-})).filter((sec) => sec.rows.length || (sec.name ? !filtering.value : !!dragSite.value)))
-const shownSites = computed(() => sections.value.flatMap((sec) => sec.rows))
-
-// ---- picking several ----
-const selected = reactive(new Set<string>())
-let anchor: string | null = null
-function tick(domain: string) {
-  if (selected.has(domain)) selected.delete(domain)
-  else selected.add(domain)
-  anchor = domain
-}
-function clickSite(s: Source, e: MouseEvent) {
-  if (e.ctrlKey || e.metaKey) {
-    tick(s.domain)
-    return
-  }
-  if (e.shiftKey && anchor) {
-    const order = shownSites.value.map((x) => x.domain)
-    const [a, b] = [order.indexOf(anchor), order.indexOf(s.domain)].sort((x, y) => x - y)
-    if (a >= 0) for (const d of order.slice(a, b + 1)) selected.add(d)
-    return
-  }
-  selected.clear()
-  openSite(s.domain)
-}
-const selectedSites = computed(() => store.sources.filter((s) => selected.has(s.domain)))
-const allHidden = computed(() => selectedSites.value.length > 0 && selectedSites.value.every((s) => s.frozen))
-// the dropdown's resting row: a value no group name can be
-const MOVE = '\u0000'
-const moveOptions = computed(() => [
-  { v: MOVE, l: 'Move to group…' },
-  ...groupNames.value.map((g) => ({ v: g, l: g })),
-  { v: '', l: 'No group' },
+const site = computed(() => siteOf(sourcesPage.site))
+// the sites with something kept under them
+const kept = computed(() => store.sources.filter((s) => s.bookmarks.length || s.folders.length))
+const siteOptions = computed(() => [
+  { v: '', l: 'All sites', meta: kept.value.reduce((n, s) => n + s.bookmarks.length, 0) },
+  ...[...sourceGroupNames(), ''].flatMap((g) => kept.value.filter((s) => (s.group || '') === g)
+    .map((s) => ({ v: s.domain, l: s.domain, group: g || 'No group', meta: s.bookmarks.length }))),
+  // narrowed to one with nothing under it: asked for so, or just emptied
+  ...(site.value && !kept.value.includes(site.value) ? [{ v: site.value.domain, l: site.value.domain, group: 'No links', meta: 0 }] : []),
 ])
-async function moveSelected(group: string) {
-  if (group === MOVE) return
-  await run(() => api.bulkSources({ domains: [...selected], group }))
-}
-async function hideSelected() {
-  await run(() => api.bulkSources({ domains: [...selected], frozen: !allHidden.value }))
-}
+watch([site, () => store.sourcesRead], () => { if (!site.value && store.sourcesRead) sourcesPage.site = '' }, { immediate: true })
+const linksOf = (s: Source): Link[] => s.bookmarks.map((b, i) => ({ key: `${s.domain}#${i}`, s, b, i }))
 
-// ---- dragging sites: inside a group, or into another ----
-// where it lands: before this site, or at the end of the group
-const siteDrop = ref<{ before: string | null; group: string } | null>(null)
-function overSite(s: Source, rows: Source[], e: DragEvent) {
-  if (!dragSite.value) return
-  const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  const lower = e.clientY > box.top + box.height / 2
-  const next = rows[rows.indexOf(s) + 1]
-  siteDrop.value = { before: lower ? (next?.domain ?? null) : s.domain, group: s.group || '' }
-}
-function overGroupEnd(name: string) {
-  if (dragSite.value) siteDrop.value = { before: null, group: name }
-}
-const dropsBefore = (domain: string) => !!siteDrop.value && siteDrop.value.before === domain
-const dropsAtEnd = (name: string) => !!siteDrop.value && siteDrop.value.before === null && siteDrop.value.group === name
-async function dropSite() {
-  const from = dragSite.value
-  const at = siteDrop.value
-  dragSite.value = siteDrop.value = null
-  if (!from || !at || at.before === from) return
-  const moving = store.sources.find((s) => s.domain === from)
-  if (!moving) return
-  const order = store.sources.map((s) => s.domain).filter((d) => d !== from)
-  let i = at.before ? order.indexOf(at.before) : -1
-  if (i < 0) {
-    const last = [...store.sources].reverse().find((s) => s.domain !== from && (s.group || '') === at.group)
-    i = last ? order.indexOf(last.domain) + 1 : order.length
+// the addresses saved more than once, each with its links
+const repeats = computed(() => {
+  const by = new Map<string, Link[]>()
+  for (const s of site.value ? [site.value] : store.sources) {
+    for (const l of linksOf(s)) by.set(addressKey(l.b.url), [...(by.get(addressKey(l.b.url)) ?? []), l])
   }
-  order.splice(i, 0, from)
-  // the order and a change of group are one write
-  const regroup = (moving.group || '') !== at.group
-  await run(() => api.putSourceLayer({ order, sites: regroup ? { [from]: { group: at.group } } : {} }))
+  return [...by.values()].filter((l) => l.length > 1)
+})
+const twice = ref(false) // only those are listed
+watch(() => repeats.value.length, (n) => { if (!n) twice.value = false })
+
+// a search opens every line
+const opened = (key: string, starts: boolean) => words.value.length > 0 || sourcesPage.turned.has(key) !== starts
+function fold(x: Line) {
+  if (words.value.length || naming.value || (x.kind !== 'site' && x.kind !== 'folder')) return
+  if (!sourcesPage.turned.delete(x.key)) sourcesPage.turned.add(x.key)
 }
 
-// ---- one site: the panel ----
-const open = ref<string | null>(null)
-const site = computed(() => store.sources.find((s) => s.domain === open.value) ?? null)
-const ptab = ref<'settings' | 'links' | 'logins'>('settings')
-function openSite(domain: string) {
-  if (open.value !== domain) {
-    open.value = domain
-    resetLinks()
-  }
-}
-// the site's saved logins, counted for its tab (known once they are unlocked);
-// the key's popover in the browser asks for a site's Logins tab
-const loginCount = ref(0)
-watch([open, () => loginsState.unlocked], async () => {
-  loginCount.value = open.value ? (await loginsOf(open.value).catch(() => [])).length : 0
-}, { immediate: true })
-watch(() => showLoginsIn.domain, (domain) => {
-  if (!domain) return
-  showLoginsIn.domain = ''
-  if (!store.sources.some((x) => x.domain === domain)) return
-  openSite(domain)
-  ptab.value = 'logins'
-}, { immediate: true })
-
-const home = ref('')
-watch(() => site.value?.homepage, (h) => { home.value = h ?? '' }, { immediate: true })
-async function commitHome() {
-  const s = site.value
-  const value = home.value.trim()
-  if (!s || value === s.homepage) return
-  if (value && !/^https?:\/\//i.test(value)) {
-    store.error = 'A homepage is an http(s) address.'
-    home.value = s.homepage
-    return
-  }
-  await run(() => api.putSourcePrefs(s.domain, { homepage: value }))
-}
-async function setGroup(s: Source, name: string) {
-  const g = name.trim()
-  if (await ensureGroup(g)) await run(() => api.putSourcePrefs(s.domain, { group: g }))
-}
-
-async function forgetRecipe(s: Source) {
-  const ok = await askConfirm({
-    title: 'Forget recipe', danger: true, okLabel: 'Forget',
-    message: `Forget everything learned about ${s.domain}? Its titles are untouched; you'll teach the fields again on the next capture.`,
-  })
-  if (!ok) return
-  // titles do not change with it: only the sites' list does
-  await run(async () => {
-    await api.removeRecipe(s.domain)
-    return api.sources()
-  })
-}
-
-// What a site left in the browser. Counted by the shell; a window with no
-// shell has no browser to count.
-const hasShell = !!window.longbox
-const cookies = ref<number | null>(null)
-async function countCookies() {
-  const d = open.value
-  cookies.value = null
-  if (!d || !window.longbox) return
-  try {
-    const got = await window.longbox.siteData(d)
-    if (open.value === d) cookies.value = got?.cookies ?? null
-  } catch { /* nothing counted: the panel says so */ }
-}
-watch(open, () => void countCookies())
-
-const SITE_DATA = () => [
-  { key: 'cookies', label: 'Cookies', hint: 'Sign-ins and site preferences — you will be signed out', on: true },
-  { key: 'storage', label: 'Site storage', hint: 'Local storage, IndexedDB, service workers', on: true },
-  { key: 'cache', label: 'Cached pages and images', hint: "Only the site's own — nothing else is touched", on: true },
-]
-async function clearData(domains: string[]) {
-  if (!window.longbox || !domains.length) return
-  const choices = SITE_DATA()
-  const ok = await askConfirm({
-    title: domains.length === 1 ? `Clear browser data for ${domains[0]}` : `Clear browser data for ${domains.length} sites`,
-    message: 'Titles, links and recipes stay.', okLabel: 'Clear', danger: true, choices,
-  })
-  if (!ok || !choices.some((c) => c.on)) return
-  const what = Object.fromEntries(choices.map((c) => [c.key, c.on]))
-  await clearEach(domains, what)
-  void countCookies()
-}
-// one site refusing does not stop the others; the refusals are said once
-async function clearEach(domains: string[], what: { cookies?: boolean; storage?: boolean; cache?: boolean }) {
-  if (!window.longbox) return
-  const failed: string[] = []
-  for (const d of domains) {
-    try {
-      if (!(await window.longbox.clearSiteData(d, what))) failed.push(d)
-    } catch {
-      failed.push(d)
+const lines = computed<Line[]>(() => {
+  const out: Line[] = []
+  const rows = (links: Link[]) => { for (const link of links) out.push({ kind: 'link', key: link.key, link }) }
+  if (twice.value) {
+    for (const all of repeats.value) {
+      const links = all.filter((l) => hit(l.b))
+      if (!links.length) continue
+      out.push({ kind: 'same', key: `= ${all[0].key}`, name: bare(all[0].b.url), links })
+      rows(links)
     }
+    return out
   }
-  if (failed.length) store.error = `Browser data could not be cleared for ${failed.join(', ')}.`
-}
-async function clearCookies(s: Source) {
-  const ok = await askConfirm({
-    title: 'Clear cookies', danger: true, okLabel: 'Clear',
-    message: `Clear the cookies of ${s.domain}? You will be signed out of it.`,
-  })
-  if (!ok) return
-  await clearEach([s.domain], { cookies: true })
-  void countCookies()
-}
+  const draw = (s: Source) => {
+    const links = linksOf(s).filter((l) => hit(l.b))
+    if (!links.length && (words.value.length || (!site.value && !s.folders.length))) return
+    const open = opened(siteLine(s.domain), true)
+    out.push({ kind: 'site', key: siteLine(s.domain), s, name: s.domain, in: '', links, shut: !open })
+    if (!open) return
+    if (naming.value?.domain === s.domain && !naming.value.folder) out.push({ kind: 'name', key: 'naming', name: '', links: [] })
+    for (const f of s.folders) {
+      const inside = links.filter((l) => l.b.folder === f)
+      if (words.value.length && !inside.length) continue
+      const key = folderLine(s.domain, f), shut = !opened(key, false)
+      out.push({ kind: 'folder', key, s, name: f, in: f, links: inside, shut })
+      if (!shut) rows(inside)
+    }
+    const loose = links.filter((l) => !l.b.folder)
+    if (s.folders.length && loose.length) out.push({ kind: 'loose', key: `n ${s.domain}`, s, name: 'No folder', in: '', links: loose, shut: false })
+    rows(loose)
+  }
+  if (site.value) {
+    draw(site.value)
+    return out
+  }
+  for (const g of [...sourceGroupNames(), '']) {
+    const at = out.length
+    for (const s of store.sources) if ((s.group || '') === g) draw(s)
+    if (out.length > at) out.splice(at, 0, { kind: 'group', key: `g ${g}`, name: g || 'No group', links: [] })
+  }
+  return out
+})
+const seen = computed(() => lines.value.flatMap((x) => (x.kind === 'link' ? [x.link] : [])))
+// everything listed: what a folded line holds too
+const listed = computed(() => lines.value.flatMap((x) => (x.kind === 'link' ? [x.link] : 'in' in x && x.shut ? x.links : [])))
 
-// Removing takes a site off this list and forgets its recipe — and, unless the
-// owner unticks it, clears what the site left in the browser, which is what
-// used to stay behind after a source was gone.
-async function removeSites(domains: string[]) {
-  const choices = hasShell
-    ? [{ label: 'Also clear their browser data', hint: 'Cookies, site storage and cached pages — signs you out', on: true }]
-    : []
-  const named = domains.length <= 6 ? domains.join(', ')
-    : `${domains.slice(0, 5).join(', ')} and ${domains.length - 5} more`
-  const ok = await askConfirm({
-    title: domains.length === 1 ? 'Remove source' : `Remove ${domains.length} sources`, danger: true, okLabel: 'Remove',
-    message: `Remove ${named} from this list and forget what longbox learned? Titles keep their source links — clear those per title, on the title itself.`,
-    choices,
-  })
-  if (!ok || !sourcesKnown()) return
-  // gone from the list at once — the answer can take a while on a busy disk,
-  // and a row that just sits there reads as a click that did nothing
-  const before = store.sources
-  store.sources = before.filter((s) => !domains.includes(s.domain))
-  for (const d of domains) selected.delete(d)
-  if (open.value && domains.includes(open.value)) open.value = null
-  try {
-    if (choices[0]?.on) await clearEach(domains, { cookies: true, storage: true, cache: true })
-    store.sources = await api.bulkSources({ domains, remove: true })
-  } catch (e) {
-    store.sources = before // back, with the reason
-    store.error = e instanceof Error ? e.message : String(e)
+// ---- picking ----
+const ticks = reactive(new Set<string>())
+const picked = computed(() => listed.value.filter((l) => ticks.has(l.key)))
+watch(listed, (l) => {
+  const there = new Set(l.map((x) => x.key))
+  for (const key of ticks) if (!there.has(key)) ticks.delete(key)
+})
+watch([() => sourcesPage.site, twice], () => ticks.clear())
+// a site's list is another: what pointed into the old one points nowhere
+watch(() => new Map(store.sources.map((s) => [s.domain, JSON.stringify(s.bookmarks)])), (now, was) => {
+  const stale = (key: string) => {
+    const domain = key.slice(0, key.lastIndexOf('#'))
+    return now.get(domain) !== was.get(domain)
+  }
+  for (const key of ticks) if (stale(key)) ticks.delete(key)
+  if (editing.value && stale(editing.value)) editing.value = ''
+  if (anchor && stale(anchor)) anchor = ''
+})
+let anchor = ''
+function tick(l: Link, e: MouseEvent) {
+  const order = seen.value.map((x) => x.key)
+  if (e.shiftKey && order.includes(anchor)) {
+    const [a, b] = [order.indexOf(anchor), order.indexOf(l.key)].sort((x, y) => x - y)
+    for (const key of order.slice(a, b + 1)) ticks.add(key)
+  } else if (!ticks.delete(l.key)) ticks.add(l.key)
+  anchor = l.key
+}
+const held = (links: Link[]) => links.filter((l) => ticks.has(l.key)).length
+function tickAll(links: Link[]) {
+  const on = held(links) < links.length
+  for (const l of links) {
+    if (on) ticks.add(l.key)
+    else ticks.delete(l.key)
+  }
+}
+// of each address all but one: what is in a folder stays, else what was saved first
+function tickExtra() {
+  ticks.clear()
+  for (const all of repeats.value) {
+    const keep = all.find((l) => l.b.folder) ?? [...all].sort((a, b) => (a.b.added ?? '').localeCompare(b.b.added ?? ''))[0]
+    for (const l of all) if (l !== keep) ticks.add(l.key)
   }
 }
 
-// ---- links ----
-//
-// One address saved twice is the same link, whatever the slash or the anchor.
-function linkKey(url: string): string {
-  try {
-    const u = new URL(url)
-    return `${u.protocol}//${u.host.toLowerCase()}${u.pathname.replace(/\/+$/, '')}${u.search}`
-  } catch { return url.trim() }
-}
-const linkCounts = computed(() => {
-  const n = new Map<string, number>()
-  for (const s of store.sources) for (const b of s.bookmarks) n.set(linkKey(b.url), (n.get(linkKey(b.url)) ?? 0) + 1)
-  return n
-})
-const isDup = (b: Bookmark) => (linkCounts.value.get(linkKey(b.url)) ?? 0) > 1
-// how long ago a link was saved, in the coarse units a list is scanned in
-function ago(iso?: string): string {
-  if (!iso) return 'earlier'
-  const days = (Date.now() - Date.parse(iso)) / 86_400_000
-  if (Number.isNaN(days)) return 'earlier'
-  if (days < 1) return 'today'
-  if (days < 14) return `${Math.floor(days)} d`
-  if (days < 60) return `${Math.floor(days / 7)} w`
-  if (days < 365) return `${Math.floor(days / 30)} mo`
-  return `${Math.floor(days / 365)} y`
-}
-// an address on the site itself reads as its path; anywhere else, whole
-function shortUrl(s: Source, url: string): string {
-  try {
-    const u = new URL(url)
-    const host = u.hostname.replace(/^www\./, '')
-    return host === s.domain.replace(/^www\./, '') ? `${u.pathname}${u.search}` || '/' : url
-  } catch { return url }
-}
-// A link is addressed by its place in the list it was read from — so every
-// link action waits for the write before it (`busy`), and a change to a list
-// drops the edits and the ticks that pointed into the old one.
-async function saveLinks(s: Source, list: Bookmark[]) {
-  await run(() => api.putSourcePrefs(s.domain, { bookmarks: list }))
-}
-watch(() => JSON.stringify(site.value?.bookmarks ?? null), () => {
-  editing.value = null
-  lsel.clear()
-})
-watch(() => JSON.stringify(store.sources.map((x) => x.bookmarks)), () => {
-  tEditing.value = null
-  tsel.clear()
-})
+// ---- changing what is kept ----
+const change = (text: string, sites: Record<string, SitePrefs>) => changeSources(text, { sites })
+const are = (n: number) => (n === 1 ? 'is' : 'are')
+const called = (l: Link[]) => (l.length === 1 ? `"${l[0].b.name}"` : many(l.length, 'link'))
 
-// the panel's Links tab — one site's, built for a hundred
-const lq = ref('')
-const lsort = ref<'order' | 'name' | 'saved'>('order')
-const ldups = ref(false)
-const lsel = reactive(new Set<number>()) // indexes into the site's list
-const editing = ref<number | 'new' | null>(null)
+// just put somewhere: found by a flash, and brought into sight
+const fresh = reactive(new Set<string>())
+const list = ref<HTMLElement | null>(null)
+async function show(s: Source | undefined, test: (b: Bookmark) => boolean) {
+  fresh.clear()
+  for (const l of s ? linksOf(s) : []) if (test(l.b)) fresh.add(l.key)
+  window.setTimeout(() => fresh.clear(), 1700)
+  await nextTick()
+  list.value?.querySelector('.tr.fresh')?.scrollIntoView({ block: 'nearest' })
+}
+
+// links of one site, into a folder of it ('': none): at the end of it, or
+// before the place `at` in the site's list
+async function moveTo(links: Link[], folder: string, at?: number) {
+  const s = links[0]?.s
+  if (!s) return
+  const moving = new Set(links.map((l) => l.i))
+  const rest = linksOf(s).filter((l) => !moving.has(l.i))
+  const last = rest.map((l) => l.b.folder || '').lastIndexOf(folder)
+  const cut = at !== undefined ? rest.filter((l) => l.i < at).length : last < 0 ? rest.length : last + 1
+  const going = links.map((l) => ({ ...l.b, folder }))
+  const moved = links.filter((l) => (l.b.folder || '') !== folder)
+  const said = !moved.length ? 'The order is changed'
+    : `${called(moved)} ${are(moved.length)} ${folder ? `in "${folder}"` : 'in no folder'} now`
+  const ok = await change(said, { [s.domain]: {
+    bookmarks: [...rest.slice(0, cut).map((l) => l.b), ...going, ...rest.slice(cut).map((l) => l.b)],
+    folders: folder && !s.folders.includes(folder) ? [...s.folders, folder] : s.folders,
+  } })
+  if (!ok || links.length > 5) return
+  const urls = new Set(going.map((b) => b.url))
+  await show(siteOf(s.domain), (b) => urls.has(b.url) && (b.folder || '') === folder)
+}
+async function remove(links: Link[]) {
+  const gone = new Set(links.map((l) => l.key))
+  const sites = [...new Set(links.map((l) => l.s))]
+  await change(`${called(links)} ${are(links.length)} deleted`, Object.fromEntries(sites.map((s) =>
+    [s.domain, { bookmarks: linksOf(s).filter((l) => !gone.has(l.key)).map((l) => l.b) }])))
+}
+
+// A folder is one site's: of the links of several, whose are moved first?
+const moveSite = ref('')
+const pickedSites = computed(() => [...new Set(picked.value.map((l) => l.s))])
+const moveFrom = computed(() => (pickedSites.value.length === 1 ? pickedSites.value[0]
+  : pickedSites.value.find((s) => s.domain === moveSite.value)))
+const toMove = computed(() => picked.value.filter((l) => l.s === moveFrom.value))
+const toMoveIn = computed(() => {
+  const at = new Set(toMove.value.map((l) => l.b.folder || ''))
+  return at.size === 1 ? [...at][0] : null
+})
+const places = computed(() => (moveFrom.value?.folders ?? []).map((name) =>
+  ({ name, count: moveFrom.value!.bookmarks.filter((b) => b.folder === name).length })))
+watch(pickedSites, () => { moveSite.value = '' })
+
+// ---- one link, changed in its row ----
+const editing = ref('') // its key
 const eName = ref('')
 const eUrl = ref('')
-function resetLinks() {
-  lq.value = ''
-  ldups.value = false
-  lsel.clear()
-  editing.value = null
+const eBad = ref(false)
+function startEdit(l: Link) {
+  editing.value = l.key
+  eName.value = l.b.name
+  eUrl.value = l.b.url
+  eBad.value = false
 }
-const panelLinks = computed(() => {
-  const s = site.value
-  if (!s) return []
-  const words = lq.value.trim().toLowerCase()
-  const rows = s.bookmarks.map((b, i) => ({ b, i }))
-    .filter(({ b }) => (!words || `${b.name} ${b.url}`.toLowerCase().includes(words)) && (!ldups.value || isDup(b)))
-  if (lsort.value === 'name') rows.sort((a, b) => a.b.name.localeCompare(b.b.name))
-  if (lsort.value === 'saved') rows.sort((a, b) => (b.b.added ?? '').localeCompare(a.b.added ?? ''))
-  return rows
-})
-const panelDups = computed(() => site.value?.bookmarks.filter(isDup).length ?? 0)
-function startEdit(i: number | 'new') {
-  const s = site.value
-  if (!s || busy.value) return
-  editing.value = i
-  const b = i === 'new' ? null : s.bookmarks[i]
-  eName.value = b?.name ?? ''
-  eUrl.value = b?.url ?? s.homepage
-}
-async function commitEdit() {
-  const s = site.value
-  const at = editing.value
-  const url = eUrl.value.trim()
-  if (!s || at === null || !url) return
-  const link = { name: eName.value.trim() || url, url }
-  const list = at === 'new' ? [...s.bookmarks, link]
-    : s.bookmarks.map((b, i) => (i === at ? { ...b, ...link } : b))
-  editing.value = null
-  await saveLinks(s, list)
-}
-async function dropLinks(indexes: number[]) {
-  const s = site.value
-  if (!s || !indexes.length) return
-  const gone = new Set(indexes)
-  lsel.clear()
-  await saveLinks(s, s.bookmarks.filter((_, i) => !gone.has(i)))
-}
-const dragLink = ref<number | null>(null)
-const linkDrop = ref<number | null>(null)
-async function onLinkDrop(to: number) {
-  const s = site.value
-  const from = dragLink.value
-  dragLink.value = linkDrop.value = null
-  if (!s || from === null || from === to) return
-  await saveLinks(s, movedBefore(s.bookmarks, from, to))
+async function commitEdit(l: Link) {
+  const url = wholeAddress(eUrl.value)
+  eBad.value = !siteTyped(eUrl.value)
+  if (eBad.value) return
+  const b = { ...l.b, name: eName.value.trim() || url, url }
+  // given an address on another site it is that site's link, in none of its folders
+  const to = hostOf(url) !== hostOf(l.b.url) ? hostOf(url) : l.s.domain
+  const ok = to === l.s.domain
+    ? await change('', { [to]: { bookmarks: l.s.bookmarks.map((x, i) => (i === l.i ? b : x)) } })
+    : await change(`"${b.name}" is on ${to} now, where its address is`, {
+        [l.s.domain]: { bookmarks: l.s.bookmarks.filter((_, i) => i !== l.i) },
+        [to]: { bookmarks: [...(siteOf(to)?.bookmarks ?? []), { ...b, folder: '' }] },
+      })
+  if (ok) editing.value = ''
 }
 
-// ---- Links: every link of every site, to clean up ----
-const tsort = ref<'name' | 'site' | 'saved'>('site')
-const tdups = ref(false)
-const tsel = reactive(new Set<string>()) // "<domain>#<index>"
-// some sites or links picked: the band above the list holds what to do with them
-const picking = computed(() => (mode.value === 'tree' ? selected.size : tsel.size) > 0)
-const allLinks = computed(() => {
-  const rows = store.sources.flatMap((s) => s.bookmarks.map((b, i) => ({ s, b, i, key: `${s.domain}#${i}` })))
-    .filter(({ s, b }) => (!needle.value || `${b.name} ${b.url} ${s.domain}`.toLowerCase().includes(needle.value))
-      && (!tdups.value || isDup(b)))
-  if (tsort.value === 'name') rows.sort((a, b) => a.b.name.localeCompare(b.b.name))
-  if (tsort.value === 'saved') rows.sort((a, b) => (b.b.added ?? '').localeCompare(a.b.added ?? ''))
-  if (tsort.value === 'site') rows.sort((a, b) => a.s.domain.localeCompare(b.s.domain) || a.i - b.i)
-  return rows
+// ---- folders ----
+const nameTo = ref('')
+function startName(s: Source, folder: string) {
+  if (!folder) sourcesPage.turned.delete(siteLine(s.domain)) // its site opens, to show it
+  naming.value = { domain: s.domain, folder }
+  nameTo.value = folder
+}
+async function named() {
+  const what = naming.value, to = nameTo.value.trim()
+  naming.value = null
+  const s = what && siteOf(what.domain)
+  if (!s || !to || to === what.folder) return
+  if (s.folders.some((f) => f !== what.folder && f.toLowerCase() === to.toLowerCase())) {
+    store.error = `A folder called "${to}" is there already.`
+    return
+  }
+  if (!what.folder) {
+    await change('', { [s.domain]: { folders: [...s.folders, to] } })
+    return
+  }
+  const as = (f: string) => (f === what.folder ? to : f)
+  if (sourcesPage.turned.delete(folderLine(s.domain, what.folder))) sourcesPage.turned.add(folderLine(s.domain, to))
+  await change('', { [s.domain]: { folders: s.folders.map(as), saveTo: as(s.saveTo),
+    bookmarks: s.bookmarks.map((b) => ({ ...b, folder: as(b.folder || '') })) } })
+}
+async function deleteFolder(s: Source, folder: string) {
+  const n = s.bookmarks.filter((b) => b.folder === folder).length
+  const left = (f: string) => (f === folder ? '' : f)
+  await change(`"${folder}" is deleted${n ? `; its ${many(n, 'link')} ${are(n)} in no folder now` : ''}`, { [s.domain]: {
+    folders: s.folders.filter((f) => f !== folder), saveTo: left(s.saveTo),
+    bookmarks: s.bookmarks.map((b) => ({ ...b, folder: left(b.folder || '') })) } })
+}
+
+// ---- dragging: links into an order or a folder of their site, a folder among its others ----
+const drag = ref<{ links?: Link[]; folder?: Branch } | null>(null)
+const landing = ref<{ key: string; how: 'before' | 'after' | 'into' } | null>(null)
+const markOf = (key: string) => (landing.value?.key === key ? landing.value.how : '')
+const half = (e: DragEvent) => {
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  return e.clientY > box.top + box.height / 2 ? 'after' as const : 'before' as const
+}
+function lift(l: Link) {
+  const links = ticks.has(l.key) ? picked.value : [l]
+  // a folder and an order are one site's: the links of several land nowhere
+  drag.value = { links: links.every((x) => x.s === l.s) ? links : [] }
+}
+function overLink(l: Link, e: DragEvent) {
+  if (drag.value?.links?.[0]?.s !== l.s || words.value.length || twice.value) return
+  e.preventDefault()
+  landing.value = { key: l.key, how: half(e) }
+}
+function overLine(x: Line, e: DragEvent) {
+  if (!('in' in x)) return
+  const f = drag.value?.folder
+  if (f ? x.kind !== 'folder' || f.s !== x.s : drag.value?.links?.[0]?.s !== x.s) return
+  e.preventDefault()
+  landing.value = { key: x.key, how: f ? half(e) : 'into' }
+}
+function end() {
+  drag.value = landing.value = null
+}
+async function land(on: Line) {
+  const what = drag.value, at = landing.value
+  end()
+  if (!what || !at) return
+  const past = at.how === 'after' ? 1 : 0
+  if (what.folder && 'in' in on) {
+    const s = on.s
+    const folders = movedBefore(s.folders, s.folders.indexOf(what.folder.name), s.folders.indexOf(on.name) + past)
+    if (folders.some((f, i) => f !== s.folders[i])) await change('The order is changed', { [s.domain]: { folders } })
+  } else if (what.links?.length && on.kind === 'link') {
+    if (!what.links.some((l) => l.key === on.key)) await moveTo(what.links, on.link.b.folder || '', on.link.i + past)
+  } else if (what.links?.length && 'in' in on) await moveTo(what.links, on.in)
+}
+
+// ---- the windows over the list, and the answers ----
+const managing = ref(false)
+const adding = ref(false)
+const settings = ref('') // the site whose settings are open
+watch(() => showLoginsIn.domain, (domain) => { // asked from the key's popover
+  if (!domain) return
+  showLoginsIn.domain = ''
+  if (siteOf(domain)) settings.value = domain
+}, { immediate: true })
+function showLinksOf(domain: string) {
+  managing.value = false
+  q.value = ''
+  sourcesPage.site = domain
+}
+async function added(domain: string) {
+  adding.value = false
+  q.value = ''
+  twice.value = false
+  if (sourcesPage.site) sourcesPage.site = domain
+  const s = siteOf(domain), b = s?.bookmarks[s.bookmarks.length - 1]
+  if (!b) return
+  sourcesPage.turned.delete(siteLine(domain))
+  if (b.folder) sourcesPage.turned.add(folderLine(domain, b.folder))
+  await show(s, (x) => x === b)
+}
+
+const opening = ref('') // the page just opened in a tab, behind
+function open(url: string, what: string) {
+  newTabBackground(url)
+  changed.value = null // the newer answer is the one to read
+  opening.value = what
+}
+let timer: number | undefined
+watch([changed, opening], () => {
+  window.clearTimeout(timer)
+  if (changed.value) opening.value = ''
+  timer = window.setTimeout(() => { changed.value = null; opening.value = '' }, 12000)
 })
-const allDups = computed(() => store.sources.reduce((n, s) => n + s.bookmarks.filter(isDup).length, 0))
-const tEditing = ref<string | null>(null)
-const tName = ref('') // the table's own: the panel may have an edit open too
-const tUrl = ref('')
-function startTableEdit(row: { s: Source; b: Bookmark; key: string }) {
-  if (busy.value) return
-  tEditing.value = row.key
-  tName.value = row.b.name
-  tUrl.value = row.b.url
+function onEsc(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[data-modal]')) return
+  if (editing.value) editing.value = ''
+  else ticks.clear()
 }
-async function commitTableEdit(row: { s: Source; i: number }) {
-  const url = tUrl.value.trim()
-  tEditing.value = null
-  if (!url) return
-  await saveLinks(row.s, row.s.bookmarks.map((b, i) => (i === row.i ? { ...b, name: tName.value.trim() || url, url } : b)))
-}
-function openFromTable(domain: string) {
-  selected.clear() // the panel shows only with nothing picked
-  mode.value = 'tree'
-  openSite(domain)
-  ptab.value = 'links'
-}
-async function deleteTicked() {
-  const by = new Map<string, Set<number>>()
-  for (const key of tsel) {
-    const cut = key.lastIndexOf('#')
-    const d = key.slice(0, cut)
-    by.set(d, (by.get(d) ?? new Set()).add(Number(key.slice(cut + 1))))
-  }
-  tsel.clear()
-  for (const [d, gone] of by) {
-    const s = store.sources.find((x) => x.domain === d)
-    if (s) await saveLinks(s, s.bookmarks.filter((_, i) => !gone.has(i)))
-  }
-}
+onMounted(() => {
+  changed.value = null // one that came in after the page was left
+  document.addEventListener('keydown', onEsc)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onEsc)
+  window.clearTimeout(timer)
+  changed.value = null
+})
 </script>
 
 <template>
-  <div class="viewcol">
+  <div class="viewcol sources">
     <div class="band">
       <h1 class="h1">Sources</h1>
-      <span class="count">{{ store.sources.length }} site{{ store.sources.length === 1 ? '' : 's' }} · {{ linkCount }} link{{ linkCount === 1 ? '' : 's' }}</span>
-    </div>
-
-    <Teleport to="#siderail">
-      <RailSection label="GROUPS" hint="click to narrow">
-        <button class="row dense" :class="{ on: picked === null }" @click="picked = null">
-          <span class="main">All sites</span><span class="meta">{{ store.sources.length }}</span>
-        </button>
-        <button v-for="g in groupNames" :key="g" class="row dense" :class="{ on: picked === g }" @click="picked = picked === g ? null : g">
-          <span class="main">{{ g }}</span><span class="meta">{{ groupCount(g) }}</span>
-        </button>
-        <button v-if="groupCount('')" class="row dense" :class="{ on: picked === '' }" @click="picked = picked === '' ? null : ''">
-          <span class="main">No group</span><span class="meta">{{ groupCount('') }}</span>
-        </button>
-        <div v-if="addingGroup" class="railin">
-          <input v-model="newGroup" v-focus class="in" placeholder="Name the group, then Enter"
-                 @keydown.enter="commitNewGroup" @keydown.esc="cancelNewGroup" @blur="commitNewGroup" />
-        </div>
-        <button v-else class="row dense add" @click="addingGroup = true">
-          <Icon name="plus" :size="14" /><span class="main">New group</span>
-        </button>
-      </RailSection>
-    </Teleport>
-
-    <!-- the band above the list: what narrows it — the filters, the view, the
-         search — or, with some picked, what to do with them -->
-    <div class="band tool" :class="{ bulk: picking }">
-      <template v-if="mode === 'tree' && selected.size">
-        <span class="sel">{{ selected.size }} site{{ selected.size === 1 ? '' : 's' }} selected</span>
-        <Dropdown :model-value="MOVE" :options="moveOptions" @update:model-value="moveSelected(String($event))" />
-        <button class="btn small" :disabled="busy" @click="hideSelected">
-          <Icon name="eyeoff" :size="12" />{{ allHidden ? 'Show in browser' : 'Hide from browser' }}</button>
-        <button v-if="hasShell" class="btn small" :disabled="busy" @click="clearData([...selected])">Clear browser data…</button>
-        <button class="btn small danger" :disabled="busy" @click="removeSites([...selected])">Remove…</button>
-        <div style="flex:1"></div>
-        <button class="btn ghost small" @click="selected.clear()"><Icon name="x" :size="12" />Clear selection</button>
-      </template>
-      <template v-else-if="mode === 'links' && tsel.size">
-        <span class="sel">{{ tsel.size }} link{{ tsel.size === 1 ? '' : 's' }} selected</span>
-        <button class="btn small danger" :disabled="busy" @click="deleteTicked"><Icon name="x" :size="12" />Delete</button>
-        <div style="flex:1"></div>
-        <button class="btn ghost small" @click="tsel.clear()">Clear selection</button>
-      </template>
-      <template v-else-if="mode === 'tree'">
-        <div class="seg">
-          <button v-for="f in FILTERS" :key="f.v" class="opt" :class="{ on: filter === f.v }" @click="filter = f.v">{{ f.l }}</button>
-        </div>
-        <span class="hint" :title="TREE_HINT">{{ TREE_HINT }}</span>
-      </template>
-      <template v-else>
-        <div class="seg">
-          <button class="opt" :class="{ on: !tdups }" @click="tdups = false">All</button>
-          <button class="opt" :class="{ on: tdups }" @click="tdups = true">Duplicates <span class="mono dim">{{ allDups }}</span></button>
-        </div>
-        <div class="seg">
-          <button class="opt" :class="{ on: tsort === 'name' }" @click="tsort = 'name'">Name</button>
-          <button class="opt" :class="{ on: tsort === 'site' }" @click="tsort = 'site'">Site</button>
-          <button class="opt" :class="{ on: tsort === 'saved' }" @click="tsort = 'saved'">Saved</button>
-        </div>
-        <span class="hint" :title="LINKS_HINT">{{ LINKS_HINT }}</span>
-      </template>
-      <template v-if="!picking">
-        <div class="seg">
-          <button class="opt" :class="{ on: mode === 'tree' }" @click="mode = 'tree'">Tree</button>
-          <button class="opt" :class="{ on: mode === 'links' }" @click="mode = 'links'">Links</button>
-        </div>
-        <SearchBox v-model="q" :width="240" placeholder="Find a site or a link…" />
-        <button class="btn" @click="addingGroup = true"><Icon name="plus" :size="14" />Group</button>
-      </template>
-    </div>
-
-    <EmptyState v-if="!store.sources.length" title="No sources yet">
-      Sources appear here once your titles reference them, or once you save a link in the browser.
-      <template #actions><button class="btn accent" @click="newTab()"><Icon name="plus" :size="14" />Open browser</button></template>
-    </EmptyState>
-
-    <!-- ================= TREE ================= -->
-    <div v-else-if="mode === 'tree'" class="work">
-      <div class="list tree scroll" :class="{ selecting: selected.size }"
-           @dragover.prevent @drop.prevent="dragSite && dropSite()">
-        <template v-for="sec in sections" :key="sec.name || '\u0000'">
-          <div class="ghead" :class="{ drop: groupDrop === sec.name && !!sec.name, named: !!sec.name }"
-               :draggable="!!sec.name && renaming !== sec.name"
-               @dragstart="dragGroup = sec.name || null" @dragend="dragGroup = groupDrop = null"
-               @dragover.prevent.stop="dragSite ? overGroupEnd(sec.name) : (groupDrop = dragGroup && sec.name ? sec.name : null)"
-               @drop.prevent.stop="dragSite ? dropSite() : onGroupDrop(sec.name)">
-            <span class="grip">{{ sec.name ? '⋮⋮' : '' }}</span>
-            <input v-if="renaming === sec.name" v-model="renameTo" v-focus class="in small rename"
-                   @keydown.enter="commitRename" @keydown.esc="renaming = null" @blur="commitRename" />
-            <span v-else class="eyebrow glbl">{{ (sec.name || 'No group').toUpperCase() }} · {{ sec.rows.length }}</span>
-            <span class="grule"></span>
-            <template v-if="sec.name && renaming !== sec.name">
-              <button class="gact lnk quiet" @click="startRename(sec.name)">Rename</button>
-              <button class="gact lnk quiet" @click="deleteGroup(sec.name)">Delete group</button>
-            </template>
-          </div>
-          <template v-for="s in sec.rows" :key="s.id">
-            <div v-if="dropsBefore(s.domain)" class="dropline"></div>
-            <div class="row link srow" :draggable="!busy"
-                 :class="{ on: (open === s.domain && !selected.size) || selected.has(s.domain), cold: s.frozen }"
-                 @click="clickSite(s, $event)"
-                 @dragstart="dragSite = s.domain" @dragend="dragSite = siteDrop = null"
-                 @dragover.prevent.stop="overSite(s, sec.rows, $event)" @drop.prevent.stop="dropSite">
-              <span class="fbox tick" :class="{ on: selected.has(s.domain) }" @click.stop="tick(s.domain)">
-                <Icon v-if="selected.has(s.domain)" name="check" :size="10" />
-              </span>
-              <span class="grip">⋮⋮</span>
-              <span class="init">
-                <img v-if="!noIcon[s.domain]" class="favimg" :src="faviconFor(s.domain)" alt="" @error="noIcon[s.domain] = true" />
-                <template v-else>{{ (s.domain.slice(0, 2) || '?').toUpperCase() }}</template>
-              </span>
-              <span class="main sname">{{ s.domain }}</span>
-              <span class="badge" :class="s.hasRecipe ? 'good' : 'warn'">{{ s.hasRecipe ? `v${s.recipeVer}` : 'no recipe' }}</span>
-              <span v-if="s.frozen" class="badge" title="Kept here, not offered in the browser">
-                <Icon name="eyeoff" :size="10" />hidden</span>
-              <span style="flex:1"></span>
-              <span class="meta snum">{{ s.titles ? `${s.titles} title${s.titles === 1 ? '' : 's'}` : '—' }}</span>
-              <span class="meta slinks" :class="{ has: s.bookmarks.length }">
-                <Icon name="star" :size="12" />{{ s.bookmarks.length }}</span>
-            </div>
-          </template>
-          <div v-if="dropsAtEnd(sec.name)" class="dropline"></div>
-        </template>
-        <div v-if="!sections.length" class="hint none">Nothing matches.</div>
-      </div>
-
-      <!-- the site's panel: what it IS, and what is saved under it -->
-      <aside v-if="site && !selected.size" class="pane">
-        <div class="band">
-          <span class="init">
-            <img v-if="!noIcon[site.domain]" class="favimg" :src="faviconFor(site.domain)" alt="" @error="noIcon[site.domain] = true" />
-            <template v-else>{{ (site.domain.slice(0, 2) || '?').toUpperCase() }}</template>
-          </span>
-          <span class="title pname">{{ site.domain }}</span>
-          <button class="btn small" @click="newTab(site.homepage)"><Icon name="browser" :size="12" />Open homepage</button>
-          <button class="iconbtn plain" title="Close" @click="open = null"><Icon name="x" :size="14" /></button>
-        </div>
-        <div class="tabs">
-          <button class="tab" :class="{ on: ptab === 'settings' }" @click="ptab = 'settings'">Settings</button>
-          <button class="tab" :class="{ on: ptab === 'links' }" @click="ptab = 'links'">Links <span class="meta n">{{ site.bookmarks.length }}</span></button>
-          <button class="tab" :class="{ on: ptab === 'logins' }" @click="ptab = 'logins'">Logins
-            <span v-if="loginCount" class="meta n">{{ loginCount }}</span></button>
-        </div>
-
-        <template v-if="ptab === 'settings'">
-          <div class="pbody scroll">
-            <div class="psec">
-              <div class="eyebrow plbl">SITE</div>
-              <div class="form">
-                <span class="flabel">Homepage</span>
-                <input v-model="home" class="in mono" :placeholder="`https://${site.domain}/`"
-                       @keydown.enter="($event.target as HTMLInputElement).blur()" @blur="commitHome" />
-                <span class="flabel">Group</span>
-                <Combo :model-value="site.group" :suggestions="groupNames" wide lazy
-                       placeholder="No group — type a name to create one"
-                       @update:model-value="setGroup(site, $event)" />
-                <span class="flabel">In browser</span>
-                <button class="tg" :disabled="busy" @click="run(() => api.putSourcePrefs(site!.domain, { frozen: !site!.frozen }))">
-                  <span class="toggle" :class="{ on: !site.frozen }"></span>
-                  <span class="hint">{{ site.frozen ? 'hidden from the rail — kept here' : 'shown in the rail' }}</span>
-                </button>
-              </div>
-            </div>
-            <div class="psec">
-              <div class="eyebrow plbl">RECIPE</div>
-              <template v-if="site.hasRecipe">
-                <div class="fields">
-                  <span class="ver mono">v{{ site.recipeVer }}</span>
-                  <span v-for="f in site.fields" :key="f" class="fieldtag">{{ f }}</span>
-                </div>
-                <button class="btn small ghost" :disabled="busy" @click="forgetRecipe(site)">Forget recipe</button>
-              </template>
-              <div v-else class="hint">Not learned yet — capture a title from this site.</div>
-            </div>
-            <div class="psec">
-              <div class="eyebrow plbl">BROWSER DATA</div>
-              <template v-if="hasShell">
-                <div class="dataline">
-                  <span class="big">{{ cookies ?? '…' }}</span><span class="hint">cookie{{ cookies === 1 ? '' : 's' }} · plus site storage and cached pages, which Chromium does not measure per site</span>
-                </div>
-                <div class="dbtns">
-                  <button class="btn small" :disabled="!cookies" @click="clearCookies(site)">Clear cookies</button>
-                  <button class="btn small" @click="clearData([site.domain])">Clear site data…</button>
-                </div>
-              </template>
-              <div v-else class="hint">The browser runs in the desktop app.</div>
-            </div>
-          </div>
-          <div class="lfoot">
-            <button class="btn ghost small danger" :disabled="busy" @click="removeSites([site.domain])">Remove source…</button>
-            <div style="flex:1"></div>
-            <span class="hint">{{ site.titles }} title{{ site.titles === 1 ? '' : 's' }} keep their links</span>
-          </div>
-        </template>
-
-        <SourcesLogins v-else-if="ptab === 'logins'" :domain="site.domain" :homepage="site.homepage"
-                       @count="loginCount = $event" />
-        <template v-else>
-          <div v-if="lsel.size" class="band bulk">
-            <span class="sel">{{ lsel.size }} selected</span>
-            <div style="flex:1"></div>
-            <button class="btn small danger" :disabled="busy" @click="dropLinks([...lsel])">Delete</button>
-            <button class="iconbtn small plain" title="Clear selection" @click="lsel.clear()"><Icon name="x" :size="12" /></button>
-          </div>
-          <div class="ptool">
-            <div class="tline">
-              <SearchBox v-model="lq" :placeholder="`Find among ${site.bookmarks.length} links…`" />
-              <button class="btn small accent" :disabled="busy" @click="startEdit('new')"><Icon name="plus" :size="12" />Add</button>
-            </div>
-            <div class="tline">
-              <div class="seg small">
-                <button class="opt" :class="{ on: lsort === 'order' }" title="The rail's order — drag to change it" @click="lsort = 'order'">Order</button>
-                <button class="opt" :class="{ on: lsort === 'name' }" @click="lsort = 'name'">Name</button>
-                <button class="opt" :class="{ on: lsort === 'saved' }" @click="lsort = 'saved'">Saved</button>
-              </div>
-              <div class="seg small">
-                <button class="opt" :class="{ on: !ldups }" @click="ldups = false">All</button>
-                <button class="opt" :class="{ on: ldups }" @click="ldups = true">Duplicates <span class="mono dim">{{ panelDups }}</span></button>
-              </div>
-            </div>
-          </div>
-          <div class="list plist scroll" :class="{ selecting: lsel.size }">
-            <div v-if="editing === 'new'" class="pedit">
-              <input v-model="eName" v-focus class="in" placeholder="Name it — Follows, Latest, a saved search…" />
-              <input v-model="eUrl" class="in mono" placeholder="https://…" @keydown.enter="commitEdit" />
-              <div class="erow"><button class="btn ghost small" @click="editing = null">Cancel</button>
-                <button class="btn accent small" :disabled="busy || !eUrl.trim()" @click="commitEdit">Save</button></div>
-            </div>
-            <template v-for="r in panelLinks" :key="r.b.url + r.i">
-              <div v-if="editing === r.i" class="pedit">
-                <input v-model="eName" v-focus class="in" />
-                <input v-model="eUrl" class="in mono" @keydown.enter="commitEdit" />
-                <div class="erow"><button class="btn ghost small" @click="editing = null">Cancel</button>
-                  <button class="btn accent small" :disabled="busy || !eUrl.trim()" @click="commitEdit">Save</button></div>
-              </div>
-              <div v-else class="row dense prow" :class="{ on: lsel.has(r.i), drop: linkDrop === r.i }"
-                   :draggable="lsort === 'order' && !lq && !ldups && !busy"
-                   :title="r.b.url"
-                   @dragstart="dragLink = r.i" @dragend="dragLink = linkDrop = null"
-                   @dragover.prevent="linkDrop = dragLink === null ? null : r.i" @drop.prevent="onLinkDrop(r.i)"
-                   @dblclick="startEdit(r.i)">
-                <span class="fbox tick" :class="{ on: lsel.has(r.i) }" @click="lsel.has(r.i) ? lsel.delete(r.i) : lsel.add(r.i)">
-                  <Icon v-if="lsel.has(r.i)" name="check" :size="10" />
-                </span>
-                <span class="grip">{{ lsort === 'order' && !lq && !ldups ? '⋮⋮' : '' }}</span>
-                <span class="main lname">{{ r.b.name }}</span>
-                <span class="lurl mono">{{ shortUrl(site, r.b.url) }}</span>
-                <span v-if="isDup(r.b)" class="badge warn" title="The same address is saved more than once">DUP</span>
-                <span class="acts">
-                  <button class="iconbtn inline" title="Edit" :disabled="busy" @click.stop="startEdit(r.i)"><Icon name="edit" :size="12" /></button>
-                  <button class="iconbtn inline danger" title="Delete this link" :disabled="busy" @click.stop="dropLinks([r.i])"><Icon name="x" :size="12" /></button>
-                </span>
-              </div>
-            </template>
-            <!-- below the last link: where a link dragged to the end lands -->
-            <div v-if="lsort === 'order' && !lq && !ldups && site.bookmarks.length" class="pend"
-                 :class="{ drop: linkDrop === site.bookmarks.length }"
-                 @dragover.prevent="linkDrop = dragLink === null ? null : site.bookmarks.length"
-                 @drop.prevent="onLinkDrop(site.bookmarks.length)"></div>
-            <div v-if="!site.bookmarks.length && editing !== 'new'" class="hint none">
-              Nothing saved yet. In the browser, the star in the address bar files the open page here.
-            </div>
-            <div v-else-if="!panelLinks.length && editing !== 'new'" class="hint none">No link matches.</div>
-          </div>
-        </template>
-      </aside>
-    </div>
-
-    <!-- ================= LINKS ================= -->
-    <div v-else class="work table flush">
-      <div class="ltable scroll">
-        <div class="th">
-          <span></span><span class="eyebrow">NAME</span><span class="eyebrow">ADDRESS</span><span class="eyebrow">SITE</span><span class="eyebrow">GROUP</span><span class="eyebrow">SAVED</span><span></span>
-        </div>
-        <div v-for="row in allLinks" :key="row.key" class="tr trow" :class="{ on: tsel.has(row.key), dup: isDup(row.b) }">
-          <span class="fbox tick" :class="{ on: tsel.has(row.key) }" @click="tsel.has(row.key) ? tsel.delete(row.key) : tsel.add(row.key)">
-            <Icon v-if="tsel.has(row.key)" name="check" :size="10" />
-          </span>
-          <template v-if="tEditing === row.key">
-            <input v-model="tName" v-focus class="in small" @keydown.enter="commitTableEdit(row)" @keydown.esc="tEditing = null" />
-            <input v-model="tUrl" class="in small mono" @keydown.enter="commitTableEdit(row)" @keydown.esc="tEditing = null" />
-          </template>
+      <span class="count">{{ many(listed.length, 'link') }}</span>
+      <div v-if="picked.length" class="right">
+        <span class="meta hot">{{ picked.length }} selected</span>
+        <button v-if="picked.length < listed.length" class="btn ghost" title="Select every link listed" @click="tickAll(listed)">All {{ listed.length }}</button>
+        <MenuButton v-slot="{ close }" label="Move to folder" icon="folder" tone="accent" title="Put them in a folder of their site" :width="264">
+          <PlaceMenu v-if="moveFrom" :key="moveFrom.domain" kind="folder" :label="`Move ${many(toMove.length, 'link')} to`" :places="places"
+                     :now="toMoveIn" @pick="close(); moveTo(toMove, $event)" />
           <template v-else>
-            <span class="lname" @dblclick="startTableEdit(row)">{{ row.b.name }}
-              <span v-if="isDup(row.b)" class="badge warn">DUPLICATE</span></span>
-            <span class="lurl mono" :title="row.b.url" @dblclick="startTableEdit(row)">{{ row.b.url }}</span>
+            <div class="eyebrow mlabel">Move the links of which site?</div>
+            <button v-for="s in pickedSites" :key="s.domain" class="item" :title="s.domain" @click="moveSite = s.domain">
+              <Icon name="browser" :size="14" /><span class="v">{{ s.domain }}</span><span class="meta">{{ held(linksOf(s)) }}</span></button>
           </template>
-          <span class="tsite" @click="openFromTable(row.s.domain)">{{ row.s.domain }}</span>
-          <span class="tdim">{{ row.s.group || 'No group' }}</span>
-          <span class="tdim mono">{{ ago(row.b.added) }}</span>
-          <div v-if="tEditing === row.key" class="tsave">
-            <button class="btn accent small" :disabled="busy" @click="commitTableEdit(row)">Save</button>
-          </div>
-          <div v-else class="acts">
-            <button class="iconbtn inline danger" title="Delete this link" :disabled="busy"
-                    @click="saveLinks(row.s, row.s.bookmarks.filter((_, i) => i !== row.i))">
-              <Icon name="x" :size="12" /></button>
-          </div>
-        </div>
-        <div v-if="!allLinks.length" class="hint none">{{ linkCount ? 'No link matches.' : 'No links saved yet.' }}</div>
+        </MenuButton>
+        <button class="btn danger" @click="remove(picked)"><Icon name="trash" :size="14" />Delete</button>
+        <button class="btn ghost" @click="ticks.clear()">Cancel</button>
+      </div>
+      <div v-else-if="store.sources.length" class="right">
+        <SearchBox v-model="q" :width="240" placeholder="Find a link…" />
+        <div class="sitepick"><Dropdown :model-value="sourcesPage.site" block label="Site" :options="siteOptions"
+                                        @update:model-value="sourcesPage.site = String($event)" /></div>
+        <button class="btn" @click="managing = true">Manage sites</button>
+        <button v-if="twice" class="btn addbtn" title="All but one of each address" @click="tickExtra">Select the extra copies</button>
+        <button v-else class="btn addbtn" @click="adding = true"><Icon name="plus" :size="14" />Add a link to {{ site ? 'this' : 'any' }} site</button>
       </div>
     </div>
+
+    <div ref="list" class="links scroll">
+      <EmptyState v-if="!store.sources.length" icon="sources" title="No sources yet">
+        Sources appear here once your titles reference them, or once you save a page in the browser.
+        <template #actions><button class="btn accent" @click="newTab()"><Icon name="browser" :size="14" />Open browser</button></template>
+      </EmptyState>
+      <EmptyState v-else-if="!lines.length && words.length" icon="search" title="No link matches">
+        <template #actions><button class="btn" @click="q = ''">Clear the search</button></template>
+      </EmptyState>
+      <EmptyState v-else-if="!lines.length" icon="star" title="No links saved yet">
+        In the browser, the star saves the page you are on.
+      </EmptyState>
+      <div v-else class="table flush tree">
+        <template v-for="x in lines" :key="x.key">
+          <div v-if="x.kind === 'group'" class="grp label"><span class="eyebrow">{{ x.name }}</span></div>
+
+          <div v-else-if="x.kind === 'name'" class="grp folder naming">
+            <Icon name="folder" :size="14" class="ficon" />
+            <input v-model="nameTo" v-focus class="in small" placeholder="Name the folder, then Enter" spellcheck="false"
+                   @keydown.enter="named" @keydown.esc.prevent="naming = null" @blur="named" />
+          </div>
+
+          <div v-else-if="x.kind !== 'link'" class="grp"
+               :class="[x.kind, { head: x.kind === 'site', link: x.kind === 'site' || x.kind === 'folder', shut: 'in' in x && x.shut }, markOf(x.key)]"
+               :draggable="x.kind === 'folder' && !naming && !words.length" @click="fold(x)"
+               @dragstart="x.kind === 'folder' && (drag = { folder: x })" @dragend="end" @dragover="overLine(x, $event)" @drop.prevent="land(x)">
+            <span v-if="x.kind === 'folder' && !words.length" class="grip"><Icon name="more" :size="14" /></span>
+            <button v-if="x.links.length" class="check" :title="`Select all ${x.links.length}`" @click.stop="tickAll(x.links)">
+              <span class="fbox" :class="{ on: held(x.links) }"><Icon v-if="held(x.links)" :name="held(x.links) === x.links.length ? 'check' : 'minus'" :size="10" /></span>
+            </button>
+            <span v-else class="check nobox"></span>
+            <Icon v-if="x.kind === 'site' || x.kind === 'folder'" name="chevron" :size="12" class="chev" />
+            <Icon v-if="x.kind === 'site'" name="browser" :size="14" />
+            <Icon v-else-if="x.kind === 'folder'" name="folder" :size="14" class="ficon" />
+            <input v-if="x.kind === 'folder' && naming?.domain === x.s.domain && naming.folder === x.name" v-model="nameTo" v-focus class="in small"
+                   spellcheck="false" @click.stop @keydown.enter="named" @keydown.esc.prevent="naming = null" @blur="named" />
+            <template v-else><span class="name" :title="x.name">{{ x.name }}</span><span class="meta">{{ x.links.length }}</span></template>
+            <span v-if="x.kind === 'site'" class="right">
+              <span class="acts">
+                <button class="iconbtn small plain" title="Open its homepage in the browser" @click.stop="open(x.s.homepage, x.name)"><Icon name="browser" :size="14" /></button>
+                <button class="iconbtn small plain" :title="`Settings of ${x.name}`" @click.stop="settings = x.name"><Icon name="settings" :size="14" /></button>
+              </span>
+              <button class="lnk plain newf" @click.stop="startName(x.s, '')"><Icon name="plus" :size="12" />New folder</button>
+            </span>
+            <span v-else-if="x.kind === 'folder'" class="right"><span class="acts">
+              <button class="iconbtn small plain" title="Rename" @click.stop="startName(x.s, x.name)"><Icon name="edit" :size="14" /></button>
+              <button class="iconbtn small plain danger" title="Delete the folder, keep its links" @click.stop="deleteFolder(x.s, x.name)"><Icon name="trash" :size="14" /></button>
+            </span></span>
+          </div>
+
+          <form v-else-if="editing === x.key" class="tr two" :class="{ deep: x.link.b.folder && !twice, flat: twice }" @submit.prevent="commitEdit(x.link)">
+            <span></span>
+            <div class="edit">
+              <input v-model="eName" v-focus class="in" placeholder="Name" spellcheck="false" />
+              <input v-model="eUrl" class="in mono" :class="{ bad: eBad }" placeholder="https://…" spellcheck="false" @input="eBad = false" />
+              <button class="btn accent">Save</button>
+              <button type="button" class="iconbtn plain" title="Cancel" @click="editing = ''"><Icon name="x" :size="14" /></button>
+            </div>
+          </form>
+
+          <LinkRow v-else :b="x.link.b" :on="ticks.has(x.key)" :flat="twice"
+                   :class="[{ fresh: fresh.has(x.key), deep: x.link.b.folder && !twice, flat: twice }, markOf(x.key)]"
+                   @tick="tick(x.link, $event)" @open="open(x.link.b.url, x.link.b.name)" @edit="startEdit(x.link)" @remove="remove([x.link])"
+                   @lift="lift(x.link)" @over="overLink(x.link, $event)" @land="land(x)" @end="end" />
+        </template>
+      </div>
+    </div>
+
+    <div class="lfoot">
+      <span class="hint">The browser's side panel shows sites, folders and links in the order they have here</span>
+      <span class="right">
+        <button v-if="twice" class="lnk" @click="twice = false">Show all links</button>
+        <button v-else-if="repeats.length" class="lnk" @click="twice = true">{{ many(repeats.length, 'link') }} saved twice</button>
+      </span>
+    </div>
+
+    <ManageSites v-if="managing" :site="sourcesPage.site" @close="managing = false" @settings="settings = $event" @links="showLinksOf"
+                 @open="open($event.homepage, $event.domain)" />
+    <SiteSettings v-if="settings" :key="settings" :domain="settings" @close="settings = ''" @open="open($event.homepage, $event.domain)" />
+    <AddLink v-if="adding" :site="sourcesPage.site" @close="adding = false" @added="added" />
+    <Teleport defer to="#toasts">
+      <Toast v-if="changed" tone="good" @close="changed = null">{{ changed.text }}
+        <template v-if="changed.back" #action><button class="lnk" @click="takeBack">Undo</button></template>
+      </Toast>
+      <Toast v-else-if="opening" icon="browser" @close="opening = ''">Opened in a browser tab: {{ opening }}</Toast>
+    </Teleport>
   </div>
 </template>
 
 <style scoped>
-.bulk { background: var(--accentSoft); }
-.sel { font: 600 var(--fs-ui)/1 var(--sans); color: var(--accent); margin-right: 4px; white-space: nowrap; }
-.tool .hint { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
-.dim { color: var(--tx3); }
-.none { padding: 14px 24px; }
-
-.railin { padding: 2px 8px; }
-
-.work { flex: 1; min-height: 0; display: flex; }
-.tree { flex: 1; min-width: 0; padding: 6px 8px 20px; }
-.tick { cursor: pointer; }
-.grip { width: 10px; flex: none; font: 700 var(--fs-small)/1 var(--sans); letter-spacing: -2px; color: var(--tx3); opacity: 0; cursor: grab; }
-
-.ghead { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 10px; margin-top: 6px; color: var(--tx3); }
-.ghead.named { cursor: grab; }
-.ghead:hover .grip { opacity: 1; }
-.ghead.drop { color: var(--accent); }
-.ghead.drop .grule { background: var(--accent); }
-/* follows its head: dimmed, or the accent of a drop */
-.glbl { color: inherit; white-space: nowrap; }
-.grule { flex: 1; height: 1px; background: var(--line); }
-.gact { opacity: 0; }
-.ghead:hover .gact { opacity: 1; }
-.rename { width: 220px; }
-.dropline { height: 2px; background: var(--accent); margin: 0 8px 0 10px; border-radius: var(--r-in); }
-
-.srow:hover .grip { opacity: 1; }
-.srow.cold .sname, .srow.cold .init { opacity: .5; }
-.srow .tick { opacity: 0; }
-.srow:hover .tick, .tree.selecting .srow .tick { opacity: 1; }
-.init { width: 22px; height: 22px; flex: none; border-radius: var(--r-ctl); display: flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
-.favimg { width: 15px; height: 15px; object-fit: contain; }
-.srow .sname { flex: 0 1 auto; }
-.snum { flex: none; width: 76px; text-align: right; }
-.slinks { flex: none; width: 52px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
-.slinks.has { color: var(--tx2); }
-
-.pane { width: 500px; flex: none; border-left: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; --edge: var(--sp-5); }
-.pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
-.pbody { flex: 1; min-height: 0; padding: 4px 16px 16px; }
-.psec { padding: 14px 0 6px; }
-.psec + .psec { border-top: 1px solid var(--line); }
-.plbl { margin-bottom: 10px; }
-.tg { display: inline-flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 0; cursor: pointer; }
-.fields { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.ver { font: 600 var(--fs-meta)/1 var(--mono); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line)); padding: 5px 7px; border-radius: var(--r-ctl); }
-.fieldtag { font: 500 var(--fs-small)/1 var(--sans); color: var(--tx2); background: var(--panel2); border: 1px solid var(--line); padding: 5px 8px; border-radius: var(--r-ctl); }
-.dataline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-.big { font: 600 var(--fs-title)/1 var(--sans); color: var(--tx); }
-.dbtns { display: flex; gap: 6px; flex-wrap: wrap; }
-
-.ptool { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-.tline { display: flex; align-items: center; gap: 8px; }
-.plist { flex: 1; min-height: 0; padding: 4px 6px 8px; }
-.prow:hover .grip { opacity: 1; }
-.prow.drop { box-shadow: inset 0 2px 0 var(--accent); }
-.prow .tick { opacity: 0; }
-.prow:hover .tick, .plist.selecting .prow .tick { opacity: 1; }
-.pend { height: 14px; border-radius: var(--r-ctl); }
-.pend.drop { box-shadow: inset 0 2px 0 var(--accent); }
-.prow .lname { flex: 0 1 auto; max-width: 190px; }
-.lurl { flex: 1; min-width: 0; font-size: var(--fs-small); color: var(--tx3); overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
-.pedit { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 4px 2px; border: 1px solid var(--accent); border-radius: var(--r-ctl); background: var(--panel); }
-.erow { display: flex; gap: 6px; justify-content: flex-end; }
-
-.ltable { flex: 1; min-width: 0; padding-bottom: 20px; }
-.ltable .th, .trow { --cols: 22px minmax(150px, 1.1fr) minmax(200px, 1.6fr) minmax(130px, 1fr) 110px 64px 70px; }
-.ltable .th { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); }
-.trow.dup { box-shadow: inset 2px 0 0 var(--warn); }
-.trow .lname { display: flex; align-items: center; gap: 6px; cursor: text; }
-.trow .lurl { cursor: text; }
-.tsite { color: var(--tx2); cursor: pointer; }
-.tsite:hover { color: var(--accent); }
-.tdim { font-size: var(--fs-small); color: var(--tx3); }
-.tsave { display: flex; justify-content: flex-end; }
+.sources { container-type: inline-size; }
+.right { min-width: 0; }
+.right > * { flex: none; }
+.right > .sbox { flex: 0 1 240px; }
+.sitepick { width: 232px; }
+/* as wide whatever it says: what stands before it stays put */
+.addbtn { min-width: 186px; }
+/* what is brought into sight clears the site's line, which stays at the top */
+.links { flex: 1; min-height: 0; scrollbar-gutter: stable; scroll-padding-top: var(--h-row); }
+.table { --cols: 14px minmax(0, 1fr) 84px 82px; }
+/* a site's own links, then a folder's line and the links in it */
+.tr { --in: 40px; }
+.tr.deep { --in: 60px; }
+.tr.flat { --in: 0px; }
+.grp.folder { --in: 20px; }
+.grp.loose { --in: 62px; }
+.grp.loose > .name { font-weight: 500; color: var(--tx2); }
+/* its icon where the other folders' are */
+.grp.naming { padding-left: calc(var(--edge) + 66px); }
+.nobox { width: 14px; flex: none; cursor: inherit; }
+.grp > .ficon { color: var(--tx2); fill: var(--tx2); }
+.grp.folder:hover > .ficon, .grp.folder:not(.shut) > .ficon { color: var(--tx); fill: var(--tx); }
+.newf { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; }
+.edit { grid-column: 2 / -1; display: flex; align-items: center; gap: var(--sp-3); min-width: 0; padding-left: calc(var(--in) + 12px); }
+.edit .in { flex: 1; min-width: 0; }
+.edit .in.mono { flex: 1.3; }
+.edit > :is(.btn, .iconbtn) { flex: none; }
+/* a narrower window */
+@container (max-width: 900px) { .sitepick { width: 150px; } }
+@container (max-width: 780px) { .count { display: none; } }
 </style>

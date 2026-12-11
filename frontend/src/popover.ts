@@ -44,6 +44,7 @@ export function usePopover(width: () => number) {
   const root = ref<HTMLElement | null>(null)
   const panel = ref<HTMLElement | null>(null)
   const pos = ref({ left: 0, top: 0, caret: 0, above: false })
+  const inDialog = ref(false) // hung from a button of a dialog: drawn over it
 
   function place() {
     const el = root.value
@@ -58,6 +59,7 @@ export function usePopover(width: () => number) {
   }
 
   async function show() {
+    inDialog.value = !!root.value?.closest('[data-modal]')
     open.value = true
     place()
     await nextTick()
@@ -66,12 +68,25 @@ export function usePopover(width: () => number) {
   function close() { open.value = false }
   function toggle() { return open.value ? close() : show() }
 
-  // a dialog the panel opened (a confirmation, the master password) is part of it
+  // a dialog the panel opened (a confirmation, the master password) is part of
+  // it; the dialog it hangs in is not
   function onDocDown(e: MouseEvent) {
     const t = e.target as Node
     if (root.value?.contains(t) || panel.value?.contains(t)) return
-    if (t instanceof Element && t.closest('[data-modal]')) return
+    const modal = t instanceof Element ? t.closest('[data-modal]') : null
+    if (modal && !modal.contains(root.value)) return
     open.value = false
+  }
+  // Esc closes the panel and nothing under it: the key is claimed on its way
+  // down (`defaultPrevented` tells the view), before the dialog the panel hangs
+  // in hears it; a field of the panel's with a use of its own for it stops it.
+  function onEsc(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || !open.value) return
+    const top = [...document.querySelectorAll('[data-modal]')].pop()
+    if (top && !top.contains(root.value)) return // a dialog the panel opened is over it
+    e.preventDefault()
+    if (inDialog.value) e.stopPropagation()
+    if (inDialog.value || e.eventPhase !== Event.CAPTURING_PHASE) open.value = false
   }
   // Fixed-positioned, it FOLLOWS the trigger when the page moves under it, and
   // gives up only when the trigger is gone from the viewport. Closing on any
@@ -90,15 +105,19 @@ export function usePopover(width: () => number) {
 
   onMounted(() => {
     document.addEventListener('mousedown', onDocDown)
+    document.addEventListener('keydown', onEsc, true)
+    document.addEventListener('keydown', onEsc)
     window.addEventListener(PAGE_PRESS, close)
     window.addEventListener('resize', close)
     window.addEventListener('scroll', onScroll, true)
   })
   onBeforeUnmount(() => {
     document.removeEventListener('mousedown', onDocDown)
+    document.removeEventListener('keydown', onEsc, true)
+    document.removeEventListener('keydown', onEsc)
     window.removeEventListener(PAGE_PRESS, close)
     window.removeEventListener('resize', close)
     window.removeEventListener('scroll', onScroll, true)
   })
-  return { open, root, panel, pos, place, show, close, toggle }
+  return { open, root, panel, pos, inDialog, place, show, close, toggle }
 }

@@ -11,6 +11,7 @@ import RailSection from './RailSection.vue'
 import { newTab } from '../browser'
 import { linksByFolder, type Source } from '../data'
 import { isBoolMap, readLocal, writeLocal } from '../local'
+import { folderLine, railOpen, siteLine } from '../sources'
 import { sourceGroupNames, store } from '../store'
 
 defineProps<{ domain: string }>() // the site of the page in front
@@ -47,9 +48,11 @@ function setGroupOpen(label: string, open: boolean) {
   else groupFolded[label] = true
 }
 
-// what is unfolded: a site by its domain, a folder by its site's and its name
-const open = reactive<Record<string, boolean>>({})
-const folderKey = (s: Source, folder: string) => `${s.domain}/${folder}`
+// The rail comes and goes with the browser, so what is unfolded is kept outside.
+const open = (line: string) => !!railOpen[line]
+function turn(line: string) {
+  railOpen[line] = !railOpen[line]
+}
 const partsOf = (s: Source) => linksByFolder(s).filter((part) => part.links.length)
 </script>
 
@@ -64,21 +67,21 @@ const partsOf = (s: Source) => linksByFolder(s).filter((part) => part.links.leng
         <span class="rdot" :style="{ background: src.hasRecipe ? 'var(--good)' : 'transparent' }"></span>
         <span class="main">{{ src.domain }}</span>
         <span class="meta">{{ src.titles }}</span>
-        <span v-if="src.bookmarks.length" class="iconbtn inline" :title="open[src.domain] ? 'Hide its links' : 'Show its links'"
-              @click.stop="open[src.domain] = !open[src.domain]">
-          <Icon name="chevron" :size="10" :style="{ transform: open[src.domain] ? '' : 'rotate(-90deg)' }" />
+        <span v-if="src.bookmarks.length" class="iconbtn inline" :title="open(siteLine(src.domain)) ? 'Hide its links' : 'Show its links'"
+              @click.stop="turn(siteLine(src.domain))">
+          <Icon name="chevron" :size="10" :style="{ transform: open(siteLine(src.domain)) ? '' : 'rotate(-90deg)' }" />
         </span>
       </button>
-      <div v-if="open[src.domain] && src.bookmarks.length" class="list kept">
+      <div v-if="open(siteLine(src.domain)) && src.bookmarks.length" class="list kept">
         <template v-for="part in partsOf(src)" :key="part.folder">
-          <button v-if="part.folder" class="row dense folder" :class="{ open: open[folderKey(src, part.folder)] }"
-                  :title="part.folder" @click="open[folderKey(src, part.folder)] = !open[folderKey(src, part.folder)]">
+          <button v-if="part.folder" class="row dense folder" :class="{ open: open(folderLine(src.domain, part.folder)) }"
+                  :title="part.folder" @click="turn(folderLine(src.domain, part.folder))">
             <Icon name="folder" :size="14" />
             <span class="main">{{ part.folder }}</span>
             <span class="iconbtn inline"><Icon name="chevron" :size="10"
-              :style="{ transform: open[folderKey(src, part.folder)] ? '' : 'rotate(-90deg)' }" /></span>
+              :style="{ transform: open(folderLine(src.domain, part.folder)) ? '' : 'rotate(-90deg)' }" /></span>
           </button>
-          <div v-if="!part.folder || open[folderKey(src, part.folder)]" class="list" :class="{ kept: part.folder }">
+          <div v-if="!part.folder || open(folderLine(src.domain, part.folder))" class="list" :class="{ kept: part.folder }">
             <button v-for="(b, i) in part.links" :key="`${b.url} ${i}`" class="row dense" :title="`${b.name} — ${b.url}`"
                     @click="newTab(b.url)">
               <Icon name="star" :size="12" fill="currentColor" style="color:var(--fav)" />

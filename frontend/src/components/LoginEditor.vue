@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // One login, edited (design/password-manager.md) — in the key's popover in the
-// browser, and in Sources → a site → Logins. Its site is fixed: the origin it
+// browser, and in Sources → a site's settings. Its site is fixed: the origin it
 // was opened for, never typed. Everything is staged until Save, which is one
 // write: the username, the note, and the steps in the order they were made — a
 // new password, a previous one used again, one forgotten. A replaced password

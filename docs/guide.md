@@ -178,8 +178,8 @@ password of yours, and filled when you click, never by themselves.
   Changing a password here changes it in longbox only — change it on the site too. **Delete** asks
   first and has no bin. A copied password leaves the clipboard after 30 seconds, or when the logins
   are locked — but Windows' clipboard history (Win+V), if it is on, keeps its own copy.
-- **Sources → a site → Logins** lists all of a site's logins, adds one for any of its addresses,
-  and lets a site you said **Never** to be offered again.
+- **A site's settings**, in [Sources](#sources), list all of its logins, add one for any of its
+  addresses, and let a site you said **Never** to be offered again.
 
 The logins file (`.longbox/secrets.json`) holds nothing readable: a copy of the vault — a backup, a
 synced folder — protects them only as well as the master password does, so make it a long one.
@@ -191,21 +191,35 @@ in it.
 
 ## Sources
 
-The **Sources** page arranges the sites the browser keeps — the same tree its side rail draws.
+**Saving a page.** The star in the browser's toolbar saves the page you are on, at once, under its
+site. The panel that opens under it is where the page is given another name, put in a **folder**,
+or taken back out. Folders belong to the site, and the site remembers the one you chose: its next
+page is saved there. In the rail beside the browser a site unfolds into its folders, and a folder
+into its links.
 
-- **Groups and order** — sites are listed in groups, in your order. Drag a site or a whole group
-  into place; rename or delete a group (its sites stay, ungrouped).
-- **Several at once** — `Ctrl`/`Shift`-click picks several sites, then group, show, hide or remove
-  them together.
-- **A site's panel** — its group, its homepage (where a new tab on it opens), whether the browser
-  shows it, and its **saved links**, each dated when it was saved. A site becomes a source the
-  moment you bookmark a page on it, and sits under *no recipe* until you teach it one.
-- **Browser data** — how many cookies a site keeps, and clearing them alone or together with its
-  storage and cached pages, for the site and every subdomain. Offered too when a site is removed.
-- **All links** — every saved link of every site as one table, for finding duplicates and dead
-  ends.
+The **Sources** page is the list of all those links, in the order the rail draws them: your groups
+of sites, the sites in each, a site's folders, the links in each, then the links in no folder.
 
-A site you are done with can be hidden from the browser: it keeps its recipe and its links.
+- **Finding one** — choose a site in the dropdown, type in the search, or fold a site or a folder
+  by clicking its line. A double click opens a link in a browser tab behind.
+- **Many at once** — tick links (`Shift` ticks everything in between; a folder's or a site's box
+  ticks all it holds), then **Move to folder** or **Delete** them. A click on **New folder**, in a
+  site's line, makes one; **Move to folder** makes one too, by its name.
+- **Order** — drag links and folders into place, or a link onto a folder. Moving, deleting and
+  reordering can each be undone from the message that says it is done.
+- **Saved twice** — when the same address is saved more than once, a link at the foot of the page
+  lists those, and **Select the extra copies** ticks all but one of each.
+
+**Manage sites** opens the sites themselves: drag them into groups and into order, or tick several
+and group, show, hide, clear or remove them together. A site becomes a source the moment you save a
+page on it or teach it a recipe. A site's **Settings** — there, or the gear on its line — hold its
+homepage, its group, whether the browser's rail shows it, its recipe, its logins, and what it left
+in the browser: how many cookies, and clearing them alone or together with its storage and cached
+pages, for the site and every subdomain.
+
+A site you are done with can be hidden from the browser: it keeps its recipe and its links. One you
+remove is forgotten, recipe and all — but its saved links wait, and come back if you save another
+page there.
 
 ## Downloads and page capture
 

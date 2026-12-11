@@ -61,7 +61,8 @@ library/
   authors.json               author favorites (user layer, vault-level)
   recipes.json               per-site recipes (versioned per domain) + the page-capture filter
   sources.json               the owner's layer over the sites: group order, site order, per-site
-                             group, homepage, bookmarks (with when saved), frozen; sites removed
+                             group, homepage, folders, bookmarks (when saved, in which folder),
+                             the folder last saved into, frozen; sites removed (design/sources.md)
   rules.json                 what a value becomes on its way into a title (ordered)
   import-profiles.json       how folders already on disk are read into works (no paths)
   .pages/                    what the owner wrote about values (design/value-pages.md): one
@@ -379,14 +380,16 @@ frontend/src/
   pagecapture.ts (the page-capture activity) · frames.ts (episode stills, cut in the window) ·
   moment.ts (a state that lapses: "Saved" on the button that saved) ·
   focus.ts (v-focus: a field that appears on a click gets the focus)
+  sources.ts (the sites, their groups and links, as the window changes them: one write at a time,
+  each one able to be taken back — design/sources.md)
   updates.ts (whether a newer release is out: the user's answer, the daily check — design/update-check.md)
   tabstrip.ts (Chrome's tab strip, for both strips: where a new tab opens, which tab comes to
   the front when one closes, how wide tabs are — design/tab-strip-mockup.html)
   striptabs.ts (the tabs of both strips in one shape, and what can be done to one) ·
   tabsleep.ts (which background tabs' pages leave the memory, and when)
   views/      LibraryView · AuthorsView (browse by any axis) · TitleView · ReaderView ·
-              BrowserView · SourcesView (the browser's tree: groups, sites, links; a site's
-              panel with its links and its browser data) · MetadataView (values, rules, history) ·
+              BrowserView · SourcesView (every saved link, by site and folder; ManageSites and
+              SiteSettings are its windows) · MetadataView (values, rules, history) ·
               ImportView (a folder on disk: structure, metadata, preview, run) ·
               ActivityView (what runs and what has run, a section a kind) · SettingsView
   components/ MetadataEditor (the one editor) · ImportMeta (its fields over an import's values) ·

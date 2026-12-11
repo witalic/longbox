@@ -2,7 +2,7 @@
 // Settings → Passwords (design/password-manager.md): whether the vault's logins
 // are open, how many there are, Lock — and a new master password. The logins
 // themselves are managed where they are used: the key in the browser, and
-// Sources → a site → Logins.
+// Sources → a site's settings.
 import { computed, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import StrengthMeter from './StrengthMeter.vue'

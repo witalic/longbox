@@ -416,10 +416,16 @@ export function shownAxes(): FieldDef[] { return visibleFields(axisSurface(), li
 export function hiddenAxes(): FieldDef[] { return hiddenOf(axisSurface(), liveAxes()) }
 
 // The sites and their groups — all a view of sites needs; the vocabulary is
-// another, heavier question (refreshDerived).
-export async function refreshSources() {
+// another, heavier question (refreshDerived). A read that a write of theirs
+// overlaps (sources.ts notes where each starts and ends) may hold what was
+// before it, and the next whole list would be built on that: it is read again.
+let sourceWrites = 0
+export function noteSourceWrite() { sourceWrites++ }
+export async function refreshSources(): Promise<void> {
+  const at = sourceWrites
   try {
     const [sources, groups] = await Promise.all([api.sources(), api.sourceGroups()])
+    if (at !== sourceWrites) return refreshSources()
     store.sources = sources
     store.sourceGroups = groups
     store.sourcesRead = true

@@ -479,10 +479,15 @@ def test_a_link_from_before_dates_stays_undated(own_client, tmp_path):
     after = own_client.put("/api/sources/mangadex.org", json={"bookmarks": kept}).json()
     [old] = next(s for s in after if s["domain"] == "mangadex.org")["bookmarks"]
     assert old["added"] == ""
+    # … nor taking back that it was deleted, nor giving it another address
+    own_client.put("/api/sources/mangadex.org", json={"bookmarks": []})
+    back = own_client.put("/api/sources/mangadex.org", json={
+        "bookmarks": [{**old, "url": "https://mangadex.org/moved"}]}).json()
+    assert next(s for s in back if s["domain"] == "mangadex.org")["bookmarks"][0]["added"] == ""
 
 
 def test_a_group_renamed_or_deleted_takes_its_sites_along_in_one_write(own_client, tmp_path):
-    own_client.put("/api/source-groups", json={"groups": ["Manga", "Art"]})
+    own_client.put("/api/source-layer", json={"groups": ["Manga", "Art"]})
     own_client.put("/api/sources/mangadex.org", json={"group": "Manga"})
     own_client.put("/api/sources/toonily.example", json={"group": "Manga"})
     own_client.delete("/api/sources/toonily.example")  # removed: its group must follow all the same
@@ -507,9 +512,9 @@ def test_a_site_dragged_into_another_group_moves_in_one_write(own_client):
     assert listed[0]["domain"] == moved and listed[0]["group"] == "Manga"
 
 
-def test_a_bulk_change_names_its_sites(own_client):
-    assert own_client.post("/api/sources/bulk", json={"domains": [], "group": "X"}).status_code == 422
-    assert own_client.post("/api/sources/bulk", json={"domains": [" "], "group": "X"}).status_code == 422
+def test_removing_names_its_sites(own_client):
+    assert own_client.post("/api/sources/remove", json={"domains": []}).status_code == 422
+    assert own_client.post("/api/sources/remove", json={"domains": [" "]}).status_code == 422
     assert own_client.put("/api/sources/mangadex.org", json={"homepage": "https:foo"}).status_code == 422
 
 
@@ -537,14 +542,13 @@ def test_a_site_has_a_homepage_of_its_own(own_client):
 
 def test_several_sites_change_in_one_write(own_client, tmp_path):
     domains = [s["domain"] for s in own_client.get("/api/sources").json()][:2]
-    grouped = {s["domain"]: s for s in own_client.post(
-        "/api/sources/bulk", json={"domains": domains, "group": "Manga"}).json()}
+    grouped = {s["domain"]: s for s in own_client.put(
+        "/api/source-layer", json={"sites": {d: {"group": "Manga"} for d in domains}}).json()}
     assert all(grouped[d]["group"] == "Manga" for d in domains)
-    hidden = {s["domain"]: s for s in own_client.post(
-        "/api/sources/bulk", json={"domains": domains, "frozen": True}).json()}
+    hidden = {s["domain"]: s for s in own_client.put(
+        "/api/source-layer", json={"sites": {d: {"frozen": True} for d in domains}}).json()}
     assert all(hidden[d]["frozen"] and hidden[d]["group"] == "Manga" for d in domains)
-    left = {s["domain"] for s in own_client.post(
-        "/api/sources/bulk", json={"domains": domains, "remove": True}).json()}
+    left = {s["domain"] for s in own_client.post("/api/sources/remove", json={"domains": domains}).json()}
     assert not (left & set(domains))
     assert _sources_doc(tmp_path)["schema"] == 4
 
@@ -597,6 +601,14 @@ def test_folders_and_the_links_in_them_never_disagree(own_client):
     assert [b["name"] for b in site["bookmarks"]] == ["a", "b"]
 
 
+def test_a_folder_only_a_link_names_is_listed(own_client, tmp_path):
+    """A document edited by hand: the link would be in a folder nothing draws."""
+    path = tmp_path / "lib" / "sources.json"
+    path.write_text(json.dumps({"schema": 4, "sources": {"mangadex.org": {"bookmarks": [
+        {"name": "a", "url": "https://mangadex.org/a", "folder": "Artists"}]}}}), encoding="utf-8")
+    assert _site(own_client.get("/api/sources").json())["folders"] == ["Artists"]
+
+
 def test_an_empty_folder_keeps(own_client):
     own_client.put("/api/sources/mangadex.org", json={"folders": ["Artists"]})
     own_client.put("/api/sources/mangadex.org", json={"bookmarks": []})
@@ -631,12 +643,14 @@ def test_a_link_moves_to_another_site_in_one_write(own_client):
 def test_a_link_saved_on_a_removed_site_brings_it_back_with_what_it_kept(own_client):
     """A removed site's links are kept and not shown, so the browser's star
     sends a list without them: it must not be taken as the whole of them."""
-    own_client.put("/api/sources/mangadex.org", json={"folders": ["Artists"], "bookmarks": [_link("a", "Artists")]})
+    own_client.put("/api/sources/mangadex.org", json={
+        "folders": ["Empty", "Artists"], "saveTo": "Empty", "bookmarks": [_link("a", "Artists")]})
     own_client.delete("/api/sources/mangadex.org")
     assert not [s for s in own_client.get("/api/sources").json() if s["domain"] == "mangadex.org"]
-    site = _site(own_client.put("/api/sources/mangadex.org", json={"bookmarks": [_link("new")]}).json())
-    assert [(b["name"], b["folder"]) for b in site["bookmarks"]] == [("a", "Artists"), ("new", "")]
-    assert site["folders"] == ["Artists"]
+    site = _site(own_client.put("/api/sources/mangadex.org", json={
+        "folders": ["Later"], "bookmarks": [_link("new", "Later")]}).json())
+    assert [(b["name"], b["folder"]) for b in site["bookmarks"]] == [("a", "Artists"), ("new", "Later")]
+    assert site["folders"] == ["Empty", "Artists", "Later"] and site["saveTo"] == "Empty"
     # shown again, what is sent is the whole list again
     site = _site(own_client.put("/api/sources/mangadex.org", json={"bookmarks": [_link("new")]}).json())
     assert [b["name"] for b in site["bookmarks"]] == ["new"]
@@ -673,8 +687,5 @@ def test_clearing_both_forgets_the_entry_instead_of_keeping_a_husk(own_client, t
 
 
 def test_group_names_are_ordered_deduped_and_trimmed(own_client):
-    saved = own_client.put("/api/source-groups", json={
-        "groups": ["  Manga ", "Doujin", "Manga", "", "Art"],
-    }).json()
-    assert saved == ["Manga", "Doujin", "Art"]
+    own_client.put("/api/source-layer", json={"groups": ["  Manga ", "Doujin", "Manga", "", "Art"]})
     assert own_client.get("/api/source-groups").json() == ["Manga", "Doujin", "Art"]

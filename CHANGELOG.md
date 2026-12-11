@@ -15,6 +15,10 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
     takes the list, never the files.
   - The corner opens a quick look over the page you are on.
   - Closing the window while something downloads asks in a dialog that names what is running.
+- **Saved links in folders.** A site's saved pages can be sorted into folders of its own.
+  - The star saves the page at once, into the folder you last used on that site, and opens a panel
+    to rename it, put it in another folder or make one.
+  - The rail beside the browser unfolds a site into its folders.
 - **Background tabs sleep.** A tab left alone for half an hour gives its memory back and is there
   again when you open it, where it was scrolled and with its way back; a reopened session's tabs
   load only as you open them. Pinned and playing tabs stay awake. Settings → Browser sets how long,
@@ -34,6 +38,10 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 - **The tab list finds a tab as you type**, groups pages by site, closes a site's tabs at once and
   pages open more than once. It also closes on a click in the page. Tabs are reordered in the
   strip, no longer in the list.
+- **The Sources page is the list of your links**, in the order the browser's rail has them. Choose
+  a site in the dropdown, tick links and move or delete them together, drag them into order, and
+  undo any of it. The sites themselves — groups, order, hiding, clearing, removing — are under
+  **Manage sites**, and a site's settings, logins included, open from its gear.
 - **One design system for the whole window.** Every button, field, menu, chip, badge, row, band,
   dialog, toast and cover is drawn from one set of parts, on seven type sizes and four radii.
   - Rows come in three heights. Cover titles keep two lines, so every tile's rating sits at the
@@ -56,6 +64,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   threw away what had come, so it always started over.
 - **A paused download waits however many come after it.** Past twenty, the oldest was forgotten and
   what had come of it deleted at the next launch.
+- **Saving a page on a site you had removed brings the site back, with the links it kept.** It
+  replaced them, and showed nothing.
 - **A tab just opened is always in sight.** The strip scrolled to it before it had its width, so
   with many tabs open it stayed past the edge.
 - **Add entry fits a narrow contents pane.** Its buttons stay on one row, and "add the row only" is

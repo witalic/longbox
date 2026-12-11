@@ -54,19 +54,18 @@ def _now() -> str:
 
 
 def _stamped(bookmarks: list[dict], before: list) -> list[dict]:
-    """A list as sent, each link carrying when it was saved: kept from the link
-    already stored at that address — "" for one saved before that was kept,
-    which stays "" rather than reading as new — and stamped now for one that
-    is new. A client never has to know: the star in the browser sends a name
-    and an address."""
-    had = {b["url"]: b.get("added") or "" for b in before if isinstance(b, dict) and b.get("url")}
-    return [{**b, "added": b.get("added") or (had[b["url"]] if b["url"] in had else _now())}
-            for b in bookmarks]
+    """A list as sent, each link carrying when it was saved: as sent, where it
+    was sent — "" for one saved before that was kept, which stays "" rather
+    than reading as new — else kept from the link already stored at that
+    address, and stamped now for one that is new. A client never has to know:
+    the star in the browser sends a name and an address."""
+    had = {b["url"]: b.get("added") or "" for b in before}
+    return [{**b, "added": b.get("added", had.get(b["url"], _now()))} for b in bookmarks]
 
 
-def _filed(mine: dict) -> None:
-    """A site's folders and its links made to agree: a folder a link names is
-    one of the site's, and the folder last saved into is still there."""
+def _filed(mine: dict) -> dict:
+    """A site's entry with its folders and its links in agreement: a folder a
+    link names is one of the site's, and the folder last saved into is there."""
     folders = _names(_strings(mine.get("folders")))
     links = []
     for b in mine.get("bookmarks") or []:
@@ -79,9 +78,8 @@ def _filed(mine: dict) -> None:
             if name not in folders:
                 folders.append(name)
         links.append(link)
-    mine["bookmarks"], mine["folders"] = links, folders
-    if mine.get("saveTo") not in folders:
-        mine.pop("saveTo", None)
+    save_to = {"saveTo": mine["saveTo"]} if mine.get("saveTo") in folders else {}
+    return {**{k: v for k, v in mine.items() if k != "saveTo"}, "bookmarks": links, "folders": folders, **save_to}
 
 
 @dataclass(frozen=True)
@@ -101,7 +99,7 @@ class SourcePrefs:
         """The whole layer from ONE read, so a listing never mixes two versions."""
         doc = self.vault.read_doc(DOC)
         raw = doc.get("sources")
-        prefs = ({domain_key(d): p for d, p in raw.items() if isinstance(p, dict)}
+        prefs = ({domain_key(d): _filed(p) for d, p in raw.items() if isinstance(p, dict)}
                  if isinstance(raw, dict) else {})
         return Snapshot(prefs, _strings(doc.get("groups")),
                         {domain_key(d) for d in _strings(doc.get("removed"))},
@@ -110,10 +108,6 @@ class SourcePrefs:
     def put(self, domain: str, **change) -> None:
         """What is supplied of `_put` changes; the rest stays."""
         self.put_layer({domain: change})
-
-    def put_many(self, domains: list[str], *, group: str | None = None, frozen: bool | None = None) -> None:
-        """The same change to several sites, as one write."""
-        self.put_layer({domain: {"group": group, "frozen": frozen} for domain in domains})
 
     def put_layer(self, sites: dict[str, dict], *, groups: list[str] | None = None,
                   order: list[str] | None = None) -> None:
@@ -141,6 +135,7 @@ class SourcePrefs:
         had = [b for b in mine.get("bookmarks") or [] if isinstance(b, dict) and b.get("url")]
         if group is not None:
             mine["group"] = group.strip()
+        kept_folders = _strings(mine.get("folders"))
         if folders is not None:
             mine["folders"] = folders
         removed = _strings(doc.get("removed"))
@@ -150,6 +145,7 @@ class SourcePrefs:
             doc["removed"] = [d for d in removed if domain_key(d) != key]
             kept = {b["url"] for b in had}
             bookmarks = had + [b for b in bookmarks if b["url"] not in kept]
+            mine["folders"] = kept_folders + (folders or [])
         if bookmarks is not None:
             mine["bookmarks"] = _stamped(bookmarks, had)
         if save_to is not None:
@@ -158,7 +154,7 @@ class SourcePrefs:
             mine["frozen"] = frozen
         if homepage is not None:
             mine["homepage"] = homepage.strip()
-        _filed(mine)
+        mine = _filed(mine)
         for default in ("frozen", "homepage", "group", "folders", "bookmarks"):
             if not mine.get(default):
                 mine.pop(default, None)  # the default is not worth storing
@@ -190,10 +186,6 @@ class SourcePrefs:
             for key in list(prefs):
                 if isinstance(prefs[key], dict) and prefs[key].get("group") == name:
                     self._put(doc, key, group="")
-
-    def set_groups(self, groups: list[str]) -> list[str]:
-        self.put_layer({}, groups=groups)
-        return _names(groups)
 
     def set_removed(self, domain: str, removed: bool) -> None:
         self.set_removed_many([domain], removed)

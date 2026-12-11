@@ -10,7 +10,7 @@ import { api } from '../api'
 import type { Bookmark, SitePrefs } from '../data'
 import { vFocus } from '../focus'
 import { showSources } from '../nav'
-import { siteOf, writeSources } from '../sources'
+import { siteOf, sourcesPage, writeSources } from '../sources'
 
 const props = defineProps<{ domain: string; url: string; title: string }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -72,6 +72,7 @@ async function remove() {
   emit('close')
 }
 function inSources() {
+  sourcesPage.site = site.value?.domain ?? ''
   showSources()
   emit('close')
 }
@@ -102,7 +103,7 @@ function inSources() {
           </button>
           <div v-if="adding" class="newf">
             <input v-model="fresh" v-focus class="in small" placeholder="Name the folder, then Enter" spellcheck="false"
-                   @keydown.enter="addFolder" @keydown.esc="dropFolder" @blur="addFolder" />
+                   @keydown.enter="addFolder" @keydown.esc.stop="dropFolder" @blur="addFolder" />
           </div>
           <button v-else class="row dense add" @click="adding = true">
             <Icon name="plus" :size="14" /><span class="main">New folder</span></button>
@@ -112,7 +113,7 @@ function inSources() {
     <div v-if="link" class="lfoot">
       <button class="btn small ghost danger" @click="remove">Remove</button>
       <span class="gap"></span>
-      <button class="btn small ghost" @click="inSources"><Icon name="sources" :size="12" />All saved links</button>
+      <button class="btn small ghost" @click="inSources"><Icon name="sources" :size="12" />All of this site's</button>
     </div>
   </div>
 </template>

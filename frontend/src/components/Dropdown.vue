@@ -2,8 +2,9 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import Icon from './Icon.vue'
 
-// `group`: options sharing one are listed under it, in the order given
-interface Opt { v: string | number; l: string; group?: string }
+// `group`: options sharing one are listed under it, in the order given;
+// `meta`: a word about the option, at its end (how much it holds)
+interface Opt { v: string | number; l: string; group?: string; meta?: string | number }
 const props = withDefaults(defineProps<{
   label?: string
   modelValue: string | number
@@ -49,7 +50,8 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
         <template v-for="(o, i) in filtered" :key="String(o.v)">
           <div v-if="o.group && o.group !== filtered[i - 1]?.group" class="eyebrow mlabel">{{ o.group }}</div>
           <div class="item" :class="{ on: o.v === modelValue }" @click="pick(o)">
-            <span class="v" :title="o.l">{{ o.l }}</span><Icon v-if="o.v === modelValue" name="check" :size="14" class="tick" />
+            <span class="v" :title="o.l">{{ o.l }}</span><span v-if="o.meta !== undefined" class="meta">{{ o.meta }}</span>
+            <Icon v-else-if="o.v === modelValue" name="check" :size="14" class="tick" />
           </div>
         </template>
         <div v-if="!filtered.length" class="hint ddempty">No matches</div>

@@ -58,7 +58,7 @@ def test_site_knowledge_is_written_into_the_vault_not_the_app_config(client, tmp
     client.put("/api/recipes/example.org", json={"domain": "example.org", "fields": {"title": TITLE_RULE}})
     client.put("/api/sources/example.org", json={
         "group": "Manga", "bookmarks": [{"name": "Feed", "url": "https://example.org/feed"}]})
-    client.put("/api/source-groups", json={"groups": ["Manga", "Art"]})
+    client.put("/api/source-layer", json={"groups": ["Manga", "Art"]})
     client.put("/api/page-filter", json={"minPx": 320, "widthRatio": 0.4})
 
     recipes = _doc(tmp_path / "lib" / "recipes.json")
@@ -76,7 +76,7 @@ def test_site_knowledge_is_written_into_the_vault_not_the_app_config(client, tmp
 def test_each_library_has_its_own_sites(client, tmp_path):
     client.put("/api/recipes/example.org", json={"domain": "example.org", "fields": {"title": TITLE_RULE}})
     client.put("/api/sources/example.org", json={"group": "Manga"})
-    client.put("/api/source-groups", json={"groups": ["Manga"]})
+    client.put("/api/source-layer", json={"groups": ["Manga"]})
 
     other = Library(tmp_path / "other")
     with TestClient(create_app(other)) as c:
@@ -150,14 +150,14 @@ def test_an_unreadable_sources_file_says_so_and_refuses_writes(client, tmp_path)
     broken = tmp_path / "lib" / "sources.json"
     broken.write_text("[1, 2", encoding="utf-8")
     assert client.get("/api/sources").status_code == 409
-    assert client.put("/api/source-groups", json={"groups": ["Manga"]}).status_code == 409
+    assert client.put("/api/source-layer", json={"groups": ["Manga"]}).status_code == 409
     assert broken.read_text(encoding="utf-8") == "[1, 2"
 
 
 def test_a_read_that_fails_is_not_an_empty_document(tmp_path, monkeypatch):
     lib = Library(tmp_path / "lib")
     lib.recipes.save(recipe("example.org"))
-    lib.source_prefs.set_groups(["Manga"])
+    lib.source_prefs.put_layer({}, groups=["Manga"])
     real = Path.read_bytes
 
     def blink(self):
@@ -171,7 +171,7 @@ def test_a_read_that_fails_is_not_an_empty_document(tmp_path, monkeypatch):
     with pytest.raises(PermissionError):
         lib.source_prefs.snapshot()
     with pytest.raises(PermissionError):
-        lib.source_prefs.set_groups([])
+        lib.source_prefs.put_layer({}, groups=[])
     monkeypatch.undo()
     assert lib.recipes.get("example.org") is not None
     assert lib.source_prefs.snapshot().groups == ["Manga"]
@@ -322,7 +322,7 @@ def test_what_the_vault_already_knows_wins_over_the_config(tmp_path, cfg):
     lib = Library(tmp_path / "lib")
     lib.recipes.save(recipe("a.example", selector="h1.mine"))
     lib.source_prefs.put("a.example", group="Mine")
-    lib.source_prefs.set_groups(["Mine"])
+    lib.source_prefs.put_layer({}, groups=["Mine"])
     _legacy(cfg, [recipe("a.example", version=9, selector="h1.theirs")],
             sources={"a.example": {"group": "Theirs"}}, source_groups=["Theirs", "Mine"])
 

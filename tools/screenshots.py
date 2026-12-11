@@ -444,17 +444,19 @@ def build_vault(root: Path, tmp: Path) -> None:
     # the demo has answered the update question: its card would sit in every shot
     lib.settings.change_window({"lb.updates": json.dumps(
         {"check": False, "last": 0, "ran": "", "found": None, "error": "", "dismissed": ""})}, [])
-    lib.source_prefs.set_groups(["Reading", "Archives"])
+    lib.source_prefs.put_layer({}, groups=["Reading", "Archives"])
     for domain, group, links in SITES:
         lib.source_prefs.put(domain, group=group, bookmarks=[
-            {"name": name, "url": f"https://{domain}/{path}"} for name, path in links])
+            {"name": name, "url": f"https://{domain}/{path}", "folder": folder} for name, path, folder in links])
     lib.close()
 
 
 SITES = [
-    ("kestrel-reader.example", "Reading", [("Latest updates", "latest"), ("Following", "follows")]),
-    ("inkwell.example", "Reading", [("New this week", "new")]),
-    ("lantern-press.example", "Archives", [("Collections", "collections")]),
+    ("kestrel-reader.example", "Reading", [
+        ("Paper Lanterns", "title/paper-lanterns", "Reading now"), ("Harbour Lights", "title/harbour-lights", "Reading now"),
+        ("Rin Aoyama", "author/rin-aoyama", "Artists"), ("Latest updates", "latest", ""), ("Following", "follows", "")]),
+    ("inkwell.example", "Reading", [("New this week", "new", ""), ("Short stories", "tag/short-stories", "")]),
+    ("lantern-press.example", "Archives", [("Collections", "collections", ""), ("Editors' notes", "notes", "")]),
     ("moonprint.example", "", []),
 ]
 
@@ -676,7 +678,9 @@ async function main() {
   }
 
   await run(win, `[...document.querySelectorAll('.navitem')].find((x) => /Sources/.test(x.textContent))?.click()`)
-  await shot(win, 'sources', `document.querySelector('.srow')`)
+  await until(win, `document.querySelector('.sources .tree .tr')`, 'the saved links')
+  await run(win, `document.querySelectorAll('.sources .grp.folder').forEach((e) => e.click())`)
+  await shot(win, 'sources', `document.querySelectorAll('.sources .tree .tr').length >= 8`)
 
   // Metadata on the types: every kind of thing the vault holds, and how many of each
   await run(win, `[...document.querySelectorAll('.navitem')].find((x) => /Metadata/.test(x.textContent))?.click()`)

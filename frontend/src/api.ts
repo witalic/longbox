@@ -131,16 +131,12 @@ export const api = {
   sources: () => req<Source[]>('/sources'),
   putSourcePrefs: (domain: string, body: SitePrefs) => req<Source[]>(`/sources/${domain}`, jsonBody('PUT', body)),
   putSourceLayer: (body: SourceLayer) => req<Source[]>('/source-layer', jsonBody('PUT', body)),
-  // one change to several sites; `remove` takes them out as removeSource does
-  bulkSources: (body: { domains: string[]; group?: string; frozen?: boolean; remove?: boolean }) =>
-    req<Source[]>('/sources/bulk', jsonBody('POST', body)),
+  removeSources: (domains: string[]) => req<Source[]>('/sources/remove', jsonBody('POST', { domains })),
   // a group renamed or deleted with every site in it, in one write
   renameSourceGroup: (name: string, to: string) =>
     req<Source[]>('/source-groups/rename', jsonBody('POST', { name, to })),
   deleteSourceGroup: (name: string) => req<Source[]>('/source-groups/delete', jsonBody('POST', { name })),
   sourceGroups: () => req<string[]>('/source-groups'),
-  putSourceGroups: (groups: string[]) =>
-    req<string[]>('/source-groups', jsonBody('PUT', { groups })),
   createTitle: (draft: DraftCommit) => req<Title>('/titles', jsonBody('POST', draft)),
   commitTitle: (id: string, draft: DraftCommit) => req<Title>(`/titles/${id}`, jsonBody('PUT', draft)),
   removeTitle: (id: string) => reqVoid(`/titles/${id}`, { method: 'DELETE' }),

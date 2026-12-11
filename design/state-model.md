@@ -127,7 +127,7 @@ position, cleanup, live truthful preview). Teaching happens once per site and ap
 all of its titles; recipes live on disk, so they survive reload and restart.
 
 **The owner's layer over the sources** — which group a site sits in and the groups' order,
-the bookmarks kept on it, whether it is frozen or removed — is not recipe material (a recipe
+the bookmarks kept on it and the folders they are in, whether it is frozen or removed — is not recipe material (a recipe
 is what longbox LEARNED; a bookmark is where the owner likes to start), but it describes the
 same library's sites, so it lives beside the recipes (`sources.json`). Everything else the app
 keeps lives in the vault too (design/vault-home.md) — the window's settings, transfers, caches,
@@ -166,7 +166,7 @@ library/
   fields.json               # this library's own metadata fields (registry additions)
   authors.json              # author favorites (user layer, vault-level)
   recipes.json              # what longbox learned per site (§6) + the page-capture filter
-  sources.json              # the owner's layer over the sites: groups, site order, homepage, bookmarks, frozen, removed
+  sources.json              # the owner's layer over the sites: groups, site order, homepage, folders, bookmarks, frozen, removed
   rules.json                # what a value becomes on its way in (design/metadata-management.md)
   .pages/<vocabulary>.json  # what the owner wrote about values, + images/ (design/value-pages.md)
   downloads/               # what the browser downloaded with nothing armed (design/subtitles.md)
@@ -444,9 +444,10 @@ DELETE {cid}/media · {cid}        the media only · the entry with its media
 
 GET/PUT/DELETE /api/fields…       the per-library registry (custom fields, usage, retype)
 GET    /api/sources · PUT/DELETE /api/sources/{domain}   sources, in the owner's order, + their prefs
-                                                       (group, homepage, bookmarks, frozen)
-POST   /api/sources/bulk · PUT /api/source-order          several sites at once · the order of sites
-GET/PUT /api/source-groups        group names, in the user's order
+                                                       (group, homepage, folders, bookmarks, frozen)
+PUT    /api/source-layer · POST /api/sources/remove     several sites, the groups and the order of sites
+                                                       in one write · several sites removed
+GET    /api/source-groups · POST …/rename · …/delete    group names, in the user's order
 GET    /api/recipes · GET/PUT/DELETE /api/recipes/{domain}   versioned candidate-based recipes
 GET/PUT /api/page-filter          what page capture accepts as a page
 /api/metadata/…                   values across a scope, bulk operations (preview, run, history,

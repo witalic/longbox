@@ -312,6 +312,8 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .menu .item.danger, .menu .item.danger > svg { color: var(--danger); }
 .menu .sep { flex: none; height: 1px; margin: var(--sp-1) calc(-1 * var(--sp-1)); background: var(--line); }
 .menu .mlabel { flex: none; padding: 8px 10px 5px; }
+/* hung from a button of a dialog */
+.menu.over { z-index: var(--z-dialog); }
 /* a popover: a menu's surface with a head */
 .pop { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu); overflow: hidden; }
 .pop .phead { display: flex; flex: none; align-items: center; gap: var(--sp-3); height: var(--h-row); padding: 0 6px 0 14px; border-bottom: 1px solid var(--line); font: 600 var(--fs-ui)/1 var(--sans); }
@@ -407,7 +409,12 @@ html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
 .scrim { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; background: var(--scrim); }
 .dialog { width: 420px; max-width: calc(100vw - 40px); padding: 20px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); box-shadow: var(--sh-3); }
 .dialog .prose { margin: 8px 0 0; }
-.dialog .acts { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: 20px; }
+.dialog > .acts { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: 20px; }
+/* more than a question: what it holds scrolls between its title and its foot */
+.dialog.wide { display: flex; flex-direction: column; width: 600px; max-height: calc(100vh - 48px); }
+.dialog.wide > .scroll { flex: 1; min-height: 0; margin: var(--sp-4) -20px 0; padding: 0 20px; }
+/* a list to work in: it draws its own bands */
+.dialog.large { display: flex; flex-direction: column; width: 900px; height: min(680px, calc(100vh - 48px)); padding: 0; overflow: hidden; }
 /* a passing answer (Toast, stacked by App.vue): led by its tone's icon; the
    words wrap, the action and the close stay whole */
 .toast { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; max-width: 520px; padding: var(--sp-2) 6px var(--sp-2) 12px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); color: var(--tx); font: 500 var(--fs-ui)/1.35 var(--sans); }
@@ -484,6 +491,8 @@ button.railsec:hover > .eyebrow { color: var(--tx2); }
 .table .tr.link { cursor: pointer; }
 .table .tr.link:hover { background: var(--hover); }
 .table .tr.on { background: var(--accentSoft); }
+/* pointed at, a picked row still looks picked */
+.table .tr.link.on:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .table .tr.dense { height: var(--h-ctl); }
 .table .tr.two { height: var(--h-band); }
 .table :is(.th, .tr) .num { text-align: right; }
@@ -511,6 +520,43 @@ button.railsec:hover > .eyebrow { color: var(--tx2); }
 .table.flush :is(.th, .tr) { padding: 0 var(--sp-5) 0 var(--edge); }
 .table.flush .tr { border-bottom: 1px solid var(--line); }
 .table.flush .tr + .tr { border-top: 0; }
+/* a tree in it: a .grp is a line over what it holds — its box, its chevron, its
+   icon, its name, its count, and at the end what can be done to it. .head is the
+   top level and stays in sight, .label only names what follows it. How far a
+   level stands in is --in: a line's own, and the rows' under it */
+.table.tree { --in: 0px; user-select: none; }
+.tree .grp { position: relative; height: var(--h-row); padding: 0 var(--sp-5) 0 var(--edge); border-top: 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.tree .grp + .tr { border-top: 0; }
+.tree .grp.link { cursor: pointer; }
+.tree .grp.link:not(.head):hover { background: var(--hover); }
+.tree .grp.head { position: sticky; top: 0; z-index: 3; background: var(--bg2); }
+.tree .grp.label { height: var(--h-ctl); }
+.tree .grp > .check { align-self: stretch; margin-right: calc(var(--sp-1) + var(--in)); }
+.tree .grp > svg { flex: none; color: var(--tx3); }
+.tree .grp > .chev { transition: transform .12s ease; }
+.tree .grp.shut > .chev { transform: rotate(-90deg); }
+.tree .grp > .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
+.tree .grp.head > .name { font-size: var(--fs-body); }
+.tree .grp.head > svg:not(.chev) { color: var(--tx2); }
+.tree .grp > .in { width: 260px; }
+.tree .grp > .right { display: flex; flex: none; align-items: center; gap: var(--sp-4); margin-left: auto; }
+.tree .grp .acts { display: flex; gap: 2px; visibility: hidden; }
+.tree .grp:hover .acts, .tree .grp:focus-within .acts { visibility: visible; }
+.tree .tr .check { height: 100%; }
+.tree .tr.two .main { position: relative; min-width: 0; padding-left: calc(var(--in) + 22px); }
+.tree .tr.two .main > svg { position: absolute; left: calc(var(--in) + 1px); top: 50%; margin-top: -6px; }
+/* taken by its grip, in the edge: shown where it can be dragged */
+.tree .grip { position: absolute; left: 4px; top: 0; bottom: 0; width: 16px; display: flex; align-items: center; justify-content: center; color: var(--tx2); cursor: grab; visibility: hidden; }
+.tree .grip svg { transform: rotate(90deg); }
+.tree :is(.tr, .grp):hover > .grip { visibility: visible; }
+.tree .tr { position: relative; }
+/* where what is dragged would land: before a line, after it, or in it */
+.tree .before { box-shadow: inset 0 2px 0 var(--accent); }
+.tree .after { box-shadow: inset 0 -2px 0 var(--accent); }
+.tree .into { background: var(--accentSoft); box-shadow: inset 0 0 0 1px var(--accent); }
+/* just put here, so it is found */
+.tree .fresh { animation: fresh 1.6s ease-out; }
+@keyframes fresh { 0%, 35% { background: color-mix(in srgb, var(--good) 22%, var(--bg)); } }
 
 /* ---- covers: one tile wherever a cover is shown, one thumbnail wherever a page is ---- */
 /* a grid of tiles, each at least --tile wide */

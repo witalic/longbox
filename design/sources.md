@@ -47,5 +47,10 @@ a link with the red star. An empty folder is not shown.
   controls stand at the right, the count of links at the left.
 - **What cannot be done is not shown.** No button stands dim waiting for a selection.
 - **Anything moved, deleted or reordered can be taken back** from the answer that says it is done.
+  A change is written only over what it was made on: if something else changed the same list
+  meanwhile, it is refused and said so, and so is taking it back. A link put on a site that was
+  not listed is not taken back: the site may have come back with links it kept.
+- **Opening a link, or a site's homepage, opens a tab behind**, and the page stays: it is for
+  arranging links, and the rail is for going to them.
 - **Sites are managed in a window of their own** (groups, order, shown in the browser or not,
   clearing, removing), and a site's settings in another. They are needed rarely.

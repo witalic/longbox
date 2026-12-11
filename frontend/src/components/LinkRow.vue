@@ -1,0 +1,41 @@
+<script setup lang="ts">
+// One saved link in the Sources page's list: its box, its name over its
+// address, when it was saved, and what can be done to it. A component of its
+// own so that thousands stay quick to tick: only the row ticked is drawn again.
+import Icon from './Icon.vue'
+import { dayOf, type Bookmark } from '../data'
+
+// `flat`: listed under its address with the others saved at it, so it says its folder
+const props = defineProps<{ b: Bookmark; on: boolean; flat: boolean }>()
+defineEmits<{
+  (e: 'tick', by: MouseEvent): void; (e: 'open'): void; (e: 'edit'): void; (e: 'remove'): void
+  (e: 'lift'): void; (e: 'over', by: DragEvent): void; (e: 'land'): void; (e: 'end'): void
+}>()
+
+const under = () => (props.flat ? (props.b.folder ? `In ${props.b.folder}` : 'No folder') : props.b.url.replace(/^https?:\/\//, ''))
+</script>
+
+<template>
+  <div class="tr two link" :class="{ on }" :draggable="!flat" @click="$emit('tick', $event)" @dblclick="$emit('open')"
+       @dragstart="$emit('lift')" @dragover="$emit('over', $event)" @drop.prevent="$emit('land')" @dragend="$emit('end')">
+    <button class="check" title="Shift-click selects everything in between" @click.stop="$emit('tick', $event)" @dblclick.stop>
+      <span class="fbox" :class="{ on }"><Icon v-if="on" name="check" :size="10" /></span>
+    </button>
+    <div class="main">
+      <Icon name="star" :size="12" fill="currentColor" class="saved" />
+      <b :title="b.name">{{ b.name }}</b>
+      <span class="hint" :title="b.url">{{ under() }}</span>
+    </div>
+    <span class="meta" :title="b.added ? `Saved on ${dayOf(b.added)}` : ''">{{ dayOf(b.added) }}</span>
+    <div class="acts" @dblclick.stop>
+      <button class="iconbtn small plain" title="Open in the browser" @click.stop="$emit('open')"><Icon name="browser" :size="14" /></button>
+      <button class="iconbtn small plain" title="Change the name and the address" @click.stop="$emit('edit')"><Icon name="edit" :size="14" /></button>
+      <button class="iconbtn small plain danger" title="Delete" @click.stop="$emit('remove')"><Icon name="trash" :size="14" /></button>
+    </div>
+    <span v-if="!flat" class="grip"><Icon name="more" :size="14" /></span>
+  </div>
+</template>
+
+<style scoped>
+.main > .saved { color: var(--fav); }
+</style>

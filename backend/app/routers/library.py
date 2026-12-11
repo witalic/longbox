@@ -928,27 +928,20 @@ def delete_source(request: Request, domain: str) -> dict:
     return {"hidden": True, "recipeDeleted": recipe_deleted}
 
 
-class SourcesBulkIn(BaseModel):
-    """One change to several sites: a group, shown in the browser or not, or
-    removed (as `DELETE /sources/{domain}` removes one)."""
+class SourcesRemoveIn(BaseModel):
     domains: list[str] = Field(min_length=1)
-    group: str | None = None
-    frozen: bool | None = None
-    remove: bool = False
 
 
-@router.post("/sources/bulk", response_model=list[Source])
-def bulk_sources(body: SourcesBulkIn, request: Request) -> list[Source]:
+@router.post("/sources/remove", response_model=list[Source])
+def remove_sources(body: SourcesRemoveIn, request: Request) -> list[Source]:
+    """Several sites removed, as `DELETE /sources/{domain}` removes one."""
     lib = _lib(request)
     domains = [d for d in (x.strip() for x in body.domains) if d]
     if not domains:
         raise HTTPException(422, "no site named")
-    if body.remove:
-        for domain in domains:
-            lib.recipes.delete(domain)
-        lib.source_prefs.set_removed_many(domains, True)
-    elif body.group is not None or body.frozen is not None:
-        lib.source_prefs.put_many(domains, group=body.group, frozen=body.frozen)
+    for domain in domains:
+        lib.recipes.delete(domain)
+    lib.source_prefs.set_removed_many(domains, True)
     return list_sources(request)
 
 
@@ -1057,7 +1050,8 @@ class SourcePrefsIn(BaseModel):
         return {"group": self.group, "folders": self.folders, "save_to": self.saveTo,
                 "frozen": self.frozen, "homepage": homepage,
                 "bookmarks": None if self.bookmarks is None
-                else [b.model_dump() for b in self.bookmarks if b.url.strip()]}
+                # only what was sent: a link with no date sent is dated, one sent without one is not
+                else [b.model_dump(exclude_unset=True) for b in self.bookmarks if b.url.strip()]}
 
 
 @router.put("/sources/{domain}", response_model=list[Source])
@@ -1084,15 +1078,3 @@ def put_source_layer(body: SourceLayerIn, request: Request) -> list[Source]:
 @router.get("/source-groups", response_model=list[str])
 def list_source_groups(request: Request) -> list[str]:
     return _lib(request).source_prefs.snapshot().groups
-
-
-class SourceGroupsIn(BaseModel):
-    groups: list[str]
-
-
-@router.put("/source-groups", response_model=list[str])
-def put_source_groups(body: SourceGroupsIn, request: Request) -> list[str]:
-    """The ordered group list. Renaming one here does NOT re-tag its sources —
-    the caller sends the moves it wants, so a rename can never orphan a domain
-    behind the app's back."""
-    return _lib(request).source_prefs.set_groups(body.groups)
