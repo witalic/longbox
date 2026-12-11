@@ -33,8 +33,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 - **The tab strip holds any number of tabs.** A tab no longer shrinks to a nameless icon: past a
   readable width the strip scrolls, each edge says how many tabs are past it, and pinned tabs stay
   at the left. Nothing a tab can do is lost when it is narrow: right-click has it all — pin, mute,
-  duplicate, close the others or those to the right. Pages wear their own icons. Closing tabs one
-  after another, the next × comes under the pointer.
+  duplicate, close the others or those to the right — and a pinned tab's tooltip says so. Pages
+  wear their own icons. Closing tabs one after another, the next × comes under the pointer.
 - **Metadata, Import, Activity and Settings are no longer tabs.** Like Sources, each is a screen of
   its own: a click in the sidebar shows it as you left it, and a click on a tab goes back. *In
   Metadata* from a value's page or from editing several titles takes the same screen to them.

@@ -270,10 +270,12 @@ function onUp(e: PointerEvent) {
   dragLive = false
 }
 
-// what every tab carries, docked or not
+// what every tab carries, docked or not; a pinned one has no buttons, so it
+// says where unpinning and closing are
 function card(t: Tab) {
   return {
-    label: t.label, tip: t.tip, on: t.on && !onDraft.value, slim: t.pinned, fit: t.home,
+    label: t.label, tip: t.pinned ? `${t.tip}\nPinned — right-click to unpin or close it` : t.tip,
+    on: t.on && !onDraft.value, slim: t.pinned, fit: t.home,
     class: { dragging: dragged.value?.id === t.id },
     'data-tab-id': t.id,
     onPointerdown: (e: PointerEvent) => onDown(t, e),
