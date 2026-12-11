@@ -6,6 +6,11 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+## [3.7.0] — 2026-12-12
+
+The first pass of polish: one design system for the whole window, and on it the tab strip,
+Activity, saved links in folders and the pages of values drawn again.
+
 ### Added
 - **Activity is a place of its own**, with a line in the sidebar, in place of the panel.
   Downloads, imports, library jobs and the files with no title yet have a section each.
@@ -72,6 +77,10 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 - **The library's downloads folder holds only downloads.** The record of where each came from moved
   into the vault's own folder (`.longbox/downloads.json`); an older build's record there is taken
   in by itself.
+
+- **Saved links are kept in a new form.** Once this version saves a link, a vault's
+  `sources.json` is still read by 3.6.5 and older, but no longer changed by them: on a vault
+  opened from more than one computer, update each of them.
 
 ### Fixed
 - **Addresses read in their own letters.** The browser's address bar, the saved links and a title's
