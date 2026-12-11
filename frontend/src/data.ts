@@ -319,6 +319,15 @@ export function linkLabel(url: string): string {
 // `added`: when it was saved (ISO) — stamped by the sidecar, '' for a link from before that was kept;
 // `folder`: the folder of its site it is in, '' for none
 export interface Bookmark { name: string; url: string; added?: string; folder?: string }
+// a link on a value's page — `value` as the page was written — and the edits
+// that put links on pages, take them off, or make them follow a saved link,
+// each by the address the page holds
+export interface PageLinkOn { field: string; value: string; url: string; label: string }
+export interface PageLinkEdits {
+  add?: PageLinkOn[]
+  remove?: Omit<PageLinkOn, 'label'>[]
+  relink?: (Omit<PageLinkOn, 'label'> & { to: PageLink })[]
+}
 
 // ---- metadata management (design/metadata-management.md) ----
 

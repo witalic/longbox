@@ -354,3 +354,80 @@ def test_pages_a_development_build_stamped_2_are_read_and_kept(client, tmp_path)
     assert page(client, "authors", "Mitsuki Arata")["desc"] == "Written by hand."
     save(client, "authors", "Mitsuki Arata", desc="Edited.")
     assert json.loads((pages_dir / "authors.json").read_text("utf-8"))["schema"] == 2
+
+
+# ---- saved links on pages ----
+
+def links_of(c):
+    return {(x["field"], x["value"], x["url"], x["label"]) for x in c.get("/api/page-links").json()}
+
+
+def test_a_saved_link_goes_on_the_page_of_a_value_nobody_wrote_about(client):
+    title(client, "A", authors=["Rin Aoyama"])
+    title(client, "B", authors=["Rin Aoyama"])
+    profile = "https://paperlantern.example/artists/rin-aoyama"
+    r = client.post("/api/page-links", json={"add": [
+        {"field": "authors", "value": "rin aoyama", "url": profile, "label": "Rin Aoyama — profile"}]})
+    assert r.status_code == 200
+    # the page took the spelling its titles use, not the one it was asked by
+    assert links_of(client) == {("authors", "Rin Aoyama", profile, "Rin Aoyama — profile")}
+    p = page(client, "authors", "Rin Aoyama")
+    assert p["stored"] is True and p["links"] == [{"url": profile, "label": "Rin Aoyama — profile"}]
+    # put on it again, it is there once
+    client.post("/api/page-links", json={"add": [
+        {"field": "authors", "value": "Rin Aoyama", "url": profile, "label": "again"}]})
+    assert len(page(client, "authors", "Rin Aoyama")["links"]) == 1
+
+
+def test_a_link_follows_its_saved_link_and_comes_off_alone(client):
+    title(client, "A", tags=["slow life"], authors=["Noor Vance"])
+    old, new, wiki = "https://a.example/x", "https://a.example/y", "https://en.wikipedia.org/wiki/Slow"
+    save(client, "tags", "slow life", desc="Nothing at stake.", links=[{"url": wiki, "label": "Wikipedia"}])
+    client.post("/api/page-links", json={"add": [
+        {"field": "tags", "value": "slow life", "url": old, "label": "A list"},
+        {"field": "authors", "value": "Noor Vance", "url": old, "label": "A list"}]})
+    # renamed and moved: every page holding it follows
+    client.post("/api/page-links", json={"relink": [
+        {"field": "tags", "value": "slow life", "url": old, "to": {"url": new, "label": "The list"}},
+        {"field": "authors", "value": "Noor Vance", "url": old, "to": {"url": new, "label": "The list"}}]})
+    assert links_of(client) == {("tags", "slow life", wiki, "Wikipedia"), ("tags", "slow life", new, "The list"),
+                                ("authors", "Noor Vance", new, "The list")}
+    # taken off one page: the other keeps it, and what was written stays
+    client.post("/api/page-links", json={"remove": [{"field": "tags", "value": "slow life", "url": new}]})
+    p = page(client, "tags", "slow life")
+    assert p["desc"] == "Nothing at stake." and p["links"] == [{"url": wiki, "label": "Wikipedia"}]
+    # a page left with nothing written is not kept
+    client.post("/api/page-links", json={"remove": [{"field": "authors", "value": "Noor Vance", "url": new}]})
+    assert page(client, "authors", "Noor Vance")["stored"] is False
+    assert client.get("/api/pages/authors").json() == []
+
+
+def test_a_link_moved_onto_an_address_the_page_holds_is_there_once(client):
+    title(client, "A", tags=["x"])
+    a, b = "https://a.example/1", "https://a.example/2"
+    save(client, "tags", "x", links=[{"url": a, "label": "one"}, {"url": b, "label": "two"}])
+    client.post("/api/page-links", json={"relink": [{"field": "tags", "value": "x", "url": a, "to": {"url": b, "label": "two"}}]})
+    assert page(client, "tags", "x")["links"] == [{"url": b, "label": "two"}]
+
+
+def test_only_a_value_with_a_page_and_a_web_address(client):
+    title(client, "A", tags=["x"])
+    assert client.post("/api/page-links", json={"add": [
+        {"field": "type", "value": "manga", "url": "https://a.example/", "label": ""}]}).status_code == 422
+    assert client.post("/api/page-links", json={"add": [
+        {"field": "tags", "value": "x", "url": "javascript:alert(1)", "label": ""}]}).status_code == 422
+    full = [{"url": f"https://a.example/{i}", "label": ""} for i in range(40)]
+    save(client, "tags", "x", links=full)
+    assert client.post("/api/page-links", json={"add": [
+        {"field": "tags", "value": "x", "url": "https://a.example/more", "label": ""}]}).status_code == 422
+    assert links_of(client) == {("tags", "x", f"https://a.example/{i}", "") for i in range(40)}
+
+
+def test_a_refused_edit_writes_nothing(client):
+    title(client, "A", tags=["x"], authors=["Noor Vance"])
+    save(client, "tags", "x", links=[{"url": f"https://a.example/{i}", "label": ""} for i in range(40)])
+    r = client.post("/api/page-links", json={"add": [
+        {"field": "authors", "value": "Noor Vance", "url": "https://b.example/", "label": ""},
+        {"field": "tags", "value": "x", "url": "https://a.example/more", "label": ""}]})
+    assert r.status_code == 422
+    assert page(client, "authors", "Noor Vance")["stored"] is False

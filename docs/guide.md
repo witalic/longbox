@@ -209,6 +209,10 @@ of sites, the sites in each, a site's folders, the links in each, then the links
 
 - **Finding one** — choose a site in the dropdown, type in the search, or fold a site or a folder
   by clicking its line. A double click opens a link in a browser tab behind.
+- **On the pages of values** — a link's line says which author's, tag's or other value's pages it
+  is on; its tag button puts it on more or takes it off, with the values named in it offered first.
+  Ticked links go on one page together with **Tie to a page**, and the star's panel does the same
+  for the page you saved.
 - **Many at once** — tick links (`Shift` ticks everything in between; a folder's or a site's box
   ticks all it holds), then **Move to folder** or **Delete** them. A click on **New folder**, in a
   site's line, makes one; **Move to folder** makes one too, by its name.
@@ -389,7 +393,9 @@ type you picked.
 
 Above them is what the value is: its name, how many you have read and how you rated them, and what
 you write about it with **Edit** — a description, links (they open in the built-in browser) and an
-image; a person's other names are kept as rules, so every spelling lands as one. Below that, the
+image; a person's other names are kept as rules, so every spelling lands as one. A link you saved
+in the browser is tied to the page, not copied — **From saved links**, or paste its address — and
+shows with its star, under the name it has in Sources, renamed or moved there as it is. Below that, the
 values it most often goes with, a click from their own pages. **More** shows all of it, with the
 sites it came from and the rules about it. Hovering a chip on a title page shows its page in brief;
 a rename in Metadata takes the page along.

@@ -45,7 +45,8 @@ stored, so a value nobody wrote about costs nothing.
 - **Description** — plain text in paragraphs; a URL in it is a link (D3).
 - **Links** — an ordered list of `{url, label}`. The label defaults to the site, and a known
   site names itself (X, pixiv, FANBOX, Patreon, Wikipedia…). A link opens in the embedded
-  browser — the same place a source is captured from.
+  browser — the same place a source is captured from. A link whose address is a saved link's IS
+  that saved link (§5a).
 - **Image** — the page's face: a file the owner drops or pastes, or one of its works' covers
   picked as the face (stored as a copy, so it outlives the title). Without one, the page shows
   the covers of its works.
@@ -122,6 +123,28 @@ In the vault, so it travels with the library like recipes and rules:
   view lists such pages (*Pages without titles*), where one can be deleted, explicitly and with
   a confirm. A title that gets the value again brings the page back to life.
 - Remove and clear operations never delete a page.
+
+## 5a. Saved links on a page
+
+Decided with the owner on 2026-12-12 (mockup [link-pages](link-pages-mockup.html)).
+
+- **The tie is the address.** A page's link whose address (`addressKey`) is a saved link's in
+  `sources.json` is that saved link: the page draws it under the saved link's name, with its star.
+  Nothing else stores the relation, and nothing is copied that could disagree.
+- **From the link.** On the Sources page a link's line says which pages it is on (the first, and
+  how many more) and its tag button opens a panel: the pages it is on, ticked — a click unties —
+  the values named in its name or address, and a search over every value that has a page. Links
+  ticked in the band are tied to one value at once (**Tie to a page**). The star's panel has the
+  pages it is on and the same search.
+- **From the page.** In Edit, **From saved links** lists the saved links by site — those named for
+  the value first, any other by a search; a tick ties, an untick unties, Save keeps it. An address
+  pasted there that is saved already is tied, never on the page twice.
+- **When the saved link changes.** Renamed or moved in Sources (or renamed in the star's panel),
+  every page holding it follows (`POST /api/page-links`, `relink`). Deleted, its pages keep the
+  address under the name it had, as a link of their own. Untying takes it off the page only.
+- **When the value changes,** a rename or a merge in Metadata takes the page's links along (§5).
+- `GET /api/page-links` lists every link of every page; `POST` adds, removes and relinks links,
+  each named by the address the page holds — the window matches addresses, the sidecar does not.
 
 ## 6. Surfaces
 

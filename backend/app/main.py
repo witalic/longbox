@@ -157,6 +157,7 @@ def create_app(library: Library | None = None) -> FastAPI:
     app.include_router(metadata_router.router)
     app.include_router(imports_router.router)
     app.include_router(pages_router.router)
+    app.include_router(pages_router.links_router)
 
     @app.exception_handler(UnreadableDocument)
     @app.exception_handler(UnreadableConfig)

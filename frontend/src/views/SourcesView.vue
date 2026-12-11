@@ -18,10 +18,13 @@ import MenuButton from '../components/MenuButton.vue'
 import PlaceMenu from '../components/PlaceMenu.vue'
 import SearchBox from '../components/SearchBox.vue'
 import SiteSettings from '../components/SiteSettings.vue'
+import TiePanel from '../components/TiePanel.vue'
 import Toast from '../components/Toast.vue'
 import { newTab, newTabBackground } from '../browser'
 import { addressKey, hostOf, movedBefore, type Bookmark, type SitePrefs, type Source } from '../data'
 import { vFocus } from '../focus'
+import { follow, pagesOf, refreshPageLinks } from '../pagelinks'
+import { usePopover } from '../popover'
 import { showLoginsIn } from '../logins'
 import {
   changed, changeSources, folderLine, many, siteLine, siteOf, siteTyped, sourcesPage, takeBack, wholeAddress,
@@ -247,7 +250,24 @@ async function commitEdit(l: Link) {
         [l.s.domain]: { bookmarks: l.s.bookmarks.filter((_, i) => i !== l.i) },
         [to]: { bookmarks: [...(siteOf(to)?.bookmarks ?? []), { ...b, folder: '' }] },
       })
-  if (ok) editing.value = ''
+  if (!ok) return
+  editing.value = ''
+  if (b.url === l.b.url && b.name === l.b.name) return
+  // the pages it is on go after it — and back with it, if the move is undone
+  const after = follow(l.b.url, b)
+  if (changed.value && to !== l.s.domain) changed.value.also = async () => { await after; await follow(b.url, l.b) }
+  await after
+}
+
+// One "Tie to a page" panel for every line, hung from the line's button: a
+// panel of its own on each of thousands of lines would be thousands of them.
+const tieFor = ref<Bookmark | null>(null)
+const { open: tieOpen, root: tieAt, panel: tiePanel, pos: tiePos, show: tieShow, close: tieClose } = usePopover(() => 300)
+function tieOne(b: Bookmark, at: HTMLElement) {
+  if (tieOpen.value && tieAt.value === at) return tieClose()
+  tieAt.value = at
+  tieFor.value = b
+  void tieShow()
 }
 
 // ---- folders ----
@@ -368,8 +388,11 @@ function onEsc(e: KeyboardEvent) {
   if (editing.value) editing.value = ''
   else ticks.clear()
 }
+// a Metadata run may rename or merge a value whose page holds links
+watch(() => store.globalFacets, () => void refreshPageLinks())
 onMounted(() => {
   changed.value = null // one that came in after the page was left
+  void refreshPageLinks()
   document.addEventListener('keydown', onEsc)
 })
 onBeforeUnmount(() => {
@@ -395,6 +418,9 @@ onBeforeUnmount(() => {
             <button v-for="s in pickedSites" :key="s.domain" class="item" :title="s.domain" @click="moveSite = s.domain">
               <Icon name="browser" :size="14" /><span class="v">{{ s.domain }}</span><span class="meta">{{ held(linksOf(s)) }}</span></button>
           </template>
+        </MenuButton>
+        <MenuButton v-slot="{ close }" label="Tie to a page" icon="tag" tone="accent" title="Put them on the page of an author, a tag…" :width="300">
+          <TiePanel :links="picked.map((l) => l.b)" @done="close(); ticks.clear()" />
         </MenuButton>
         <button class="btn danger" @click="remove(picked)"><Icon name="trash" :size="14" />Delete</button>
         <button class="btn ghost" @click="ticks.clear()">Cancel</button>
@@ -473,9 +499,10 @@ onBeforeUnmount(() => {
             </div>
           </form>
 
-          <LinkRow v-else :b="x.link.b" :on="ticks.has(x.key)" :flat="twice"
+          <LinkRow v-else :b="x.link.b" :on="ticks.has(x.key)" :flat="twice" :pages="pagesOf(x.link.b.url)"
                    :class="[{ fresh: fresh.has(x.key), deep: x.link.b.folder && !twice, flat: twice }, markOf(x.key)]"
                    @tick="tick(x.link, $event)" @open="open(x.link.b.url, x.link.b.name)" @edit="startEdit(x.link)" @remove="remove([x.link])"
+                   @tie="tieOne(x.link.b, $event)"
                    @lift="lift(x.link)" @over="overLink(x.link, $event)" @land="land(x)" @end="end" />
         </template>
       </div>
@@ -493,6 +520,11 @@ onBeforeUnmount(() => {
                  @open="open($event.homepage, $event.domain)" />
     <SiteSettings v-if="settings" :key="settings" :domain="settings" @close="settings = ''" @open="open($event.homepage, $event.domain)" />
     <AddLink v-if="adding" :site="sourcesPage.site" @close="adding = false" @added="added" />
+    <Teleport to="body">
+      <div v-if="tieOpen && tieFor" ref="tiePanel" class="menu tiemenu" :style="{ left: `${tiePos.left}px`, top: `${tiePos.top}px` }">
+        <TiePanel :key="tieFor.url" :links="[tieFor]" @done="tieClose()" />
+      </div>
+    </Teleport>
     <Teleport defer to="#toasts">
       <Toast v-if="changed" tone="good" @close="changed = null">{{ changed.text }}
         <template v-if="changed.back" #action><button class="lnk" @click="takeBack">Undo</button></template>
@@ -512,7 +544,10 @@ onBeforeUnmount(() => {
 .addbtn { min-width: 186px; }
 /* what is brought into sight clears the site's line, which stays at the top */
 .links { flex: 1; min-height: 0; scrollbar-gutter: stable; scroll-padding-top: var(--h-row); }
-.table { --cols: 14px minmax(0, 1fr) 84px 82px; }
+.table { --cols: 14px minmax(0, 1fr) 170px 84px 108px; }
+.tiemenu { position: fixed; width: 300px; max-height: calc(100vh - 24px); overflow-y: auto; }
+/* the pages a link is on give way first */
+@container (max-width: 940px) { .table { --cols: 14px minmax(0, 1fr) 0 84px 108px; } .table :deep(.pgs) { visibility: hidden; } }
 /* a site's own links, then a folder's line and the links in it */
 .tr { --in: 40px; }
 .tr.deep { --in: 60px; }

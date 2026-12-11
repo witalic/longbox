@@ -4,7 +4,7 @@
 import type {
   BrowseGroup, DraftCommit, Facets, FieldDef, FieldValues, FrameKind, ImportOverrides,
   ImportPlan, ImportProfile, ImportReport, ImportScan, LooseFile, MetaAction, MetaField, MetaHeld, MetaPreview,
-  MetaRun, MetaScope, MetaValue, PageFilter, PageLink, PausedImport, Recipe, Rule, RuleApply, RuleStats, SitePrefs, Source, SourceLayer,
+  MetaRun, MetaScope, MetaValue, PageFilter, PageLink, PageLinkEdits, PageLinkOn, PausedImport, Recipe, Rule, RuleApply, RuleStats, SitePrefs, Source, SourceLayer,
   CopyJob, PastDownload, PastJob,
   StoredPage, Subtitle, Title, TitleCard, UserPatch, ValuePage, ValuePeek,
 } from './data'
@@ -128,6 +128,8 @@ export const api = {
                    jsonBody('POST', { titleId, slot })),
   dropPageImage: (field: string, value: string) =>
     req<ValuePage>(`/pages/${field}/image?value=${encodeURIComponent(value)}`, { method: 'DELETE' }),
+  pageLinks: () => req<PageLinkOn[]>('/page-links'),
+  editPageLinks: (edits: PageLinkEdits) => req<PageLinkOn[]>('/page-links', jsonBody('POST', edits)),
   sources: () => req<Source[]>('/sources'),
   putSourcePrefs: (domain: string, body: SitePrefs) => req<Source[]>(`/sources/${domain}`, jsonBody('PUT', body)),
   putSourceLayer: (body: SourceLayer) => req<Source[]>('/source-layer', jsonBody('PUT', body)),

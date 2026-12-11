@@ -15,6 +15,8 @@ import HistoryNav from './HistoryNav.vue'
 import FilterBlock from './FilterBlock.vue'
 import Pager from './Pager.vue'
 import EmptyState from './EmptyState.vue'
+import MenuButton from './MenuButton.vue'
+import SavedPicker from './SavedPicker.vue'
 import TitleControls from './TitleControls.vue'
 import TitleGrid from './TitleGrid.vue'
 import { api } from '../api'
@@ -25,9 +27,10 @@ import { buildQuery, cacheCards, resetFilters, runVaultPass, store } from '../st
 import { editValueInMetadata, followValue, openAxis, openValuePage, showInLibrary, useShown, useTab } from '../nav'
 import { askConfirm } from '../confirm'
 import {
-  coverAt, coverStyle, emptyFacets, hueFor, initials, linkLabel, nameColor, readableUrl, siteOf,
-  type Facets, type PageLink, type PageRuleNote, type TitleCard, type ValuePage,
+  addressKey, coverAt, coverStyle, emptyFacets, hueFor, initials, linkLabel, nameColor, readableUrl, siteOf,
+  type Bookmark, type Facets, type PageLink, type PageRuleNote, type TitleCard, type ValuePage,
 } from '../data'
+import { savedAt } from '../pagelinks'
 
 const tab = useTab()
 const at = computed(() => (tab.place.kind === 'page' ? tab.place : null))
@@ -232,7 +235,10 @@ type PendingImage =
 const editing = ref(false)
 const saving = ref(false)
 const edDesc = ref('')
-const edLinks = ref<PageLink[]>([])
+// a row is a saved link from when it is put there: typing never turns one into the other
+type EdLink = PageLink & { saved?: boolean }
+const edLinks = ref<EdLink[]>([])
+let edBase: PageLink[] = [] // the links as Edit found them
 const edSpell = ref<string[]>([])
 const spellInput = ref('')
 const linkInput = ref('')
@@ -245,10 +251,12 @@ async function startEdit() {
   const v = p.value
   if (!read || !v) return
   edDesc.value = v.desc
-  edLinks.value = v.links.map((l) => ({ ...l }))
+  edLinks.value = v.links.map((l) => ({ ...l, saved: !!savedAt(l.url) }))
+  edBase = v.links.map((l) => ({ ...l }))
   edSpell.value = [...v.spellings]
   spellInput.value = ''
   linkInput.value = ''
+  tiedNow.value = ''
   setImage(null)
   picking.turn(false)
   editing.value = true
@@ -338,9 +346,49 @@ function addLink() {
   if (!url) return
   const full = /^https?:\/\//i.test(url) ? url : `https://${url}`
   if (!siteOf(full).host) return
-  edLinks.value.push({ url: full, label: linkLabel(full) })
   linkInput.value = ''
+  put(full, true)
 }
+// A link is on a page once. A saved one is that saved link — tied, not copied:
+// under the name and the address it has in Sources, which it follows.
+const tiedNow = ref('') // the saved link a paste just tied, by addressKey, to say so
+const chosen = computed(() => new Set(edLinks.value.map((l) => addressKey(l.url))))
+function put(url: string, pasted = false) {
+  const k = addressKey(url)
+  if (chosen.value.has(k)) return
+  const s = savedAt(url)
+  edLinks.value.push(s ? { url: s.b.url, label: s.b.name, saved: true } : { url, label: linkLabel(url) })
+  tiedNow.value = s && pasted ? k : ''
+}
+function toggleSaved(b: Bookmark) {
+  const k = addressKey(b.url)
+  if (!chosen.value.has(k)) return put(b.url)
+  edLinks.value = edLinks.value.filter((l) => addressKey(l.url) !== k)
+  if (tiedNow.value === k) tiedNow.value = ''
+}
+const kept = (l: PageLink) => savedAt(l.url)
+const keptRow = (l: EdLink) => (l.saved ? savedAt(l.url) : undefined)
+// What Save sends: this editor's links over the page's as they are NOW — a link
+// put on it or taken off elsewhere meanwhile (a saved link tied, moved, untied)
+// stays so — each address once.
+async function linksToSave(field: string, value: string): Promise<PageLink[]> {
+  const now = (await api.page(field, value)).links
+  const k = (l: PageLink) => addressKey(l.url)
+  const was = new Map(edBase.map((l) => [k(l), l])), is = new Map(now.map((l) => [k(l), l]))
+  const mine = edLinks.value.filter((l) => l.url.trim()).map((l) => ({ url: l.url.trim(), label: l.label.trim() }))
+  const ours = new Set(mine.map(k))
+  const all = [
+    ...mine.flatMap((l) => {
+      const b = was.get(k(l)), n = is.get(k(l))
+      if (!b) return [l] // put on it here
+      if (!n) return [] // taken off elsewhere since
+      return [b.url === l.url && b.label === l.label ? n : l] // as it is now, unless changed here
+    }),
+    ...now.filter((l) => !was.has(k(l)) && !ours.has(k(l))), // put on it elsewhere since
+  ]
+  return all.filter((l, i) => all.findIndex((x) => k(x) === k(l)) === i)
+}
+const shownName = (l: PageLink) => kept(l)?.b.name ?? (l.label || siteOf(l.url).name)
 let dragFrom = -1
 function dropLink(to: number) {
   if (dragFrom < 0 || dragFrom === to) return
@@ -370,7 +418,7 @@ async function saveEdit() {
   try {
     let out = await api.savePage(r.field, r.value, {
       desc: edDesc.value,
-      links: edLinks.value.filter((l) => l.url.trim()).map((l) => ({ url: l.url.trim(), label: l.label.trim() })),
+      links: await linksToSave(r.field, r.value),
       ...(spellingsChanged ? { spellings: edSpell.value } : {}),
     })
     const im = edImage.value
@@ -467,16 +515,29 @@ function lookUp() {
                    @dragstart="dragFrom = i" @dragover.prevent @drop.prevent="dropLink(i)">
                 <span class="grip" title="Drag to reorder">⋮⋮</span>
                 <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span>
-                <input v-model="l.url" class="in" spellcheck="false" />
-                <input v-model="l.label" class="in" :placeholder="siteOf(l.url).name" />
-                <button class="iconbtn plain" title="Remove" @click="edLinks.splice(i, 1)"><Icon name="x" :size="14" /></button>
+                <template v-if="keptRow(l)">
+                  <span class="kept in" title="A saved link: its name and its address are kept in Sources">
+                    <Icon name="star" :size="12" fill="currentColor" class="star" /><b>{{ keptRow(l)!.b.name }}</b>
+                    <span class="hint">{{ readableUrl(l.url).replace(/^https?:\/\//, '') }}</span></span>
+                  <span class="meta where" :title="keptRow(l)!.domain">{{ keptRow(l)!.b.folder || keptRow(l)!.domain }}</span>
+                  <button class="iconbtn plain" title="Untie — it stays saved" @click="toggleSaved(keptRow(l)!.b)"><Icon name="x" :size="14" /></button>
+                </template>
+                <template v-else>
+                  <input v-model="l.url" class="in" spellcheck="false" />
+                  <input v-model="l.label" class="in" :placeholder="siteOf(l.url).name" />
+                  <button class="iconbtn plain" title="Remove" @click="edLinks.splice(i, 1)"><Icon name="x" :size="14" /></button>
+                </template>
+                <div v-if="tiedNow && addressKey(l.url) === tiedNow" class="hint tiedsay">
+                  <Icon name="star" :size="10" fill="currentColor" class="star" />The address is saved already, so it is tied, not copied.</div>
               </div>
               <div class="lrow">
                 <span class="grip"></span>
                 <span class="g add">+</span>
                 <input v-model="linkInput" class="in" spellcheck="false" placeholder="Paste a link — the site names itself"
                        @keydown.enter.prevent="addLink" @blur="addLink" @paste="onLinkPaste" />
-                <span></span><span></span>
+                <span class="fromsaved"><MenuButton label="From saved links" icon="star" title="Tie links you saved in the browser" :width="340">
+                  <SavedPicker :value="p.value" :chosen="chosen" @toggle="toggleSaved" />
+                </MenuButton></span>
               </div>
             </div>
           </div>
@@ -530,7 +591,8 @@ function lookUp() {
           <div v-if="p.links.length" class="oneline" :class="{ whole: headOpen }"><span class="eyebrow">Links</span>
             <div class="fits">
               <button v-for="l in p.links" :key="l.url" class="chip" :title="readableUrl(l.url)" @click="newTab(l.url)">
-                <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span><span class="v">{{ l.label || siteOf(l.url).name }}</span></button>
+                <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span><span class="v">{{ shownName(l) }}</span>
+                <Icon v-if="kept(l)" name="star" :size="10" fill="currentColor" class="star" /></button>
             </div>
           </div>
           <!-- what it goes with: one line of it all, or its kinds line by line -->
@@ -664,6 +726,14 @@ function lookUp() {
 .lrow .grip { color: var(--tx3); font: 700 var(--fs-small)/1 var(--sans); letter-spacing: -1px; cursor: grab; }
 .lrow .g { width: 22px; height: 22px; margin: 0; border-radius: var(--r-ctl); }
 .g.add { background: var(--line); color: var(--tx3); }
+/* a saved link on the page: its name and its address are the saved link's */
+.kept { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; background: var(--bg2); cursor: default; }
+.kept > b { flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; line-height: 1.3; }
+.kept > .hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.star { flex: none; color: var(--fav); }
+.lrow > .where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.tiedsay { grid-column: 3 / -1; display: flex; align-items: center; gap: var(--sp-2); }
+.fromsaved { grid-column: 4 / -1; display: flex; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .spellin { width: 160px; }
 .chips + .hint { margin-top: 6px; }

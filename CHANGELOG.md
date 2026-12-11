@@ -20,6 +20,11 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
     to rename it, put it in another folder or make one.
   - The rail beside the browser unfolds a site into its folders.
   - A site's folders can be copied, empty, to other sites from its line on the Sources page.
+- **Saved links on the pages of values.** A link saved in the browser can be tied to an author's,
+  a tag's or any other value's page: from its line on the Sources page (the values named in it are
+  offered first), from the star's panel, or from the page's Edit with **From saved links**. It is the
+  same link, not a copy: the page shows it with its star under the name it has in Sources, and
+  follows it when it is renamed or moved. A link's line says which pages it is on.
 - **Background tabs sleep.** A tab left alone for half an hour gives its memory back and is there
   again when you open it, where it was scrolled and with its way back; a reopened session's tabs
   load only as you open them. Pinned and playing tabs stay awake. Settings → Browser sets how long,

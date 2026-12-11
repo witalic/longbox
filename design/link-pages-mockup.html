@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved links on a value's page: a mockup</title>
+<style>
+/* longbox's tokens and shared parts — the one source (design/design-system.md).
+   A component's own style names these tokens; it never writes a raw size,
+   radius, colour, shadow or layer. Two themes; the active one is stamped as
+   data-theme on <html> by the store. */
+:root {
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  /* type: seven sizes; 9 and 10 are set in mono only */
+  --fs-label: 9px; --fs-meta: 10px; --fs-small: 11px; --fs-ui: 12px; --fs-body: 13px; --fs-title: 15px; --fs-display: 22px;
+  /* display type outside the scale, one role each: the name heading a title's
+     or a value's own page (TitleView, ValuePage), and a value's initials where
+     its page has no picture (ValuePage) */
+  --fs-name: 30px; --fs-initial: 40px;
+  --h-chrome: 40px; --h-band: 44px; --h-row: 36px; --h-ctl: 30px; --h-ctl-s: 26px; --h-chip: 24px; --h-inline: 20px; --h-badge: 18px;
+  --r-in: 4px; --r-ctl: 6px; --r-box: 10px; --r-pill: 999px;
+  --sp-1: 4px; --sp-2: 6px; --sp-3: 8px; --sp-4: 12px; --sp-5: 16px; --sp-6: 24px; --sp-7: 32px;
+  /* a surface's left edge, where its bands and its content start: a view's;
+     a side panel or a popover sets its own */
+  --edge: 24px;
+  /* a toast stands above a dialog, so an error from the dialog's own action is seen */
+  --z-sticky: 10; --z-menu: 100; --z-dialog: 200; --z-toast: 300; --z-veil: 900;
+  --tile-s: 104px; --tile-m: 158px; --tile-l: 220px;
+  /* a video's own black, around and behind its frame, in either theme */
+  --letterbox: #000;
+  --ring: 0 0 0 2px var(--accentSoft);
+}
+:root[data-theme='dark'] {
+  --bg: #0a0b0d; --bg2: #0f1115; --panel: #15171b; --panel2: #1b1e24;
+  --line: #262a31; --hover: #2a2e36;
+  --tx: #e8eaef; --tx2: #9aa1ad; --tx3: #697080;
+  --accent: #7089e6; --accent-ink: #0d0e11; --accentSoft: rgba(112, 137, 230, .14);
+  --fav: #e0687a; --good: #5fb88a; --warn: #d6a44f; --danger: #e0687a;
+  --adult: #e0687a; --ai: #6bb6c4; --cens: #c48fd0;
+  /* what stands in for a cover, what dims the window behind a dialog, and
+     what sits over media (a cover's badge, its title, a button on it) */
+  --stand-in: #181a1f; --scrim: rgba(9, 10, 13, .62); --shade: rgba(9, 10, 13, .82); --on-media: #f2ede6;
+  --sh-1: 0 5px 14px rgba(0, 0, 0, .35); --sh-2: 0 14px 34px rgba(0, 0, 0, .5); --sh-3: 0 22px 50px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  /* softer than pure white-on-beige: panels are just off the background, the
+     LINES carry the structure (stronger than before), text eases off black */
+  --bg: #f0eeea; --bg2: #e6e3dd; --panel: #faf9f6; --panel2: #edeae4;
+  --line: #d2cdc2; --hover: #e2ded6;
+  --tx: #2a2c31; --tx2: #575d67; --tx3: #8d95a1;
+  --accent: #5f77d4; --accent-ink: #ffffff; --accentSoft: rgba(95, 119, 212, .15);
+  --fav: #d6516a; --good: #3f9e6f; --warn: #b07d2a; --danger: #d6516a;
+  --adult: #d6516a; --ai: #3d8fa0; --cens: #9a5fb0;
+  --stand-in: #dcd7ce; --scrim: rgba(42, 44, 49, .32); --shade: rgba(9, 10, 13, .72); --on-media: #f2ede6;
+  --sh-1: 0 4px 12px rgba(70, 58, 36, .16); --sh-2: 0 12px 30px rgba(70, 58, 36, .2); --sh-3: 0 20px 48px rgba(70, 58, 36, .26);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--tx);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; }
+a { color: var(--accent); text-decoration: none; }
+
+/* themed scrollbars — global (Chromium shell), so menus and panels match too */
+.scroll { overflow: auto; }
+/* STABLE scrollbar gutter on the main scroll columns: aspect-ratio covers make
+   the content height depend on the width, so an appearing scrollbar shrinks
+   the grid enough to not need it — and flickers in a feedback loop. Reserving
+   the gutter removes the width jump (and the phantom scrollbar with it). */
+.lmain, .amain, .viewscroll, .fbody { scrollbar-gutter: stable; }
+
+/* EVERY player, everywhere. Scrubbing with the arrows flips Chromium into
+   keyboard modality, and it answers with a focus ring — on the element, on the
+   built-in timeline, on whichever control last held focus. The keys are the
+   app's (VideoSurface handles them wherever it runs), so the ring marks nothing
+   a human can act on. Separate rules on purpose: a pseudo-element this engine
+   does not know would drop a whole comma-joined group with it. */
+video:focus { outline: none; }
+video:focus-visible { outline: none; }
+video::-webkit-media-controls-panel { outline: none; }
+video::-webkit-media-controls-timeline { outline: none; }
+video::-webkit-media-controls-play-button { outline: none; }
+video::-webkit-media-controls-fullscreen-button { outline: none; }
+*::-webkit-scrollbar { width: 11px; height: 11px; }
+*::-webkit-scrollbar-thumb { background: var(--hover); border-radius: var(--r-ctl); border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--tx3); background-clip: padding-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---- shared parts ---- */
+.mono { font-family: var(--mono); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  border: 1px solid var(--line); background: var(--panel); color: var(--tx);
+  border-radius: var(--r-ctl); height: var(--h-ctl); padding: 0 12px; cursor: pointer;
+  font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
+/* a button with nothing to do must look it: a click that does nothing reads as a broken app */
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.accent:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--tx2); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+/* compact: the 26px sibling, for buttons that sit inside a panel row rather than in a band */
+.btn.small { height: var(--h-ctl-s); padding: 0 10px; gap: 5px; font-size: var(--fs-small); }
+/* a button that destroys something — never the only signal, always beside a word
+   that says what goes; filled only as the confirming button of a dialog */
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.btn.danger:hover:not(:disabled) { border-color: var(--danger); }
+.btn.danger.fill { background: var(--danger); border-color: var(--danger); color: var(--accent-ink); }
+/* a button saying, for a moment, that what it did is done ("Saved") — the
+   answer belongs on the button that was pressed (moment.ts) */
+.btn.done, .btn.done:hover:not(:disabled) { background: var(--good); border-color: var(--good); color: var(--bg); }
+/* a band button whose panel is open (Filters) */
+.btn.on { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
+/* the count badge a button or a row carries */
+.numbadge {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: 16px; height: 16px; padding: 0 5px; border-radius: var(--r-pill);
+  background: var(--accent); color: var(--accent-ink); font: 600 var(--fs-label)/1 var(--mono);
+}
+/* a text action, in prose or a section head; .quiet for the lesser one */
+.lnk { border: 0; background: none; padding: 0; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); cursor: pointer; text-align: left; }
+.lnk:disabled { color: var(--tx3); cursor: default; }
+.lnk.quiet { color: var(--tx3); }
+.lnk.quiet:hover:not(:disabled) { color: var(--tx2); }
+/* reads as the text it stands among, until pointed at: a site's name, a title's */
+.lnk.plain { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--tx2); font: 500 var(--fs-ui)/1.3 var(--sans); }
+.lnk.plain:disabled { color: var(--tx3); }
+.lnk.plain:hover:not(:disabled) { color: var(--accent); }
+/* what it does cannot be taken back */
+.lnk.danger { color: var(--danger); }
+
+.iconbtn {
+  width: var(--h-ctl); height: var(--h-ctl); flex: none; padding: 0; border: 1px solid var(--line);
+  background: var(--panel); border-radius: var(--r-ctl); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--tx2);
+}
+.iconbtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.iconbtn:disabled { opacity: .35; cursor: default; }
+.iconbtn.small { width: var(--h-ctl-s); height: var(--h-ctl-s); }
+.iconbtn.plain { border-color: transparent; background: transparent; }
+.iconbtn.plain:hover:not(:disabled) { background: var(--hover); border-color: transparent; color: var(--tx); }
+/* inside a chip, a field, a tab or a row */
+.iconbtn.inline { width: var(--h-inline); height: var(--h-inline); border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx3); }
+.iconbtn.inline:hover:not(:disabled) { background: var(--hover); color: var(--tx); }
+.iconbtn.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+/* removes something: says so when pointed at */
+.iconbtn.danger:hover:not(:disabled) { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.iconbtn.plain.danger:hover:not(:disabled), .iconbtn.inline.danger:hover:not(:disabled) { border-color: transparent; }
+/* over a cover or a page */
+.iconbtn.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+.iconbtn.media.on { background: var(--shade); color: var(--fav); }
+
+/* a dropdown's trigger */
+.dd {
+  display: inline-flex; align-items: center; gap: var(--sp-3);
+  height: var(--h-ctl); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+  background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.dd:hover, .dd.on { border-color: var(--accent); }
+.dd .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+.dd .chev { color: var(--tx3); }
+
+/* segmented control — the one way to pick one of a few */
+.seg { display: inline-flex; gap: 2px; height: var(--h-ctl); padding: 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); }
+.seg .opt {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: 24px;
+  padding: 0 10px; border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.seg .opt:hover:not(:disabled) { color: var(--tx); }
+.seg .opt:disabled { opacity: .45; cursor: default; }
+.seg .opt.on { background: var(--accentSoft); color: var(--accent); }
+.seg .opt .meta { color: inherit; opacity: .7; }
+/* what the options set, named inside the track before them */
+.seg .k { align-self: center; padding: 0 var(--sp-1) 0 var(--sp-2); font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* compact: inside a panel */
+.seg.small { height: var(--h-ctl-s); }
+.seg.small .opt { padding: 0 8px; font-size: var(--fs-small); }
+.seg .opt.ic { padding: 0 6px; }
+
+/* the panels of one surface; in a 44 band, the band sets the height */
+.tabs { display: flex; flex: none; align-items: stretch; gap: 18px; height: var(--h-row); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); }
+.tabs .tab {
+  position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0; border: 0; background: none;
+  color: var(--tx2); font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.tabs .tab:hover { color: var(--tx); }
+.tabs .tab.on { color: var(--tx); }
+.tabs .tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+
+/* a value, always a pill; a long one is cut in its .v, and the chip's title holds it whole */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; height: var(--h-chip); padding: 0 9px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--panel2); color: var(--tx);
+  font: 500 var(--fs-small)/1 var(--sans); white-space: nowrap;
+}
+.chip .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+/* only a chip that does something when clicked says so when pointed at */
+.chip:is(button, a, .link) { cursor: pointer; }
+.chip:is(button, a, .link):hover:not(:disabled) { border-color: var(--accent); }
+.chip:disabled { cursor: default; }
+/* .chip's font shorthand would otherwise take the family back from .mono */
+.chip.mono { font-family: var(--mono); }
+/* what the value is of, inside the chip before it */
+.chip .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* a filter's value, included or ruled out */
+.chip.inc { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.chip.exc { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.chip.exc .v { text-decoration: line-through; color: var(--tx2); }
+.chip .sign { font: 600 var(--fs-small)/1 var(--mono); }
+.chip.inc .sign { color: var(--accent); }
+.chip.exc .sign { color: var(--danger); }
+/* the quieter one: a tag, a value only some hold, one given from elsewhere */
+.chip.dashed { border-style: dashed; background: transparent; color: var(--tx2); }
+.chip.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+.chip.on .meta { color: inherit; opacity: .7; }
+/* removable: an inline button at its end */
+.chip.rm { padding-right: 3px; }
+.chip .iconbtn.inline { width: 18px; height: 18px; border-radius: var(--r-pill); }
+/* a person's chip leads with their avatar */
+.chip > .av:first-child { margin-left: -7px; }
+
+/* a mark or a status; a tone is its colour, and the border follows it */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; height: var(--h-badge); padding: 0 6px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--r-in); color: var(--tx3);
+  font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+/* in a title's head */
+.badge.large { height: 22px; padding: 0 8px; }
+.badge.accent { color: var(--accent); } .badge.good { color: var(--good); } .badge.warn { color: var(--warn); }
+.badge.danger { color: var(--danger); } .badge.ai { color: var(--ai); } .badge.cens { color: var(--cens); }
+.badge.solid { border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+/* over a cover or a page */
+.badge.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+
+/* a person, drawn by Avatar: their picture, or their initials on their name's colour */
+.av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--on-media); font: 600 var(--fs-small)/1 var(--sans); }
+.av.s20 { width: 20px; height: 20px; font-size: var(--fs-label); }
+.av.s40 { width: 40px; height: 40px; font-size: var(--fs-title); }
+
+/* a text input, wherever one is typed into */
+.in {
+  width: 100%; height: var(--h-ctl); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+  background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); outline: none;
+}
+.in:focus { border-color: var(--accent); box-shadow: var(--ring); }
+.in::placeholder { color: var(--tx3); font-weight: 400; }
+.in.bad { border-color: var(--danger); }
+.in.small { height: var(--h-ctl-s); padding: 0 8px; font-size: var(--fs-small); }
+/* .in's font shorthand would otherwise take the family back from .mono */
+.in.mono { font-family: var(--mono); }
+/* longer text: grows with the rows it is given, never below three lines' worth */
+.in.area { height: auto; min-height: 64px; padding: 7px 10px; line-height: 1.45; font-weight: 400; resize: vertical; }
+/* a field with a leading icon (a search), and room for an inline clear button */
+.inbox { position: relative; display: flex; align-items: center; }
+.inbox > svg { position: absolute; left: 10px; color: var(--tx3); pointer-events: none; }
+.inbox > .in { padding-left: 30px; padding-right: 28px; }
+.inbox > .iconbtn { position: absolute; right: 5px; }
+/* a field and its label: the label above (.field), or beside it in a grid (.form) */
+.field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.flabel { font: 500 var(--fs-small)/1.2 var(--sans); color: var(--tx2); }
+.form { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px var(--sp-5); align-items: center; }
+.form > .hint { grid-column: 2; margin-top: -4px; }
+/* a checkbox or a radio with its label; a button carries one as well as a label does */
+.check {
+  display: inline-flex; align-items: center; gap: var(--sp-3); padding: 0; border: 0; background: none;
+  color: var(--tx); font: 500 var(--fs-ui)/1.2 var(--sans); text-align: left; cursor: pointer;
+}
+.check.dis, .check:disabled { opacity: .45; cursor: default; }
+/* a checkbox — the app draws its own, so it looks the same in every panel */
+.fbox { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: var(--r-in); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-ink); }
+.fbox.on { background: var(--accent); border-color: var(--accent); }
+/* ruled out: a filter's value excluded */
+.fbox.exc { background: var(--danger); border-color: var(--danger); }
+/* over a cover or a page */
+.fbox.media { width: 20px; height: 20px; border-radius: var(--r-ctl); border-color: var(--on-media); background: var(--shade); }
+.fbox.media.on { background: var(--accent); border-color: var(--accent); }
+.radio { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.radio.on { border-color: var(--accent); }
+.radio.on::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+/* an on/off switch (a rule enabled, a site shown in the browser) */
+.toggle { width: 26px; height: 15px; border-radius: var(--r-pill); background: var(--line); position: relative; flex: none; cursor: pointer; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--tx3); transition: left .12s ease; }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { left: 13px; background: var(--accent-ink); }
+
+/* every menu: the same surface, the same rows; where it hangs and how wide it is are its own */
+.menu {
+  display: flex; flex-direction: column; gap: 1px; min-width: 200px; padding: var(--sp-1);
+  border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu);
+}
+/* one line, never squeezed by a menu held to a height; a long label is cut in its .v */
+.menu .item {
+  display: flex; align-items: center; gap: var(--sp-3); flex: none; width: 100%; height: var(--h-ctl); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: none; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.menu .item > svg { color: var(--tx3); }
+.menu .item:hover:not(:disabled), .menu .item.hov { background: var(--hover); color: var(--tx); }
+.menu .item:disabled { opacity: .45; cursor: default; }
+/* the current one: the tab in front, the option chosen — the same mark as a picked row */
+.menu .item.on { background: var(--accentSoft); color: var(--tx); }
+.menu .item .v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.menu .item .meta, .menu .item .tick { margin-left: auto; flex: none; }
+.menu .item .tick { color: var(--accent); }
+.menu .item.danger, .menu .item.danger > svg { color: var(--danger); }
+.menu .sep { flex: none; height: 1px; margin: var(--sp-1) calc(-1 * var(--sp-1)); background: var(--line); }
+.menu .mlabel { flex: none; padding: 8px 10px 5px; }
+/* hung from a button of a dialog */
+.menu.over { z-index: var(--z-dialog); }
+/* a popover: a menu's surface with a head */
+.pop { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu); overflow: hidden; }
+.pop .phead { display: flex; flex: none; align-items: center; gap: var(--sp-3); height: var(--h-row); padding: 0 6px 0 14px; border-bottom: 1px solid var(--line); font: 600 var(--fs-ui)/1 var(--sans); }
+.pop .phead .iconbtn { margin-left: auto; }
+.pop .pbody { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+
+/* every surface that groups settings or facts */
+.card { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+/* a setting or a fact: what it is on the left, its control on the right */
+.card .srow { display: flex; align-items: center; gap: var(--sp-5); min-height: var(--h-band); padding: 9px var(--sp-5); }
+.card .srow + .srow { border-top: 1px solid var(--line); }
+.srow .what { flex: 1; min-width: 0; }
+.srow .what > b { display: block; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
+.srow .what > span { display: block; margin-top: 2px; }
+
+/* ---- bands: 40 for the window's chrome, 44 for work ----
+   EVERY in-app view ends with the same 44px foot band (.lfoot; its line runs on
+   into the rail's foot). Browse and the reader are immersive and exempt. */
+.viewcol { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.viewscroll { flex: 1; min-height: 0; overflow-y: auto; }
+/* the window's own strips: a toolbar over a page, a window's title bar */
+.chrome { display: flex; align-items: center; gap: 9px; flex: none; height: var(--h-chrome); padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+/* a view's head, a panel's head, a tool line: the surface's edge on the left,
+   16 on the right; a button can be one */
+.band { display: flex; align-items: center; gap: 10px; flex: none; height: var(--h-band); padding: 0 var(--sp-5) 0 var(--edge); border: 0; border-bottom: 1px solid var(--line); }
+.band .right, .lfoot .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+/* tabs in a band: the band sets the height and draws the line */
+.band > .tabs { align-self: stretch; height: auto; padding: 0; border: 0; }
+.lfoot { flex: none; height: var(--h-band); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5) 0 var(--edge); border-top: 1px solid var(--line); background: var(--bg2); }
+
+/* ---- frameless chrome (desktop shell only; html gets .frameless) ----
+   ONLY the top band drags the window: the tab strip's empty stretch and the
+   brand. Every interactive child opts out explicitly. */
+html.frameless .tabbar { -webkit-app-region: drag; padding-right: 138px; }
+html.frameless .tabbar .tab,
+html.frameless .tabbar .tact,
+html.frameless .tabbar .stripbtn,
+html.frameless .tabbar .stripend,
+html.frameless .tabbar .tabnew,
+html.frameless .tabbar .alltabs,
+/* a tab's right-click menu opens over the band */
+html.frameless .tabmenu { -webkit-app-region: no-drag; }
+/* a browser page gone fullscreen covers the strip, which would still drag */
+html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
+
+/* ---- text roles ---- */
+.h1 { margin: 0; font: 600 var(--fs-display)/1.1 var(--sans); letter-spacing: -.4px; color: var(--tx); }
+/* a dialog's, a section's, an empty state's */
+.title { margin: 0; font: 600 var(--fs-title)/1.3 var(--sans); color: var(--tx); }
+.prose { font: 400 var(--fs-body)/1.55 var(--sans); color: var(--tx2); }
+/* beside a heading */
+.count { font: 500 var(--fs-body)/1 var(--mono); color: var(--tx3); white-space: nowrap; flex: none; }
+/* counts, sizes and dates beside a row or an option */
+.meta { font: 500 var(--fs-meta)/1 var(--mono); color: var(--tx3); white-space: nowrap; }
+/* something is going on */
+.meta.hot { color: var(--accent); }
+/* a section's or a field's label */
+.eyebrow { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
+.hint { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
+/* flex, so a warn icon before the message sits beside it */
+.err { display: flex; align-items: flex-start; gap: var(--sp-2); font: 500 var(--fs-small)/1.45 var(--sans); color: var(--danger); }
+/* a label, its count, and actions on the right */
+.sechead { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); }
+.sechead .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+
+/* ---- status ---- */
+/* a note inside a view, led by its 14px icon */
+.callout { display: flex; align-items: flex-start; gap: var(--sp-3); padding: 8px 10px; border: 1px solid; border-radius: var(--r-ctl); color: var(--tx2); font: 400 var(--fs-ui)/1.5 var(--sans); }
+.callout > svg { margin-top: 2px; }
+.callout b { color: var(--tx); font-weight: 600; }
+.callout.info { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.callout.info > svg { color: var(--accent); }
+.callout.warn { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.callout.warn > svg { color: var(--warn); }
+.callout.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.callout.danger > svg { color: var(--danger); }
+.callout.good { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); background: color-mix(in srgb, var(--good) 7%, transparent); }
+.callout.good > svg { color: var(--good); }
+/* progress (ProgressBar); .quiet for a share of a whole, where nothing is under way */
+.bar { display: block; height: 4px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.bar.done > span { background: var(--good); }
+.bar.bad > span { background: var(--danger); }
+.bar.quiet > span { background: var(--tx3); }
+/* in the colour of the text it stands beside */
+.spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
+.spin.small { width: 12px; height: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* ---- dialog, toast, empty state ---- */
+/* behind a dialog (Dialog): the window dimmed, the dialog centred over it */
+.scrim { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; background: var(--scrim); }
+.dialog { width: 420px; max-width: calc(100vw - 40px); padding: 20px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); box-shadow: var(--sh-3); }
+.dialog .prose { margin: 8px 0 0; }
+.dialog > .acts { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: 20px; }
+/* more than a question: what it holds scrolls between its title and its foot */
+.dialog.wide { display: flex; flex-direction: column; width: 600px; max-height: calc(100vh - 48px); }
+.dialog.wide > .scroll { flex: 1; min-height: 0; margin: var(--sp-4) -20px 0; padding: 0 20px; }
+/* a list to work in: it draws its own bands */
+.dialog.large { display: flex; flex-direction: column; width: 900px; height: min(680px, calc(100vh - 48px)); padding: 0; overflow: hidden; }
+/* a passing answer (Toast, stacked by App.vue): led by its tone's icon; the
+   words wrap, the action and the close stay whole */
+.toast { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; max-width: 520px; padding: var(--sp-2) 6px var(--sp-2) 12px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); color: var(--tx); font: 500 var(--fs-ui)/1.35 var(--sans); }
+.toast > svg, .toast > button { flex: none; }
+.toast .v { min-width: 0; overflow-wrap: anywhere; }
+.toast.good > svg { color: var(--good); }
+.toast.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.toast.danger > svg { color: var(--danger); }
+.toast .lnk { font-size: var(--fs-ui); margin-left: 4px; }
+/* nothing here, and what to do about it (EmptyState); .inset is the dashed box inside a panel */
+.empty { display: flex; flex-direction: column; align-items: center; max-width: 440px; margin: 0 auto; padding: 40px var(--sp-6); text-align: center; }
+.empty .ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel2); color: var(--tx3); }
+.empty .prose { margin: 0; font-size: var(--fs-ui); }
+.empty .title + .prose { margin-top: 6px; }
+.empty .acts { display: flex; gap: var(--sp-3); margin-top: var(--sp-5); }
+.empty.inset { max-width: none; padding: 22px; border: 1px dashed var(--line); border-radius: var(--r-box); }
+.empty.inset .ico { display: none; }
+
+/* ---- lists: three row heights, 30 / 36 / 44 ---- */
+/* a column of rows; where it scrolls and how far it is inset are its own */
+.list { display: flex; flex-direction: column; gap: 1px; }
+/* one line, never wrapped: what it is (.main, cut when long), its marks, and at
+   its end the actions (.acts) that show when it is pointed at */
+.row {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left;
+}
+/* only a row that does something when clicked says so when pointed at */
+.row:is(button, a, .link) { cursor: pointer; }
+.row > svg { flex: none; color: var(--tx3); }
+.row .main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.row .acts { display: flex; flex: none; align-items: center; gap: 2px; visibility: hidden; }
+/* only a row that does something answers the pointer; a group head does not */
+.row:is(button, a, .link):hover { background: var(--hover); }
+.row:hover .acts, .row:focus-within .acts { visibility: visible; }
+/* picked */
+.row.on { background: var(--accentSoft); }
+.row.on .main, .row.on > svg { color: var(--accent); }
+.row.dense { height: var(--h-ctl); }
+.row.two { height: var(--h-band); }
+/* a row that adds one: quiet until pointed at */
+.row.add { color: var(--tx3); }
+.row.add:hover { color: var(--accent); }
+.row.add > svg { color: inherit; }
+/* two lines: what it is in a <b>, and a .hint or a .meta under it, each cut */
+.row.two .main > *, .table .tr.two .main > * { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.row.two .main > b, .table .tr.two .main > b { font-weight: 500; }
+.row.two .main > :is(.hint, .meta), .table .tr.two .main > :is(.hint, .meta) { margin-top: 1px; line-height: 1.3; }
+/* the rail's way to each place */
+.navitem {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 12px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-body)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.navitem > svg { flex: none; }
+.navitem:hover { background: var(--hover); color: var(--tx); }
+.navitem.on { background: var(--accentSoft); color: var(--accent); }
+.navitem .meta { margin-left: auto; }
+/* a rail section's head: its label, a hint, and the chevron when it folds */
+.railsec { display: flex; align-items: center; gap: var(--sp-2); flex: none; width: 100%; height: var(--h-ctl); padding: 0 12px; border: 0; background: none; color: inherit; text-align: left; }
+.railsec > .eyebrow { flex: 1; min-width: 0; }
+.railsec > svg { margin-left: auto; color: var(--tx3); }
+button.railsec { cursor: pointer; }
+button.railsec:hover > .eyebrow { color: var(--tx2); }
+/* rows of the same columns (--cols) under a head of .eyebrow cells; a text cell
+   is a span and is cut, a cell that holds controls is a div */
+.table { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+.table .th, .table .tr { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--sp-4); flex: none; padding: 0 14px; white-space: nowrap; }
+.table .th { height: var(--h-ctl); border-bottom: 1px solid var(--line); }
+.table .tr { height: var(--h-row); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); }
+.table .tr + .tr { border-top: 1px solid var(--line); }
+.table .tr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.table .tr.link { cursor: pointer; }
+.table .tr.link:hover { background: var(--hover); }
+.table .tr.on { background: var(--accentSoft); }
+/* pointed at, a picked row still looks picked */
+.table .tr.link.on:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.table .tr.dense { height: var(--h-ctl); }
+.table .tr.two { height: var(--h-band); }
+.table :is(.th, .tr) .num { text-align: right; }
+.table .tr .acts { display: flex; align-items: center; justify-content: flex-end; gap: 2px; visibility: hidden; }
+.table .tr:hover .acts, .table .tr:focus-within .acts { visibility: visible; }
+/* a line between groups of its rows: a day, a kind */
+.table .grp { display: flex; align-items: center; gap: var(--sp-3); flex: none; height: var(--h-ctl); padding: 0 14px; border-top: 1px solid var(--line); background: var(--bg2); }
+.table .th + .grp { border-top: 0; }
+.table .grp + .tr { border-top: 1px solid var(--line); }
+.table .grp > .lnk { margin-left: auto; }
+/* what a row is, by its icon, and how it is doing */
+.table .tr > svg { color: var(--tx3); }
+.table .tr > svg.hot { color: var(--accent); }
+.table .tr > svg.good { color: var(--good); }
+.table .tr > svg.warn { color: var(--warn); }
+.table .tr > svg.bad { color: var(--danger); }
+/* a cell of figures, and what one can say by its colour */
+.table .tr .fig { font: 500 var(--fs-small)/1.3 var(--mono); color: var(--tx2); }
+.table .tr .fig.dim { color: var(--tx3); }
+.table .tr .fig.warn { color: var(--warn); }
+.table .tr .fig.bad { color: var(--danger); }
+/* full-bleed in a view: no box, the rows start at the view's edge and each is
+   closed by a line; visible, so a head can stick in the scroll around it */
+.table.flush { overflow: visible; border: 0; border-radius: 0; background: none; }
+.table.flush :is(.th, .tr) { padding: 0 var(--sp-5) 0 var(--edge); }
+.table.flush .tr { border-bottom: 1px solid var(--line); }
+.table.flush .tr + .tr { border-top: 0; }
+/* a tree in it: a .grp is a line over what it holds — its box, its chevron, its
+   icon, its name, its count, and at the end what can be done to it. .head is the
+   top level and stays in sight, .label only names what follows it. How far a
+   level stands in is --in: a line's own, and the rows' under it */
+.table.tree { --in: 0px; user-select: none; }
+.tree .grp { position: relative; height: var(--h-row); padding: 0 var(--sp-5) 0 var(--edge); border-top: 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.tree .grp + .tr { border-top: 0; }
+.tree .grp.link { cursor: pointer; }
+.tree .grp.link:not(.head):hover { background: var(--hover); }
+.tree .grp.head { position: sticky; top: 0; z-index: 3; background: var(--bg2); }
+.tree .grp.label { height: var(--h-ctl); }
+.tree .grp > .check { align-self: stretch; margin-right: calc(var(--sp-1) + var(--in)); }
+.tree .grp > svg { flex: none; color: var(--tx3); }
+.tree .grp > .chev { transition: transform .12s ease; }
+.tree .grp.shut > .chev { transform: rotate(-90deg); }
+.tree .grp > .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
+.tree .grp.head > .name { font-size: var(--fs-body); }
+.tree .grp.head > svg:not(.chev) { color: var(--tx2); }
+.tree .grp > .in { width: 260px; }
+.tree .grp > .right { display: flex; flex: none; align-items: center; gap: var(--sp-4); margin-left: auto; }
+.tree .grp .acts { display: flex; gap: 2px; visibility: hidden; }
+.tree .grp:hover .acts, .tree .grp:focus-within .acts { visibility: visible; }
+.tree .tr .check { height: 100%; }
+.tree .tr.two .main { position: relative; min-width: 0; padding-left: calc(var(--in) + 22px); }
+.tree .tr.two .main > svg { position: absolute; left: calc(var(--in) + 1px); top: 50%; margin-top: -6px; }
+/* taken by its grip, in the edge: shown where it can be dragged */
+.tree .grip { position: absolute; left: 4px; top: 0; bottom: 0; width: 16px; display: flex; align-items: center; justify-content: center; color: var(--tx2); cursor: grab; visibility: hidden; }
+.tree .grip svg { transform: rotate(90deg); }
+.tree :is(.tr, .grp):hover > .grip { visibility: visible; }
+.tree .tr { position: relative; }
+/* where what is dragged would land: before a line, after it, or in it */
+.tree .before { box-shadow: inset 0 2px 0 var(--accent); }
+.tree .after { box-shadow: inset 0 -2px 0 var(--accent); }
+.tree .into { background: var(--accentSoft); box-shadow: inset 0 0 0 1px var(--accent); }
+/* just put here, so it is found */
+.tree .fresh { animation: fresh 1.6s ease-out; }
+@keyframes fresh { 0%, 35% { background: color-mix(in srgb, var(--good) 22%, var(--bg)); } }
+
+/* ---- covers: one tile wherever a cover is shown, one thumbnail wherever a page is ---- */
+/* a grid of tiles, each at least --tile wide */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 20px var(--sp-5); }
+.tile { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+/* the stand-in shows until the art has come, and wherever there is none; how
+   wide a cover is is its own, its height follows */
+.cover { position: relative; display: block; flex: none; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r-ctl); background: var(--stand-in); box-shadow: var(--sh-1); }
+.cover .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* its corners: the marks top-left, the favourite top-right */
+.cover .nw { position: absolute; top: var(--sp-2); left: var(--sp-2); display: flex; gap: var(--sp-1); }
+.cover .ne { position: absolute; top: var(--sp-2); right: var(--sp-2); }
+/* no art: the title's initial, and a line where the shadow was */
+.cover.none { box-shadow: none; border: 1px solid var(--line); }
+.cover.none .art { color: var(--tx3); font: 600 26px/1 Georgia, serif; }
+/* how far it has been read or watched, along the foot of a cover or a poster */
+.prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--shade); }
+.prog > span { display: block; height: 100%; background: var(--accent); }
+/* only a tile or a cover that opens something says so when pointed at; .on is picked */
+.tile.link, .cover.link { cursor: pointer; }
+.tile.link:not(.on):hover .cover, .cover.link:not(.on):hover { outline: 1px solid var(--accent); outline-offset: 2px; }
+.tile.on .cover, .cover.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a tile's geometry never follows its title: two lines are kept whether the
+   title needs them or not, and the meta line clips rather than wraps */
+.tile .tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 2.6em; overflow: hidden; color: var(--tx); font: 600 var(--fs-ui)/1.3 var(--sans); }
+.tile .tm { display: flex; align-items: center; gap: var(--sp-2); height: 12px; margin-top: -3px; overflow: hidden; white-space: nowrap; }
+.tile .tm .meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+/* a page's thumbnail: the whole page on the stand-in, its number a .badge.media
+   in the corner; the image is absolute, so the tile's size never waits on it */
+.ptile {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none; aspect-ratio: 2 / 3;
+  overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--stand-in);
+}
+.ptile > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.ptile > .badge { position: absolute; right: var(--sp-1); bottom: var(--sp-1); }
+.ptile:is(button, .link) { cursor: pointer; }
+.ptile:is(button, .link):hover { border-color: var(--accent); }
+.ptile.on { border-color: var(--accent); box-shadow: var(--ring); }
+
+</style>
+<style>
+/* ---- around the app: the switches and the notes ---- */
+body { display: flex; flex-direction: column; overflow: hidden; background: var(--bg2); }
+.outer { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-5); }
+.stage { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--sp-5) var(--sp-5); }
+.holder { margin: 0 auto; }
+.notes { max-width: 1280px; margin: var(--sp-5) auto 0; padding: var(--sp-5) var(--sp-6); border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); font: 400 var(--fs-body)/1.55 var(--sans); color: var(--tx2); }
+.notes h2 { margin: 0 0 var(--sp-3); font: 600 var(--fs-title)/1.2 var(--sans); color: var(--tx); }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li + li { margin-top: 4px; }
+.notes b { color: var(--tx); font-weight: 600; }
+
+/* ---- the app's window ---- */
+.frame { position: relative; display: flex; flex-direction: column; overflow: hidden; transform-origin: 0 0; width: 1280px; height: 800px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--bg); user-select: none; }
+.tabbar { height: var(--h-chrome); flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding-left: 14px; }
+.brand { display: flex; align-items: center; gap: 9px; padding-right: 18px; flex: none; }
+.brand .logo { width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(#8194f4, #3e4eb2); }
+.brand b { font: 700 var(--fs-body)/1 var(--sans); letter-spacing: -.2px; }
+.ftab { position: relative; align-self: flex-end; display: inline-flex; align-items: center; gap: 7px; height: 35px; width: 200px; padding: 0 9px; margin-right: 3px; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: 0; border-radius: var(--r-box) var(--r-box) 0 0; background: color-mix(in srgb, var(--panel) 55%, var(--bg2)); color: var(--tx3); font: 500 var(--fs-ui)/1 var(--sans); overflow: hidden; }
+.ftab.fit { width: auto; }
+.ftab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.ftab.on { background: var(--bg); color: var(--tx); border-color: var(--line); }
+.ftab.on::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 2.5px 0 var(--accent); }
+.fav { width: 16px; height: 16px; flex: none; border-radius: var(--r-in); display: inline-flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--on-media); }
+.approw { flex: 1; min-height: 0; display: flex; }
+.side { width: 220px; flex: none; background: var(--bg2); border-right: 1px solid var(--line); display: flex; flex-direction: column; --edge: var(--sp-5); }
+.nav { padding: 12px 10px 6px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.side .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+.appmain { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; }
+.layer { position: absolute; z-index: var(--z-menu); }
+
+/* ---- Sources (SourcesView, LinkRow) ---- */
+.sources { flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.sources .right { min-width: 0; }
+.sources .right > * { flex: none; }
+.sources .right > .sbox { flex: 0 1 240px; }
+.sitepick { width: 232px; }
+.addbtn { min-width: 186px; }
+.links { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+/* NEW: the pages a link is on, a column of its own */
+.sources .table { --cols: 14px minmax(0, 1fr) 190px 84px 104px; }
+.tr { --in: 40px; }
+.tr.deep { --in: 60px; }
+.grp.folder { --in: 20px; }
+.grp > .ficon { color: var(--tx2); fill: var(--tx2); }
+.newf { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; }
+.main > .saved { color: var(--fav); }
+.tr.hov { background: var(--hover); }
+.tr.hov .acts { visibility: visible; }
+.pgs { display: flex; align-items: center; gap: var(--sp-1); min-width: 0; overflow: hidden; }
+.pgs > .chip { min-width: 0; max-width: 150px; }
+.pgs > .meta { flex: none; }
+
+/* NEW: the panel that ties a link to a page */
+.tie { width: 300px; }
+.tie .find { padding: var(--sp-1); }
+.tie .find .inbox { width: 100%; }
+.tie .vals { display: flex; flex-direction: column; gap: 1px; max-height: 320px; }
+.tie .say { padding: var(--sp-1) 10px var(--sp-2); }
+.vdot { width: 16px; height: 16px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--on-media); }
+.vdot.sq { border-radius: var(--r-in); }
+
+/* ---- the browser and the star's panel (BrowserView, SavedPage) ---- */
+.browser { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tbar { height: var(--h-band); flex: none; display: flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-4); border-bottom: 1px solid var(--line); background: var(--bg2); }
+.tbar .url { flex: 1; min-width: 0; margin: 0 var(--sp-3); }
+.tbar .url .in { font-family: var(--mono); }
+.tbar .star { color: var(--fav); }
+.page { flex: 1; min-height: 0; padding: 32px 48px; background: #f4f1ea; color: #2a2a2a; font: 400 15px/1.6 Georgia, serif; overflow: hidden; }
+.page h1 { font: 700 30px/1.2 Georgia, serif; margin: 0 0 12px; }
+.page .ph { height: 180px; border-radius: 8px; background: linear-gradient(135deg, #d9cbb1, #b9c8c4); margin: 20px 0; }
+.sp { width: 320px; --edge: var(--sp-5); }
+.sp .si { color: var(--fav); }
+.sp .t { flex: 1; min-width: 0; font: 600 var(--fs-body)/1.2 var(--sans); color: var(--tx); }
+.sp .t small { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.sp .sec { padding: var(--sp-3) var(--sp-2); }
+.sp .sec + .sec { border-top: 1px solid var(--line); }
+.sp .plbl { margin: 2px 10px var(--sp-2); }
+.sp .name { padding: 0 10px var(--sp-1); }
+.sp .picks { max-height: 186px; }
+.sp .lfoot { border-radius: 0 0 var(--r-box) var(--r-box); }
+.sp .gap { flex: 1; }
+/* NEW: the pages it is on, and finding another */
+.sp .onpg { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: 0 10px var(--sp-3); }
+.sp .tfind { padding: 0 10px; }
+.sp .tfind .inbox { width: 100%; }
+.sp .hits { margin-top: var(--sp-1); }
+
+/* ---- a value's page (ValuePage) ---- */
+.vp { position: relative; display: flex; flex: 1; min-height: 0; overflow: hidden; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.crumb { display: flex; align-items: center; gap: 7px; min-width: 0; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx3); white-space: nowrap; }
+.crumb b { color: var(--tx); font-weight: 600; }
+.crumb .editing { color: var(--warn); }
+.band > .right { flex: 1 0 auto; justify-content: flex-end; }
+.hero { position: relative; display: flex; gap: var(--sp-6); padding: 22px 24px 20px; border-bottom: 1px solid var(--line); }
+.face { width: 104px; height: 104px; flex: none; border-radius: 50%; border: 1px solid var(--line); overflow: hidden; background: linear-gradient(135deg, #6d8fd8, #3e4eb2); display: flex; align-items: center; justify-content: center; font: 600 var(--fs-initial)/1 var(--sans); color: var(--on-media); }
+.drop { width: 104px; height: 104px; border-radius: 50%; border: 1.5px dashed var(--accent); background: var(--accentSoft); display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; color: var(--accent); font: 600 var(--fs-small)/1.35 var(--sans); flex: none; }
+.info { flex: 1; min-width: 0; }
+.idline { display: flex; align-items: center; gap: var(--sp-4); min-height: 34px; }
+.idline > .badge { margin-top: 5px; }
+.pname { margin: 0; font: 600 var(--fs-name)/1.1 var(--sans); letter-spacing: -.6px; color: var(--tx); }
+.idacts { display: flex; flex: none; align-self: flex-start; gap: var(--sp-3); margin-left: auto; }
+.stats { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-small); line-height: 1.4; color: var(--tx2); }
+.stats b { color: var(--tx); font-weight: 600; }
+.desc { margin-top: 10px; max-width: 78ch; }
+.desc p { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.oneline { display: flex; align-items: flex-start; gap: var(--sp-3); margin-top: 12px; }
+.oneline > .eyebrow { flex: none; line-height: var(--h-chip); }
+.fits { min-width: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); height: var(--h-chip); overflow: hidden; }
+.g { width: 16px; height: 16px; margin-left: -4px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 var(--fs-label)/1 var(--sans); color: var(--on-media); }
+.chip > .kept { color: var(--fav); flex: none; }
+.editform { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; max-width: 780px; }
+.frow { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: start; }
+.frow > .eyebrow { line-height: 30px; }
+.ta { min-height: 84px; width: 100%; }
+.lrow { display: grid; grid-template-columns: 14px 22px minmax(0, 1fr) 150px 26px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.lrow .grip { color: var(--tx3); font: 700 var(--fs-small)/1 var(--sans); letter-spacing: -1px; }
+.lrow .g { width: 22px; height: 22px; margin: 0; border-radius: var(--r-ctl); }
+.g.add { background: var(--line); color: var(--tx3); }
+/* NEW: a saved link on the page: its name and address are the saved link's */
+.kept-in { display: flex; align-items: center; gap: var(--sp-2); height: var(--h-ctl); padding: 0 10px; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg2); font: 500 var(--fs-ui)/1 var(--sans); color: var(--tx); }
+.kept-in > svg { color: var(--fav); }
+.kept-in > b { flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; line-height: 1.3; }
+.kept-in > .hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.lrow > .where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.lrow.fresh .kept-in { border-color: var(--accent); }
+.tiedsay { display: flex; align-items: center; gap: var(--sp-2); margin: -2px 0 8px 52px; }
+.tiedsay > svg { color: var(--fav); }
+.addrow { display: flex; align-items: center; gap: var(--sp-3); }
+.addrow .in { flex: 1; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.spellin { width: 160px; }
+.hint b { color: var(--tx2); font-weight: 600; }
+.works { flex: 1; min-height: 0; padding: 18px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px; align-content: start; overflow: hidden; }
+.works .cv { aspect-ratio: 2 / 3; border-radius: var(--r-ctl); }
+</style>
+</head>
+<body>
+<div class="outer" id="outer"></div>
+<div class="stage" id="stage">
+  <div class="holder" id="holder"><div class="frame" id="frame">
+    <div class="tabbar"><div class="brand"><span class="logo"></span><b>longbox</b></div><div id="tabs" style="display:flex;align-self:stretch"></div></div>
+    <div class="approw">
+      <aside class="side"><nav class="nav" id="nav"></nav><div class="lfoot"><span class="dot"></span><span class="hint">Local library</span></div></aside>
+      <main class="appmain" id="main"></main>
+    </div>
+    <div id="layers"></div>
+  </div></div>
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+const P = {"library": "M4 5h11v14H4zM17 7h3v12h-3", "authors": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c0-4 4-6 8-6s8 2 8 6", "sources": "M10.5 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.6 1.6M13.5 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.6-1.6", "meta": "M4 7h9M4 12h16M4 17h6M17 5v4M13 15v4", "import": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13l3 3 3-3", "folder": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "settings": "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.6h-4l-.3 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z", "home": "M4 5h11v14H4zM17 7h3v12h-3", "plus": "M12 5v14M5 12h14", "search": "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-3.5-3.5", "chevron": "M6 9l6 6 6-6", "back": "M15 18l-6-6 6-6", "forward": "M9 18l6-6-6-6", "star": "M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z", "download": "M12 3v12m0 0l-4-4m4 4l4-4M4 21h16", "activity": "M3 12h4l3-8 4 16 3-8h4", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "refresh": "M21 12a9 9 0 1 1-2.6-6.3M21 4v4h-4", "lock": "M6 10V8a6 6 0 0 1 12 0v2M5 10h14v10H5z", "offline": "M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5-2.8M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5M12 20h.01", "x": "M6 6l12 12M18 6L6 18", "check": "M20 6L9 17l-5-5", "grid": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "rows": "M4 6h16M4 10h16M4 14h16M4 18h16", "detail": "M4 5h16v6H4zM4 13h16v6H4z", "tiles": "M3 4h10v16H3zM16 4h5v4h-5zM16 10h5v4h-5zM16 16h5v4h-5z", "pages": "M3 3h3.6v8H3zM8 3h3.6v8H8zM13 3h3.6v8H13zM18 3h3.6v8H18zM3 13h3.6v8H3zM8 13h3.6v8H8zM13 13h3.6v8H13z", "pick": "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 2v4M12 18v4M2 12h4M18 12h4", "moon": "M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z", "update": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 16V8M8.5 11.5 12 8l3.5 3.5", "image": "M4 16l5-5 4 4 3-3 4 4M4 5h16v14H4z", "film": "M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4", "expand": "M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z", "browser": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", "minus": "M5 12h14", "pin": "M9 3h6v6l3 3H6l3-3zM12 12v9", "code": "M8 6l-5 6 5 6M16 6l5 6-5 6", "panel": "M4 5h16v14H4zM15 5v14", "more": "M5 12h.01M12 12h.01M19 12h.01", "filter": "M4 5h16l-6.2 7.4V19l-3.6 2v-8.6z", "play": "M8 5l11 7-11 7z", "pause": "M9 5v14M15 5v14", "shield": "M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z", "sound": "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6", "muted": "M4 9h4l5-4v14l-5-4H4zM17 10l4 4M21 10l-4 4", "eyeoff": "M3 3l18 18M10.6 6.3A9.6 9.6 0 0 1 12 6.2c5 0 8.5 5.8 8.5 5.8a17 17 0 0 1-2.9 3.6M6.4 8.2A17 17 0 0 0 3.5 12s3.5 5.8 8.5 5.8c1 0 2-.2 2.8-.5", "eye": "M3.5 12S7 6.2 12 6.2 20.5 12 20.5 12 17 17.8 12 17.8 3.5 12 3.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5", "key": "M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M10.9 12.1L20 3M17 6l3 3M14.5 8.5l2 2", "unlock": "M6 10V8a6 6 0 0 1 11.3-2.8M5 10h14v10H5z", "copy": "M9 9h11v11H9zM5 15H4V4h11v1", "wand": "M4 20L14.5 9.5M16 3l.9 2.1L19 6l-2.1.9L16 9l-.9-2.1L13 6l2.1-.9zM20 11l.6 1.4L22 13l-1.4.6L20 15l-.6-1.4L18 13l1.4-.6z", "trash": "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", "undo": "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3", "clock": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2", "info": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01", "warn": "M12 3l10 18H2zM12 10v5M12 18h.01"};
+P.tag = 'M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 7.5h.01';
+const ic = (n, s = 14, o = {}) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${o.fill || 'none'}" stroke="currentColor" stroke-width="${s <= 10 ? 2.4 : s <= 12 ? 2.1 : s <= 14 ? 1.9 : s <= 16 ? 1.8 : 1.6}" stroke-linecap="round" stroke-linejoin="round" class="${o.cls || ''}" style="flex:none;${o.st || ''}"><path d="${P[n] || ''}"/></svg>`;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ini = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const HUE = { 'Rin Aoyama': '#5f7fd0', 'Noor Vance': '#b0615a', 'Teo Brandvik': '#4f9a78', 'Pell Ashdown': '#9a7a3f' };
+const av = (n, s = 20) => `<span class="av${s === 20 ? ' s20' : ''}" style="background:${HUE[n] || '#777'}">${ini(n)}</span>`;
+const dot = (c, l, sq) => `<span class="vdot${sq ? ' sq' : ''}" style="background:${c}">${l}</span>`;
+const fbox = (on) => `<span class="fbox${on ? ' on' : ''}">${on ? ic('check', 10) : ''}</span>`;
+const S = { scene: 'one' };
+
+/* ------------------------------------------------------------------ chrome */
+function tabs(kind) {
+  if (kind === 'web') return `<span class="ftab on"><span class="fav" style="background:#f1465a">P</span><span>Noor Vance — sketchbook</span></span><span class="ftab"><span class="fav" style="background:#2a7ab0">I</span><span>inkharbor.example</span></span>`;
+  return `<span class="ftab fit">${ic('library', 14)}<span>Library</span></span><span class="ftab on">${av('Rin Aoyama', 16).replace('s20', '')}<span>Rin Aoyama</span></span>`;
+}
+function nav(on) {
+  return [['library', 'Library'], ['browser', 'Web'], ['sources', 'Sources'], ['meta', 'Metadata'], ['import', 'Import'], ['activity', 'Activity'], ['settings', 'Settings']]
+    .map(([i, l]) => `<div class="navitem${l === on ? ' on' : ''}">${ic(i, 16)}${l}</div>`).join('');
+}
+
+/* ------------------------------------------------------------------ Sources */
+const date = ['2 Dec 2026', '28 Nov 2026', '26 Nov 2026', '19 Nov 2026', '12 Nov 2026', '3 Nov 2026'];
+function onPages(list) {
+  if (!list.length) return '<span class="pgs"></span>';
+  const [f] = list;
+  const chip = f.p ? `<span class="chip">${av(f.v)}<span class="v">${esc(f.v)}</span></span>` : `<span class="chip">${dot(f.c, '#')}<span class="v">${esc(f.v)}</span></span>`;
+  return `<span class="pgs" title="On the pages of ${list.map((x) => x.v).join(', ')}">${chip}${list.length > 1 ? `<span class="meta">+${list.length - 1}</span>` : ''}</span>`;
+}
+function linkRow(name, url, pages, i, o = {}) {
+  return `<div class="tr two link deep${o.on ? ' on' : ''}${o.hov ? ' hov' : ''}">
+    <button class="check">${fbox(o.on)}</button>
+    <div class="main">${ic('star', 12, { fill: 'currentColor', cls: 'saved' })}<b>${esc(name)}</b><span class="hint">${esc(url)}</span></div>
+    ${onPages(pages)}
+    <span class="meta">${date[i % date.length]}</span>
+    <div class="acts">
+      <button class="iconbtn small plain" title="Open in the browser">${ic('browser', 14)}</button>
+      <button class="iconbtn small plain${o.tieOn ? ' on' : ''}" id="${o.tieOn ? 'tieAt' : ''}" title="Tie it to a page — an author, a tag…">${ic('tag', 14)}</button>
+      <button class="iconbtn small plain" title="Change the name and the address">${ic('edit', 14)}</button>
+      <button class="iconbtn small plain danger" title="Delete">${ic('trash', 14)}</button>
+    </div>
+  </div>`;
+}
+function siteLine(name, n, open, acts) {
+  return `<div class="grp site head link${open ? '' : ' shut'}"><button class="check">${fbox(false)}</button>${ic('chevron', 12, { cls: 'chev', st: open ? '' : 'transform:rotate(-90deg)' })}${ic('browser', 14)}<span class="name">${name}</span><span class="meta">${n}</span>
+    <span class="right">${acts ? '' : ''}<button class="lnk plain newf">${ic('plus', 12)}New folder</button></span></div>`;
+}
+function folderLine(name, n, open) {
+  return `<div class="grp folder link${open ? '' : ' shut'}"><button class="check">${fbox(false)}</button>${ic('chevron', 12, { cls: 'chev', st: open ? '' : 'transform:rotate(-90deg)' })}${ic('folder', 14, { cls: 'ficon', fill: 'currentColor' })}<span class="name">${esc(name)}</span><span class="meta">${n}</span><span class="right"></span></div>`;
+}
+const RIN = { v: 'Rin Aoyama', p: 1 }, NOOR = { v: 'Noor Vance', p: 1 }, TEO = { v: 'Teo Brandvik', p: 1 }, SLOW = { v: 'slow life', c: '#4f9a78' };
+function sources(many) {
+  const ticked = many ? [0, 3, 4] : [];
+  const rows = [
+    ['Rin Aoyama — profile', 'paperlantern.example/artists/rin-aoyama', [RIN]],
+    ['Teo Brandvik — profile', 'paperlantern.example/artists/teo-brandvik', [TEO]],
+    ['Noor Vance and Teo Brandvik in conversation', 'paperlantern.example/features/vance-brandvik-talk', [TEO]],
+    ['Noor Vance — sketchbook', 'paperlantern.example/artists/noor-vance/sketches', []],
+    ['Pell Ashdown — all works', 'paperlantern.example/artists/pell-ashdown', []],
+    ['Slow life, a reading list', 'paperlantern.example/lists/slow-life', [SLOW, RIN]],
+  ];
+  const band = many
+    ? `<div class="right"><span class="meta hot">3 selected</span><button class="btn ghost">All 266</button>
+        <button class="btn accent">${ic('folder', 14)}Move to folder${ic('chevron', 12)}</button>
+        <button class="btn accent on" id="tieAt">${ic('tag', 14)}Tie to a page${ic('chevron', 12)}</button>
+        <button class="btn danger">${ic('trash', 14)}Delete</button><button class="btn ghost">Cancel</button></div>`
+    : `<div class="right"><div class="inbox sbox">${ic('search', 14)}<input class="in" placeholder="Find a link…"></div>
+        <div class="sitepick"><div class="dd block"><span class="k">Site</span><span class="cur">All sites</span>${ic('chevron', 12, { cls: 'chev' })}</div></div>
+        <button class="btn">Manage sites</button><button class="btn addbtn">${ic('plus', 14)}Add a link to any site</button></div>`;
+  return `<div class="sources"><div class="band"><h1 class="h1">Sources</h1><span class="count">266 links</span>${band}</div>
+    <div class="links"><div class="table flush tree">
+      <div class="grp label"><span class="eyebrow">Comics</span></div>
+      ${siteLine('paperlantern.example', 64, true)}
+      ${folderLine('Artists', 12, true)}
+      ${rows.map((r, i) => linkRow(r[0], r[1], r[2], i, { on: ticked.includes(i), hov: !many && i === 2, tieOn: !many && i === 2 })).join('')}
+      ${folderLine('Reading now', 8, false)}${folderLine('Series', 21, false)}
+      ${siteLine('inkharbor.example', 37, false)}
+      <div class="grp label"><span class="eyebrow">Drawing</span></div>
+      ${siteLine('brushandbird.example', 29, false)}${siteLine('letteringnotes.example', 17, false)}
+    </div></div></div>`;
+}
+// the panel that ties one link: the pages it is on, the values its name holds, any other by a search
+function tieOne() {
+  return `<div class="menu tie">
+    <div class="eyebrow mlabel">Tie it to a page</div>
+    <div class="find"><div class="inbox">${ic('search', 14)}<input class="in small" placeholder="Any author, tag, studio, character…"></div></div>
+    <div class="vals scroll">
+      <div class="eyebrow mlabel">On the page of</div>
+      <button class="item">${fbox(true)}${av('Teo Brandvik')}<span class="v">Teo Brandvik</span><span class="meta">Authors · 6</span></button>
+      <div class="eyebrow mlabel">Named in it</div>
+      <button class="item hov">${fbox(false)}${av('Noor Vance')}<span class="v">Noor Vance</span><span class="meta">Authors · 4</span></button>
+    </div>
+    <div class="sep"></div>
+    <div class="hint say">A page shows it under the name it has here, and follows it if it changes.</div>
+  </div>`;
+}
+// the panel that ties several: one value, all of them on its page
+function tieMany() {
+  return `<div class="menu tie">
+    <div class="eyebrow mlabel">Tie 3 links to the page of</div>
+    <div class="find"><div class="inbox">${ic('search', 14)}<input class="in small" value="slow"></div></div>
+    <div class="vals scroll">
+      <button class="item hov">${dot('#4f9a78', '#')}<span class="v">slow life</span><span class="meta">Tags · 126</span></button>
+      <button class="item">${dot('#6a7fb0', '#')}<span class="v">slow trains</span><span class="meta">Tags · 9</span></button>
+      <button class="item">${dot('#8a6bb0', 'S', true)}<span class="v">Slowpoke Studio</span><span class="meta">Studio · 2</span></button>
+      <button class="item">${dot('#b0615a', 'C')}<span class="v">Slow Cat</span><span class="meta">Characters · 3</span></button>
+    </div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ the star */
+function browserView() {
+  return `<div class="browser"><div class="tbar">
+      <button class="iconbtn plain">${ic('back', 14)}</button><button class="iconbtn plain">${ic('forward', 14)}</button>
+      <button class="iconbtn plain">${ic('refresh', 14)}</button><button class="iconbtn plain">${ic('home', 14)}</button>
+      <div class="inbox url">${ic('lock', 12, { st: 'color:var(--good)' })}<input class="in" value="https://paperlantern.example/artists/noor-vance/sketches"></div>
+      <button class="iconbtn plain star on" id="starAt">${ic('star', 16, { fill: 'currentColor' })}</button>
+      <button class="iconbtn plain">${ic('key', 14)}</button><button class="iconbtn plain">${ic('shield', 14)}</button><button class="iconbtn plain">${ic('panel', 14)}</button>
+    </div>
+    <div class="page"><h1>Noor Vance — sketchbook</h1><p>Pencil studies for the harbour stories, scanned as they were drawn, with the notes in the margins left in.</p><div class="ph"></div><p>Thirty-one pages so far, newest first.</p></div></div>`;
+}
+function starPanel() {
+  const folders = [['No folder', 23], ['Artists', 12, true], ['Reading now', 8], ['Series', 21]];
+  return `<div class="pop sp">
+    <div class="band">${ic('star', 16, { fill: 'currentColor', cls: 'si' })}<span class="t">Page saved<small class="meta">paperlantern.example</small></span></div>
+    <div class="sec"><div class="eyebrow plbl">Name</div><div class="name"><input class="in" value="Noor Vance — sketchbook"></div></div>
+    <div class="sec"><div class="eyebrow plbl">Folder on this site</div><div class="list picks scroll">
+      ${folders.map(([f, n, on]) => `<button class="row dense"><span class="radio${on ? ' on' : ''}"></span>${f !== 'No folder' ? ic('folder', 14) : ''}<span class="main">${f}</span><span class="meta">${n}</span></button>`).join('')}
+      <button class="row dense add">${ic('plus', 14)}<span class="main">New folder</span></button></div></div>
+    <div class="sec"><div class="eyebrow plbl">On the pages of</div>
+      <div class="onpg"><span class="chip rm">${av('Noor Vance')}<span class="v">Noor Vance</span><button class="iconbtn inline" title="Untie — it stays saved">${ic('x', 10)}</button></span></div>
+      <div class="tfind"><div class="inbox">${ic('search', 14)}<input class="in small" value="sketch"></div></div>
+      <div class="list hits">
+        <button class="row dense hov">${dot('#6a7fb0', '#')}<span class="main">sketchbook</span><span class="meta">Tags · 14</span></button>
+        <button class="row dense">${dot('#9a7a3f', '#')}<span class="main">sketches</span><span class="meta">Genres · 3</span></button>
+      </div>
+    </div>
+    <div class="lfoot"><button class="btn small ghost danger">Remove</button><span class="gap"></span><button class="btn small ghost">${ic('sources', 12)}All of this site's</button></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ a value's page */
+function pageView(editing) {
+  const band = editing
+    ? `<div class="band"><span class="crumb"><span>Authors</span>›<b>Rin Aoyama</b><span class="editing">· editing</span></span><div class="right"><button class="btn ghost">Cancel</button><button class="btn accent">Save</button></div></div>`
+    : `<div class="band"><span class="crumb"><span>Authors</span>›<b>Rin Aoyama</b><span class="count">31 titles</span></span><div class="right"><div class="inbox sbox" style="width:200px">${ic('search', 14)}<input class="in" placeholder="Search title, author…"></div><button class="btn">${ic('filter', 14)}Filters</button><button class="iconbtn">${ic('more', 14)}</button></div></div>`;
+  const hero = editing ? editHero() : `<div class="hero"><div class="face">RA</div><div class="info">
+      <div class="idline"><h1 class="pname">Rin Aoyama</h1><span class="badge large accent">Person</span><div class="idacts"><button class="btn small">${ic('edit', 12)}Edit</button></div></div>
+      <div class="stats"><span><b>31</b> titles</span><span><b>12</b> of 31 read</span><span>your rating <b>4.1</b></span></div>
+      <div class="desc"><p>Draws quiet stories about small towns, trains and the people who keep both running. Started with self-published postcards sold at the Oldwater market.</p></div>
+      <div class="oneline"><span class="eyebrow">Links</span><div class="fits">
+        <button class="chip" title="Saved link · paperlantern.example › Artists">${'<span class="g" style="background:#f1465a">P</span>'}<span class="v">Rin Aoyama — profile</span>${ic('star', 10, { fill: 'currentColor', cls: 'kept' })}</button>
+        <button class="chip" title="Saved link · paperlantern.example › Notes from the editors"><span class="g" style="background:#f1465a">P</span><span class="v">Rin Aoyama interview, 2024</span>${ic('star', 10, { fill: 'currentColor', cls: 'kept' })}</button>
+        <button class="chip"><span class="g" style="background:#555">W</span><span class="v">Wikipedia</span></button>
+        <button class="chip"><span class="g" style="background:#111">X</span><span class="v">X</span></button>
+      </div></div></div></div>`;
+  return `<div class="vp"><div class="col">${band}${hero}${editing ? '' : `<div class="works">${Array.from({ length: 14 }, (_, i) => `<div class="cv" style="background:hsl(${(i * 47) % 360} 35% 45%)"></div>`).join('')}</div>`}</div></div>`;
+}
+function editHero() {
+  return `<div class="hero"><div class="drop">Drop an image, or paste one</div><div class="editform">
+    <div class="frow"><span class="eyebrow">Description</span><div><textarea class="in area ta" rows="4">Draws quiet stories about small towns, trains and the people who keep both running.</textarea></div></div>
+    <div class="frow"><span class="eyebrow">Links</span><div>
+      <div class="lrow"><span class="grip">⋮⋮</span><span class="g" style="background:#f1465a">P</span>
+        <span class="kept-in" title="A saved link: its name and address are kept in Sources">${ic('star', 12, { fill: 'currentColor' })}<b>Rin Aoyama — profile</b><span class="hint">paperlantern.example/artists/rin-aoyama</span></span>
+        <span class="meta where">Artists</span><button class="iconbtn plain" title="Untie — it stays saved">${ic('x', 14)}</button></div>
+      <div class="lrow"><span class="grip">⋮⋮</span><span class="g" style="background:#555">W</span>
+        <input class="in" value="https://en.wikipedia.org/wiki/Rin_Aoyama"><input class="in" value="Wikipedia"><button class="iconbtn plain" title="Remove">${ic('x', 14)}</button></div>
+      <div class="lrow fresh"><span class="grip">⋮⋮</span><span class="g" style="background:#f1465a">P</span>
+        <span class="kept-in">${ic('star', 12, { fill: 'currentColor' })}<b>Rin Aoyama interview, 2024</b><span class="hint">paperlantern.example/features/rin-aoyama-2024</span></span>
+        <span class="meta where">Notes from the editors</span><button class="iconbtn plain" title="Untie — it stays saved">${ic('x', 14)}</button></div>
+      <div class="hint tiedsay">${ic('star', 10, { fill: 'currentColor' })}The address you pasted is saved already, so it is tied, not copied.</div>
+      <div class="lrow"><span class="grip"></span><span class="g add">+</span>
+        <div class="addrow"><input class="in" placeholder="Paste a link — the site names itself"><button class="btn small on" id="fromAt">${ic('star', 12)}From saved links</button></div><span></span><span></span></div>
+    </div></div>
+    <div class="frow"><span class="eyebrow">Other names</span><div><div class="chips">
+      <span class="chip rm"><span class="v">Aoyama Rin</span><button class="iconbtn inline">${ic('x', 10)}</button></span>
+      <span class="chip rm"><span class="v">R. Aoyama</span><button class="iconbtn inline">${ic('x', 10)}</button></span>
+      <input class="in small spellin" placeholder="add a name…"></div></div></div>
+  </div></div>`;
+}
+// the saved links to tie from, by site, those named for this value first
+function fromSaved() {
+  const it = (on, name, f) => `<button class="item${on === 'h' ? ' hov' : ''}">${fbox(on === true)}<span class="v">${esc(name)}</span><span class="meta">${esc(f)}</span></button>`;
+  return `<div class="menu tie" style="width:340px">
+    <div class="eyebrow mlabel">Tie a saved link</div>
+    <div class="find"><div class="inbox">${ic('search', 14)}<input class="in small" value="rin"></div></div>
+    <div class="vals scroll">
+      <div class="eyebrow mlabel">paperlantern.example</div>
+      ${it(true, 'Rin Aoyama — profile', 'Artists')}${it(true, 'Rin Aoyama interview, 2024', 'Notes from the editors')}${it('h', 'Rin Aoyama — early postcards', 'Series')}
+      <div class="eyebrow mlabel">inkharbor.example</div>
+      ${it(false, "Rin Aoyama's colour editions", 'Colour editions')}
+    </div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ scenes */
+const SCENES = {
+  one: { label: 'Sources: one link', tabs: 'web', nav: 'Sources', main: () => sources(false), layer: () => [tieOne(), '#tieAt', 'right'] },
+  many: { label: 'Sources: several', tabs: 'web', nav: 'Sources', main: () => sources(true), layer: () => [tieMany(), '#tieAt', 'right'] },
+  star: { label: 'The star', tabs: 'web', nav: 'Web', main: browserView, layer: () => [starPanel(), '#starAt', 'right'] },
+  edit: { label: "A page's Edit", tabs: 'app', nav: 'Library', main: () => pageView(true), layer: () => [fromSaved(), '#fromAt', 'right'] },
+  page: { label: 'A page', tabs: 'app', nav: 'Library', main: () => pageView(false), layer: null },
+};
+function draw() {
+  const s = SCENES[S.scene];
+  $('#tabs').innerHTML = tabs(s.tabs);
+  $('#nav').innerHTML = nav(s.nav);
+  $('#main').innerHTML = s.main();
+  $('#layers').innerHTML = '';
+  if (s.layer) {
+    const [html, at, side] = s.layer();
+    const box = document.createElement('div'); box.className = 'layer'; box.innerHTML = html; $('#layers').append(box);
+    const F = $('#frame'), k = F.getBoundingClientRect().width / F.offsetWidth;
+    const a = $(at).getBoundingClientRect(), f = F.getBoundingClientRect();
+    const w = box.firstElementChild.offsetWidth;
+    box.style.top = `${(a.bottom - f.top) / k + 6}px`;
+    box.style.left = `${Math.min(F.offsetWidth - w - 8, side === 'right' ? (a.right - f.left) / k - w : (a.left - f.left) / k)}px`;
+  }
+  outer();
+}
+function outer() {
+  const seg = (k, name, opts, on) => `<div class="seg small"><span class="k">${name}</span>${opts.map(([v, l]) => `<button class="opt${String(on) === String(v) ? ' on' : ''}" data-o="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  $('#outer').innerHTML = seg('scene', 'Show', Object.entries(SCENES).map(([k, v]) => [k, v.label]), S.scene) + seg('theme', 'Theme', [['dark', 'Dark'], ['light', 'Light']], document.documentElement.dataset.theme);
+}
+$('#outer').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (!b) return; const { o, v } = b.dataset; if (o === 'scene') S.scene = v; else document.documentElement.dataset.theme = v; fit(); draw(); });
+function fit() {
+  const room = $('#stage').clientWidth - 32, k = Math.min(1, room / 1280), F = $('#frame'), H = $('#holder');
+  F.style.transform = `scale(${k})`; H.style.width = `${1280 * k}px`; H.style.height = `${800 * k}px`;
+}
+addEventListener('resize', () => { fit(); draw(); });
+$('#notes').innerHTML = `<h2>Saved links on a value's page</h2><ul>
+  <li><b>The tie is the address.</b> A page's link whose address is a saved link's address is that saved link: the page shows it under the name it has in Sources, with its star. Nothing is copied.</li>
+  <li><b>From the link:</b> on the Sources page, the link button on a link's line opens a panel — the pages it is on (ticked; a click unties), the values named in it, and a search over every value that has a page: authors, studios, characters, genres, tags, your own lists. Ticked links in the band: <b>Tie to a page</b>, one value for all of them. The star's panel has the same: the pages it is on, and a search.</li>
+  <li><b>From the page:</b> in Edit, <b>From saved links</b> lists the saved links by site, found by a search; a tick ties, an untick unties. An address pasted there that is saved already is tied, never on the page twice.</li>
+  <li><b>On the Sources page</b> a link's line says which pages it is on (one, and how many more).</li>
+  <li><b>When the saved link changes:</b> renamed in Sources — renamed on its pages; its address changed — its pages follow; deleted — its pages keep the address as a link of their own (Undo brings it back as it was). Untying takes it off the page only; it stays saved.</li>
+  <li><b>When the value changes:</b> a rename or a merge in Metadata takes the page's links along, as it does now.</li>
+</ul>`;
+fit(); draw();
+</script>
+</body>
+</html>

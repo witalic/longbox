@@ -372,6 +372,7 @@ frontend/src/
   App.vue (the frame: views, tabs, the activity corner) · styles.css (the design tokens)
   store.ts (app state: library data, facets, user layer, downloads) ·
   nav.ts (navigation: the app tabs and their places, Back and Forward, the openers; the sections) ·
+  pagelinks.ts (saved links on value pages: which pages a link is on, the saved link an address is) ·
   draft.ts (THE draft) · browser.ts (the web's tabs)
   api.ts (the sidecar client) · local.ts (the window's preferences, kept in the vault) ·
   data.ts (domain helpers)
@@ -395,6 +396,7 @@ frontend/src/
   components/ MetadataEditor (the one editor) · ImportMeta (its fields over an import's values) ·
               BulkEdit (the library's editor for many picked titles) ·
               ValuePage + ValuePeek (a value's page, and its hover card) ·
+              TiePanel, SavedPicker, ValueMark (saved links tied to value pages) ·
               TitleGrid + TitleControls (a list of titles and what narrows and picks it — the
               library's and a value page's; listing.ts pages and picks) ·
               SubtitleForm (an episode's tracks, in the contents' edit mode) ·

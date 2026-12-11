@@ -86,8 +86,9 @@ async function putOver(seen: SourceLayer, layer: SourceLayer, refused: string, w
   return true
 }
 
-// the last change made on the Sources page; `back` undoes it, where it can be
-export const changed = ref<{ text: string; back: SourceLayer | null; after: SourceLayer } | null>(null)
+// the last change made on the Sources page; `back` undoes it, where it can be,
+// and `also` is what goes back with it (the pages a link moved took along)
+export const changed = ref<{ text: string; back: SourceLayer | null; after: SourceLayer; also?: () => Promise<unknown> } | null>(null)
 
 // One change, in one write; `text` says it is done, '' when it shows for
 // itself. `work` makes a change the sidecar knows more of than the window does
@@ -105,7 +106,7 @@ export async function changeSources(text: string, layer: SourceLayer, work?: () 
 export async function takeBack() {
   const it = changed.value
   changed.value = null
-  if (it?.back) await putOver(it.after, it.back, 'It has been changed again since, so it stays as it is now.')
+  if (it?.back && await putOver(it.after, it.back, 'It has been changed again since, so it stays as it is now.')) await it.also?.()
 }
 
 // The groups with one more at the end — nothing to write when it is there.

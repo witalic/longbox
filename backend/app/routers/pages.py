@@ -16,6 +16,8 @@ from ..library.rules import InvalidRule
 from ..library.service import Library
 
 router = APIRouter(prefix="/api/pages")
+# the links of every page, under a path no field's id can take
+links_router = APIRouter(prefix="/api/page-links")
 
 _EXT_BY_CT: dict[str, str] = {}
 for _ext, _ct in media.CT_BY_EXT.items():
@@ -81,6 +83,23 @@ def stored(field: str, request: Request) -> list[P.Stored]:
     still holds its value — the listings' marks and "pages without titles"."""
     _vocab(field)
     return P.stored(_lib(request), field)
+
+
+@links_router.get("", response_model=list[P.LinkOn])
+def page_links(request: Request) -> list[P.LinkOn]:
+    return P.page_links(_lib(request))
+
+
+@links_router.post("", response_model=list[P.LinkOn])
+def edit_links(body: P.LinkEdits, request: Request) -> list[P.LinkOn]:
+    """Saved links put on pages, taken off, or following a rename or a new
+    address; answered with the links of every page."""
+    lib = _lib(request)
+    try:
+        P.edit_links(lib, body)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return P.page_links(lib)
 
 
 # ---- the image ----

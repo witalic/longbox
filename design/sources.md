@@ -32,8 +32,8 @@ panel of the Sources page. Links are now kept in folders, and the Sources page i
 - **Pressing it saves at once**, into the folder a page of that site was last saved into
   (`saveTo`). Nothing has to be answered.
 - **Its panel hangs under it**, as the key's and the shield's do, and is where the name and the
-  folder are changed, a folder is made, or the page is taken back out. Choosing a folder is what the
-  site remembers.
+  folder are changed, a folder is made, the page is put on the pages of values (design/value-pages.md,
+  §5a), or it is taken back out. Choosing a folder is what the site remembers.
 - The panel stays with the page the star was pressed on, wherever its tab goes meanwhile.
 
 ## The rail
@@ -54,6 +54,8 @@ a link with the red star. An empty folder is not shown.
   A change is written only over what it was made on: if something else changed the same list
   meanwhile, it is refused and said so, and so is taking it back. A link put on a site that was
   not listed is not taken back: the site may have come back with links it kept.
+- **A link's line says which value pages it is on**, and its tag button ties it to more
+  (design/value-pages.md, §5a); ticked links are tied together from the band.
 - **Opening a link, or a site's homepage, opens a tab behind**, and the page stays: it is for
   arranging links, and the rail is for going to them.
 - **Sites are managed in a window of their own** (groups, order, shown in the browser or not,

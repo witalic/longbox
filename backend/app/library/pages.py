@@ -451,6 +451,80 @@ def save(lib: Library, field_id: str, value: str, body: PageIn) -> None:
                                           "updated": _now()})
 
 
+# ---- saved links on pages --------------------------------------------------------
+# A page's link whose address is a saved link's IS that saved link (owner,
+# 2026-12-12): the window draws it under the saved link's name and sends it here
+# to follow when it is renamed or moved — so the window matches addresses, and
+# every edit names the link by the address the page holds, as it holds it.
+
+class LinkOn(Link):
+    field: str
+    value: str                 # on its page: the spelling the page was written under
+
+
+class Relink(BaseModel):
+    field: str
+    value: str
+    url: str                   # as the page holds it
+    to: Link
+
+
+class LinkEdits(BaseModel):
+    add: list[LinkOn] = []
+    remove: list[LinkOn] = []
+    relink: list[Relink] = []
+
+
+def page_links(lib: Library) -> list[LinkOn]:
+    """Every link of every page."""
+    return [LinkOn(field=f.id, value=p.value, url=link.url, label=link.label)
+            for f in fields.by_id().values() if _qualifies(f)
+            for p in lib.pages.pages(f.id).values() for link in p.links]
+
+
+def edit_links(lib: Library, body: LinkEdits) -> None:
+    """Links put on pages, taken off them, or made to follow a saved link — one
+    write per vocabulary. A page is made for a value nobody wrote about; one left
+    with nothing written is not stored. Every vocabulary is read and every page
+    checked before anything is written: a refusal leaves all of them as they were."""
+    todo: dict[str, list[LinkOn | Relink]] = defaultdict(list)
+    for items in (body.remove, body.relink, body.add):
+        for it in items:
+            todo[_vocab_for(it.field, it.value)].append(it)
+    removes = {id(it) for it in body.remove}
+    fresh: dict[str, dict[str, str]] = {}
+    for vocab, steps in todo.items():
+        # a page made here takes the spelling titles use — asked before the
+        # document is taken, as save() asks it
+        held = lib.pages.pages(vocab)  # an unreadable document refuses here, before any write
+        fresh[vocab] = {key(it.value): spelling_of(lib, vocab, it.value) for it in steps
+                        if isinstance(it, LinkOn) and id(it) not in removes and key(it.value) not in held}
+        _apply_links(dict(held), steps, removes, fresh[vocab])
+    for vocab, steps in todo.items():
+        with lib.pages.edit(vocab) as pages:
+            _apply_links(pages, steps, removes, fresh[vocab])
+
+
+def _apply_links(pages: dict[str, Page], steps: list[LinkOn | Relink], removes: set[int],
+                 fresh: dict[str, str]) -> None:
+    for it in steps:
+        k = key(it.value)
+        cur = pages.get(k) or Page(value=fresh.get(k, it.value.strip()))
+        links = list(cur.links)
+        if isinstance(it, Relink):
+            # a page that held the new address already holds it once
+            moved = [it.to if link.url == it.url else link for link in links]
+            links = [link for i, link in enumerate(moved) if all(x.url != link.url for x in moved[:i])]
+        elif id(it) in removes:
+            links = [link for link in links if link.url != it.url]
+        elif all(link.url != it.url for link in links):
+            if len(links) >= MAX_LINKS:
+                raise ValueError(f"the page of {cur.value} holds {MAX_LINKS} links already")
+            links.append(Link(url=it.url, label=it.label))
+        if links != cur.links:
+            pages[k] = cur.model_copy(update={"links": links, "updated": _now()})
+
+
 def set_spellings(lib: Library, vocab: str, value: str, wanted: list[str]) -> None:
     """Other spellings ARE rename rules — site-free, enabled, landing on this
     value — kept in `rules.json` with every other rule, so capture, typing and

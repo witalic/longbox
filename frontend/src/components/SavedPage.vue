@@ -2,15 +2,19 @@
 // What the star in the browser's toolbar opens (design/sources.md). Pressing it
 // SAVES the page at once — under its own domain, into the folder a page of that
 // site was last saved into — and this panel is where the name and the folder
-// are changed, or the page is taken back out. It stays with the page the star
-// was pressed on, wherever its tab goes meanwhile.
+// are changed, the page is put on the pages of values (design/value-pages.md),
+// or it is taken back out. It stays with the page the star was pressed on,
+// wherever its tab goes meanwhile.
 import { computed, onBeforeUnmount, ref } from 'vue'
 import Icon from './Icon.vue'
+import ValueMark from './ValueMark.vue'
 import { api } from '../api'
 import type { Bookmark, SitePrefs } from '../data'
 import { vFocus } from '../focus'
 import { showSources } from '../nav'
+import { findValues, follow, namedIn, onPage, pagesOf, refreshPageLinks, tie, untie, type ValueHit } from '../pagelinks'
 import { siteOf, sourcesPage, writeSources } from '../sources'
+import { store } from '../store'
 
 const props = defineProps<{ domain: string; url: string; title: string }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -40,7 +44,12 @@ if (domain && url && !link.value) {
 
 function rename() {
   const to = name.value.trim()
-  if (to) void write(() => (link.value && link.value.name !== to ? { bookmarks: changed({ name: to }) } : null))
+  if (!to) return
+  let renamed = false
+  void write(() => {
+    renamed = !!link.value && link.value.name !== to
+    return renamed ? { bookmarks: changed({ name: to }) } : null
+  }).then((ok) => { if (ok && renamed && link.value) void follow(url, link.value) }) // its pages call it so too
 }
 onBeforeUnmount(rename) // a click outside closes the panel before the field hears it is left
 
@@ -65,6 +74,20 @@ function addFolder() {
 function dropFolder() {
   fresh.value = '' // the blur that follows then has nothing to add
   adding.value = false
+}
+
+// the pages it is on, and the values to put it on: named in it, or found
+void refreshPageLinks()
+const what = (field: string) => store.fields.find((f) => f.id === field)?.label ?? field
+const on = computed(() => (link.value ? pagesOf(url) : []))
+const tq = ref('')
+const hits = computed(() => {
+  const b = link.value
+  if (!b) return []
+  return (tq.value.trim() ? findValues(tq.value, 8) : namedIn(b)).filter((h) => !onPage(url, h.field, h.value))
+})
+async function tieTo(h: ValueHit) {
+  if (link.value && await tie([link.value], h.field, h.value)) tq.value = ''
 }
 
 async function remove() {
@@ -109,6 +132,23 @@ function inSources() {
             <Icon name="plus" :size="14" /><span class="main">New folder</span></button>
         </div>
       </div>
+      <div class="sec">
+        <div class="eyebrow plbl">ON THE PAGES OF</div>
+        <div v-if="on.length" class="onpg">
+          <span v-for="l in on" :key="l.field + l.value" class="chip rm" :title="`${l.value} — ${what(l.field)}`">
+            <ValueMark :field="l.field" :value="l.value" /><span class="v">{{ l.value }}</span>
+            <button class="iconbtn inline" title="Untie — it stays saved" @click="untie(url, l.field, l.value)"><Icon name="x" :size="10" /></button>
+          </span>
+        </div>
+        <div class="tfind"><div class="inbox"><Icon name="search" :size="14" />
+          <input v-model="tq" class="in small" placeholder="Tie it to an author, a tag…" spellcheck="false"
+                 @keydown.enter="tq.trim() && hits[0] && tieTo(hits[0])" /></div></div>
+        <div v-if="hits.length" class="list hits">
+          <button v-for="h in hits" :key="h.field + h.value" class="row dense" :title="`Put it on the page of ${h.value}`" @click="tieTo(h)">
+            <ValueMark :field="h.field" :value="h.value" /><span class="main">{{ h.value }}</span><span class="meta">{{ h.what }} · {{ h.n }}</span>
+          </button>
+        </div>
+      </div>
     </template>
     <div v-if="link" class="lfoot">
       <button class="btn small ghost danger" @click="remove">Remove</button>
@@ -133,4 +173,9 @@ function inSources() {
 .newf { display: flex; align-items: center; flex: none; height: var(--h-ctl); padding: 0 10px; }
 .lfoot { border-radius: 0 0 var(--r-box) var(--r-box); }
 .gap { flex: 1; }
+.onpg { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: 0 10px var(--sp-3); }
+.onpg > .chip { max-width: 100%; }
+.tfind { padding: 0 10px; }
+.tfind .inbox { width: 100%; }
+.hits { margin-top: var(--sp-1); }
 </style>
