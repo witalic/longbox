@@ -18,6 +18,9 @@ panel of the Sources page. Links are now kept in folders, and the Sources page i
 - **The order is one list.** A site's links stay one list; a folder shows its own in that order.
 - **Every drawing has the same order:** groups, the sites in each, a site's folders, the links in
   each, then the links in no folder.
+- **A site's folders can be copied to others, empty** (owner, 2026-12-11): from the site's line, a
+  panel of the other sites to tick. Each gets the folders it has not got — a name in any case is the
+  same folder — after its own, in the first site's order; no link moves. One change, undone as one.
 - A site's links, its folders and changes to several sites at once go over as whole lists in one
   write (`PUT /api/source-layer`), so a change can be taken back by sending what was there before.
 - A link saved on a site that was removed from Sources brings the site back with what it kept. The

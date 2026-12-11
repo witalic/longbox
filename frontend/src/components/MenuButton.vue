@@ -7,10 +7,10 @@
 import Icon from './Icon.vue'
 import { usePopover } from '../popover'
 
-// `tone`: the labelled button's, as `.btn` has them
+// `tone`: the labelled button's, as `.btn` has them; `small`: the icon's, in a row
 const props = withDefaults(defineProps<{
-  title?: string; width?: number; icon?: string; plain?: boolean; label?: string; tone?: '' | 'accent' | 'danger'
-}>(), { title: 'More', width: 230, icon: 'more', plain: false, label: '', tone: '' })
+  title?: string; width?: number; icon?: string; plain?: boolean; small?: boolean; label?: string; tone?: '' | 'accent' | 'danger'
+}>(), { title: 'More', width: 230, icon: 'more', plain: false, small: false, label: '', tone: '' })
 
 const { open, root, panel, pos, inDialog, toggle, close } = usePopover(() => props.width)
 </script>
@@ -20,7 +20,7 @@ const { open, root, panel, pos, inDialog, toggle, close } = usePopover(() => pro
     <button v-if="label" class="btn" :class="[tone, { on: open }]" :title="title" @click="toggle">
       <Icon :name="icon" :size="14" />{{ label }}<Icon name="chevron" :size="12" />
     </button>
-    <button v-else class="iconbtn" :class="{ on: open, plain }" :title="title" @click="toggle">
+    <button v-else class="iconbtn" :class="{ on: open, plain, small }" :title="title" @click="toggle">
       <Icon :name="icon" :size="14" />
     </button>
     <Teleport to="body">

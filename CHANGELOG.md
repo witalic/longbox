@@ -19,6 +19,7 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   - The star saves the page at once, into the folder you last used on that site, and opens a panel
     to rename it, put it in another folder or make one.
   - The rail beside the browser unfolds a site into its folders.
+  - A site's folders can be copied, empty, to other sites from its line on the Sources page.
 - **Background tabs sleep.** A tab left alone for half an hour gives its memory back and is there
   again when you open it, where it was scrolled and with its way back; a reopened session's tabs
   load only as you open them. Pinned and playing tabs stay awake. Settings → Browser sets how long,

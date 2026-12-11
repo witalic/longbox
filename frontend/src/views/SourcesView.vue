@@ -8,6 +8,7 @@
 // (ManageSites.vue), and one site's settings in another (SiteSettings.vue).
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AddLink from '../components/AddLink.vue'
+import CopyFolders from '../components/CopyFolders.vue'
 import Dropdown from '../components/Dropdown.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Icon from '../components/Icon.vue'
@@ -447,6 +448,11 @@ onBeforeUnmount(() => {
             <span v-if="x.kind === 'site'" class="right">
               <span class="acts">
                 <button class="iconbtn small plain" title="Open its homepage in the browser" @click.stop="open(x.s.homepage, x.name)"><Icon name="browser" :size="14" /></button>
+                <span v-if="x.s.folders.length" @click.stop>
+                  <MenuButton v-slot="{ close }" icon="copy" plain small title="Copy its folders to other sites, without their links" :width="280">
+                    <CopyFolders :from="x.s" @done="close()" />
+                  </MenuButton>
+                </span>
                 <button class="iconbtn small plain" :title="`Settings of ${x.name}`" @click.stop="settings = x.name"><Icon name="settings" :size="14" /></button>
               </span>
               <button class="lnk plain newf" @click.stop="startName(x.s, '')"><Icon name="plus" :size="12" />New folder</button>
