@@ -6,6 +6,7 @@ people and abstract cover/page art. It never opens — or even looks at — the 
 library. Run it from the repo root:
 
     python tools/screenshots.py
+    python tools/screenshots.py --keep   # leave the demo library and its config behind, to look at
 
 Requires the dev setup (.venv + shell/node_modules), because it drives the app
 itself: the sidecar serves the demo vault and Electron captures the real UI.
@@ -585,8 +586,8 @@ async function main() {
   }
   const openCard = async (name) => {
     const q = JSON.stringify(name)
-    await run(win, `[...document.querySelectorAll('.lib .gcard')].find((c) => c.querySelector('.gtitle')?.textContent.trim() === ${q})?.click()`)
-    await until(win, `document.querySelector('.tv h1.title')?.textContent.trim() === ${q}`, name)
+    await run(win, `[...document.querySelectorAll('.lib .tile')].find((c) => c.querySelector('.tt')?.textContent.trim() === ${q})?.click()`)
+    await until(win, `document.querySelector('.tv h1.tname')?.textContent.trim() === ${q}`, name)
   }
   const loaded = (sel, n) =>
     `[...document.querySelectorAll(${JSON.stringify(sel)})].filter((i) => i.complete && i.naturalWidth).length >= ${n}`
@@ -594,7 +595,7 @@ async function main() {
   // Video first: the window cuts an episode's stills the first time it shows
   // it, and a title with no cover of its own wears them in the library.
   await openCard('Harbour Lights')
-  await run(win, `document.querySelector('.tv .vseg .opt[title="List"]')?.click()`)
+  await run(win, `document.querySelector('.tv .chhead .seg .opt[title="List"]')?.click()`)
   await until(win, `document.querySelector('.tv .vcells')`, 'the contact sheet', 100)
   await shot(win, 'episode')
 
@@ -623,14 +624,14 @@ async function main() {
   await backToLibrary()
   await openCard('Pale Harbour')
   // the view is kept per type, and the series above was put in the list
-  await run(win, `document.querySelector('.tv .vseg .opt[title^="Wall"]')?.click()`)
+  await run(win, `document.querySelector('.tv .chhead .seg .opt[title^="Wall"]')?.click()`)
   await until(win, loaded('.tv .cards .card img', 2), 'the episode posters', 100)
 
   // a photo set: every picture of every entry
   await backToLibrary()
   await openCard('Low Tide')
-  await run(win, `document.querySelector('.tv .vseg .opt[title^="Pages"]')?.click()`)
-  await until(win, loaded('.tv .pwtile img', 6), 'the photos', 60)
+  await run(win, `document.querySelector('.tv .chhead .seg .opt[title^="Pages"]')?.click()`)
+  await until(win, loaded('.tv .pagewall .ptile img', 6), 'the photos', 60)
   await shot(win, 'gallery')
 
   // the library on its own: the titles opened on the way here closed, the filters folded
@@ -639,15 +640,15 @@ async function main() {
     await wait(150)
   }
   await backToLibrary()
-  await run(win, `document.querySelector('.lib button.acton[title="Filters"]')?.click()`)
+  await run(win, `document.querySelector('.lib button.btn.on[title="Filters"]')?.click()`)
   await wait(1500)  // covers are CSS backgrounds: nothing to ask whether they arrived
-  await shot(win, 'library', `document.querySelectorAll('.lib .gcard').length >= 8 && !document.querySelector('.lib button.acton[title="Filters"]')`)
+  await shot(win, 'library', `document.querySelectorAll('.lib .tile').length >= 8 && !document.querySelector('.lib button.btn.on[title="Filters"]')`)
 
   // the light theme, with the filters open
   await run(win, `document.querySelector('button[title="Toggle theme"]')?.click()`)
   await run(win, `document.querySelector('.lib button[title="Filters"]')?.click()`)
   // the readiness check reads the PAINTED colour, not the attribute driving it
-  await shot(win, 'library-light', `getComputedStyle(document.body).backgroundColor === 'rgb(240, 238, 234)' && document.querySelector('.lib button.acton[title="Filters"]')`)
+  await shot(win, 'library-light', `getComputedStyle(document.body).backgroundColor === 'rgb(240, 238, 234)' && document.querySelector('.lib button.btn.on[title="Filters"]')`)
   await run(win, `document.querySelector('button[title="Toggle theme"]')?.click()`)
   await until(win, `getComputedStyle(document.body).backgroundColor === 'rgb(10, 11, 13)'`, 'the dark theme again')
 
@@ -659,10 +660,10 @@ async function main() {
   await run(win, `document.querySelector('.rback')?.click()`)
   await until(win, `document.querySelector('.tv')`, 'back on the title')
   // pages 2-4 picked, with a click and a Shift+click
-  await run(win, `document.querySelector('.tv .chedit')?.click()`)
-  await until(win, `document.querySelector('.tv .ptile.selectable')`, 'edit mode')
+  await run(win, `document.querySelector('.tv .chhead [title^="Edit contents"]')?.click()`)
+  await until(win, `document.querySelector('.tv .ptile .pcheck')`, 'edit mode')
   await run(win, `const ts = document.querySelectorAll('.tv .ptile'); ts[1].click(); ts[3].dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))`)
-  await shot(win, 'contents-edit', `document.querySelectorAll('.tv .ptile.sel').length === 3`)
+  await shot(win, 'contents-edit', `document.querySelectorAll('.tv .ptile.on').length === 3`)
   await run(win, `[...document.querySelectorAll('.tv .chhead button')].find((b) => b.textContent.trim() === 'Done')?.click()`)
 
   // the capture browser: a local demo page in the webview, a fresh draft in the dock
@@ -684,10 +685,10 @@ async function main() {
 
   // Metadata on the types: every kind of thing the vault holds, and how many of each
   await run(win, `[...document.querySelectorAll('.navitem')].find((x) => /Metadata/.test(x.textContent))?.click()`)
-  const typeRow = `[...document.querySelectorAll('#siderail button')].find((b) => b.querySelector('.slbl')?.textContent.trim() === 'Type')`
+  const typeRow = `[...document.querySelectorAll('#siderail button')].find((b) => b.querySelector('.main')?.textContent.trim() === 'Type')`
   await until(win, typeRow, 'the metadata rail')
   await run(win, `${typeRow}.click()`)
-  await shot(win, 'metadata', `document.querySelector('.meta .h1')?.textContent.trim() === 'Type'`)
+  await shot(win, 'metadata', `document.querySelector('.mview .h1')?.textContent.trim() === 'Type'`)
   app.quit()
 }
 // a last-resort watchdog: never leave a window sitting on the user's desktop
@@ -765,7 +766,8 @@ def main() -> int:
     sidecar = subprocess.Popen(
         [str(VENV_PY), "-m", "uvicorn", "app.main:app", "--app-dir", "backend",
          "--host", "127.0.0.1", "--port", env_port],
-        cwd=ROOT, env={**os.environ, "LONGBOX_LIBRARY_PATH": str(vault)},
+        # a config of its own: the app's folder on this computer lists the real vaults
+        cwd=ROOT, env={**os.environ, "LONGBOX_LIBRARY_PATH": str(vault), "LONGBOX_CONFIG_DIR": str(work / "config")},
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         origin = f"http://127.0.0.1:{env_port}"
@@ -811,7 +813,10 @@ def main() -> int:
         if log.exists():
             print(log.read_text(encoding="utf-8").rstrip())
         sidecar.terminate()
-        shutil.rmtree(work, ignore_errors=True)
+        if "--keep" in sys.argv:
+            print(f"kept: {work}")
+        else:
+            shutil.rmtree(work, ignore_errors=True)
     social_card()
     print(f"done: {OUT}")
     return 0
