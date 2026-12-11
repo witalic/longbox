@@ -198,7 +198,9 @@ export function closeTab(id: string) {
   }
   if (browser.activeId === id) {
     browser.activeId = next
-    if (!next) showApp()
+    // the last page goes: the web it was on gives way to the app, a screen of
+    // the app's own stays
+    if (!next && store.view === 'browser') showApp()
   }
 }
 

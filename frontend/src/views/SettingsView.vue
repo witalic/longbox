@@ -5,7 +5,6 @@
 // to a flow live IN that flow (the page-capture filter is in the capture dock).
 import { computed, onActivated, onDeactivated, ref, watch } from 'vue'
 import RailSection from '../components/RailSection.vue'
-import HistoryNav from '../components/HistoryNav.vue'
 import SettingsAbout from '../components/SettingsAbout.vue'
 import SettingsFields from '../components/SettingsFields.vue'
 import SettingsHealth from '../components/SettingsHealth.vue'
@@ -133,7 +132,6 @@ const health = ref<CheckReport | null>(null)
     </Teleport>
 
     <div class="band">
-      <HistoryNav />
       <h1 class="h1">{{ secLabel }}</h1>
       <span v-if="headCount" class="count">{{ headCount }}</span>
     </div>

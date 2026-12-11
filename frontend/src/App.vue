@@ -9,7 +9,10 @@ import MasterDialog from './components/MasterDialog.vue'
 import Toast from './components/Toast.vue'
 import RailSection from './components/RailSection.vue'
 import { store, init, shownAxes, runningDownloads, unfinishedDownloads, vaultPass, passIcon, passPercent, pausedImports, mediaJobs, copies, DRAFT } from './store'
-import { activeAppTab, tabById, leaveDraft, goLibrary, goBrowse, newLibraryTab, openSection, showApp, showSources, goBack, goForward, type AppTab, type LibraryPlace, type Section } from './nav'
+import {
+  activeAppTab, tabById, leaveDraft, goLibrary, goBrowse, isSection, newLibraryTab, openSection, sections, showApp, showSources,
+  goBack, goForward, type AppTab, type LibraryPlace, type Section,
+} from './nav'
 import { openBrowse } from './browser'
 import { draftState } from './draft'
 import { initSessions, restoreSession, sessionHistory } from './sessions'
@@ -46,18 +49,16 @@ const nav = [
   { key: 'settings', label: 'Settings', icon: 'settings' },
 ] as const
 
-// what the app tab in front holds — the rail lights its section
-const frontKind = computed(() => (store.activeTab === DRAFT ? 'title' : activeAppTab()?.place.kind ?? 'library'))
+// what the window shows — a section, or the app tab in front — lights its line
 function navActive(key: string): boolean {
   if (key === 'web') return store.view === 'browser'
   if (key === 'sources') return store.view === 'sources'
-  if (stripMode.value === 'web') return false
-  if (key === 'library') return ['library', 'title', 'reader', 'page'].includes(frontKind.value)
-  return frontKind.value === key
+  if (isSection(store.view)) return key === store.view
+  return key === 'library' && stripMode.value === 'app'
 }
 // Navigation is inert by design: the draft lives outside the views and survives
 // moving around; no guard is needed here (discarding is what asks). A section
-// is a tab of its own, opened the first time and found again after that.
+// is a screen of its own, as it was left.
 function navClick(key: string) {
   if (key === 'web') openBrowse()
   else if (key === 'sources') showSources()
@@ -71,7 +72,7 @@ function navClick(key: string) {
 // Back / Forward for the app tab in front: Alt+← / Alt+→ and the mouse's side
 // buttons. In the web the page's own history answers them.
 function onHistoryKey(e: KeyboardEvent) {
-  if (stripMode.value !== 'app' || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  if (stripMode.value !== 'app' || isSection(store.view) || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
   if (e.code === 'ArrowLeft') {
     e.preventDefault()
     goBack()
@@ -81,7 +82,7 @@ function onHistoryKey(e: KeyboardEvent) {
   }
 }
 function onHistoryButton(e: MouseEvent) {
-  if (stripMode.value !== 'app' || (e.button !== 3 && e.button !== 4)) return
+  if (stripMode.value !== 'app' || isSection(store.view) || (e.button !== 3 && e.button !== 4)) return
   e.preventDefault()
   if (e.type !== 'mouseup') return
   if (e.button === 3) goBack()
@@ -98,9 +99,10 @@ onBeforeUnmount(() => {
   window.removeEventListener('mouseup', onHistoryButton)
 })
 
-// The tabs the KeepAlive holds — every app place but a title, which redraws
-// from the vault's own copy each time (TitleView, ReaderView).
+// The screens the KeepAlive holds — the sections' and every app tab's but a
+// title's, which redraws from the vault's own copy each time (TitleView, ReaderView).
 const hosted = computed(() => {
+  if (isSection(store.view)) return sections[store.view]
   if (stripMode.value !== 'app') return null
   const tab = activeAppTab()
   return tab && tab.place.kind !== 'title' && tab.place.kind !== 'reader' ? tab : null
@@ -121,8 +123,9 @@ function hostOf(id: string): Component {
   }
   return host
 }
-const keptHosts = computed(() => store.tabs.map((t) => `tab-${t.id}`))
-watch(() => store.tabs.map((t) => t.id), (open) => {
+const keptIds = computed(() => [...Object.values(sections), ...store.tabs].map((t) => t.id))
+const keptHosts = computed(() => keptIds.value.map((id) => `tab-${id}`))
+watch(keptIds, (open) => {
   for (const id of hosts.keys()) if (!open.includes(id)) hosts.delete(id)
 })
 

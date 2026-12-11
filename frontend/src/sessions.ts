@@ -8,7 +8,7 @@ import { browser, newTabBackground } from './browser'
 import { isRecord, onBeforeFlush, readLocal, writeLocal } from './local'
 import { HOME, store } from './store'
 import { sleepAfter } from './tabsleep'
-import { editInMetadata, editValueInMetadata, newLibraryTab, openSection, openTitleBackground, openValuePage, type Place } from './nav'
+import { newLibraryTab, openTitleBackground, openValuePage, type Place } from './nav'
 
 export interface SessionSnap {
   at: string // ISO — when the snapshot was last updated
@@ -43,7 +43,7 @@ export function initSessions() {
   const hist = readLocal<SessionSnap[]>(HIST, isSnapList, [])
   const pinned = listOf(prev?.web).flatMap((w) => (isRecord(w) && w.pinned === true && str(w.url) ? [str(w.url)] : []))
   // a run that left only its pinned pages has nothing to reopen: they open by themselves
-  if (prev && (listOf(prev.places).length || listOf(prev.web).length > pinned.length)) hist.unshift(prev)
+  if (prev && (placesOf(prev).length || listOf(prev.web).length > pinned.length)) hist.unshift(prev)
   sessionHistory.splice(0, sessionHistory.length, ...hist.slice(0, MAX))
   writeLocal(HIST, [...sessionHistory])
   for (const url of pinned) newTabBackground(url, { pinned: true })
@@ -75,6 +75,10 @@ export function initSessions() {
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
+// the places a session brings back as tabs; an older build's snapshot may hold others
+const REOPENED = ['title', 'reader', 'page', 'library']
+const placesOf = (s: SessionSnap | null): unknown[] =>
+  listOf(s?.places).filter((p) => isRecord(p) && REOPENED.includes(str(p.kind)))
 const PROGRESS = ['all', 'unread', 'reading', 'completed'] as const
 const strings = (v: unknown): string[] | null =>
   (Array.isArray(v) && v.every((x) => typeof x === 'string') ? v : null)
@@ -109,17 +113,6 @@ function reopen(raw: unknown): boolean {
       }, true)
       return true
     }
-    case 'metadata': {
-      const ids = strings(raw.ids)
-      const focus = isRecord(raw.focus) ? raw.focus : null
-      if (ids) editInMetadata(ids, true, 'outside')
-      else if (focus && str(focus.field)) editValueInMetadata(str(focus.field), str(focus.value), true, 'outside')
-      else openSection('metadata', true)
-      return true
-    }
-    case 'import': case 'activity': case 'settings':
-      openSection(raw.kind, true)
-      return true
   }
   return false
 }
@@ -152,7 +145,7 @@ export function sessionLabel(s: SessionSnap): string {
   const d = new Date(s.at)
   const pad = (n: number) => String(n).padStart(2, '0')
   const when = Number.isNaN(d.getTime()) ? '' : `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`
-  const tabs = listOf(s.places).length
+  const tabs = placesOf(s).length
   const web = listOf(s.web).length
   const parts = []
   if (tabs) parts.push(`${tabs} tab${tabs === 1 ? '' : 's'}`)

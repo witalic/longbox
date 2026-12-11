@@ -12,7 +12,6 @@ import SearchBox from '../components/SearchBox.vue'
 import Pager from '../components/Pager.vue'
 import RailSection from '../components/RailSection.vue'
 import FilterBlock from '../components/FilterBlock.vue'
-import HistoryNav from '../components/HistoryNav.vue'
 import PassButton from '../components/PassButton.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { api } from '../api'
@@ -43,7 +42,7 @@ onActivated(() => {
   void loadRules()
   void loadRuns()
 })
-// what this tab works on: the titles it was handed, or the library's filters
+// what it works on: the titles it was handed, or the library's filters
 const place = useTab().place as MetadataPlace
 const { shown: inFront, whenShown } = useShown()
 const scope = () => metaScope(place.ids)
@@ -59,13 +58,6 @@ const fields = ref<MetaField[]>([])
 const inScope = ref(0)
 const fieldId = ref(readLocal('lb.metaField', (v): v is string => typeof v === 'string', 'tags'))
 watch(fieldId, (v) => writeLocal('lb.metaField', v))
-// a value page's "In Metadata": its field, the value searched and selected
-const focus = place.focus
-let focusValue = focus?.value ?? ''
-if (focus) {
-  fieldId.value = focus.field
-  tab.value = 'values'
-}
 const field = computed(() => fields.value.find((f) => f.id === fieldId.value)
   ?? fields.value.find((f) => f.id === 'tags') ?? fields.value[0])
 const shape = computed<MetaShape | undefined>(() => field.value?.shape)
@@ -79,7 +71,7 @@ function useFilters() { place.ids = null }
 // ---- the values ----
 const values = ref<MetaValue[]>([])
 const loading = ref(false)
-const search = ref(focusValue)
+const search = ref('')
 const sort = ref<'count' | 'az'>('count')
 // `free`: values no rule handles yet — the drift nothing catches; `undescribed`:
 // values with nothing on their page; `orphans`: pages whose value no title holds
@@ -88,6 +80,8 @@ const withPages = computed(() => !!field.value && hasValuePage(field.value.id))
 const selected = reactive(new Set<string>())
 let anchor = -1
 
+// a value page's "In Metadata": the value searched and selected once loaded
+let focusValue = ''
 let valuesSeq = 0
 async function loadValues() {
   const f = field.value
@@ -252,6 +246,25 @@ function closeAction() {
   previewErr.value = ''
 }
 watch(() => selected.size, (n) => { if (!n && byValue.value) closeAction() })
+
+// What it is sent — titles, or a value from its page — it takes as a fresh start,
+// the screen open or not: the whole list, nothing picked, no action open; a
+// value goes to its field, searched and picked.
+watch(() => place.sent, () => {
+  if (!place.sent) return
+  const f = place.focus
+  place.focus = null
+  search.value = f?.value ?? ''
+  show.value = 'all'
+  page.value = 1
+  selected.clear()
+  closeAction()
+  tab.value = 'values'
+  if (!f) return
+  focusValue = f.value
+  if (fieldId.value !== f.field) fieldId.value = f.field // the field's own watcher loads its values
+  else if (fields.value.length) whenShown(() => void loadValues())
+}, { immediate: true })
 
 const action = computed<MetaAction | null>(() => {
   const m = mode.value
@@ -566,7 +579,6 @@ async function applyRule() {
 
     <div class="col">
       <div class="band">
-        <HistoryNav />
         <h1 class="h1">{{ tab === 'values' ? field?.label ?? 'Metadata' : tab === 'rules' ? 'Rules' : 'History' }}</h1>
         <span v-if="tab === 'values'" class="count">{{ values.length.toLocaleString() }} values</span>
         <span v-else-if="tab === 'rules'" class="count">applied top to bottom, once</span>

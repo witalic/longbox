@@ -45,7 +45,6 @@ import ImportMeta from '../components/ImportMeta.vue'
 import MenuButton from '../components/MenuButton.vue'
 import PassButton from '../components/PassButton.vue'
 import RailSection from '../components/RailSection.vue'
-import HistoryNav from '../components/HistoryNav.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { api } from '../api'
 import { pauseImport, refreshLibrary, runVaultPass, stopVaultPass, store, vaultPass, watchVaultPass } from '../store'
@@ -482,7 +481,6 @@ onMounted(async () => {
 
     <div class="col">
       <div class="band">
-        <HistoryNav />
         <h1 class="h1">Import</h1>
         <span v-if="scan" class="path mono" :title="scan.root">{{ scan.root }}
           <span class="dim">· {{ scan.counts.folders ?? 0 }} folders · {{ (scan.counts.video ?? 0) + (scan.counts.archive ?? 0) + (scan.counts.image ?? 0) }} files</span></span>

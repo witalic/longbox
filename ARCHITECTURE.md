@@ -371,7 +371,7 @@ backend/app/
 frontend/src/
   App.vue (the frame: views, tabs, the activity corner) · styles.css (the design tokens)
   store.ts (app state: library data, facets, user layer, downloads) ·
-  nav.ts (navigation: the app tabs and their places, Back and Forward, the openers) ·
+  nav.ts (navigation: the app tabs and their places, Back and Forward, the openers; the sections) ·
   draft.ts (THE draft) · browser.ts (the web's tabs)
   api.ts (the sidecar client) · local.ts (the window's preferences, kept in the vault) ·
   data.ts (domain helpers)
@@ -398,7 +398,7 @@ frontend/src/
               TitleGrid + TitleControls (a list of titles and what narrows and picks it — the
               library's and a value page's; listing.ts pages and picks) ·
               SubtitleForm (an episode's tracks, in the contents' edit mode) ·
-              TabHost (an app tab's screen, kept alive) · HistoryNav (‹ › and the steps) ·
+              TabHost (an app tab's or a section's screen, kept alive) · HistoryNav (‹ › and the steps) ·
               TabStrip (the titlebar's tabs: docked, scrolled, dragged, a tab's menu —
               design/tab-strip-many-mockup.html) + TabCard, TabIcon, TabFace ·
               TabList (every open tab, found as you type) ·

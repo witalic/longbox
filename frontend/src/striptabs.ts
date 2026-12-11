@@ -9,7 +9,7 @@ import {
 } from './browser'
 import { draftState } from './draft'
 import {
-  appStripOrder, closeTab as closePlace, moveTabBefore, placeLabel, showTab,
+  appStripOrder, closeTab as closePlace, isSection, moveTabBefore, placeLabel, showTab,
   toggleTabPin as pinPlace, type AppTab,
 } from './nav'
 import { DRAFT, HOME, store } from './store'
@@ -26,6 +26,8 @@ interface Drawn {
 export type Tab = Drawn & ({ app: AppTab; web: null } | { app: null; web: BrowserTab })
 
 export const stripMode = computed<'app' | 'web'>(() => (['browser', 'sources'].includes(store.view) ? 'web' : 'app'))
+// an app tab is what the window shows — not a section, which is in no strip
+const appInFront = computed(() => stripMode.value === 'app' && !isSection(store.view))
 
 // An unsaved NEW title exists only in the draft — it has no id, so it cannot be
 // an open tab. Without one, leaving it meant a discard prompt with nowhere to
@@ -34,7 +36,7 @@ export const draftTab = computed(() => {
   const d = draftState.cur
   return d && !d.targetId ? (d.meta.title.trim() || 'New title') : null
 })
-export const onDraft = computed(() => stripMode.value === 'app' && store.activeTab === DRAFT)
+export const onDraft = computed(() => appInFront.value && store.activeTab === DRAFT)
 
 export const appTabs = computed<Tab[]>(() => appStripOrder().map((t) => {
   const label = placeLabel(t.place)
@@ -42,7 +44,7 @@ export const appTabs = computed<Tab[]>(() => appStripOrder().map((t) => {
   return {
     id: t.id, label, home, pinned: t.pinned, app: t, web: null,
     tip: home ? `${label} — the library` : label,
-    on: stripMode.value === 'app' && store.activeTab === t.id,
+    on: appInFront.value && store.activeTab === t.id,
   }
 }))
 export const webTabs = computed<Tab[]>(() => inStripOrder(browser.tabs).map((t) => ({

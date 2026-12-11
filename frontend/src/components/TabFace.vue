@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // What an app tab wears in the strip and the all-tabs menu: a title its cover,
-// a person their initials, any other value its colour, the library and the
-// sections their icon.
+// a person their initials, any other value its colour, the library its icon.
 import { computed } from 'vue'
 import Icon from './Icon.vue'
 import { coverStyle, hueFor, initials, nameColor } from '../data'
@@ -9,7 +8,6 @@ import { cardById } from '../store'
 import { type AppTab } from '../nav'
 
 const props = defineProps<{ tab: AppTab }>()
-const SECTION_ICON: Record<string, string> = { library: 'library', metadata: 'meta', import: 'import', activity: 'activity', settings: 'settings' }
 
 const cover = computed(() => {
   const p = props.tab.place
@@ -28,7 +26,7 @@ const person = computed(() => {
   <span v-else-if="tab.place.kind === 'page' && person" class="face"
         :style="{ background: nameColor(tab.place.value) }">{{ initials(tab.place.value) }}</span>
   <span v-else-if="tab.place.kind === 'page'" class="dot" :style="{ background: hueFor(tab.place.value) }"></span>
-  <Icon v-else class="kind" :name="SECTION_ICON[tab.place.kind]" :size="14" />
+  <Icon v-else class="kind" name="library" :size="14" />
 </template>
 
 <style scoped>

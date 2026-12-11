@@ -101,12 +101,14 @@ and reopens your tabs.
   give a value some have to the rest, set a status — and one Apply writes it, undoable. What you
   change there becomes yours: capture will not overwrite it.
 - **Tabs** — every place is a tab with its own Back and Forward: a library under its filters, a
-  title, the reader, a value page. Middle-click opens one behind the current tab; the tabs come
-  back with the next launch, and the last sessions can be reopened from the tab list. With more
-  tabs than the strip holds, it scrolls: each edge says how many tabs are past it, and the pinned
-  ones stay at the left. Closing tabs one after another needs no aiming: the next one's × comes
-  under the pointer. Right-click a tab for everything it can do; the **tab list**, at the end
-  of the strip, finds any open tab as you type.
+  title, the reader, a value page. Metadata, Import, Activity and Settings are not: like Sources,
+  each is a screen of its own that a click in the sidebar shows, as you left it, and a click on a
+  tab leaves. Middle-click opens one behind the current tab; the tabs come back with the next
+  launch, and the last sessions can be reopened from the tab list. With more tabs than the strip
+  holds, it scrolls: each edge says how many tabs are past it, and the pinned ones stay at the left.
+  Closing tabs one after another needs no aiming: the next one's × comes under the pointer.
+  Right-click a tab for everything it can do; the **tab list**, at the end of the strip, finds any
+  open tab as you type.
 
 ## Capture browser
 
@@ -276,8 +278,8 @@ downloaded from.
 
 ## Activity
 
-What longbox is doing, and what it has done: a tab of its own — **Activity** in the sidebar, which
-counts what is running — with a section for each kind of work.
+What longbox is doing, and what it has done: a screen of its own — **Activity** in the sidebar,
+which counts what is running — with a section for each kind of work.
 
 - **Now** — everything that runs or is paused, and the last few downloads that ended.
 - **Downloads** — every transfer, with its speed and the time left; pause, carry on or stop one, or

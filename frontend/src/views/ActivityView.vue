@@ -8,7 +8,6 @@ import ActivityImports from '../components/ActivityImports.vue'
 import ActivityJobs from '../components/ActivityJobs.vue'
 import ActivityLoose from '../components/ActivityLoose.vue'
 import ActivityNow from '../components/ActivityNow.vue'
-import HistoryNav from '../components/HistoryNav.vue'
 import Icon from '../components/Icon.vue'
 import RailSection from '../components/RailSection.vue'
 import {
@@ -108,7 +107,6 @@ const foot = computed(() => {
     </Teleport>
 
     <div class="band">
-      <HistoryNav />
       <h1 class="h1">{{ VIEWS[section].name }}</h1>
       <span v-if="count" class="count">{{ count }}</span>
       <span v-if="speedNow && (section === 'now' || section === 'downloads')" class="right count speed">

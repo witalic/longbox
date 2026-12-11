@@ -7,7 +7,7 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 ## [Unreleased]
 
 ### Added
-- **Activity is a place of its own**, with a tab and a line in the sidebar, in place of the panel.
+- **Activity is a place of its own**, with a line in the sidebar, in place of the panel.
   Downloads, imports, library jobs and the files with no title yet have a section each.
   - Downloads show their speed and the time left, and can all be paused at once.
   - What ends stays in a history kept in the vault: downloads by day, with a search and the page
@@ -35,6 +35,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   at the left. Nothing a tab can do is lost when it is narrow: right-click has it all — pin, mute,
   duplicate, close the others or those to the right. Pages wear their own icons. Closing tabs one
   after another, the next × comes under the pointer.
+- **Metadata, Import, Activity and Settings are no longer tabs.** Like Sources, each is a screen of
+  its own: a click in the sidebar shows it as you left it, and a click on a tab goes back. *In
+  Metadata* from a value's page or from editing several titles takes the same screen to them.
 - **The tab list finds a tab as you type**, groups pages by site, closes a site's tabs at once and
   pages open more than once. It also closes on a click in the page. Tabs are reordered in the
   strip, no longer in the list.

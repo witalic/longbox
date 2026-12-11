@@ -3,7 +3,7 @@
 // tab a page was opened from. It moved here from store.ts, which it reads and
 // writes (`store.tabs`, `store.activeTab`, `store.view`); store.ts knows only
 // the AppTab type, so this module is the one that depends on the other.
-import { inject, ref, watch, type InjectionKey, type Ref } from 'vue'
+import { inject, reactive, ref, watch, type InjectionKey, type Ref } from 'vue'
 import { api } from './api'
 import { askConfirm } from './confirm'
 import {
@@ -14,7 +14,8 @@ import { adoptChildren, forgetOpeners, inStripOrder, insertionIndex, nextAfterCl
 
 // Everything the app shows is a PLACE. An app tab holds one, the trail that
 // led to it (Back / Forward) and — kept alive by TabHost — what was done there,
-// until it is closed. The web keeps its own tabs and strip (browser.ts).
+// until it is closed. The web keeps its own tabs and strip (browser.ts); the
+// sections are screens of their own, in no strip (below).
 // `view`, `activeTitle`, `reader` and `library` are what the tab in front holds.
 export interface ValueRef { field: string; value: string }
 // a library tab: its selection, and the axis it is browsed by ('' — its grid)
@@ -26,9 +27,9 @@ export interface ReaderPlace { kind: 'reader'; id: string; chapterId: string; pa
 export interface PagePlace {
   kind: 'page'; field: string; value: string; sel: LibraryFilters; page: number
 }
-// the titles it was handed (null — the filters of library tab `lib`, the one it
-// was opened from), and a value to open on
-export interface MetadataPlace { kind: 'metadata'; ids: string[] | null; focus: ValueRef | null; lib: string }
+// the titles it was handed (null — the filters of the library tab in focus), a
+// value it was just sent to, and how many times it was sent something
+export interface MetadataPlace { kind: 'metadata'; ids: string[] | null; focus: ValueRef | null; sent: number }
 export interface SectionPlace { kind: 'import' | 'activity' | 'settings' }
 export type Place = LibraryPlace | TitlePlace | ReaderPlace | PagePlace | MetadataPlace | SectionPlace
 export interface AppTab {
@@ -55,7 +56,7 @@ export function appStripOrder(): AppTab[] {
 // A new tab, where Chrome would put it (tabstrip.ts): opened from the app tab in
 // front — or from the end of the strip when nothing in front opened it.
 function addTab(place: Place, how: Opening = 'end'): AppTab {
-  const from = how !== 'end' && store.view !== 'browser' && store.view !== 'sources' ? tabById(store.activeTab) : undefined
+  const from = how !== 'end' && !offTabs() ? tabById(store.activeTab) : undefined
   if (how === 'front') forgetOpeners(store.tabs)
   const shown = appStripOrder()
   const before = shown[insertionIndex(shown, from?.id ?? null, from ? how : 'end',
@@ -94,16 +95,10 @@ function focusLibrary(tab: LibraryTab) {
   store.library = tab.place.sel
 }
 // Put a tab in front: what it holds becomes what the app shows. A library tab
-// takes the focus; a Metadata tab on the library's filters gives it back to the
-// library tab it was opened from, so its scope cannot change underneath it.
+// takes the focus.
 function project(tab: AppTab) {
   const p = tab.place
   if (p.kind === 'library') focusLibrary(tab as LibraryTab)
-  if (p.kind === 'metadata' && !p.ids) {
-    const lib = tabById(p.lib)
-    if (lib?.place.kind === 'library') focusLibrary(lib as LibraryTab)
-    else p.lib = store.libFocus // the tab it came from is closed: the one in focus now
-  }
   store.activeTab = tab.id
   store.activeTitle = p.kind === 'title' || p.kind === 'reader' ? p.id : null
   if (p.kind === 'reader') Object.assign(store.reader, { chapterId: p.chapterId, page: p.page })
@@ -115,7 +110,7 @@ export function showTab(id: string) {
   // coming back to a library tab whose selection is already the focus: nothing
   // else will ask again, and the vault can change underneath (a pass, a sync)
   const again = tab.place.kind === 'library' && store.libFocus === tab.id
-    && (store.activeTab !== tab.id || store.view === 'browser' || store.view === 'sources')
+    && (store.activeTab !== tab.id || offTabs())
   project(tab)
   const p = tab.place
   // a title shown again may have moved on meanwhile (a run, a pass, a sync)
@@ -144,7 +139,7 @@ export function showDraft() {
 }
 export function leaveDraft() {
   const back = tabById(beforeDraft) ? beforeDraft : HOME
-  if (store.view === 'browser' || store.view === 'sources') store.activeTab = back
+  if (offTabs()) store.activeTab = back
   else showTab(back)
 }
 
@@ -154,7 +149,6 @@ function cloneSel(s: LibraryFilters): LibraryFilters {
 }
 function clonePlace(p: Place): Place {
   if (p.kind === 'library') return { ...p, sel: cloneSel(p.sel) }
-  if (p.kind === 'metadata') return { ...p, ids: p.ids && [...p.ids], focus: p.focus && { ...p.focus } }
   return { ...p }
 }
 // A step inside a tab: the place it leaves is the one Back returns to.
@@ -266,7 +260,7 @@ function dropTab(id: string) {
   if (beforeDraft === id) beforeDraft = HOME
   if (store.activeTab !== id) return
   const after = tabById(next ?? HOME) ?? store.tabs[0]
-  if (store.view === 'browser' || store.view === 'sources') store.activeTab = after.id
+  if (offTabs()) store.activeTab = after.id
   else showTab(after.id)
 }
 export function toggleTabPin(id: string) {
@@ -313,7 +307,7 @@ function pageKey(field: string, value: string): string {
 // a page opens on all its works — another page's filters are that page's own —
 // in the view it was reached from: another page's, or the library's
 function pagePlace(field: string, value: string): PagePlace {
-  const here = activeAppTab()?.place
+  const here = offTabs() ? undefined : activeAppTab()?.place
   const density = here?.kind === 'page' ? here.sel.density : store.library.density
   return { kind: 'page', field, value, sel: { ...blankLibrary(), density }, page: 1 }
 }
@@ -337,7 +331,7 @@ export function goLibrary() {
 export function newLibraryTab(init: Partial<LibraryFilters> & { axis?: string } = {}, background = false) {
   const { axis = '', ...sel } = init
   // switched to (+), it remembers the tab it was opened over: closing it goes back there
-  const from = background ? null : activeAppTab()?.id ?? null
+  const from = background || offTabs() ? null : activeAppTab()?.id ?? null
   const tab = addTab({ kind: 'library', sel: { ...blankLibrary(), density: store.library.density, ...sel }, axis, page: 1 })
   tab.opener = from
   if (!background) showTab(tab.id)
@@ -372,26 +366,43 @@ export function showInLibrary(field: string, value: string, filters: LibraryFilt
   })
 }
 
-// ---- sections: one tab each; Metadata also opens on exactly what it is handed ----
-export type Section = 'metadata' | 'import' | 'activity' | 'settings'
-export function openSection(kind: Section, background = false) {
-  const tab = store.tabs.find((t) => t.place.kind === kind
-    && (t.place.kind !== 'metadata' || (!t.place.ids && !t.place.focus)))
-    ?? addTab(kind === 'metadata' ? { kind, ids: null, focus: null, lib: store.libFocus } : { kind })
-  if (!background) showTab(tab.id)
+// ---- sections: screens of their own, reached from the rail as a link is ----
+// A section opens no tab: the strips stay as they were, no app tab in front,
+// and a click on one goes back to it. Each is one screen for the window's life,
+// drawn as a tab's is (TabHost) and keeping what was done in it meanwhile.
+const SECTIONS = ['metadata', 'import', 'activity', 'settings'] as const
+export type Section = (typeof SECTIONS)[number]
+const sectionTab = (place: MetadataPlace | SectionPlace): AppTab =>
+  ({ id: `s-${place.kind}`, place, back: [], forward: [], pinned: false, hold: '', opener: null })
+export const sections: Record<Section, AppTab> = reactive({
+  metadata: sectionTab({ kind: 'metadata', ids: null, focus: null, sent: 0 }),
+  import: sectionTab({ kind: 'import' }),
+  activity: sectionTab({ kind: 'activity' }),
+  settings: sectionTab({ kind: 'settings' }),
+})
+export function isSection(view: View): view is Section {
+  return (SECTIONS as readonly string[]).includes(view)
 }
-export function editInMetadata(ids: string[], background = false, from: OpenedFrom = 'page') {
-  const key = JSON.stringify(ids)
-  const tab = store.tabs.find((t) => t.place.kind === 'metadata' && !!t.place.ids && JSON.stringify(t.place.ids) === key)
-    ?? addTab({ kind: 'metadata', ids: [...ids], focus: null, lib: store.libFocus }, openedAs(background, from))
-  if (!background) showTab(tab.id)
+// the window shows something no app tab holds: the web, Sources, a section
+function offTabs(): boolean {
+  return store.view === 'browser' || store.view === 'sources' || isSection(store.view)
+}
+export function openSection(kind: Section) {
+  store.view = kind
+}
+// Metadata works on exactly the titles it is handed, until it is told to use
+// the library's filters again
+function sendMetadata(ids: string[] | null, focus: ValueRef | null) {
+  const p = sections.metadata.place as MetadataPlace
+  Object.assign(p, { ids, focus, sent: p.sent + 1 })
+  openSection('metadata')
+}
+export function editInMetadata(ids: string[]) {
+  sendMetadata([...ids], null)
 }
 // a value page's "In Metadata": its field, the value searched and selected
-export function editValueInMetadata(field: string, value: string, background = false, from: OpenedFrom = 'page') {
-  const tab = store.tabs.find((t) => t.place.kind === 'metadata'
-    && t.place.focus?.field === field && t.place.focus.value === value)
-    ?? addTab({ kind: 'metadata', ids: null, focus: { field, value }, lib: store.libFocus }, openedAs(background, from))
-  if (!background) showTab(tab.id)
+export function editValueInMetadata(field: string, value: string) {
+  sendMetadata(null, { field, value })
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -409,11 +420,7 @@ export function placeLabel(p: Place): string {
     }
     case 'title': case 'reader': return cardById(p.id)?.title ?? 'Title'
     case 'page': return p.value
-    case 'metadata':
-      return p.ids ? `Metadata · ${p.ids.length} titles` : p.focus ? `Metadata · ${p.focus.value}` : 'Metadata'
-    case 'import': return 'Import'
-    case 'activity': return 'Activity'
-    case 'settings': return 'Settings'
+    case 'metadata': case 'import': case 'activity': case 'settings': return capital(p.kind)
   }
 }
 
