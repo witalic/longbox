@@ -213,7 +213,8 @@ of sites, the sites in each, a site's folders, the links in each, then the links
   ticks all it holds), then **Move to folder** or **Delete** them. A click on **New folder**, in a
   site's line, makes one; **Move to folder** makes one too, by its name.
 - **The same folders on another site** — the copy button on a site's line gives its folders, empty,
-  to the sites you tick: each gets those it has not got, after its own, and no link moves.
+  to the sites you tick, listed in your groups (a group's box ticks all of it): each gets those it
+  has not got, after its own, and no link moves.
 - **Order** — drag links and folders into place, or a link onto a folder. Moving, deleting and
   reordering can each be undone from the message that says it is done.
 - **Saved twice** — when the same address is saved more than once, a link at the foot of the page
