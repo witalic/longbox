@@ -23,13 +23,15 @@ defineProps<{ label: string; tip: string; on: boolean; slim?: boolean; fit?: boo
 .tab { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; width: var(--tab-w); height: 35px; padding: 0 9px; min-width: 0; overflow: hidden; transition: width .18s ease; --face: color-mix(in srgb, var(--panel) 55%, var(--bg2)); border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: none; border-radius: var(--r-box) var(--r-box) 0 0; background: var(--face); color: var(--tx3); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; user-select: none; }
 .tab:hover { --face: var(--panel); color: var(--tx); }
 /* the ACTIVE tab carries an accent top bar — background alone is too subtle
-   in the light theme */
-.tab.on { --face: var(--bg); color: var(--tx); border-color: var(--line); box-shadow: inset 0 2.5px 0 var(--accent); }
+   in the light theme. It lies over everything in the tab: the buttons' layer
+   would cut its curve into the right corner. */
+.tab.on { --face: var(--bg); --bar: var(--accent); color: var(--tx); border-color: var(--line); }
+.tab.on::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 2.5px 0 var(--bar); pointer-events: none; }
 .tab.slim { width: 40px; padding: 0; justify-content: center; }
 .tab.fit { width: auto; max-width: 190px; }
 /* the draft is not a saved record yet, and says so */
 .tab.draft { border-style: dashed; color: var(--warn); }
-.tab.draft.on { box-shadow: inset 0 2.5px 0 var(--warn); }
+.tab.draft.on { --bar: var(--warn); }
 .lead { flex: none; width: 16px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
 .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 /* there even when it is not seen: a tab that slides under a still pointer is
