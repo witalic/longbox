@@ -31,6 +31,7 @@ The mockups open in any browser.
 | [subtitles.md](subtitles.md) | an episode's subtitle tracks, and downloads nobody armed | [subtitles](subtitles-mockup.html) |
 | [playable-copies.md](playable-copies.md) | a copy the window can play, for an episode it cannot | — |
 | [update-check.md](update-check.md) | asking once whether to check for new versions, and saying when one is out | [update-check](update-check-mockup.html) |
+| [sources.md](sources.md) | saved links in folders of their site: the star, the rail, the Sources page | [saved-pages](saved-pages-mockup.html), [sources-page](sources-page-mockup.html) |
 | [sign-ins.md](sign-ins.md) | where a vault keeps the browser's sign-ins: in the vault, or on each computer | [sign-ins](sign-ins-mockup.html) |
 | [password-manager.md](password-manager.md) | logins kept encrypted in the vault, filled on click, edited in the browser | [password-manager](password-manager-mockup.html) |
 | [design-system.md](design-system.md) | every part of the interface from one set of tokens: type, size, colour, layers, and one part per job | [design-system](design-system-mockup.html) |

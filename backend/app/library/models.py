@@ -411,6 +411,7 @@ class Bookmark(BaseModel):
     name: str
     url: str
     added: str = ""  # when it was saved (ISO); "" for a link saved before that was kept
+    folder: str = ""  # the folder of its site it is in; "" = none
 
 
 class Source(BaseModel):
@@ -425,6 +426,8 @@ class Source(BaseModel):
     fields: list[str] = []  # recipe field names mapped for this domain
     group: str = ""         # the user's grouping; "" = ungrouped
     bookmarks: list[Bookmark] = []
+    folders: list[str] = []  # the folders its links are kept in, in the user's order
+    saveTo: str = ""         # the folder a page was last saved into; "" = none
     # Frozen: still a source, still listed here, but kept out of the browser's
     # rail. A site you have finished with clutters the place you browse from
     # long before you are willing to forget what longbox learned about it.

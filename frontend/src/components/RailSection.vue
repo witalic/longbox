@@ -32,6 +32,4 @@ const open = defineModel<boolean>('open', { default: true })
 <style scoped>
 .railgroup { padding: var(--sp-1) 10px 0; }
 .secchev { transition: transform .12s ease; }
-/* a row under another one in the section: a source's bookmarks */
-.list :slotted(.sub) { padding-left: 30px; }
 </style>

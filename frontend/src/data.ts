@@ -316,8 +316,9 @@ export function linkLabel(url: string): string {
   }
   return s.name
 }
-// `added`: when it was saved (ISO) — stamped by the sidecar, '' for a link from before that was kept
-export interface Bookmark { name: string; url: string; added?: string }
+// `added`: when it was saved (ISO) — stamped by the sidecar, '' for a link from before that was kept;
+// `folder`: the folder of its site it is in, '' for none
+export interface Bookmark { name: string; url: string; added?: string; folder?: string }
 
 // ---- metadata management (design/metadata-management.md) ----
 
@@ -419,7 +420,19 @@ export interface Source {
   fields: string[] // recipe field names mapped for this domain
   group: string    // the user's grouping; '' = ungrouped
   bookmarks: Bookmark[]
+  folders: string[] // the folders its links are kept in, in the user's order
+  saveTo: string    // the folder a page was last saved into; '' = none
   frozen: boolean  // still listed here, kept out of the browser's rail
+}
+// What can be changed of a site: only what is sent changes, a list goes whole.
+export type SitePrefs = Partial<Pick<Source, 'group' | 'bookmarks' | 'folders' | 'saveTo' | 'frozen' | 'homepage'>>
+// Several sites, the groups and the order of sites, changed in one write.
+export interface SourceLayer { sites?: Record<string, SitePrefs>; groups?: string[]; order?: string[] }
+
+// A site's links as they are drawn everywhere: its folders in order, each with
+// its links — an empty one too — then, under '', the ones in no folder.
+export function linksByFolder(s: Source): { folder: string; links: Bookmark[] }[] {
+  return [...s.folders, ''].map((folder) => ({ folder, links: s.bookmarks.filter((b) => (b.folder || '') === folder) }))
 }
 
 export interface FacetValue { v: string; n: number }

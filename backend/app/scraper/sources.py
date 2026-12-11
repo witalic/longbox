@@ -4,12 +4,17 @@ Not recipe material: a recipe is what longbox LEARNED about a site, while a
 group, a bookmark or a freeze is how the owner relates to it. Both describe the
 library's sites, so both travel with the vault.
 
-    {"schema": 3,
+    {"schema": 4,
      "groups":  ["Manga", "Art"],          the owner's order of group names
      "order":   ["<domain>", …],           the owner's order of sites (inside each group)
      "sources": {"<domain>": {"group": "…", "homepage": "https://…", "frozen": true,
-                              "bookmarks": [{"name", "url", "added"}]}},
+                              "folders": ["Artists", …],   the site's folders, in the owner's order
+                              "saveTo": "Artists",         the folder a page was last saved into
+                              "bookmarks": [{"name", "url", "added", "folder"}]}},
      "removed": ["<domain>"]}              taken out of the Sources list
+
+A folder is a name inside one site: a link with no `folder` is in none, and
+every folder a link names is in its site's `folders`.
 """
 from __future__ import annotations
 
@@ -24,7 +29,8 @@ DOC = "sources.json"
 # 2 is the shape 1 had — development builds stamped every document with one
 # shared number, and the libraries they wrote are read as they are.
 # 3: the order of sites, a homepage per site, and when each link was saved.
-SCHEMA = 3
+# 4: a site's folders, the one each link is in, and the one last saved into.
+SCHEMA = 4
 
 
 def _section(doc: dict, key: str, kind: type) -> dict | list:
@@ -36,6 +42,11 @@ def _section(doc: dict, key: str, kind: type) -> dict | list:
 
 def _strings(value: object) -> list[str]:
     return [x for x in value if isinstance(x, str) and x.strip()] if isinstance(value, list) else []
+
+
+def _names(value: list[str]) -> list[str]:
+    """Names as the owner ordered them: trimmed, none twice, none empty."""
+    return list(dict.fromkeys(name for name in (x.strip() for x in value) if name))
 
 
 def _now() -> str:
@@ -53,9 +64,30 @@ def _stamped(bookmarks: list[dict], before: list) -> list[dict]:
             for b in bookmarks]
 
 
+def _filed(mine: dict) -> None:
+    """A site's folders and its links made to agree: a folder a link names is
+    one of the site's, and the folder last saved into is still there."""
+    folders = _names(_strings(mine.get("folders")))
+    links = []
+    for b in mine.get("bookmarks") or []:
+        if not isinstance(b, dict):
+            continue
+        link = dict(b)
+        name = str(link.pop("folder", "") or "").strip()
+        if name:
+            link["folder"] = name
+            if name not in folders:
+                folders.append(name)
+        links.append(link)
+    mine["bookmarks"], mine["folders"] = links, folders
+    if mine.get("saveTo") not in folders:
+        mine.pop("saveTo", None)
+
+
 @dataclass(frozen=True)
 class Snapshot:
-    prefs: dict[str, dict]   # per domain: group, homepage, bookmarks, frozen — only what was ever said
+    # per domain: group, homepage, bookmarks, folders, saveTo, frozen — only what was ever said
+    prefs: dict[str, dict]
     groups: list[str]
     removed: set[str]
     order: list[str]         # sites in the owner's order; one never placed sorts after
@@ -75,57 +107,66 @@ class SourcePrefs:
                         {domain_key(d) for d in _strings(doc.get("removed"))},
                         [domain_key(d) for d in _strings(doc.get("order"))])
 
-    def put(self, domain: str, *, group: str | None = None, bookmarks: list[dict] | None = None,
-            frozen: bool | None = None, homepage: str | None = None) -> None:
-        """Partial: only what is supplied changes."""
-        with self.vault.doc_transaction(DOC, schema=SCHEMA) as doc:
-            self._put(doc, domain, group=group, bookmarks=bookmarks, frozen=frozen, homepage=homepage)
+    def put(self, domain: str, **change) -> None:
+        """What is supplied of `_put` changes; the rest stays."""
+        self.put_layer({domain: change})
 
     def put_many(self, domains: list[str], *, group: str | None = None, frozen: bool | None = None) -> None:
         """The same change to several sites, as one write."""
+        self.put_layer({domain: {"group": group, "frozen": frozen} for domain in domains})
+
+    def put_layer(self, sites: dict[str, dict], *, groups: list[str] | None = None,
+                  order: list[str] | None = None) -> None:
+        """Several sites, the groups and the order of sites, in one write: a site
+        dragged into another group, a link that moves to another site, a change
+        taken back. As two, a failure between them leaves one thing on disk and
+        another on screen."""
         with self.vault.doc_transaction(DOC, schema=SCHEMA) as doc:
-            for domain in domains:
-                self._put(doc, domain, group=group, frozen=frozen)
+            if groups is not None:
+                doc["groups"] = _names(groups)
+            if order is not None:
+                doc["order"] = _names([domain_key(d) for d in order])
+            for domain, change in sites.items():
+                self._put(doc, domain, **change)
 
     @staticmethod
     def _put(doc: dict, domain: str, *, group: str | None = None, bookmarks: list[dict] | None = None,
+             folders: list[str] | None = None, save_to: str | None = None,
              frozen: bool | None = None, homepage: str | None = None) -> None:
         key = domain_key(domain)
         if not key:
             return  # no site: nothing to say about it
         prefs = _section(doc, "sources", dict)
         mine = dict(prefs.get(key) or {})
+        had = [b for b in mine.get("bookmarks") or [] if isinstance(b, dict) and b.get("url")]
         if group is not None:
             mine["group"] = group.strip()
+        if folders is not None:
+            mine["folders"] = folders
+        removed = _strings(doc.get("removed"))
+        if bookmarks and key in map(domain_key, removed):
+            # A link saved on a removed site brings the site back, with what it
+            # kept: the list sent was built by someone never shown those.
+            doc["removed"] = [d for d in removed if domain_key(d) != key]
+            kept = {b["url"] for b in had}
+            bookmarks = had + [b for b in bookmarks if b["url"] not in kept]
         if bookmarks is not None:
-            mine["bookmarks"] = _stamped(bookmarks, mine.get("bookmarks") or [])
+            mine["bookmarks"] = _stamped(bookmarks, had)
+        if save_to is not None:
+            mine["saveTo"] = save_to.strip()
         if frozen is not None:
             mine["frozen"] = frozen
         if homepage is not None:
             mine["homepage"] = homepage.strip()
-        for default in ("frozen", "homepage", "group"):
+        _filed(mine)
+        for default in ("frozen", "homepage", "group", "folders", "bookmarks"):
             if not mine.get(default):
                 mine.pop(default, None)  # the default is not worth storing
         # an entry that says nothing is not worth keeping
-        if mine.get("group") or mine.get("bookmarks") or mine.get("frozen") or mine.get("homepage"):
+        if mine:
             prefs[key] = mine
         else:
             prefs.pop(key, None)
-
-    def set_order(self, domains: list[str], *, moved: str = "", group: str | None = None) -> None:
-        """The sites in the owner's order — the browser's rail shows them so.
-        A site dragged into another group changes group in the same write: as
-        two, a failure between them left it in one place on disk and another
-        on screen."""
-        seen: list[str] = []
-        for d in domains:
-            key = domain_key(d)
-            if key and key not in seen:
-                seen.append(key)
-        with self.vault.doc_transaction(DOC, schema=SCHEMA) as doc:
-            doc["order"] = seen
-            if moved and group is not None:
-                self._put(doc, moved, group=group)
 
     def rename_group(self, old: str, new: str) -> None:
         """A group renamed, and every site in it — the removed ones too, which
@@ -151,14 +192,8 @@ class SourcePrefs:
                     self._put(doc, key, group="")
 
     def set_groups(self, groups: list[str]) -> list[str]:
-        seen: list[str] = []
-        for g in groups:
-            name = g.strip()
-            if name and name not in seen:
-                seen.append(name)
-        with self.vault.doc_transaction(DOC, schema=SCHEMA) as doc:
-            doc["groups"] = seen
-        return seen
+        self.put_layer({}, groups=groups)
+        return _names(groups)
 
     def set_removed(self, domain: str, removed: bool) -> None:
         self.set_removed_many([domain], removed)

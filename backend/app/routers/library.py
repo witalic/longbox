@@ -952,20 +952,6 @@ def bulk_sources(body: SourcesBulkIn, request: Request) -> list[Source]:
     return list_sources(request)
 
 
-class SourceOrderIn(BaseModel):
-    """Every site in the order the client now shows them; `moved` changes to
-    `group` in the same write (a site dragged into another group)."""
-    domains: list[str]
-    moved: str = ""
-    group: str | None = None
-
-
-@router.put("/source-order", response_model=list[Source])
-def put_source_order(body: SourceOrderIn, request: Request) -> list[Source]:
-    _lib(request).source_prefs.set_order(body.domains, moved=body.moved.strip(), group=body.group)
-    return list_sources(request)
-
-
 class GroupRenameIn(BaseModel):
     name: str = Field(min_length=1)  # in the body: a group's name is free text, "/" included
     to: str = Field(min_length=1)
@@ -1043,6 +1029,8 @@ def list_sources(request: Request) -> list[Source]:
         s.homepage = str(mine.get("homepage") or "") or s.homepage
         s.bookmarks = [Bookmark.model_validate(b) for b in (mine.get("bookmarks") or [])
                        if isinstance(b, dict) and b.get("url")]
+        s.folders = [f for f in (mine.get("folders") or []) if isinstance(f, str)]
+        s.saveTo = str(mine.get("saveTo") or "")
     # In the owner's order — the list IS the order everything draws them in; a
     # site never placed comes after, the ones with the most titles first.
     at = {d: i for i, d in enumerate(layer.order)}
@@ -1051,23 +1039,45 @@ def list_sources(request: Request) -> list[Source]:
 
 
 class SourcePrefsIn(BaseModel):
-    """Partial: send what changes. Bookmarks arrive as the WHOLE list — an index
-    into a list somebody else may have reordered is not a stable address."""
+    """Partial: send what changes. Bookmarks and folders arrive as the WHOLE
+    list — an index into a list somebody else may have reordered is not a
+    stable address."""
     group: str | None = None
     bookmarks: list[Bookmark] | None = None
+    folders: list[str] | None = None
+    saveTo: str | None = None
     frozen: bool | None = None
     homepage: str | None = None  # "" = the site's root again
+
+    def change(self) -> dict:
+        """What it says, as SourcePrefs takes it."""
+        homepage = self.homepage.strip() if self.homepage is not None else None
+        if homepage and (urlsplit(homepage).scheme not in ("http", "https") or not urlsplit(homepage).netloc):
+            raise HTTPException(422, "a homepage is an http(s) address")
+        return {"group": self.group, "folders": self.folders, "save_to": self.saveTo,
+                "frozen": self.frozen, "homepage": homepage,
+                "bookmarks": None if self.bookmarks is None
+                else [b.model_dump() for b in self.bookmarks if b.url.strip()]}
 
 
 @router.put("/sources/{domain}", response_model=list[Source])
 def put_source_prefs(domain: str, body: SourcePrefsIn, request: Request) -> list[Source]:
-    bookmarks = (None if body.bookmarks is None
-                 else [b.model_dump() for b in body.bookmarks if b.url.strip()])
-    homepage = body.homepage.strip() if body.homepage is not None else None
-    if homepage and (urlsplit(homepage).scheme not in ("http", "https") or not urlsplit(homepage).netloc):
-        raise HTTPException(422, "a homepage is an http(s) address")
-    _lib(request).source_prefs.put(domain, group=body.group, bookmarks=bookmarks,
-                                   frozen=body.frozen, homepage=homepage)
+    _lib(request).source_prefs.put(domain, **body.change())
+    return list_sources(request)
+
+
+class SourceLayerIn(BaseModel):
+    """Changes to several sites — and the groups, and every site in the order
+    the client now shows them — as one write."""
+    sites: dict[str, SourcePrefsIn] = {}
+    groups: list[str] | None = None
+    order: list[str] | None = None
+
+
+@router.put("/source-layer", response_model=list[Source])
+def put_source_layer(body: SourceLayerIn, request: Request) -> list[Source]:
+    _lib(request).source_prefs.put_layer({d: p.change() for d, p in body.sites.items()},
+                                         groups=body.groups, order=body.order)
     return list_sources(request)
 
 

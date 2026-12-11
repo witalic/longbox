@@ -16,7 +16,8 @@ import CapturePanel from '../components/CapturePanel.vue'
 import LoginsPanel from '../components/LoginsPanel.vue'
 import MenuButton from '../components/MenuButton.vue'
 import ToolbarPopover from '../components/ToolbarPopover.vue'
-import RailSection from '../components/RailSection.vue'
+import BrowserRail from '../components/BrowserRail.vue'
+import SavedPage from '../components/SavedPage.vue'
 import SaveLoginBar from '../components/SaveLoginBar.vue'
 import InlineFill, { type FieldAt } from '../components/InlineFill.vue'
 import Icon from '../components/Icon.vue'
@@ -25,14 +26,14 @@ import {
   applyCapture, applyCoverCapture, applyCoverUrlAuto, draftState, isEditableField,
   mergeCapture, mergeSnapshotRuled, noteCaptureSource, type EditableField, type Snapshot,
 } from '../draft'
-import { isBoolMap, onLastWrite, readLocal, writeLocal } from '../local'
+import { onLastWrite } from '../local'
 import { loginsState, settled, suggestInForms } from '../logins'
 import { pageCapture, pageKeyFor, pagesStored, sittingsOver, stopCaptureFor, stopPageCapture, type PickField } from '../pagecapture'
 import { PAGE_PRESS } from '../popover'
 import { hostOf, matchTitles, type Candidate, type FieldRule, type Recipe } from '../data'
 import type { CleanFlags } from '../normalize'
 import { servePages, watchIdleTabs } from '../tabsleep'
-import { cache, pageFilter, refreshSources, sourceGroupNames, sourcesKnown, store, vault } from '../store'
+import { cache, pageFilter, refreshSources, store, vault } from '../store'
 
 const isElectron = !!window.longbox
 
@@ -452,70 +453,12 @@ function snapshotRules(recipe: Recipe | null): Record<string, FieldRule> {
   return out
 }
 
-// ---- bookmarks: saved from here, kept under the page's own domain ----
-//
-// The source is decided by the DOMAIN, so a link files itself where it belongs
-// without asking. The list lives with the source (app config), not in a recipe.
+// ---- the star: the page, kept under its own domain (SavedPage.vue) ----
 const sourceHere = computed(() => store.sources.find((x) => x.domain === domain.value))
-const bookmarksHere = computed(() => sourceHere.value?.bookmarks ?? [])
-const bookmarked = computed(() =>
-  bookmarksHere.value.some((b) => b.url === (active.value?.url || '')))
-
-// The rail lists the sites you capture from; a source unfolds into its links.
-const railOpen = reactive<Record<string, boolean>>({})
-// No cap: the rail scrolls, and a source silently missing from the list is a
-// source the user thinks longbox never learned.
-// The rail follows the grouping you made in Sources — as plain bands, not a
-// tree: one label, its sites, the next label. With no groups yet there is one
-// band, and it is simply called SOURCES.
-const railSections = computed(() => {
-  // A FROZEN source is still a source — it keeps its recipe, its links and its
-  // titles — it has just been finished with, so this is the one place it stops
-  // appearing. Sources is where it is thawed again.
-  // in the owner's order (Sources): the list arrives sorted so
-  const by = (name: string) => store.sources
-    .filter((x) => !x.frozen && (x.group || '') === name)
-  const named = sourceGroupNames().map((g) => ({ label: g.toUpperCase(), rows: by(g) }))
-    .filter((sec) => sec.rows.length)
-  // A site you only bookmarked is a source with nothing taught about it yet.
-  // It belongs in the rail — that is where its links are — but not mixed in
-  // with the sites longbox can actually capture from, so it gets its own band.
-  const rest = by('')
-  const taught = rest.filter((x) => x.hasRecipe)
-  const untaught = rest.filter((x) => !x.hasRecipe)
-  const restLabel = named.length ? 'NO GROUP' : 'SOURCES'
-  return [
-    ...named,
-    ...(taught.length ? [{ label: restLabel, rows: taught }] : []),
-    ...(untaught.length ? [{ label: 'NO RECIPE', rows: untaught }] : []),
-  ]
-})
-
-// Which source groups are folded away. Remembered, because a rail is furniture:
-// it should look tomorrow the way you left it today. Absent means OPEN, so a new
-// group appears rather than hiding itself.
-const groupFolded = reactive<Record<string, boolean>>(
-  readLocal('lb.railGroups', isBoolMap, {} as Record<string, boolean>))
-watch(groupFolded, () => writeLocal('lb.railGroups', { ...groupFolded }), { deep: true })
-function setGroupOpen(label: string, open: boolean) {
-  if (open) delete groupFolded[label]
-  else groupFolded[label] = true
-}
-
-async function toggleBookmark() {
-  const host = domain.value
-  const url = active.value?.url || ''
-  if (!host || !url || !sourcesKnown()) return
-  const cur = bookmarksHere.value
-  const next = bookmarked.value
-    ? cur.filter((b) => b.url !== url)
-    : [...cur, { name: (active.value?.title || url).slice(0, 80), url }]
-  try {
-    store.sources = await api.putSourcePrefs(host, { bookmarks: next })
-  } catch (e) {
-    store.error = String(e)
-  }
-}
+const savedHere = computed(() => sourceHere.value?.bookmarks.find((b) => b.url === active.value?.url))
+const starTitle = computed(() => (!domain.value ? 'Save a page'
+  : !savedHere.value ? `Save this page under ${domain.value}`
+    : `Saved under ${domain.value}${savedHere.value.folder ? `, in ${savedHere.value.folder}` : ''}`))
 
 // Which fields this SOURCE offers the picker. Stored in its recipe, because it
 // is a fact about the site — not about the user (that scope lives in store.ts).
@@ -1174,15 +1117,14 @@ function onReady(tabId: string) {
           <LoginsPanel :origin="pageOrigin" :guest="guestNow" @close="close" @changed="countLogins" />
         </template>
       </ToolbarPopover>
-      <!-- one click saves or unsaves; the LIST of a source's links lives in the
-           rail, where you go to open one — a menu here just to hold one verb -->
-      <span class="iconbtn plain"
-            :title="!domain ? 'Bookmarks' : bookmarked
-              ? `Saved under ${domain} — click to remove`
-              : `Save this page under ${domain}`"
-            @click="toggleBookmark">
-        <Icon name="star" :size="14" :fill="bookmarked ? 'var(--fav)' : 'none'" />
-      </span>
+      <!-- a click saves the page and says where; the LIST of a site's links
+           lives in the rail, where you go to open one -->
+      <ToolbarPopover :title="starTitle" :width="320">
+        <template #button><Icon name="star" :size="14" :fill="savedHere ? 'var(--fav)' : 'none'" /></template>
+        <template #default="{ close }">
+          <SavedPage :domain="domain" :url="active?.url || ''" :title="active?.title || ''" @close="close" />
+        </template>
+      </ToolbarPopover>
       <!-- what ad blocking does on this page, and its switches -->
       <ToolbarPopover v-if="adblock" :tone="shieldOn ? 'good' : 'quiet'" :title="shieldTitle">
         <template #button><Icon name="shield" :size="14" /><span v-if="shieldOn && blockedHere" class="meta">{{
@@ -1211,30 +1153,7 @@ function onReady(tabId: string) {
     </div>
 
     <Teleport v-if="store.view === 'browser'" to="#siderail">
-      <RailSection v-for="sec in railSections" :key="sec.label" :label="sec.label" collapsible
-                   :hint="String(sec.rows.length)"
-                   :open="!groupFolded[sec.label]"
-                   @update:open="setGroupOpen(sec.label, $event)">
-          <template v-for="src in sec.rows" :key="src.id">
-            <button class="row dense" :class="{ on: src.domain === domain }"
-                    :title="`${src.homepage}${src.hasRecipe ? ` · recipe v${src.recipeVer}` : ' · no recipe yet'}`"
-                    @click="newTab(src.homepage)">
-              <span class="rdot" :style="{ background: src.hasRecipe ? 'var(--good)' : 'transparent' }"></span>
-              <span class="main">{{ src.domain }}</span>
-              <span class="meta">{{ src.titles }}</span>
-              <span v-if="src.bookmarks.length" class="iconbtn inline"
-                    @click.stop="railOpen[src.domain] = !railOpen[src.domain]">
-                <Icon name="chevron" :size="10"
-                      :style="{ transform: railOpen[src.domain] ? '' : 'rotate(-90deg)' }" />
-              </span>
-            </button>
-            <button v-for="b in (railOpen[src.domain] ? src.bookmarks : [])" :key="b.url"
-                    class="row dense sub" :title="b.url" @click="newTab(b.url)">
-              <Icon name="star" :size="12" fill="currentColor" style="color:var(--fav)" />
-              <span class="main">{{ b.name }}</span>
-            </button>
-          </template>
-      </RailSection>
+      <BrowserRail :domain="domain" />
     </Teleport>
 
     <div v-if="!isElectron" class="notice">
@@ -1318,7 +1237,6 @@ function onReady(tabId: string) {
 
 .toolbar { gap: var(--sp-1); }
 .url { flex: 1; min-width: 0; margin: 0 4px; }
-.rdot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .bsep { width: 1px; height: 20px; background: var(--line); flex: none; margin: 0 4px; }
 /* the overflow's own rows: a zoom stepper is not a menu command */
 .zrow { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 9px; color: var(--tx2); }

@@ -2,9 +2,9 @@
 // FastAPI sidecar serves this UI at /app/ so /api is same-origin; in dev, Vite
 // proxies /api to the sidecar (see vite.config.ts).
 import type {
-  Bookmark, BrowseGroup, DraftCommit, Facets, FieldDef, FieldValues, FrameKind, ImportOverrides,
+  BrowseGroup, DraftCommit, Facets, FieldDef, FieldValues, FrameKind, ImportOverrides,
   ImportPlan, ImportProfile, ImportReport, ImportScan, LooseFile, MetaAction, MetaField, MetaHeld, MetaPreview,
-  MetaRun, MetaScope, MetaValue, PageFilter, PageLink, PausedImport, Recipe, Rule, RuleApply, RuleStats, Source,
+  MetaRun, MetaScope, MetaValue, PageFilter, PageLink, PausedImport, Recipe, Rule, RuleApply, RuleStats, SitePrefs, Source, SourceLayer,
   CopyJob, PastDownload, PastJob,
   StoredPage, Subtitle, Title, TitleCard, UserPatch, ValuePage, ValuePeek,
 } from './data'
@@ -129,16 +129,11 @@ export const api = {
   dropPageImage: (field: string, value: string) =>
     req<ValuePage>(`/pages/${field}/image?value=${encodeURIComponent(value)}`, { method: 'DELETE' }),
   sources: () => req<Source[]>('/sources'),
-  putSourcePrefs: (domain: string,
-                   body: { group?: string; bookmarks?: Bookmark[]; frozen?: boolean; homepage?: string }) =>
-    req<Source[]>(`/sources/${domain}`, jsonBody('PUT', body)),
+  putSourcePrefs: (domain: string, body: SitePrefs) => req<Source[]>(`/sources/${domain}`, jsonBody('PUT', body)),
+  putSourceLayer: (body: SourceLayer) => req<Source[]>('/source-layer', jsonBody('PUT', body)),
   // one change to several sites; `remove` takes them out as removeSource does
   bulkSources: (body: { domains: string[]; group?: string; frozen?: boolean; remove?: boolean }) =>
     req<Source[]>('/sources/bulk', jsonBody('POST', body)),
-  // every site, in the order the Sources page and the browser's rail draw them;
-  // `moved` changes to `group` in the same write (a site dragged into another group)
-  putSourceOrder: (domains: string[], moved = '', group?: string) =>
-    req<Source[]>('/source-order', jsonBody('PUT', { domains, moved, group })),
   // a group renamed or deleted with every site in it, in one write
   renameSourceGroup: (name: string, to: string) =>
     req<Source[]>('/source-groups/rename', jsonBody('POST', { name, to })),

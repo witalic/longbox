@@ -502,8 +502,8 @@ def test_a_group_renamed_or_deleted_takes_its_sites_along_in_one_write(own_clien
 def test_a_site_dragged_into_another_group_moves_in_one_write(own_client):
     domains = [s["domain"] for s in own_client.get("/api/sources").json()]
     moved = domains[-1]
-    listed = own_client.put("/api/source-order", json={
-        "domains": [moved, *domains[:-1]], "moved": moved, "group": "Manga"}).json()
+    listed = own_client.put("/api/source-layer", json={
+        "order": [moved, *domains[:-1]], "sites": {moved: {"group": "Manga"}}}).json()
     assert listed[0]["domain"] == moved and listed[0]["group"] == "Manga"
 
 
@@ -519,10 +519,10 @@ def test_sites_are_listed_in_the_owners_order(own_client):
     domains = [s["domain"] for s in own_client.get("/api/sources").json()]
     assert len(domains) >= 2
     wanted = list(reversed(domains))
-    listed = [s["domain"] for s in own_client.put("/api/source-order", json={"domains": wanted}).json()]
+    listed = [s["domain"] for s in own_client.put("/api/source-layer", json={"order": wanted}).json()]
     assert listed == wanted
     # placing only the last one moves it to the front; the rest keep coming after
-    listed = [s["domain"] for s in own_client.put("/api/source-order", json={"domains": [domains[-1]]}).json()]
+    listed = [s["domain"] for s in own_client.put("/api/source-layer", json={"order": [domains[-1]]}).json()]
     assert listed[0] == domains[-1]
 
 
@@ -546,7 +546,100 @@ def test_several_sites_change_in_one_write(own_client, tmp_path):
     left = {s["domain"] for s in own_client.post(
         "/api/sources/bulk", json={"domains": domains, "remove": True}).json()}
     assert not (left & set(domains))
-    assert _sources_doc(tmp_path)["schema"] == 3
+    assert _sources_doc(tmp_path)["schema"] == 4
+
+
+# ---- the folders a site's links are kept in ----
+
+def _link(name: str, folder: str = "") -> dict:
+    return {"name": name, "url": f"https://mangadex.org/{name}", "folder": folder}
+
+
+def _site(listed: list[dict], domain: str = "mangadex.org") -> dict:
+    return next(s for s in listed if s["domain"] == domain)
+
+
+def test_a_sites_links_are_kept_in_its_folders(own_client, tmp_path):
+    site = _site(own_client.put("/api/sources/mangadex.org", json={
+        "folders": ["Artists", "Read later"], "saveTo": "Read later",
+        "bookmarks": [_link("a", "Artists"), _link("b")]}).json())
+    assert site["folders"] == ["Artists", "Read later"] and site["saveTo"] == "Read later"
+    assert [(b["name"], b["folder"]) for b in site["bookmarks"]] == [("a", "Artists"), ("b", "")]
+    # in no folder is the absence of one, not a name of its own
+    assert "folder" not in _sources_doc(tmp_path)["sources"]["mangadex.org"]["bookmarks"][1]
+    # partial: what is not sent stays
+    again = _site(own_client.put("/api/sources/mangadex.org", json={"group": "Manga"}).json())
+    assert again["folders"] == ["Artists", "Read later"] and again["saveTo"] == "Read later"
+    assert again["bookmarks"][0]["folder"] == "Artists"
+    # and a site nobody filed says so plainly
+    other = _site(own_client.get("/api/sources").json(), "toonily.example")
+    assert other["folders"] == [] and other["saveTo"] == ""
+
+
+def test_folders_and_the_links_in_them_never_disagree(own_client):
+    """A folder a link names is one of the site's — a list sent without it must
+    not leave the link in a folder nothing shows — and the folder last saved
+    into is forgotten with the folder."""
+    site = _site(own_client.put("/api/sources/mangadex.org", json={
+        "folders": [" Artists ", "Artists", ""], "saveTo": "Gone",
+        "bookmarks": [_link("a", " Artists "), _link("b", "Series")]}).json())
+    assert site["folders"] == ["Artists", "Series"] and site["saveTo"] == ""
+    assert [b["folder"] for b in site["bookmarks"]] == ["Artists", "Series"]
+    # renamed: the name and the links in it go over together, in one write
+    site = _site(own_client.put("/api/sources/mangadex.org", json={
+        "folders": ["People", "Series"], "saveTo": "People",
+        "bookmarks": [_link("a", "People"), _link("b", "Series")]}).json())
+    assert site["folders"] == ["People", "Series"] and site["saveTo"] == "People"
+    # deleted: its links stay, in no folder
+    site = _site(own_client.put("/api/sources/mangadex.org", json={
+        "folders": ["Series"], "bookmarks": [_link("a"), _link("b", "Series")]}).json())
+    assert site["folders"] == ["Series"] and site["saveTo"] == ""
+    assert [b["name"] for b in site["bookmarks"]] == ["a", "b"]
+
+
+def test_an_empty_folder_keeps(own_client):
+    own_client.put("/api/sources/mangadex.org", json={"folders": ["Artists"]})
+    own_client.put("/api/sources/mangadex.org", json={"bookmarks": []})
+    assert _site(own_client.get("/api/sources").json())["folders"] == ["Artists"]
+
+
+def test_links_kept_before_folders_are_in_none(own_client, tmp_path):
+    path = tmp_path / "lib" / "sources.json"
+    path.write_text(json.dumps({"schema": 3, "sources": {"mangadex.org": {"bookmarks": [
+        {"name": "Old", "url": "https://mangadex.org/old", "added": "2026-01-02T03:04:05+00:00"}]}}}), encoding="utf-8")
+    site = _site(own_client.get("/api/sources").json())
+    assert site["folders"] == [] and site["bookmarks"][0]["folder"] == ""
+    own_client.put("/api/sources/mangadex.org", json={"group": "Manga"})
+    doc = _sources_doc(tmp_path)
+    assert doc["schema"] == 4  # a build that knows no folders must not write over them
+    assert doc["sources"]["mangadex.org"]["bookmarks"][0]["added"] == "2026-01-02T03:04:05+00:00"
+
+
+def test_a_link_moves_to_another_site_in_one_write(own_client):
+    own_client.put("/api/sources/mangadex.org", json={"bookmarks": [_link("a"), _link("b")]})
+    listed = own_client.put("/api/source-layer", json={"sites": {
+        "mangadex.org": {"bookmarks": [_link("a")]},
+        "toonily.example": {"bookmarks": [{"name": "b", "url": "https://toonily.example/b"}]}}}).json()
+    assert [b["name"] for b in _site(listed)["bookmarks"]] == ["a"]
+    assert [b["name"] for b in _site(listed, "toonily.example")["bookmarks"]] == ["b"]
+    # a change that cannot be made makes none of it
+    assert own_client.put("/api/source-layer", json={"sites": {
+        "mangadex.org": {"bookmarks": []}, "toonily.example": {"homepage": "ftp:x"}}}).status_code == 422
+    assert len(_site(own_client.get("/api/sources").json())["bookmarks"]) == 1
+
+
+def test_a_link_saved_on_a_removed_site_brings_it_back_with_what_it_kept(own_client):
+    """A removed site's links are kept and not shown, so the browser's star
+    sends a list without them: it must not be taken as the whole of them."""
+    own_client.put("/api/sources/mangadex.org", json={"folders": ["Artists"], "bookmarks": [_link("a", "Artists")]})
+    own_client.delete("/api/sources/mangadex.org")
+    assert not [s for s in own_client.get("/api/sources").json() if s["domain"] == "mangadex.org"]
+    site = _site(own_client.put("/api/sources/mangadex.org", json={"bookmarks": [_link("new")]}).json())
+    assert [(b["name"], b["folder"]) for b in site["bookmarks"]] == [("a", "Artists"), ("new", "")]
+    assert site["folders"] == ["Artists"]
+    # shown again, what is sent is the whole list again
+    site = _site(own_client.put("/api/sources/mangadex.org", json={"bookmarks": [_link("new")]}).json())
+    assert [b["name"] for b in site["bookmarks"]] == ["new"]
 
 
 def test_freezing_a_source_keeps_it_listed(own_client):

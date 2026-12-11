@@ -236,7 +236,7 @@ async function dropSite() {
   order.splice(i, 0, from)
   // the order and a change of group are one write
   const regroup = (moving.group || '') !== at.group
-  await run(() => api.putSourceOrder(order, regroup ? from : '', regroup ? at.group : undefined))
+  await run(() => api.putSourceLayer({ order, sites: regroup ? { [from]: { group: at.group } } : {} }))
 }
 
 // ---- one site: the panel ----
