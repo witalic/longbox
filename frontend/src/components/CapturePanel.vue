@@ -14,7 +14,7 @@ import { api, type DownloadItem } from '../api'
 import { readLocalOne, writeLocalOne } from '../local'
 import {
   chaptersInScope, compareChapterNums, coverAt, coverStyle, faviconFor, groupByNum, hostOf, labelChoices,
-  nextLabel, nextLabels, PAGE_FILTER_DEFAULTS, recordLine, sameChapter, bytes,
+  nextLabel, nextLabels, PAGE_FILTER_DEFAULTS, readableUrl, recordLine, sameChapter, bytes,
   type Chapter,
 } from '../data'
 import { useMoment } from '../moment'
@@ -386,12 +386,12 @@ async function save(asNew: boolean) {
           <div class="eyebrow">{{ d.targetId ? 'EDITING LIBRARY TITLE' : 'NEW TITLE' }}</div>
           <div class="mname">{{ d.targetId ? d.targetLabel : (d.meta.title || 'Untitled') }}</div>
           <div class="hint msub">
-            <span v-if="d.meta.source.url" class="srclink" :title="`${d.meta.source.url} — open in a browser tab`"
+            <span v-if="d.meta.source.url" class="srclink" :title="`${readableUrl(d.meta.source.url)} — open in a browser tab`"
                   @click.stop="newTab(d.meta.source.url)">
               <span class="srcinit">
                 <img v-if="!srcIconFail" class="favimg" :src="faviconFor(d.meta.source.domain)" alt="" @error="srcIconFail = true" />
                 <template v-else>{{ (d.meta.source.domain.slice(0, 2) || '?').toUpperCase() }}</template>
-              </span>{{ d.meta.source.domain || d.meta.source.url }}
+              </span>{{ d.meta.source.domain || readableUrl(d.meta.source.url) }}
             </span>
             <span v-else>{{ d.targetId ? 'captures and edits update this record' : 'set the Title to save' }}</span>
             <span v-if="isDirty()" class="dirty">· unsaved</span>

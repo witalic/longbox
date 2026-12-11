@@ -67,6 +67,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   in by itself.
 
 ### Fixed
+- **Addresses read in their own letters.** The browser's address bar, the saved links and a title's
+  source showed a Cyrillic address as `%D0%B3%D0%BE…`; they show it as Chrome does now. Copied
+  whole from the bar, the address is the page's own, escapes and all.
 - **A paused download carries on from where it stopped.** Pausing one, or closing the window on it,
   threw away what had come, so it always started over.
 - **A paused download waits however many come after it.** Past twenty, the oldest was forgotten and

@@ -9,7 +9,7 @@
 // (design/metadata-model.md), so a field the app gains — or the user defines —
 // draws itself without a line of code in this file.
 import { computed, reactive, ref, watch } from 'vue'
-import { DEFAULT_STATUSES, FLAG_DEFS, fieldBlocks, type FieldDef, type FlagKey } from '../data'
+import { DEFAULT_STATUSES, FLAG_DEFS, fieldBlocks, readableUrl, type FieldDef, type FlagKey } from '../data'
 import { addFlags, arrive, clearField, draftState, ruleTarget, setCoverUrl, setManual, throughRules, unlinkSource } from '../draft'
 import { store, visibleFields } from '../store'
 import Combo from './Combo.vue'
@@ -315,9 +315,9 @@ function coverBg(preview: string) {
                   @click="unlinkSource"><Icon name="x" :size="10" /></button>
         </span>
       </div>
-      <div v-if="d.meta.source.url" class="in srcline" :title="d.meta.source.url">
-        <span class="srcdom">{{ d.meta.source.domain || d.meta.source.url }}</span>
-        <span class="meta srcurl">{{ d.meta.source.url }}</span>
+      <div v-if="d.meta.source.url" class="in srcline" :title="readableUrl(d.meta.source.url)">
+        <span class="srcdom">{{ d.meta.source.domain || readableUrl(d.meta.source.url) }}</span>
+        <span class="meta srcurl">{{ readableUrl(d.meta.source.url) }}</span>
       </div>
       <div v-else class="hint coverhint">Not linked — capturing from a page links it.</div>
     </div>

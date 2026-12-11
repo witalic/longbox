@@ -30,7 +30,7 @@ import { onLastWrite } from '../local'
 import { loginsState, settled, suggestInForms } from '../logins'
 import { pageCapture, pageKeyFor, pagesStored, sittingsOver, stopCaptureFor, stopPageCapture, type PickField } from '../pagecapture'
 import { PAGE_PRESS } from '../popover'
-import { hostOf, matchTitles, type Candidate, type FieldRule, type Recipe } from '../data'
+import { hostOf, matchTitles, readableUrl, type Candidate, type FieldRule, type Recipe } from '../data'
 import type { CleanFlags } from '../normalize'
 import { servePages, watchIdleTabs } from '../tabsleep'
 import { cache, pageFilter, refreshSources, store, vault } from '../store'
@@ -221,7 +221,17 @@ async function updateLists() {
 
 // ---- toolbar ----
 const addr = ref('')
-watch(() => [active.value?.id, active.value?.url], () => { addr.value = active.value?.url || '' }, { immediate: true })
+watch(() => [active.value?.id, active.value?.url], () => { addr.value = readableUrl(active.value?.url || '') }, { immediate: true })
+// Copied whole and as shown, the address goes out as the page has it, escapes
+// and all — as Chrome's bar does — so it stays one link wherever it is pasted.
+function copyAddress(e: ClipboardEvent) {
+  const el = e.target as HTMLInputElement
+  const url = active.value?.url
+  if (!url || el.selectionStart !== 0 || el.selectionEnd !== el.value.length || addr.value !== readableUrl(url)) return
+  e.preventDefault()
+  e.clipboardData?.setData('text/plain', url)
+  if (e.type === 'cut') addr.value = ''
+}
 
 function loadInActive(url: string) {
   const tab = active.value
@@ -1109,7 +1119,8 @@ function onReady(tabId: string) {
       <span class="iconbtn plain" title="Home" @click="goHomePage"><Icon name="home" :size="14" /></span>
       <div class="inbox url">
         <Icon name="lock" :size="12" :style="{ color: isHttps ? 'var(--good)' : 'var(--tx3)' }" />
-        <input ref="addrEl" v-model="addr" class="in mono" placeholder="Search or type a URL" @keydown.enter="go" />
+        <input ref="addrEl" v-model="addr" class="in mono" placeholder="Search or type a URL" @keydown.enter="go"
+               @copy="copyAddress" @cut="copyAddress" />
       </div>
       <ToolbarPopover v-if="isElectron" ref="keyPop" :tone="keyTone" :title="keyTitle" @closed="countLogins">
         <template #button><Icon name="key" :size="14" /><span v-if="keyCount" class="meta">{{ keyCount }}</span></template>

@@ -5,7 +5,7 @@ import { computed } from 'vue'
 import Icon from './Icon.vue'
 import { dropPast, entryName, section } from '../activity'
 import { newTab } from '../browser'
-import { bytes, rate, stretch, whenAt, type PastDownload } from '../data'
+import { bytes, rate, readableUrl, stretch, whenAt, type PastDownload } from '../data'
 import { openTitle } from '../nav'
 import { cardById } from '../store'
 
@@ -65,7 +65,7 @@ const at = (r: PastDownload) => (props.days
         <Icon :name="MARK[r.state][0]" :size="14" :class="MARK[r.state][1]" />
         <span class="main" :title="[nameOf(r), why(r), what(r)].filter(Boolean).join(' — ')"><b>{{ nameOf(r) }}</b>
           <span class="hint"><span v-if="why(r)" :class="{ bad: r.state === 'failed' }">{{ why(r) }}</span>{{ why(r) && what(r) ? ' · ' : '' }}{{ what(r) }}</span></span>
-        <span><button v-if="r.pageUrl" class="lnk plain" :title="`Open the page it came from — ${r.pageUrl}`" @click.stop="newTab(r.pageUrl)">{{ r.site || 'the page' }}</button>
+        <span><button v-if="r.pageUrl" class="lnk plain" :title="`Open the page it came from — ${readableUrl(r.pageUrl)}`" @click.stop="newTab(r.pageUrl)">{{ r.site || 'the page' }}</button>
           <template v-else>{{ r.site }}</template></span>
         <span class="fig num">{{ r.size ? bytes(r.size) : '—' }}</span>
         <span class="fig num dim c-took">{{ took(r) }}</span>

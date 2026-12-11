@@ -120,6 +120,11 @@ bypasses the cache), `Ctrl+F`, `Ctrl+L`, `Ctrl+T`/`W`/`Shift+T`, `Alt+←/→`, 
 `Ctrl+1…9` — working over the page itself, not only over the app's own chrome. Its sign-ins and
 cache are the vault's own — in the vault, or on each computer, as the vault chose (above).
 
+The address bar, as Chrome's does, shows an address in its own letters — `/tags/горничные`, not
+`/tags/%D0%B3…` — and so do the saved links and a title's source. Copied whole, the address goes out
+as the page has it, so it stays one link wherever it is pasted. What could make one address pass
+for another stays escaped: a space, a slash, an invisible mark, a lookalike of `/`.
+
 A tab left alone for half an hour **goes to sleep**: its page gives its memory back, its icon dims,
 and the page is there again — scrolled where it was, Back and all — when you open the tab. The
 tabs of a reopened session wait asleep too, so only the ones you open load. Pinned and playing

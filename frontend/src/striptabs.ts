@@ -7,6 +7,7 @@ import {
   activateTab, browser, closeTab as closePage, moveBrowserTabBefore, openFromPage,
   toggleTabPin as pinPage, type BrowserTab,
 } from './browser'
+import { readableUrl } from './data'
 import { draftState } from './draft'
 import {
   appStripOrder, closeTab as closePlace, isSection, moveTabBefore, placeLabel, showTab,
@@ -48,7 +49,7 @@ export const appTabs = computed<Tab[]>(() => appStripOrder().map((t) => {
   }
 }))
 export const webTabs = computed<Tab[]>(() => inStripOrder(browser.tabs).map((t) => ({
-  id: t.id, label: t.title || t.label, tip: `${t.title || t.url}${t.asleep ? ' — asleep until you open it' : ''}`, home: false, pinned: t.pinned, app: null, web: t,
+  id: t.id, label: t.title || t.label, tip: `${t.title || readableUrl(t.url)}${t.asleep ? ' — asleep until you open it' : ''}`, home: false, pinned: t.pinned, app: null, web: t,
   on: store.view === 'browser' && browser.activeId === t.id,
 })))
 

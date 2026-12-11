@@ -25,7 +25,7 @@ import { buildQuery, cacheCards, resetFilters, runVaultPass, store } from '../st
 import { editValueInMetadata, followValue, openAxis, openValuePage, showInLibrary, useShown, useTab } from '../nav'
 import { askConfirm } from '../confirm'
 import {
-  coverAt, coverStyle, emptyFacets, hueFor, initials, linkLabel, nameColor, siteOf,
+  coverAt, coverStyle, emptyFacets, hueFor, initials, linkLabel, nameColor, readableUrl, siteOf,
   type Facets, type PageLink, type PageRuleNote, type TitleCard, type ValuePage,
 } from '../data'
 
@@ -529,7 +529,7 @@ function lookUp() {
           </div>
           <div v-if="p.links.length" class="oneline" :class="{ whole: headOpen }"><span class="eyebrow">Links</span>
             <div class="fits">
-              <button v-for="l in p.links" :key="l.url" class="chip" :title="l.url" @click="newTab(l.url)">
+              <button v-for="l in p.links" :key="l.url" class="chip" :title="readableUrl(l.url)" @click="newTab(l.url)">
                 <span class="g" :style="{ background: siteOf(l.url).color }">{{ siteOf(l.url).mark }}</span><span class="v">{{ l.label || siteOf(l.url).name }}</span></button>
             </div>
           </div>

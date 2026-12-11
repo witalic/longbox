@@ -720,6 +720,22 @@ export function hostOf(url: string): string {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' }
 }
 
+// An address as a person reads it, as Chrome's bar shows one: the letters of
+// any alphabet in its path, query and anchor, not their %-escapes. What would
+// change the address or hide a part of it stays escaped: every ASCII escape (a
+// space, a slash, a %), what is invisible or turns the text's direction, and
+// the lookalikes of / ? #. The host is left as the address has it, so a name
+// made of lookalike letters is not dressed up as the one it imitates.
+const KEPT_ESCAPED = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Z}\p{Default_Ignorable_Code_Point}\u2044\u2215\u29F8\uFF03\uFF0F\uFF1F]/u
+export function readableUrl(url: string): string {
+  const at = /^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i.exec(url)?.[0].length ?? 0
+  return url.slice(0, at) + url.slice(at).replace(/(?:%[89a-f][\da-f])+/gi, (run) => {
+    let text: string
+    try { text = decodeURIComponent(run) } catch { return run } // not UTF-8: as it is
+    return [...text].map((ch) => (KEPT_ESCAPED.test(ch) ? encodeURIComponent(ch) : ch)).join('')
+  })
+}
+
 // What makes two addresses the same one, whatever the slash or the anchor — but
 // a site that routes by its anchor (#/…) has a page at each.
 export function addressKey(url: string): string {

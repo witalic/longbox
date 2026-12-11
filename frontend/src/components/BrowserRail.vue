@@ -9,7 +9,7 @@ import { computed, reactive, watch } from 'vue'
 import Icon from './Icon.vue'
 import RailSection from './RailSection.vue'
 import { newTab } from '../browser'
-import { linksByFolder, type Source } from '../data'
+import { linksByFolder, readableUrl, type Source } from '../data'
 import { isBoolMap, readLocal, writeLocal } from '../local'
 import { folderLine, railOpen, siteLine } from '../sources'
 import { sourceGroupNames, store } from '../store'
@@ -82,7 +82,7 @@ const partsOf = (s: Source) => linksByFolder(s).filter((part) => part.links.leng
               :style="{ transform: open(folderLine(src.domain, part.folder)) ? '' : 'rotate(-90deg)' }" /></span>
           </button>
           <div v-if="!part.folder || open(folderLine(src.domain, part.folder))" class="list" :class="{ kept: part.folder }">
-            <button v-for="(b, i) in part.links" :key="`${b.url} ${i}`" class="row dense" :title="`${b.name} — ${b.url}`"
+            <button v-for="(b, i) in part.links" :key="`${b.url} ${i}`" class="row dense" :title="`${b.name} — ${readableUrl(b.url)}`"
                     @click="newTab(b.url)">
               <Icon name="star" :size="12" fill="currentColor" style="color:var(--fav)" />
               <span class="main">{{ b.name }}</span>
