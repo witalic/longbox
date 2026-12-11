@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@ghostery/adblocker-electron": "^2.20.3",
-    "tldts-experimental": "^7.5.2"
+    "tldts-experimental": "^7.6.6"
   },
   "devDependencies": {
     "@electron/fuses": "1.8.0",
