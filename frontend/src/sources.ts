@@ -19,10 +19,12 @@ export function siteTyped(typed: string): string {
   return url === typed.trim() || host.includes('.') || host === 'localhost' ? host : ''
 }
 
-// Where the Sources page stands: the one site it is narrowed to ('': all), and
-// the lines turned from how they start — a site starts open, a folder shut.
-// Kept while the window is, so leaving the page and coming back finds it so.
-export const sourcesPage = reactive({ site: '', turned: new Set<string>() })
+// Where the Sources page stands: the one site it is narrowed to ('': all), the
+// one folder ('': all; NO_FOLDER: the links in none), and the lines turned from
+// how they start — a site starts open, a folder shut. Kept while the window is,
+// so leaving the page and coming back finds it so.
+export const NO_FOLDER = ' ' // no folder's name: a name is trimmed
+export const sourcesPage = reactive({ site: '', folder: '', turned: new Set<string>() })
 export const siteLine = (domain: string) => `s ${domain}`
 export const folderLine = (domain: string, folder: string) => `f ${domain} ${folder}`
 // what is unfolded in the browser's rail, by the same names: kept as long

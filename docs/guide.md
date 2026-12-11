@@ -207,8 +207,10 @@ into its links.
 The **Sources** page is the list of all those links, in the order the rail draws them: your groups
 of sites, the sites in each, a site's folders, the links in each, then the links in no folder.
 
-- **Finding one** — choose a site in the dropdown, type in the search, or fold a site or a folder
-  by clicking its line. A double click opens a link in a browser tab behind.
+- **Finding one** — choose a site in the dropdown, a folder in the next one (on every site, the
+  folder of that name — or the links in none), type in the search, or fold a site or a folder by
+  clicking its line; the button beside the dropdowns folds every site and folder at once, and
+  unfolds them all again. A double click opens a link in a browser tab behind.
 - **On the pages of values** — a link's line says which author's, tag's or other value's pages it
   is on; its tag button puts it on more or takes it off, with the values named in it offered first.
   Ticked links go on one page together with **Tie to a page**, and the star's panel does the same

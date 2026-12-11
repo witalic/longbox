@@ -46,9 +46,14 @@ a link with the red star. An empty folder is not shown.
 
 - **The page is the list of links**, as a tree in the rail's order. There is no column beside it:
   the site is chosen in a dropdown, and a site's line or a folder's only folds what is under it.
-- **One band.** At rest it holds the search, the site, **Manage sites** and **Add a link**; with
-  something selected the same band holds what can be done with it, as the Library's does. The
-  controls stand at the right, the count of links at the left.
+- **One band.** At rest it holds the search, the site, the folder, folding the whole tree,
+  **Manage sites** and **Add a link**; with something selected the same band holds what can be done
+  with it, as the Library's does. The controls stand at the right, the count of links at the left.
+  In a narrower window the dropdowns narrow, then the buttons keep only their icons.
+- **A folder is chosen by its name** (owner, 2026-12-12): on every site listed, the folder of that
+  name, or the links in none. Like a search it opens every line and leaves out those holding none;
+  a site that has no such folder lets the choice go. Folding the whole tree shuts every site and
+  folder listed, and with all of them shut it opens them all.
 - **What cannot be done is not shown.** No button stands dim waiting for a selection.
 - **Anything moved, deleted or reordered can be taken back** from the answer that says it is done.
   A change is written only over what it was made on: if something else changed the same list

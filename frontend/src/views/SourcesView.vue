@@ -27,7 +27,7 @@ import { follow, pagesOf, refreshPageLinks } from '../pagelinks'
 import { usePopover } from '../popover'
 import { showLoginsIn } from '../logins'
 import {
-  changed, changeSources, folderLine, many, siteLine, siteOf, siteTyped, sourcesPage, takeBack, wholeAddress,
+  changed, changeSources, folderLine, many, NO_FOLDER, siteLine, siteOf, siteTyped, sourcesPage, takeBack, wholeAddress,
 } from '../sources'
 import { sourceGroupNames, store } from '../store'
 
@@ -44,7 +44,13 @@ type Branch = Extract<Line, { in: string }>
 
 const q = ref('')
 const words = computed(() => q.value.trim().toLowerCase().split(/\s+/).filter(Boolean))
-const hit = (b: Bookmark) => words.value.every((w) => `${b.name} ${b.url}`.toLowerCase().includes(w))
+// A folder chosen is a name: on every site listed, the folder of that name.
+const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
+const inFolder = (b: Bookmark) => !sourcesPage.folder
+  || (sourcesPage.folder === NO_FOLDER ? !b.folder : sameName(b.folder || '', sourcesPage.folder))
+const hit = (b: Bookmark) => inFolder(b) && words.value.every((w) => `${b.name} ${b.url}`.toLowerCase().includes(w))
+// a search or a folder narrows the list: every line is open, and one holding nothing is not drawn
+const narrowed = computed(() => words.value.length > 0 || !!sourcesPage.folder)
 const bare = (url: string) => url.replace(/^https?:\/\//, '')
 const naming = ref<{ domain: string; folder: string } | null>(null) // a folder's name being typed; '' for a new one
 
@@ -59,6 +65,24 @@ const siteOptions = computed(() => [
   ...(site.value && !kept.value.includes(site.value) ? [{ v: site.value.domain, l: site.value.domain, group: 'No links', meta: 0 }] : []),
 ])
 watch([site, () => store.sourcesRead], () => { if (!site.value && store.sourcesRead) sourcesPage.site = '' }, { immediate: true })
+// the folders of the sites listed, a name once, in the order the sites have them
+const folderOptions = computed(() => {
+  const sites = site.value ? [site.value] : store.sources
+  const named = new Map<string, { l: string; n: number }>()
+  for (const s of sites) for (const f of s.folders) if (!named.has(f.toLowerCase())) named.set(f.toLowerCase(), { l: f, n: 0 })
+  let none = 0
+  for (const s of sites) {
+    for (const b of s.bookmarks) {
+      const at = b.folder && named.get(b.folder.toLowerCase())
+      if (at) at.n++
+      else if (!b.folder) none++
+    }
+  }
+  return [{ v: '', l: 'All folders' }, ...[...named.values()].map((x) => ({ v: x.l, l: x.l, meta: x.n })),
+    ...(none ? [{ v: NO_FOLDER, l: 'No folder', meta: none }] : [])]
+})
+const anyFolder = computed(() => folderOptions.value.length > 1 && folderOptions.value[1].v !== NO_FOLDER)
+watch(folderOptions, (o) => { if (!o.some((x) => x.v === sourcesPage.folder)) sourcesPage.folder = '' }, { immediate: true })
 const linksOf = (s: Source): Link[] => s.bookmarks.map((b, i) => ({ key: `${s.domain}#${i}`, s, b, i }))
 
 // the addresses saved more than once, each with its links
@@ -73,9 +97,9 @@ const twice = ref(false) // only those are listed
 watch(() => repeats.value.length, (n) => { if (!n) twice.value = false })
 
 // a search opens every line
-const opened = (key: string, starts: boolean) => words.value.length > 0 || sourcesPage.turned.has(key) !== starts
+const opened = (key: string, starts: boolean) => narrowed.value || sourcesPage.turned.has(key) !== starts
 function fold(x: Line) {
-  if (words.value.length || naming.value || (x.kind !== 'site' && x.kind !== 'folder')) return
+  if (narrowed.value || naming.value || (x.kind !== 'site' && x.kind !== 'folder')) return
   if (!sourcesPage.turned.delete(x.key)) sourcesPage.turned.add(x.key)
 }
 
@@ -93,14 +117,14 @@ const lines = computed<Line[]>(() => {
   }
   const draw = (s: Source) => {
     const links = linksOf(s).filter((l) => hit(l.b))
-    if (!links.length && (words.value.length || (!site.value && !s.folders.length))) return
+    if (!links.length && (narrowed.value || (!site.value && !s.folders.length))) return
     const open = opened(siteLine(s.domain), true)
     out.push({ kind: 'site', key: siteLine(s.domain), s, name: s.domain, in: '', links, shut: !open })
     if (!open) return
     if (naming.value?.domain === s.domain && !naming.value.folder) out.push({ kind: 'name', key: 'naming', name: '', links: [] })
     for (const f of s.folders) {
       const inside = links.filter((l) => l.b.folder === f)
-      if (words.value.length && !inside.length) continue
+      if (narrowed.value && !inside.length) continue
       const key = folderLine(s.domain, f), shut = !opened(key, false)
       out.push({ kind: 'folder', key, s, name: f, in: f, links: inside, shut })
       if (!shut) rows(inside)
@@ -121,6 +145,20 @@ const lines = computed<Line[]>(() => {
   return out
 })
 const seen = computed(() => lines.value.flatMap((x) => (x.kind === 'link' ? [x.link] : [])))
+// Every site listed and every folder in them shut at once — or, all shut, open.
+const sitesListed = computed(() => (site.value ? [site.value] : store.sources))
+const anyOpen = computed(() => lines.value.some((x) => (x.kind === 'site' || x.kind === 'folder') && !x.shut))
+function foldAll() {
+  const shut = anyOpen.value, turned = sourcesPage.turned
+  for (const s of sitesListed.value) {
+    if (shut) turned.add(siteLine(s.domain))
+    else turned.delete(siteLine(s.domain))
+    for (const f of s.folders) {
+      if (shut) turned.delete(folderLine(s.domain, f))
+      else turned.add(folderLine(s.domain, f))
+    }
+  }
+}
 // everything listed: what a folded line holds too
 const listed = computed(() => lines.value.flatMap((x) => (x.kind === 'link' ? [x.link] : 'in' in x && x.shut ? x.links : [])))
 
@@ -429,9 +467,14 @@ onBeforeUnmount(() => {
         <SearchBox v-model="q" :width="240" placeholder="Find a link…" />
         <div class="sitepick"><Dropdown :model-value="sourcesPage.site" block label="Site" :options="siteOptions"
                                         @update:model-value="sourcesPage.site = String($event)" /></div>
-        <button class="btn" @click="managing = true">Manage sites</button>
-        <button v-if="twice" class="btn addbtn" title="All but one of each address" @click="tickExtra">Select the extra copies</button>
-        <button v-else class="btn addbtn" @click="adding = true"><Icon name="plus" :size="14" />Add a link to {{ site ? 'this' : 'any' }} site</button>
+        <div v-if="anyFolder" class="folderpick"><Dropdown :model-value="sourcesPage.folder" block label="Folder" :options="folderOptions"
+                                                           @update:model-value="sourcesPage.folder = String($event)" /></div>
+        <button v-if="!narrowed && lines.length" class="iconbtn" :title="anyOpen ? 'Fold every site and folder' : 'Unfold every site and folder'"
+                @click="foldAll"><Icon :name="anyOpen ? 'fold' : 'unfold'" :size="14" /></button>
+        <button class="btn managebtn" title="Manage sites" @click="managing = true"><Icon name="meta" :size="14" /><span class="lbl">Manage sites</span></button>
+        <button v-if="twice" class="btn" title="All but one of each address" @click="tickExtra">Select the extra copies</button>
+        <button v-else class="btn addbtn" :title="`Add a link to ${site ? 'this' : 'any'} site`" @click="adding = true">
+          <Icon name="plus" :size="14" /><span class="lbl">Add a link to {{ site ? 'this' : 'any' }} site</span></button>
       </div>
     </div>
 
@@ -440,8 +483,8 @@ onBeforeUnmount(() => {
         Sources appear here once your titles reference them, or once you save a page in the browser.
         <template #actions><button class="btn accent" @click="newTab()"><Icon name="browser" :size="14" />Open browser</button></template>
       </EmptyState>
-      <EmptyState v-else-if="!lines.length && words.length" icon="search" title="No link matches">
-        <template #actions><button class="btn" @click="q = ''">Clear the search</button></template>
+      <EmptyState v-else-if="!lines.length && narrowed" icon="search" title="No link matches">
+        <template #actions><button class="btn" @click="q = ''; sourcesPage.folder = ''">Show every link</button></template>
       </EmptyState>
       <EmptyState v-else-if="!lines.length" icon="star" title="No links saved yet">
         In the browser, the star saves the page you are on.
@@ -458,9 +501,9 @@ onBeforeUnmount(() => {
 
           <div v-else-if="x.kind !== 'link'" class="grp"
                :class="[x.kind, { head: x.kind === 'site', link: x.kind === 'site' || x.kind === 'folder', shut: 'in' in x && x.shut }, markOf(x.key)]"
-               :draggable="x.kind === 'folder' && !naming && !words.length" @click="fold(x)"
+               :draggable="x.kind === 'folder' && !naming && !narrowed" @click="fold(x)"
                @dragstart="x.kind === 'folder' && (drag = { folder: x })" @dragend="end" @dragover="overLine(x, $event)" @drop.prevent="land(x)">
-            <span v-if="x.kind === 'folder' && !words.length" class="grip"><Icon name="more" :size="14" /></span>
+            <span v-if="x.kind === 'folder' && !narrowed" class="grip"><Icon name="more" :size="14" /></span>
             <button v-if="x.links.length" class="check" :title="`Select all ${x.links.length}`" @click.stop="tickAll(x.links)">
               <span class="fbox" :class="{ on: held(x.links) }"><Icon v-if="held(x.links)" :name="held(x.links) === x.links.length ? 'check' : 'minus'" :size="10" /></span>
             </button>
@@ -540,6 +583,7 @@ onBeforeUnmount(() => {
 .right > * { flex: none; }
 .right > .sbox { flex: 0 1 240px; }
 .sitepick { width: 232px; }
+.folderpick { width: 200px; }
 /* as wide whatever it says: what stands before it stays put */
 .addbtn { min-width: 186px; }
 /* what is brought into sight clears the site's line, which stays at the top */
@@ -566,6 +610,14 @@ onBeforeUnmount(() => {
 .edit .in.mono { flex: 1.3; }
 .edit > :is(.btn, .iconbtn) { flex: none; }
 /* a narrower window */
-@container (max-width: 900px) { .sitepick { width: 150px; } }
+/* a narrower window: the pickers narrow, then the buttons keep their icons (their names in their tooltips) */
+@container (max-width: 1150px) {
+  .sitepick { width: 180px; } .folderpick { width: 160px; }
+  .addbtn { min-width: 0; } .addbtn > .lbl { display: none; }
+}
+@container (max-width: 900px) {
+  .sitepick { width: 140px; } .folderpick { width: 130px; }
+  .managebtn > .lbl, :is(.sitepick, .folderpick) :deep(.k) { display: none; }
+}
 @container (max-width: 780px) { .count { display: none; } }
 </style>

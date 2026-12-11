@@ -48,8 +48,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   pages open more than once. It also closes on a click in the page. Tabs are reordered in the
   strip, no longer in the list.
 - **The Sources page is the list of your links**, in the order the browser's rail has them. Choose
-  a site in the dropdown, tick links and move or delete them together, drag them into order, and
-  undo any of it. The sites themselves — groups, order, hiding, clearing, removing — are under
+  a site in the dropdown and a folder in the next (the folder of that name on every site), fold or
+  unfold the whole tree at once, tick links and move or delete them together, drag them into order,
+  and undo any of it. The sites themselves — groups, order, hiding, clearing, removing — are under
   **Manage sites**, and a site's settings, logins included, open from its gear.
 - **An author's or a tag's page shows its works as the library does**: the same covers over the
   whole width, with their ratings and what is new, the dense list and the detailed rows, and
