@@ -176,9 +176,9 @@ watch(draftTab, (name) => { if (!name && store.activeTab === DRAFT) leaveDraft()
 
 // a notice goes by itself after a while; a newer one starts the wait over
 let noticeTimer: number | undefined
-watch(() => store.notice, (text) => {
+watch(() => store.notice, (said) => {
   window.clearTimeout(noticeTimer)
-  if (text) noticeTimer = window.setTimeout(() => { store.notice = null }, 9000)
+  if (said) noticeTimer = window.setTimeout(() => { store.notice = null }, 9000)
 })
 
 const draftOpen = computed(() => !!draftState.cur)
@@ -323,8 +323,9 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
          shown: a refused upload, a failed reorder or delete simply did nothing. -->
     <div id="toasts" class="toasts">
       <Toast v-if="store.error" tone="danger" class="failed" @click="store.error = null">{{ store.error }}</Toast>
-      <Toast v-if="store.notice" tone="good" @close="store.notice = null">{{ store.notice }}
-        <template #action><button class="lnk" @click="openActivity('loose'); store.notice = null">Show</button></template>
+      <Toast v-if="store.notice" :tone="store.notice.going ? undefined : 'good'" :icon="store.notice.going ? 'download' : undefined"
+             @close="store.notice = null">{{ store.notice.text }}
+        <template #action><button class="lnk" @click="openActivity(store.notice.at); store.notice = null">Show</button></template>
       </Toast>
     </div>
     <CloseAsk />

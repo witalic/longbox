@@ -143,7 +143,9 @@ interface State {
   cards: Record<string, TitleCard>
   loading: boolean
   error: string | null
-  notice: string | null // something done that is worth a word (a download kept loose)
+  // something worth a word — a download begun, one kept loose — and the part of
+  // Activity that shows it; `going`: it has begun, not ended
+  notice: { text: string; at: 'downloads' | 'loose'; going?: boolean } | null
   loose: number         // files waiting in the library's downloads folder
   library: LibraryFilters // the selection of the library tab in focus — each owns its own
   // app identity from <repo>/app-meta.json (via /api/settings)
@@ -626,6 +628,11 @@ export function cardById(id: string | null): TitleCard | undefined {
 // the same rows.
 export const downloads = reactive<DownloadsState>({ armed: null, items: [] })
 const seenDone = new Set<string>()
+// What has begun downloading since the window first looked: a download starts
+// silently in the page, so the window says so. What was already under way at
+// launch is not news.
+const seenStart = new Set<string>()
+let looked = false
 let watchers = 0
 
 /** Something on screen is showing downloads — keep the poll warm while it is. */
@@ -639,16 +646,29 @@ export function unfinishedDownloads(): DownloadItem[] {
   return downloads.items.filter((i) => i.state === 'downloading' || i.state === 'interrupted')
 }
 
+// what began: a file for the library's downloads, an entry of a title, or how many
+function begunText(begun: DownloadItem[]): string {
+  if (begun.length > 1) return `Downloading ${begun.length} files`
+  const [it] = begun
+  if (it.loose) return `Downloading “${it.filename || 'a file'}” to the library's downloads`
+  const title = cardById(it.titleId)?.title
+  return `Downloading ${it.num ? `${it.num} of ` : ''}${title || it.filename || 'an entry'}`
+}
+
 export async function pollDownloads(force = false): Promise<void> {
   if (!force && !watchers && !downloads.armed && !runningDownloads().length) return
   try {
     const s = await api.downloadsState()
+    const begun = s.items.filter((it) => it.state === 'downloading' && !seenStart.has(it.id))
+    for (const it of begun) seenStart.add(it.id)
+    if (looked && begun.length) store.notice = { text: begunText(begun), at: 'downloads', going: true }
+    looked = true
     for (const it of s.items) {
       if (it.state === 'downloading') seenDone.delete(it.id) // picked up again: its end is news
       else if (it.state === 'done' && !seenDone.has(it.id)) {
         seenDone.add(it.id)
         if (it.loose) {
-          store.notice = `Saved to the library's downloads — ${it.filename}`
+          store.notice = { text: `Saved to the library's downloads — ${it.filename}`, at: 'loose' }
           void refreshLoose()
         } else {
           void refreshTitle(it.titleId) // its chapter now has media

@@ -7,6 +7,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 ## [Unreleased]
 
 ### Added
+- **A download says so as it begins** — the file, or the entry and its title, with **Show** to
+  follow it in Activity — as well as when it is done. A file a page started downloading gave no
+  sign until it had arrived.
 - **Pages at the window's height.** A button beside the shield fits a reader's page images to the
   window: pick one page on a site, and every image like it there is drawn a window high, the scroll
   stopping at each, the reader's keys going a page and the rest dimmed around it — set for each site
