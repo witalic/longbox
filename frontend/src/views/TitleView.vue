@@ -737,7 +737,7 @@ function onTileClick(pos: number, srcIdx: number, e: MouseEvent) {
     }
     return
   }
-  if (t.value && openPages.value) void openReader(t.value.id, openPages.value, pos)
+  if (t.value && openPages.value) void openReader(t.value.id, openPages.value, serverIdx(srcIdx))
 }
 // ---- pages: add loose images / a folder; move the selection between entries ----
 const addImgEl = ref<HTMLInputElement | null>(null)
@@ -818,24 +818,23 @@ async function createEntryFromSelection() {
   await movePagesTo(row.id)
 }
 
-// Manual page order — LOCAL-FIRST with STABLE urls: pageMap maps display
-// position → ORIGINAL page index (pane-open time); tiles keep their src for
-// the whole edit session, so a move never reloads a single image. lastSync
-// mirrors what the SERVER order currently is — each write is expressed
-// relative to it; the mapping only resets (with a URL re-version) when the
-// pane re-opens the chapter.
+// Manual page order — LOCAL-FIRST: pageMap maps display position → ORIGINAL
+// page index (pane-open time), the tiles' key, so a drop moves a tile at once.
+// lastSync is the SERVER's current order: each write is expressed relative to
+// it, and a tile's picture is its index there under the chapter's version (a
+// reorder re-versions the archive — an original index under it is another page).
 const dragPage = ref<number | null>(null)   // display position being dragged
 const pageDrop = ref<number | null>(null)   // display position we land BEFORE; -1 = end
 const pageMap = ref<number[]>([])
-let lastSync: number[] = []
+const lastSync = ref<number[]>([])
+let paneFrame = 0 // which reset of the pane an order in flight was computed in
 watch(pageCount, (n) => {
   pageMap.value = [...Array(n).keys()]
-  lastSync = [...pageMap.value]
+  lastSync.value = [...pageMap.value]
+  paneFrame++
 }, { immediate: true })
-// selection and delete/move talk to the server in CURRENT server indexes
-function serverIdx(orig: number): number {
-  return lastSync.indexOf(orig)
-}
+// selection, delete/move and the pictures talk to the server in CURRENT server indexes
+const serverIdx = (orig: number) => lastSync.value.indexOf(orig)
 function onPageDrop(target: number) {
   const from = dragPage.value
   dragPage.value = null
@@ -845,7 +844,7 @@ function onPageDrop(target: number) {
   const [moved] = map.splice(from, 1)
   const at = target < 0 ? map.length : target > from ? target - 1 : target
   map.splice(at, 0, moved)
-  pageMap.value = map // the visual move happens NOW; no URL changes at all
+  pageMap.value = map // the visual move happens NOW; the URLs wait for the server
   void applyPageOrder()
 }
 // Each write is expressed relative to lastSync, which only advances when the
@@ -859,14 +858,15 @@ function applyPageOrder(): Promise<void> {
 
 async function sendPageOrder() {
   const want = [...pageMap.value]
-  const order = want.map((orig) => lastSync.indexOf(orig))
+  const order = want.map(serverIdx)
   if (order.some((i) => i < 0)) return // the pane reset under us; nothing to send
+  const frame = paneFrame
   try {
     cache([await api.reorderChapterPages(t.value!.id, openPages.value!, order)])
-    lastSync = want
+    if (frame === paneFrame) lastSync.value = want
   } catch (e) {
     store.error = e instanceof Error ? e.message : String(e)
-    pageMap.value = [...lastSync] // revert the visual move on failure
+    if (frame === paneFrame) pageMap.value = [...lastSync.value] // revert the visual move on failure
   }
 }
 
@@ -1199,7 +1199,7 @@ async function removeRow(c: Chapter) {
                @dragstart="dragPage = pos" @dragend="dragPage = null; pageDrop = null"
                @dragover.prevent="pageDrop = pos" @drop.prevent="onPageDrop(pos)"
                @click="onTileClick(pos, srcIdx, $event)">
-            <img :src="pageSrc(openChapter.id, srcIdx, openChapter.v)" loading="lazy" alt="" />
+            <img :src="pageSrc(openChapter.id, serverIdx(srcIdx), openChapter.v)" loading="lazy" alt="" />
             <span class="badge media">{{ pos + 1 }}</span>
             <span v-if="editMode" class="fbox media pcheck" :class="{ on: selPages.includes(srcIdx) }">
               <Icon v-if="selPages.includes(srcIdx)" name="check" :size="10" />

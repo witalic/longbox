@@ -17,6 +17,11 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   on its own. It is the Manga Fit Height extension built in, with its dimming and its stopping under
   a site's fixed bar mended.
 
+### Fixed
+- **Dragging pages into order** in an entry's edit pane works again. Once a move was saved, the
+  tiles showed other pages than the ones moved — the order kept was the one made, but the pane
+  showed it wrong, so every next move went by the wrong pictures.
+
 ## [3.7.0] — 2026-12-12
 
 The first pass of polish: one design system for the whole window, and on it the tab strip,
