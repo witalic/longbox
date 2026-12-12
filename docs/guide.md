@@ -302,7 +302,8 @@ downloaded from.
 
 What longbox is doing, and what it has done: a screen of its own — **Activity** in the sidebar,
 which counts what is running — with a section for each kind of work. A download says so the moment
-it begins, and again when it is done; **Show** in either message opens it here.
+it begins, and again when it is done, in a message that pops up and goes by itself after a few
+seconds (the pointer on it holds it); its **Show** opens it here.
 
 - **Now** — everything that runs or is paused, and the last few downloads that ended.
 - **Downloads** — every transfer, with its speed and the time left; pause, carry on or stop one, or

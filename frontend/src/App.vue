@@ -174,11 +174,17 @@ const axisFields = computed(() => shownAxes())
 // draft's place empty: back to the tab it was started from.
 watch(draftTab, (name) => { if (!name && store.activeTab === DRAFT) leaveDraft() })
 
-// a notice goes by itself after a while; a newer one starts the wait over
+// A notice pops up and goes by itself: no click is asked to be rid of it. A
+// newer one starts the wait over, and the pointer on it holds it while there.
 let noticeTimer: number | undefined
+function noticeGoes(ms: number) {
+  window.clearTimeout(noticeTimer)
+  noticeTimer = window.setTimeout(() => { store.notice = null }, ms)
+}
+const noticeHeld = () => window.clearTimeout(noticeTimer)
 watch(() => store.notice, (said) => {
   window.clearTimeout(noticeTimer)
-  if (said) noticeTimer = window.setTimeout(() => { store.notice = null }, 9000)
+  if (said) noticeGoes(5000)
 })
 
 const draftOpen = computed(() => !!draftState.cur)
@@ -323,10 +329,12 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
          shown: a refused upload, a failed reorder or delete simply did nothing. -->
     <div id="toasts" class="toasts">
       <Toast v-if="store.error" tone="danger" class="failed" @click="store.error = null">{{ store.error }}</Toast>
-      <Toast v-if="store.notice" :tone="store.notice.going ? undefined : 'good'" :icon="store.notice.going ? 'download' : undefined"
-             @close="store.notice = null">{{ store.notice.text }}
-        <template #action><button class="lnk" @click="openActivity(store.notice.at); store.notice = null">Show</button></template>
-      </Toast>
+      <Transition name="pass">
+        <Toast v-if="store.notice" passing :tone="store.notice.going ? undefined : 'good'" :icon="store.notice.going ? 'download' : undefined"
+               @mouseenter="noticeHeld" @mouseleave="noticeGoes(2000)">{{ store.notice.text }}
+          <template #action><button class="lnk" @click="openActivity(store.notice.at); store.notice = null">Show</button></template>
+        </Toast>
+      </Transition>
     </div>
     <CloseAsk />
     <!-- after every panel a question is asked from: on one layer, the later is drawn on top -->

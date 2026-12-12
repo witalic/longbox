@@ -426,6 +426,11 @@ html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
 .toast.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
 .toast.danger > svg { color: var(--danger); }
 .toast .lnk { font-size: var(--fs-ui); margin-left: 4px; }
+/* one that goes by itself: no × to end it with, so its words end where it does */
+.toast.passing { padding-right: 12px; }
+/* how a passing one comes and goes */
+.pass-enter-active, .pass-leave-active { transition: opacity .2s ease, transform .2s ease; }
+.pass-enter-from, .pass-leave-to { opacity: 0; transform: translateY(8px); }
 /* nothing here, and what to do about it (EmptyState); .inset is the dashed box inside a panel */
 .empty { display: flex; flex-direction: column; align-items: center; max-width: 440px; margin: 0 auto; padding: 40px var(--sp-6); text-align: center; }
 .empty .ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel2); color: var(--tx3); }
