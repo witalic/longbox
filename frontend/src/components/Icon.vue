@@ -48,6 +48,7 @@ const P: Record<string, string> = {
   minus: 'M5 12h14',
   pin: 'M9 3h6v6l3 3H6l3-3zM12 12v9',
   fold: 'M7 20l5-5 5 5M7 4l5 5 5-5',
+  fitheight: 'M5 3h14M5 21h14M12 7v10M9 10l3-3 3 3M9 14l3 3 3-3',
   unfold: 'M7 15l5 5 5-5M7 9l5-5 5 5',
   tag: 'M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 7.5h.01',
   code: 'M8 6l-5 6 5 6M16 6l5 6-5 6',

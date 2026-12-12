@@ -125,6 +125,14 @@ The address bar, as Chrome's does, shows an address in its own letters — `/tag
 as the page has it, so it stays one link wherever it is pasted. What could make one address pass
 for another stays escaped: a space, a slash, an invisible mark, a lookalike of `/`.
 
+**Pages at the window's height.** On a site whose reader shows its pages as images, the button
+beside the shield fits them to the window: **Pick a page on the screen**, click one page, and every
+image like it on that site is drawn a window high under the site's own bar (its height detected or
+typed), the scroll stopping at each page and the reader's keys — → and Space forward, ← back, or
+whatever Settings → Keyboard sets — going a page; the rest is dimmed around the page in front. It
+follows a reader that turns pages without loading a new address. The panel keeps each site's
+settings — narrower images left out, the bar, the switches — turns it off for a site, or forgets it.
+
 A tab left alone for half an hour **goes to sleep**: its page gives its memory back, its icon dims,
 and the page is there again — scrolled where it was, Back and all — when you open the tab. The
 tabs of a reopened session wait asleep too, so only the ones you open load. Pinned and playing

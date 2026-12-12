@@ -6,6 +6,13 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+### Added
+- **Pages at the window's height.** A button beside the shield fits a reader's page images to the
+  window: pick one page on a site, and every image like it there is drawn a window high, the scroll
+  stopping at each, the reader's keys going a page and the rest dimmed around it — set for each site
+  on its own. It is the Manga Fit Height extension built in, with its dimming and its stopping under
+  a site's fixed bar mended.
+
 ## [3.7.0] — 2026-12-12
 
 The first pass of polish: one design system for the whole window, and on it the tab strip,

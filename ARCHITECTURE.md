@@ -373,6 +373,8 @@ frontend/src/
   store.ts (app state: library data, facets, user layer, downloads) ·
   nav.ts (navigation: the app tabs and their places, Back and Forward, the openers; the sections) ·
   pagelinks.ts (saved links on value pages: which pages a link is on, the saved link an address is) ·
+  fitpages.ts (a reader's pages at the window's height: each site's settings; the page's part is in
+  shell/pick-preload.js) ·
   draft.ts (THE draft) · browser.ts (the web's tabs)
   api.ts (the sidecar client) · local.ts (the window's preferences, kept in the vault) ·
   data.ts (domain helpers)
@@ -397,6 +399,7 @@ frontend/src/
               BulkEdit (the library's editor for many picked titles) ·
               ValuePage + ValuePeek (a value's page, and its hover card) ·
               TiePanel, SavedPicker, ValueMark (saved links tied to value pages) ·
+              FitPanel (the browser's pages-at-the-window's-height button) ·
               TitleGrid + TitleControls (a list of titles and what narrows and picks it — the
               library's and a value page's; listing.ts pages and picks) ·
               SubtitleForm (an episode's tracks, in the contents' edit mode) ·
@@ -451,5 +454,6 @@ shell/
   app-preload.js (folder picker, vaults, titlebar, browsing data, download control, close guard,
                   page-image fetch, page keys, ad blocking)
   launcher-preload.js (the launch window's state and choices)
-  pick-preload.js (pick/snapshot, page scan, page-context fetch fallback, background-tab links)
+  pick-preload.js (pick/snapshot, page scan, page-context fetch fallback, background-tab links,
+                   a reader's pages fitted to the window)
 ```

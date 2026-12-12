@@ -422,11 +422,11 @@ const WIDTH_PRESETS = [600, 720, 900]
               <div class="seg small rseg rpresets">
                 <button v-for="w in WIDTH_PRESETS" :key="w" class="opt" :class="{ on: widthPx === w }" @click="widthPx = w">{{ w }}</button>
               </div>
-              <input v-model.number="widthPx" class="rrange" type="range" min="480" max="1400" step="20" />
+              <input v-model.number="widthPx" class="range" type="range" min="480" max="1400" step="20" />
             </template>
             <template v-if="fit !== 'height' || mode === 'strip'">
               <div class="rrowlbl"><span class="eyebrow">MARGINS</span><span class="rkey mono">{{ [...bindingsFor('reader.marginsDec'), ...bindingsFor('reader.marginsInc')].map(keyLabel).join(' ') }}</span><span class="meta rval">{{ margins }}px</span></div>
-              <input v-model.number="margins" class="rrange" type="range" min="0" max="200" step="4" />
+              <input v-model.number="margins" class="range" type="range" min="0" max="200" step="4" />
             </template>
           </template>
         </div>
@@ -523,7 +523,6 @@ const WIDTH_PRESETS = [600, 720, 900]
 .rval { margin-left: auto; color: var(--accent); }
 .rseg .opt { flex: 1; }
 .rpresets { margin-bottom: 7px; }
-.rrange { width: 100%; accent-color: var(--accent); }
 
 .rfilters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .rlist { flex: 1; min-height: 0; overflow-y: auto; }

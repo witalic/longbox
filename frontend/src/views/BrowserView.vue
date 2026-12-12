@@ -13,6 +13,7 @@ import {
 } from '../browser'
 import AdblockPanel from '../components/AdblockPanel.vue'
 import CapturePanel from '../components/CapturePanel.vue'
+import FitPanel from '../components/FitPanel.vue'
 import LoginsPanel from '../components/LoginsPanel.vue'
 import MenuButton from '../components/MenuButton.vue'
 import ToolbarPopover from '../components/ToolbarPopover.vue'
@@ -26,6 +27,8 @@ import {
   applyCapture, applyCoverCapture, applyCoverUrlAuto, draftState, isEditableField,
   mergeCapture, mergeSnapshotRuled, noteCaptureSource, type EditableField, type Snapshot,
 } from '../draft'
+import { fitSites, fitWire, forgetFit, picked, setFit } from '../fitpages'
+import { keyOverrides } from '../keys'
 import { onLastWrite } from '../local'
 import { loginsState, settled, suggestInForms } from '../logins'
 import { pageCapture, pageKeyFor, pagesStored, sittingsOver, stopCaptureFor, stopPageCapture, type PickField } from '../pagecapture'
@@ -183,6 +186,33 @@ function guestNow(): number | null {
   try { return wv()?.getWebContentsId?.() ?? null } catch { return null }
 }
 
+// ---- a reader's pages at the window's height (fitpages.ts; the page's part is
+// pick-preload.js): every page is told its site's settings as its document is
+// ready and as a reader turns pages in place, and says how many pages fit ----
+const fitCount = reactive(new Map<string, { fitted: number; matched: number } | null>()) // tab id → what its page fits
+watch(() => browser.tabs.map((t) => t.id).join(), () => {
+  for (const id of [...fitCount.keys()]) if (!tabById(id)) fitCount.delete(id)
+})
+function tellFit(tabId: string, navigated = false) {
+  const tab = tabById(tabId)
+  try { wvRefs.get(tabId)?.send?.('fit-apply', fitWire(hostOf(tab?.url || '')), navigated) } catch { /* not attached yet */ }
+}
+// a site's settings, or the reader's keys, changed: every page of it is told
+watch(() => JSON.stringify([fitSites, keyOverrides]), () => { for (const t of browser.tabs) tellFit(t.id) })
+const fitHere = computed(() => fitSites[domain.value] ?? null)
+const fitNow = computed(() => (active.value ? fitCount.get(active.value.id) ?? null : null))
+const fitTitle = computed(() => {
+  if (!fitHere.value?.selector) return "Pages at the window's height — pick a page"
+  if (!fitHere.value.on) return `Pages at the window's height — off on ${domain.value}`
+  return fitNow.value?.fitted ? `${fitNow.value.fitted} pages at the window's height` : "Pages at the window's height — none on this page"
+})
+// the page takes the keys while it is picked from: its Esc stops the pick
+function fitPick() { try { wv()?.focus?.(); wv()?.send?.('fit-pick') } catch { /* no page */ } }
+const fitNote = ref('') // what Detect found, when it found nothing to set — about the page it looked at
+watch(() => active.value?.url, () => { fitNote.value = '' })
+function fitDetect() { fitNote.value = ''; try { wv()?.send?.('fit-detect') } catch { /* no page */ } }
+function fitFirst() { try { wv()?.send?.('fit-first') } catch { /* no page */ } }
+
 // ---- ad blocking (shell/adblock.js): the shield says what it does on this page,
 // and its popover holds the switches — everywhere, and on this site ----
 const adblock = ref<AdblockState | null>(null)
@@ -322,6 +352,8 @@ interface Chord { code: string; ctrl: boolean; shift: boolean; alt: boolean }
 function pageKey(k: Chord): boolean {
   const { code, ctrl, shift, alt } = k
   if (code === 'Escape') {
+    // a page being picked to fit the window stops too, whoever has the keys
+    try { wv()?.send?.('fit-pick-stop') } catch { /* no page */ }
     if (!pickingField.value && !inspect.value) return false
     closeInspect()
     return true
@@ -1040,6 +1072,26 @@ function onIpc(e: any, tabId: string) {
     case 'pw-form':
       pwFields.set(tabId, Number(msg?.fields) || 0)
       break
+    case 'fit-count':
+      fitCount.set(tabId, msg ? { fitted: Number(msg.fitted) || 0, matched: Number(msg.matched) || 0 } : null)
+      break
+    case 'fit-picked': {
+      const host = hostOf(tabById(tabId)?.url || '')
+      if (!host || typeof msg?.selector !== 'string' || !msg.selector) break
+      picked(host, msg.selector, Number(msg.width) || 0)
+      tellFit(tabId) // before the watch's turn: the page says at once how it went
+      try { wvRefs.get(tabId)?.send?.('fit-picked-applied') } catch { /* gone */ }
+      break
+    }
+    case 'fit-header': {
+      const host = hostOf(tabById(tabId)?.url || '')
+      const h = Number(msg)
+      if (!host || !fitSites[host] || !Number.isFinite(h)) break
+      // none found leaves what was typed
+      if (h > 0) setFit(host, { offset: h })
+      else if (tabId === browser.activeId) fitNote.value = 'No bar fixed along the top of this page'
+      break
+    }
     case 'pw-field': {
       const was = fieldAt.value
       const box = msg ? [msg.n, msg.x, msg.y, msg.w, msg.h].map(Number) : []
@@ -1076,7 +1128,9 @@ function onNav(e: any, tabId: string) {
 // address — what the bar shows, what a login is checked against — is its top
 // frame's alone
 function onNavInPage(e: any, tabId: string) {
-  if (e?.isMainFrame !== false) onNav(e, tabId)
+  if (e?.isMainFrame === false) return
+  onNav(e, tabId)
+  tellFit(tabId, true) // a reader turning pages in place: the new ones are fitted, from the first
 }
 function onReady(tabId: string) {
   if (tabId === browser.activeId) tellShown()
@@ -1099,6 +1153,7 @@ function onReady(tabId: string) {
   // zoom and mute are properties of the LIVE view, so a fresh document has to
   // be told both again — otherwise a muted tab starts shouting on every reload
   if (tab?.muted) wvRefs.get(tabId)?.setAudioMuted?.(true)
+  tellFit(tabId)
   // the preload of the new document is live only now — an earlier scan request
   // would have been sent into the previous one
   if (pageCapture.active && tabId === pageCapture.tabId) scanNow(tabId)
@@ -1142,6 +1197,15 @@ function onReady(tabId: string) {
           blockedHere > 999 ? '999+' : blockedHere }}</span></template>
         <AdblockPanel :state="adblock" :domain="domain" :paused="pausedEntry" :blocked="blockedHere"
                       @set="setAdblock" @update="updateLists" />
+      </ToolbarPopover>
+      <!-- a reader's pages at the window's height, on this site -->
+      <ToolbarPopover v-if="isElectron && domain" :tone="fitHere?.on && fitNow?.fitted ? 'lit' : 'quiet'" :title="fitTitle">
+        <template #button><Icon name="fitheight" :size="14" /><span v-if="fitHere?.on && fitNow?.fitted" class="meta">{{
+          fitNow.fitted }}</span></template>
+        <template #default="{ close }">
+          <FitPanel :domain="domain" :site="fitHere" :count="fitNow" :note="fitNote" @pick="close(); fitPick()" @set="setFit(domain, $event)"
+                    @detect="fitDetect" @first="close(); fitFirst()" @forget="forgetFit(domain)" />
+        </template>
       </ToolbarPopover>
       <span class="bsep"></span>
       <span class="iconbtn plain" :class="{ on: browser.panelOpen }" title="Toggle capture panel" @click="browser.panelOpen = !browser.panelOpen"><Icon name="panel" :size="14" /></span>

@@ -930,3 +930,431 @@ if (window === window.top) {
   window.addEventListener('resize', follow)
   window.addEventListener('pagehide', withdraw)
 }
+
+// ---- a reader's pages at the window's height (design/fit-pages.md) ----
+// The owner's Manga Fit Height, brought in: page images picked once on a site
+// are drawn a window high under the site's own bar, the scroll stops at each,
+// the reader's keys go a page, and the rest of the page can be dimmed. The
+// window keeps a site's settings and sends them (`fit-apply`, again after an
+// in-page navigation); nothing here knows any site. The top frame only.
+if (window === window.top) {
+  const FIT = 'data-lb-fit'
+  const NOW = 'data-lb-fit-now'
+  const WAS = 'data-lb-fit-was'         // what an image or a frame had before, to give back
+  const SCROLLER = 'data-lb-fit-scroller'
+  const TOUCHED = 'data-lb-fit-touched'
+  const STYLE_ID = 'lb-fit-style'
+  const WATCH = { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'width', 'height', 'src'] }
+  let cfg = null
+  let observer = null
+  let lastSent = null
+  let arrived = false // this document has had its settings once: later ones change how, not where
+  let first = null    // the first page as it was: another one, or another picture in it, is a page turned
+  let firstSrc = ''
+
+  // a frame around the pages, picked, stands for the images in it
+  function normalized(sel) {
+    try {
+      const els = [...document.querySelectorAll(sel)]
+      if (els.length && els.every((e) => e.tagName !== 'IMG') && document.querySelector(`${sel} img`)) return `${sel} img`
+    } catch { /* not a selector */ }
+    return sel
+  }
+  function matched() {
+    try { return [...document.querySelectorAll(normalized(cfg.selector))].filter((e) => e.tagName === 'IMG') } catch { return [] }
+  }
+  // logos, avatars and banners are narrower than a page
+  function targets() {
+    return matched().filter((img) => {
+      const w = img.naturalWidth || Math.round(img.getBoundingClientRect().width)
+      return !w || w >= cfg.minWidth
+    })
+  }
+  const fitted = () => [...document.querySelectorAll(`img[${FIT}="1"]`)]
+
+  // a reader often scrolls a box of its own rather than the page
+  function scrollerOf(el) {
+    for (let p = el?.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const oy = getComputedStyle(p).overflowY
+      if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 4) return p
+    }
+    return document.scrollingElement || document.documentElement
+  }
+  function markScroller(img) {
+    document.querySelectorAll(`[${SCROLLER}]`).forEach((e) => e.removeAttribute(SCROLLER))
+    const s = scrollerOf(img)
+    if (s && s !== document.scrollingElement && s !== document.documentElement) s.setAttribute(SCROLLER, '1')
+  }
+
+  function css() {
+    const o = cfg.offset
+    // the bar is left out of where a page stops by the scroller's padding alone: a
+    // margin on the page as well counted it twice, and a page snapped back above it
+    const snap = cfg.focus ? `scroll-snap-type: y proximity !important; scroll-padding-top: ${o}px !important;` : ''
+    // the dimming is a shadow around the page in front: an overlay breaks on the
+    // page's stacking — and a shadow on every page laid each one over the one before
+    return `${cfg.focus ? `html, [${SCROLLER}="1"] { ${snap} }` : ''}
+img[${FIT}="1"] {
+  box-sizing: border-box !important; padding: 0 !important; border: 0 !important;
+  height: calc(100vh - ${o}px) !important; height: calc(100dvh - ${o}px) !important;
+  max-height: calc(100vh - ${o}px) !important; max-height: calc(100dvh - ${o}px) !important; min-height: 0 !important;
+  width: auto !important; max-width: none !important; min-width: 0 !important; object-fit: contain !important;
+  display: block !important; margin-left: auto !important; margin-right: auto !important; zoom: 1 !important; transform: none !important;
+  ${cfg.focus ? 'scroll-snap-align: center !important; scroll-snap-stop: always !important;' : ''}
+}
+${cfg.dim ? `img[${FIT}="1"][${NOW}="1"] { position: relative !important; z-index: 999999 !important; clip-path: none !important;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, ${Math.min(100, Math.max(0, cfg.dimLevel)) / 100}) !important; }` : ''}
+${cfg.dim && cfg.dimInactive ? `img[${FIT}="1"]:not([${NOW}="1"]) { opacity: .2 !important; transition: opacity .15s linear !important; }` : ''}`
+  }
+  function ensureStyle() {
+    let style = document.getElementById(STYLE_ID)
+    if (!style) {
+      style = document.createElement('style')
+      style.id = STYLE_ID
+      ;(document.head || document.documentElement).appendChild(style)
+    }
+    const text = css()
+    if (style.textContent !== text) style.textContent = text
+  }
+  // what picking and its answer put over the page, whether pages fit or not yet
+  function ensureUi() {
+    if (document.getElementById('lb-fit-ui')) return
+    const style = document.createElement('style')
+    style.id = 'lb-fit-ui'
+    style.textContent = `#lb-fit-hint, #lb-fit-toast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2147483647;
+  background: #111; color: #fff; font: 14px/1.4 system-ui, sans-serif; padding: 10px 16px; border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35); pointer-events: none; max-width: 80vw; text-align: center; }
+#lb-fit-hint { top: 16px; } #lb-fit-toast { bottom: 24px; }
+#lb-fit-overlay { position: fixed; inset: 0; z-index: 2147483646; cursor: crosshair; background: transparent; }
+#lb-fit-mark { position: fixed; z-index: 2147483645; pointer-events: none; border: 2px solid #6c7ff0;
+  background: rgba(108, 127, 240, .12); box-sizing: border-box; }`
+    ;(document.head || document.documentElement).appendChild(style)
+  }
+
+  // ---- what is changed on the page is noted first, so it can be given back ----
+  const SIZES = ['height', 'width', 'max-width', 'max-height']
+  const FRAME = ['overflow', 'max-width', 'max-height', 'height']
+  function note(el, attrs, props) {
+    if (el.hasAttribute(WAS)) return
+    el.setAttribute(WAS, JSON.stringify({
+      attrs: Object.fromEntries(attrs.map((a) => [a, el.getAttribute(a)])),
+      style: Object.fromEntries(props.map((p) => [p, [el.style.getPropertyValue(p), el.style.getPropertyPriority(p)]])),
+    }))
+  }
+  function giveBack(el) {
+    const raw = el.getAttribute(WAS)
+    el.removeAttribute(WAS)
+    if (!raw) return
+    try {
+      const was = JSON.parse(raw)
+      for (const [a, v] of Object.entries(was.attrs)) {
+        if (v === null) el.removeAttribute(a)
+        else el.setAttribute(a, v)
+      }
+      for (const [p, [v, prio]] of Object.entries(was.style)) {
+        if (v) el.style.setProperty(p, v, prio)
+        else el.style.removeProperty(p)
+      }
+    } catch { /* written by this, read by this: never otherwise */ }
+  }
+  function letGo(img) {
+    img.removeAttribute(FIT)
+    img.removeAttribute(NOW)
+    giveBack(img)
+  }
+  function freeFrames() {
+    document.querySelectorAll(`[${TOUCHED}]`).forEach((el) => { el.removeAttribute(TOUCHED); giveBack(el) })
+  }
+  function cleanup() {
+    document.querySelectorAll(`img[${FIT}]`).forEach(letGo)
+    document.querySelectorAll(`[${SCROLLER}]`).forEach((e) => e.removeAttribute(SCROLLER))
+    freeFrames()
+  }
+
+  // the images that are pages, marked; the frames around them let go of their sizes
+  function fixup() {
+    if (!cfg) return
+    observer?.disconnect()
+    const set = new Set(targets())
+    document.querySelectorAll(`img[${FIT}]`).forEach((img) => { if (!set.has(img)) letGo(img) })
+    for (const img of set) {
+      if (!img.hasAttribute(FIT)) {
+        note(img, ['width', 'height'], SIZES)
+        img.setAttribute(FIT, '1')
+      }
+      for (const p of SIZES) img.style.removeProperty(p)
+      img.removeAttribute('width')
+      img.removeAttribute('height')
+      if (!img.complete && !img.dataset.lbFitWaits) {
+        img.dataset.lbFitWaits = '1'
+        img.addEventListener('load', () => { delete img.dataset.lbFitWaits; fixup() }, { once: true })
+      }
+      if (!cfg.unclamp) continue
+      let p = img.parentElement
+      for (let depth = 0; p && depth < 8 && p !== document.body && p !== document.documentElement; depth++, p = p.parentElement) {
+        const cs = getComputedStyle(p)
+        // the box the reader scrolls is left alone, or its scrolling breaks
+        const scrolls = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && p.scrollHeight > p.clientHeight + 4
+        if (!p.hasAttribute(TOUCHED)) { note(p, [], FRAME); p.setAttribute(TOUCHED, '1') }
+        if (!scrolls) {
+          if (cs.overflow !== 'visible' || cs.overflowX !== 'visible') p.style.setProperty('overflow', 'visible', 'important')
+          if (cs.height !== 'auto' && !/^(TD|TH|TR|TABLE)$/.test(p.tagName)) p.style.setProperty('height', 'auto', 'important')
+          if (cs.maxHeight !== 'none') p.style.setProperty('max-height', 'none', 'important')
+        }
+        if (cs.maxWidth !== 'none') p.style.setProperty('max-width', 'none', 'important')
+      }
+    }
+    const one = [...set][0]
+    if (one && cfg.focus) markScroller(one)
+    if (cfg.dim) markNow()
+    observer?.observe(document.documentElement, WATCH)
+    report()
+  }
+  // how many pages fit, and how many images of the kind were left out: the window's button says so
+  function report() {
+    const said = cfg ? `${fitted().length}/${matched().length}` : ''
+    if (said === lastSent) return
+    lastSent = said
+    const [fit, all] = said.split('/').map(Number)
+    ipcRenderer.sendToHost('fit-count', cfg ? { fitted: fit, matched: all } : null)
+  }
+
+  // ---- the page in front, and going a page ----
+  function scrollCtx(img) {
+    const s = scrollerOf(img)
+    const win = s === document.scrollingElement || s === document.documentElement
+    return {
+      height: () => (win ? window.innerHeight : s.clientHeight),
+      offsetOf: (el) => (win ? window.scrollY + el.getBoundingClientRect().top
+        : s.scrollTop + el.getBoundingClientRect().top - s.getBoundingClientRect().top),
+      to: (y, smooth) => (win ? window : s).scrollTo({ top: Math.max(0, Math.round(y)), behavior: smooth ? 'smooth' : 'auto' }),
+    }
+  }
+  function focusImage(img, smooth = true) {
+    if (!img || !cfg) return
+    const c = scrollCtx(img)
+    const extra = Math.max(0, (c.height() - cfg.offset - img.getBoundingClientRect().height) / 2)
+    c.to(c.offsetOf(img) - cfg.offset - extra, smooth)
+  }
+  function currentIndex(list) {
+    const mid = (window.innerHeight + (cfg?.offset || 0)) / 2
+    let best = 0, bestDist = Infinity
+    list.forEach((img, i) => {
+      const r = img.getBoundingClientRect()
+      const d = Math.abs(r.top + r.height / 2 - mid)
+      if (d < bestDist) { bestDist = d; best = i }
+    })
+    return best
+  }
+  function markNow() {
+    const list = fitted()
+    if (!list.length) return
+    const cur = list[currentIndex(list)]
+    for (const img of list) {
+      if (img === cur) img.setAttribute(NOW, '1')
+      else img.removeAttribute(NOW)
+    }
+  }
+  // a page not yet aligned is aligned first; one aligned gives way to the next
+  function step(dir) {
+    const list = fitted()
+    if (!list.length) return false
+    const i = currentIndex(list)
+    const r = list[i].getBoundingClientRect()
+    const o = cfg.offset
+    const aligned = Math.abs(r.top - o) < 6 || (r.top >= o - 6 && r.bottom <= window.innerHeight + 6)
+    const next = aligned ? list[i + dir] : list[i]
+    if (!next) return false
+    focusImage(next)
+    return true
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!cfg || !cfg.keys || !cfg.focus || picking || pick) return
+    // the field typed into, even inside a component's own shadow
+    const t = e.composedPath()[0]
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return
+    if (e.ctrlKey || e.altKey || e.metaKey) return
+    // the reader's own keys (Settings → Keyboard), by the physical key as the window has them;
+    // one with no page to go to is the site's
+    const dir = cfg.next.includes(e.code) ? 1 : cfg.prev.includes(e.code) ? -1 : 0
+    if (dir && step(dir)) { e.preventDefault(); e.stopImmediatePropagation() }
+  }, true)
+  let nowQueued = false
+  window.addEventListener('scroll', () => {
+    if (nowQueued || !cfg?.dim) return
+    nowQueued = true
+    requestAnimationFrame(() => { nowQueued = false; markNow() })
+  }, { passive: true, capture: true })
+
+  // A page turned in place: the first page as it was is gone, or shows another
+  // picture. Pages loading, or added after it, are no turn; nor is an address
+  // the reader writes as it scrolls.
+  function turned() {
+    const now = fitted()[0] || null
+    const was = first, wasSrc = firstSrc
+    first = now
+    firstSrc = now ? now.currentSrc || now.src : ''
+    return !!was && (!was.isConnected || (was === now && wasSrc !== firstSrc))
+  }
+  function reconcile() {
+    if (!cfg) return
+    ensureStyle() // a site that redraws its <head> takes ours with it
+    fixup()
+    if (turned() && cfg.autoFocus) {
+      const one = fitted()[0]
+      if (one?.complete) focusImage(one, false)
+      else one?.addEventListener('load', () => focusImage(one, false), { once: true })
+    }
+  }
+  setInterval(reconcile, 1200)
+
+  function apply(next, navigated) {
+    const was = cfg
+    cfg = next && next.on && next.selector ? next : null
+    // what the old settings changed is given back before the new ones change anything
+    if (!cfg || (was && (was.selector !== cfg.selector || was.unclamp !== cfg.unclamp))) cleanup()
+    if (!cfg) {
+      document.getElementById(STYLE_ID)?.remove()
+      observer?.disconnect()
+      observer = null
+      first = null
+      report()
+      return
+    }
+    ensureStyle()
+    if (!observer) {
+      let queued = false
+      observer = new MutationObserver(() => {
+        if (queued) return
+        queued = true
+        requestAnimationFrame(() => { queued = false; fixup() })
+      })
+      observer.observe(document.documentElement, WATCH)
+    }
+    fixup()
+    if (!arrived) {
+      // a document just opened goes to its first page, when that is asked for
+      turned()
+      if (cfg.autoFocus) for (const ms of [200, 700]) setTimeout(() => focusImage(fitted()[0], false), ms)
+    }
+    arrived = true
+    // after an address the reader set in place, its content comes later: looked at again
+    if (navigated) for (const ms of [100, 400, 900, 1600]) setTimeout(reconcile, ms)
+  }
+  ipcRenderer.on('fit-apply', (_e, next, navigated) => apply(next, !!navigated))
+  window.addEventListener('load', reconcile)
+  window.addEventListener('resize', () => fixup())
+
+  // ---- picking a page ----
+  const BAD_CLASS = /^(?:[a-z]{1,2}|.*\d{3,}.*|[0-9a-f]{8,}|active|selected|current|hover|loaded|loading|visible|hidden|open|show)$/i
+  const goodClasses = (el) => [...el.classList].filter((c) => c && !BAD_CLASS.test(c) && !/[^\w-]/.test(c)).slice(0, 2)
+  const goodId = (el) => el.id && !/\d{3,}/.test(el.id) && !/[^\w-]/.test(el.id)
+  function partFor(el, allowNth) {
+    if (goodId(el)) return `#${esc(el.id)}`
+    const cls = goodClasses(el)
+    let part = el.tagName.toLowerCase() + cls.map((c) => `.${esc(c)}`).join('')
+    if (!cls.length && allowNth && el.parentElement) {
+      const same = [...el.parentElement.children].filter((s) => s.tagName === el.tagName)
+      if (same.length > 1) part += `:nth-of-type(${same.indexOf(el) + 1})`
+    }
+    return part
+  }
+  const finds = (sel, el) => { try { return [...document.querySelectorAll(sel)].includes(el) } catch { return false } }
+  function cssPath(el) {
+    const isImg = el.tagName === 'IMG'
+    const parts = []
+    for (let node = el, depth = 0; node && node.nodeType === 1 && node !== document.documentElement && depth < 8; node = node.parentElement, depth++) {
+      parts.unshift(partFor(node, !(node === el && isImg)))
+      if (parts[0].startsWith('#')) break
+      if (parts.some((p) => p.includes('#') || p.includes('.')) && finds(parts.join(' '), el)) break
+    }
+    return parts.join(' ')
+  }
+  // what a click picks: the image, or for a frame the biggest image in it
+  function choose(el) {
+    if (el.tagName === 'IMG') return { selector: cssPath(el), img: el }
+    const inner = [...el.querySelectorAll('img')]
+    if (!inner.length) return { selector: cssPath(el), img: null }
+    const area = (x) => { const r = x.getBoundingClientRect(); return r.width * r.height }
+    const img = inner.reduce((a, b) => (area(b) > area(a) ? b : a))
+    const s = cssPath(img)
+    if (s && s !== 'img') return { selector: s, img }
+    const frame = cssPath(el)
+    return { selector: frame ? `${frame} img` : 'img', img }
+  }
+  function toast(text) {
+    ensureUi()
+    document.getElementById('lb-fit-toast')?.remove()
+    const t = document.createElement('div')
+    t.id = 'lb-fit-toast'
+    t.textContent = text
+    document.body.appendChild(t)
+    setTimeout(() => t.remove(), 4000)
+  }
+  let pick = null
+  let pickedImg = null // the page picked: shown once its kind fits
+  function stopPick() {
+    if (!pick) return
+    document.removeEventListener('keydown', pick.onKey, true)
+    for (const el of [pick.overlay, pick.mark, pick.hint]) el.remove()
+    pick = null
+  }
+  ipcRenderer.on('fit-pick', () => {
+    if (pick || picking) return // the capture's pick has the page
+    ensureUi()
+    const overlay = document.createElement('div'); overlay.id = 'lb-fit-overlay'
+    const mark = document.createElement('div'); mark.id = 'lb-fit-mark'
+    const hint = document.createElement('div'); hint.id = 'lb-fit-hint'
+    hint.textContent = 'Click a page — every image like it will fit the window. Esc stops.'
+    document.body.append(overlay, mark, hint)
+    const at = (x, y) => {
+      overlay.style.pointerEvents = 'none'
+      const el = document.elementFromPoint(x, y)
+      overlay.style.pointerEvents = ''
+      return el && String(el.id || '').startsWith('lb-fit-') ? null : el
+    }
+    overlay.addEventListener('mousemove', (e) => {
+      const el = at(e.clientX, e.clientY)
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      Object.assign(mark.style, { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` })
+    }, true)
+    overlay.addEventListener('click', (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      const el = at(e.clientX, e.clientY) // what is under the pointer now, the page scrolled or not
+      stopPick()
+      if (!el) return
+      const got = choose(el)
+      pickedImg = got.img
+      ipcRenderer.sendToHost('fit-picked', { selector: got.selector, width: got.img?.naturalWidth || 0 })
+    }, true)
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); stopPick() } }
+    document.addEventListener('keydown', onKey, true)
+    pick = { overlay, mark, hint, onKey }
+  })
+  // the window's Esc, while the keys are its own; and the capture's pick taking the page over
+  ipcRenderer.on('fit-pick-stop', stopPick)
+  ipcRenderer.on('set-picking', (_e, value) => { if (value) stopPick() })
+  // after a pick, once the window has sent the settings back: how it went, and the page picked
+  ipcRenderer.on('fit-picked-applied', () => {
+    const n = fitted().length
+    toast(n ? `${n} page${n === 1 ? '' : 's'} fit the window` : 'No image like it is wide enough — lower the width in the panel')
+    if (n) focusImage(pickedImg?.getAttribute(FIT) === '1' ? pickedImg : fitted()[0])
+    pickedImg = null
+  })
+
+  // the site's own bar: the widest fixed or sticky strip along the top; 0 for none
+  ipcRenderer.on('fit-detect', () => {
+    let h = 0
+    for (const el of document.querySelectorAll('body *')) {
+      const cs = getComputedStyle(el)
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') continue
+      if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') continue
+      const r = el.getBoundingClientRect()
+      if (r.top <= 2 && r.height > 8 && r.height < window.innerHeight / 2 && r.width > window.innerWidth * 0.5) h = Math.max(h, Math.round(r.height))
+    }
+    ipcRenderer.sendToHost('fit-header', h)
+  })
+  ipcRenderer.on('fit-first', () => focusImage(fitted()[0]))
+}
