@@ -50,8 +50,9 @@ async function load() {
   } catch (e) { store.error = String(e) } finally { loading.value = false }
 }
 // `store.titles` is reassigned by every library reload — a filter change, a
-// commit, a delete. Riding that one signal keeps the groups fresh without a
-// second debounce of its own, and it always arrives AFTER the reload.
+// commit, a delete — and as a library tab comes into focus. Riding that one
+// signal keeps the groups fresh without a second debounce of its own, and a
+// reload's arrives AFTER the reload.
 // A tab behind another one does not load for a selection that is not its own:
 // it catches up when it comes back.
 watch([() => curAxis.value?.id, () => store.fields.length, () => store.titles],

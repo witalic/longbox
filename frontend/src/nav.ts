@@ -7,8 +7,8 @@ import { inject, reactive, ref, watch, type InjectionKey, type Ref } from 'vue'
 import { api } from './api'
 import { askConfirm } from './confirm'
 import {
-  DRAFT, HOME, activeFilterCount, blankLibrary, cardById, forgetTitle, loadTitle, refreshLibrary, refreshSources,
-  reloadIfChanged, store, type LibraryFilters, type View,
+  DRAFT, HOME, activeFilterCount, blankLibrary, cardById, focusListing, forgetTitle, loadTitle, refreshLibrary,
+  refreshSources, reloadIfChanged, store, type LibraryFilters, type View,
 } from './store'
 import { adoptChildren, forgetOpeners, inStripOrder, insertionIndex, nextAfterClose, type Opening } from './tabstrip'
 
@@ -93,6 +93,7 @@ function focusLibrary(tab: LibraryTab) {
   flushStep()
   store.libFocus = tab.id
   store.library = tab.place.sel
+  focusListing()
 }
 // Put a tab in front: what it holds becomes what the app shows. A library tab
 // takes the focus.
@@ -108,15 +109,16 @@ export function showTab(id: string) {
   const tab = tabById(id)
   if (!tab) return
   // coming back to a library tab whose selection is already the focus: nothing
-  // else will ask again, and the vault can change underneath (a pass, a sync)
-  const again = tab.place.kind === 'library' && store.libFocus === tab.id
-    && (store.activeTab !== tab.id || offTabs())
+  // else will ask again, and the vault can change underneath (a pass, a sync);
+  // one taking the focus asks for itself (focusListing)
+  const focused = tab.place.kind === 'library' && store.libFocus === tab.id
+  const again = focused && (store.activeTab !== tab.id || offTabs())
   project(tab)
   const p = tab.place
   // a title shown again may have moved on meanwhile (a run, a pass, a sync)
   if (p.kind === 'title' || p.kind === 'reader') void loadTitle(p.id).then(() => reloadIfChanged(false))
-  else if (p.kind === 'library' && p.axis) void reloadIfChanged(false)
-  if (again) void reloadIfChanged(true)
+  else if (again) void reloadIfChanged(true)
+  else if (focused && p.kind === 'library' && p.axis) void reloadIfChanged(false)
 }
 // Back from the web to the app tab that was in front.
 export function showApp() {
@@ -252,14 +254,13 @@ function dropTab(id: string) {
   const [gone] = store.tabs.splice(i, 1)
   adoptChildren(store.tabs, gone)
   settled.delete(id)
-  if (store.libFocus === id) {
-    const lib = (store.tabs.find((t) => t.place.kind === 'library') ?? store.tabs[0]) as LibraryTab
-    store.libFocus = lib.id
-    store.library = lib.place.sel
-  }
   if (beforeDraft === id) beforeDraft = HOME
-  if (store.activeTab !== id) return
-  const after = tabById(next ?? HOME) ?? store.tabs[0]
+  const after = store.activeTab === id ? tabById(next ?? HOME) ?? store.tabs[0] : undefined
+  // the focus falls to another library tab — the one coming to the front takes it itself
+  if (store.libFocus === id && !(after?.place.kind === 'library' && !offTabs())) {
+    focusLibrary((store.tabs.find((t) => t.place.kind === 'library') ?? store.tabs[0]) as LibraryTab)
+  }
+  if (!after) return
   if (offTabs()) store.activeTab = after.id
   else showTab(after.id)
 }

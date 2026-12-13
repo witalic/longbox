@@ -324,11 +324,14 @@ function pairs(bag: Record<FacetKey, string[]>): string[] {
 // Every keystroke in a search box is a selection change, and each one costs a
 // round trip (the browse view pays a full re-aggregation). Coalesce the burst:
 // a click still feels instant at this delay, typing stops thrashing the sidecar.
+// The focus moving to another library tab is no edit: focusListing answers it.
 function onSelectionChange(fn: () => void, ms = 140) {
   let t: ReturnType<typeof setTimeout> | undefined
-  return watch(() => JSON.stringify(buildQuery()), () => {
+  let focus = store.libFocus
+  return watch(() => `${store.libFocus}\n${JSON.stringify(buildQuery())}`, () => {
     if (t) clearTimeout(t)
-    t = setTimeout(fn, ms)
+    if (focus === store.libFocus) t = setTimeout(fn, ms)
+    focus = store.libFocus
   })
 }
 
@@ -354,10 +357,38 @@ export function metaScope(ids: string[] | null): MetaScope {
   return filters
 }
 
-// What the window last loaded, by the index's change counter (`epoch`): a
-// library tab shown again asks one number before reloading the whole library.
-// Read BEFORE the load, so a change landing during it reads as a change.
-let listedAt = -1
+// Each library tab's own listing: the works it last showed, the selection they
+// answer and the index's change counter (`epoch`) then — read BEFORE the load,
+// so a change landing during it reads as a change. A tab coming into focus
+// shows its own at once, never the last tab's while its own are fetched, and
+// asks one number before reloading the whole library.
+// Loads are numbered as they are asked for: an answer that lands after a newer
+// one for its tab is dropped.
+interface Listing { key: string; ids: string[]; facets: Facets; at: number; seq: number }
+const listings = new Map<string, Listing>()
+let loadSeq = 0
+// it is recorded only for a tab still open, and only if no newer answer is
+function listed(tab: string, own: Listing): boolean {
+  for (const id of listings.keys()) if (!store.tabs.some((t) => t.id === id)) listings.delete(id)
+  if (!store.tabs.some((t) => t.id === tab) || (listings.get(tab)?.seq ?? 0) > own.seq) return false
+  listings.set(tab, own)
+  return true
+}
+function showListed(own: Listing | undefined) {
+  store.titles = own ? own.ids.map((id) => store.cards[id]).filter((c): c is TitleCard => !!c) : []
+  store.facets = own?.facets ?? emptyFacets()
+}
+const selectionKey = () => JSON.stringify(buildQuery())
+// A library tab come into focus (nav.ts): its own works at once — none yet,
+// the skeleton — then asked for again if its selection changed since they
+// were listed (an edit just before it was left), else if the index did.
+export function focusListing() {
+  const own = listings.get(store.libFocus)
+  showListed(own)
+  const due = own?.key !== selectionKey()
+  store.loading = due
+  void reloadIfChanged(true, due)
+}
 let derivedAt = -1
 async function epochNow(): Promise<number> {
   try {
@@ -369,21 +400,26 @@ async function epochNow(): Promise<number> {
 }
 
 export async function reloadLibrary() {
+  const tab = store.libFocus
+  const q = buildQuery()
+  const key = JSON.stringify(q)
+  const seq = ++loadSeq
+  // an answer for a tab or a selection no longer in front is kept for it, not
+  // shown — and leaves the loading to the ask that is (an edit always makes one)
+  const current = () => tab === store.libFocus && key === selectionKey()
   store.loading = true
   store.error = null
-  const q = buildQuery()
   const at = await epochNow()
   try {
     // results + linked facet counts move together
     const [list, facets] = await Promise.all([api.library(q), api.facets(q)])
     cacheCards(list)
-    store.titles = list.map((t) => store.cards[t.id])
-    store.facets = facets
-    listedAt = at
+    const own = { key, ids: list.map((t) => t.id), facets, at, seq }
+    if (listed(tab, own) && current()) showListed(own)
   } catch (e) {
     store.error = e instanceof Error ? e.message : String(e)
   } finally {
-    store.loading = false
+    if (current()) store.loading = false
   }
 }
 
@@ -444,10 +480,11 @@ export async function refreshDerived() {
 }
 
 // A library or browse tab shown again: reload only what the library changed
-// under — one count, where a reload re-reads every title.
-export async function reloadIfChanged(withList: boolean) {
+// under — one count, where a reload re-reads every title. `due`: its listing
+// answers another selection, so it is read again whatever the count says.
+export async function reloadIfChanged(withList: boolean, due = false) {
   const at = await epochNow()
-  if (withList && at !== listedAt) await reloadLibrary()
+  if (withList && (due || at !== listings.get(store.libFocus)?.at)) await reloadLibrary()
   if (at !== derivedAt) void refreshDerived()
 }
 
@@ -470,6 +507,13 @@ export async function init() {
   // Startup waits for the LIBRARY and nothing else: the grid is what the window
   // opens on, and a big vault makes every extra call visible as an empty screen.
   store.loading = true
+  // results are fetched again whenever a server-side filter changes (density is
+  // client-only) — from here on, so one changed while the library loads asks too
+  onSelectionChange(reloadLibrary)
+  // the whole library, unfiltered: the home tab's listing as the window opens
+  const tab = store.libFocus
+  const key = selectionKey()
+  const seq = ++loadSeq
   try {
     // the sync status comes WITH the first paint: an index still being filled
     // must read as "reading the library", never as "your library is empty"
@@ -482,21 +526,21 @@ export async function init() {
     Object.assign(opening, { active: sync.running, path: sync.path, done: sync.done, total: sync.total })
     cacheCards(all)
     store.total = all.length
-    store.titles = all.map((t) => store.cards[t.id])
+    const own = { key, ids: all.map((t) => t.id), facets, at, seq }
+    if (listed(tab, own) && tab === store.libFocus && key === selectionKey()) showListed(own)
     // the unfiltered facets ARE the full vocabulary — asking twice is one
     // whole-library scan too many
-    store.facets = facets
     applyVocab(facets)
     // no shelf is open at startup, so the unfiltered counts ARE the shelf's
     store.shelfFacets = facets
-    listedAt = derivedAt = at
+    derivedAt = at
     if (settings.homepage) store.browseHomepage = settings.homepage
     store.appMeta = settings.app || {}
     store.libraryPath = settings.library_path
   } catch (e) {
     store.error = e instanceof Error ? e.message : String(e)
   } finally {
-    store.loading = false
+    if (tab === store.libFocus && key === selectionKey()) store.loading = false
   }
   // the source list is not on the way to the grid (the vocab came with it)
   void refreshSources()
@@ -514,8 +558,6 @@ export async function init() {
   // a pass survives leaving the page, so following it has to as well
   void pollVaultPass(true)
   window.setInterval(() => void pollVaultPass(), 600)
-  // refetch results whenever a server-side filter changes (density is client-only)
-  onSelectionChange(reloadLibrary)
 }
 
 // Clears the FILTERS. The shelf survives: you asked to see this type, and

@@ -120,6 +120,10 @@ tab. The web browser's item is renamed **Web** (D2), so *Browse by* means one th
   focus (the last library tab in front), so the filter block and the results keep one source.
   Its steps are recorded as the selection settles (700 ms), and a step back is copied INTO that
   object rather than swapping it.
+- Each library tab keeps its own listing (`store.ts`: the works, the selection they answer, the
+  index's epoch then). A tab coming into focus shows its own at once — the skeleton, if it has
+  none yet — never the last tab's while its own are fetched, and reloads only when its selection
+  or the index has moved on (owner, 2026-12-13).
 - `TabHost` draws a tab's screen and is kept alive (`<KeepAlive :max="8">`); it notes every box
   its view scrolled and scrolls it back. A view behind another tab gates its loads with
   `useShown()` — it catches up when it comes back. Titles and the reader are not kept: they

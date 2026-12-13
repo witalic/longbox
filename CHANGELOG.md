@@ -18,6 +18,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   library on it.
 
 ### Fixed
+- **A library tab shows its own works the moment it is switched to.** For a second or so, it
+  showed the works of the library tab shown before it while its own were fetched; now each tab
+  keeps what it showed and asks the library again only if something has changed since.
 - **Middle-click works in a sidebar or a tab strip that scrolls.** With more shelves and axes than
   the sidebar shows at once, middle-clicking a shelf or a Browse by entry did nothing; so did
   middle-clicking a tab to close it once the strip or the all-tabs list was full.

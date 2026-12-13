@@ -140,7 +140,8 @@ async function reload() {
   } catch (e) { store.error = failed(e) } finally { if (seq === reloadSeq) loading.value = false }
 }
 // `store.titles` is reassigned by every library reload — a filter change, a
-// commit — so riding it keeps the counts true to the scope without a poll
+// commit — and as another library tab comes into focus, so riding it keeps the
+// counts true to the scope without a poll
 watch([() => store.titles, () => place.ids], () => whenShown(reload), { immediate: true })
 watch(() => field.value?.id, (now, was) => {
   if (!was || now === was) return
