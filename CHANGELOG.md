@@ -18,6 +18,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   a site's fixed bar mended.
 
 ### Fixed
+- **Opening a vault from the launch window no longer hangs the app.** With two other vaults known,
+  opening a third froze the window on "Waiting for the folder to answer" while the app's memory
+  grew by gigabytes, and nothing on the window could be clicked.
 - **Dragging pages into order** in an entry's edit pane works again. Once a move was saved, the
   tiles showed other pages than the ones moved — the order kept was the one made, but the pane
   showed it wrong, so every next move went by the wrong pictures.

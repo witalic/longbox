@@ -118,7 +118,10 @@ const MAX_ASKING = 2
 function look(root) {
   let p = asking.get(root)
   if (!p) {
-    if (asking.size >= MAX_ASKING) return Promise.resolve('silent')
+    // A full table makes the question wait its turn. Never 'silent' at once:
+    // that says the time ran out when none passed, and the launcher's loop,
+    // which asks again at once on 'silent', would never let the event loop run.
+    if (asking.size >= MAX_ASKING) return Promise.race(asking.values()).then(() => look(root))
     p = (async () => {
       for (const mark of [VAULT_FILE, 'index.db']) {
         try {

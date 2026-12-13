@@ -31,6 +31,20 @@ test('a vault is a folder with its vault.json — or an older build\'s index', a
   assert.equal(await vaults.ask(path.join(dir, 'a-file'), 4000), 'missing')
 })
 
+test('a question asked while others are out waits its turn, never "silent" at once', async (t) => {
+  // the launcher lists the other vaults as it opens one: with two of them out,
+  // an instant 'silent' had its wait loop spin without the event loop ever running
+  const dir = base(t)
+  const [x, y, d] = ['x', 'y', 'd'].map((n) => {
+    fs.mkdirSync(path.join(dir, n))
+    fs.writeFileSync(path.join(dir, n, 'vault.json'), '{}')
+    return path.join(dir, n)
+  })
+  const others = [vaults.ask(x, 4000), vaults.ask(y, 4000)]
+  assert.equal(await vaults.ask(d, 4000), 'vault')
+  assert.deepEqual(await Promise.all(others), ['vault', 'vault'])
+})
+
 test('a folder may become a vault only when it is empty — the system\'s own files aside', async (t) => {
   const dir = base(t)
   const f = path.join(dir, 'f')
