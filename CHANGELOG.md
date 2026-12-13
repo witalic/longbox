@@ -6,6 +6,11 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+## [3.7.2] — 2026-12-13
+
+Library tabs that switch at once and middle-clicks that work wherever the sidebar scrolls, with a
+smooth copy of a video that plays in jerks and fitted pages that no longer jump.
+
 ### Added
 - **A smooth copy of a video that plays in jerks.** Some files the window opens still drop frames,
   the same in Chrome, though their picture is an ordinary one. The player now says so under the
