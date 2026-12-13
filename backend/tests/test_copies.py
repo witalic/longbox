@@ -32,13 +32,20 @@ def _clean_settings():
     get_settings.cache_clear()
 
 
+class _Calls(list):
+    """The originals each conversion read, and whether each was asked to make the picture anew."""
+    encoded: list[bool]
+
+
 @pytest.fixture
 def ffmpeg(monkeypatch):
     """An ffmpeg that is there, and a conversion that writes COPY."""
-    calls: list[Path] = []
+    calls = _Calls()
+    calls.encoded = []
 
-    def convert(src: Path, dst: Path, *, progress, stop) -> dict:
+    def convert(src: Path, dst: Path, *, progress, stop, encode=False) -> dict:
         calls.append(src)
+        calls.encoded.append(encode)
         progress(0.5)
         dst.write_bytes(COPY)
         return {"codec": "h264", "audio": "aac", "remuxed": False}
@@ -57,6 +64,15 @@ def _hevc_mp4(path: Path, profile_idc: int) -> Path:
     """An mp4 whose `hvcC` names a profile — 1 Main, 2 Main10, 4 Range Extensions."""
     hvcc = b"hvcC" + bytes([1, profile_idc]) + b"\x00" * 21
     moov = b"moov" + b"\x00" * 4 + b"hev1" + b"\x00" * 32 + (len(hvcc) + 4).to_bytes(4, "big") + hvcc
+    path.write_bytes(b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2"
+                     + (len(moov) + 4).to_bytes(4, "big") + moov + b"\x00" * 64)
+    return path
+
+
+def _h264_mp4(path: Path) -> Path:
+    """An mp4 of H.264 High — a picture the window decodes as it is."""
+    avcc = b"avcC" + bytes([1, 100]) + b"\x00" * 21
+    moov = b"moov" + b"\x00" * 4 + b"avc1" + b"\x00" * 32 + (len(avcc) + 4).to_bytes(4, "big") + avcc
     path.write_bytes(b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2"
                      + (len(moov) + 4).to_bytes(4, "big") + moov + b"\x00" * 64)
     return path
@@ -184,7 +200,7 @@ def test_a_copy_stopped_halfway_leaves_nothing_behind(tmp_path, ffmpeg, monkeypa
     tid, cid = _episode(lib, _mov(tmp_path / "ep.mov"))
     [job] = lib.copies._jobs.values()
 
-    def stopped(src: Path, dst: Path, *, progress, stop: threading.Event) -> dict:
+    def stopped(src: Path, dst: Path, *, progress, stop: threading.Event, encode=False) -> dict:
         dst.write_bytes(b"half")
         lib.copies._running = job
         lib.copies.drop(job.id)
@@ -316,7 +332,7 @@ def test_closing_the_app_mid_copy_stops_it_and_the_next_launch_starts_over(tmp_p
     tid, cid = _episode(lib, _mov(tmp_path / "ep.mov"))
     [job] = lib.copies._jobs.values()
 
-    def closed_meanwhile(src: Path, dst: Path, *, progress, stop: threading.Event) -> dict:
+    def closed_meanwhile(src: Path, dst: Path, *, progress, stop: threading.Event, encode=False) -> dict:
         dst.write_bytes(b"half")
         lib.copies.close()  # what Library.close does first
         assert stop.is_set()
@@ -447,7 +463,7 @@ def test_a_copy_lets_go_of_the_file_before_it_is_deleted_or_replaced(tmp_path, f
     started = threading.Event()
     seen: list[bool] = []
 
-    def held_open(src: Path, dst: Path, *, progress, stop: threading.Event) -> dict:
+    def held_open(src: Path, dst: Path, *, progress, stop: threading.Event, encode=False) -> dict:
         started.set()
         seen.append(stop.wait(5))
         raise transcode.Cancelled()
@@ -566,3 +582,67 @@ def test_a_matroska_file_described_by_its_tracks_is_not_reopened_by_a_later_pass
     # version 4: PCM sound plays, and the pass reads it again only where it was called unplayable
     assert _episode_may_be_stale({**described, "audio": "pcm", "playable": False})
     assert not _episode_may_be_stale({**described, "audio": "pcm", "playable": True})
+
+
+def test_an_episode_whose_frames_drop_gets_its_picture_made_anew(tmp_path, ffmpeg):
+    """A file the window opens and decodes, but not smoothly: nothing about it
+    asks for a copy, so none is made on its own — the window asks, and the copy
+    encodes the picture rather than carrying the stuttering one over."""
+    lib = Library(tmp_path / "v")
+    tid, cid = _episode(lib, _h264_mp4(tmp_path / "ep.mp4"))
+    chapter = lib.get(tid).chapters[0]
+    assert chapter.playable is True and not needs_copy(_side(lib, tid, cid)) and lib.copies.jobs() == []
+    with TestClient(create_app(lib)) as c:
+        job = c.post(f"/api/titles/{tid}/chapters/{cid}/copy?encode=1").json()
+        assert job["encode"] is True and job["state"] == "queued"
+        _run_all(lib)
+        assert ffmpeg.encoded == [True]
+        chapter = lib.get(tid).chapters[0]
+        assert (chapter.playableCopy, chapter.copyEncoded) == (True, True)
+        assert c.post(f"/api/titles/{tid}/chapters/{cid}/copy?encode=1").json() == {"state": "landed"}
+    assert len(ffmpeg) == 1
+    lib.close()
+
+
+def test_a_remuxed_copy_is_no_answer_to_a_picture_that_stutters(tmp_path, monkeypatch):
+    """A remux carries the very picture over: asked for a copy made anew, the
+    queue makes one even where a remuxed copy has landed."""
+    asked: list[bool] = []
+
+    def convert(src: Path, dst: Path, *, progress, stop, encode=False) -> dict:
+        asked.append(encode)
+        dst.write_bytes(COPY + bytes(len(asked)))
+        return {"codec": "h264", "audio": "aac", "remuxed": not encode}
+
+    monkeypatch.setattr(transcode, "ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(transcode, "convert", convert)
+    lib = Library(tmp_path / "v")
+    tid, cid = _episode(lib, _h264_mp4(tmp_path / "ep.mp4"))
+    assert lib.copies.request(tid, cid) is not None
+    _run_all(lib)
+    assert (lib.get(tid).chapters[0].playableCopy, lib.get(tid).chapters[0].copyEncoded) == (True, False)
+    assert lib.copies.request(tid, cid) == "landed"
+    job = lib.copies.request(tid, cid, encode=True)
+    assert job != "landed" and job.encode is True
+    _run_all(lib)
+    assert asked == [False, True] and lib.get(tid).chapters[0].copyEncoded is True
+    assert lib.copies.request(tid, cid, encode=True) == "landed"
+    lib.close()
+
+
+def test_a_copy_made_anew_never_carries_the_picture_over(tmp_path, monkeypatch):
+    ran: list[list[str]] = []
+
+    def run(cmd: list[str], *rest) -> tuple[int, str]:
+        ran.append(cmd)
+        return 0, ""
+
+    monkeypatch.setattr(transcode, "ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(transcode, "inspect", lambda src: transcode.Streams(10.0, "h264", "yuv420p", "aac"))
+    monkeypatch.setattr(transcode, "encoders", lambda: (transcode.Encoder("libx264", ()),))
+    monkeypatch.setattr(transcode, "_run", run)
+    held = transcode.convert(tmp_path / "ep.mp4", tmp_path / "out", progress=lambda f: None,
+                             stop=threading.Event(), encode=True)
+    assert held == {"codec": "h264", "audio": "aac", "remuxed": False}
+    assert len(ran) == 1 and ran[0][ran[0].index("-c:v") + 1] == "libx264"
+    assert ran[0][ran[0].index("-c:a") + 1] == "copy"  # the sound is not what stuttered

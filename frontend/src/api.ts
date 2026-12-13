@@ -261,8 +261,10 @@ export const api = {
   // playable copies of episodes the window cannot show (design/playable-copies.md)
   copies: () => req<{ available: boolean; jobs: CopyJob[]; landed: { seq: number; titleId: string }[] }>(
     '/copies'),
-  requestCopy: (tid: string, cid: string) =>
-    req<CopyJob | { state: 'landed' }>(`/titles/${tid}/chapters/${cid}/copy`, { method: 'POST' }),
+  // `encode`: the window plays it but drops frames — the picture is made anew
+  requestCopy: (tid: string, cid: string, encode = false) =>
+    req<CopyJob | { state: 'landed' }>(`/titles/${tid}/chapters/${cid}/copy${encode ? '?encode=true' : ''}`,
+      { method: 'POST' }),
   retryCopy: (id: string) => reqVoid(`/copies/${id}/retry`, { method: 'POST' }),
   dropCopy: (id: string) => reqVoid(`/copies/${id}`, { method: 'DELETE' }),
   deleteChapterPages: (tid: string, cid: string, indices: number[]) =>

@@ -20,7 +20,7 @@ import { matches } from '../keys'
 import { copies, copyJobFor, requestCopy, retryCopy, setPlaybackPosition } from '../store'
 import { SHEET_CELLS, SHEET_COLS, SHEET_GRID, SHEET_ROWS, cellFraction, ensureSheet, isCutting }
   from '../frames'
-import { UNSUPPORTED_HINT, copyNote, formatDuration, unsupportedTitle, type Chapter, type Title }
+import { UNSUPPORTED_HINT, copyNote, formatDuration, stutterNote, unsupportedTitle, type Chapter, type Title }
   from '../data'
 
 const props = withDefaults(
@@ -73,14 +73,17 @@ function sampleDrops() {
 }
 let dropTimer: ReturnType<typeof setInterval> | undefined
 
+// A file the window plays and drops frames of can have its picture made anew
+// (design/playable-copies.md); a copy of an episode it plays is only ever that.
+const smoothing = computed(() => (props.chapter.playable ? copyJob.value : undefined))
+const canSmooth = computed(() => dropping.value && copies.available && !props.chapter.copyEncoded && !smoothing.value)
 const caveat = computed(() => {
   const c = props.chapter
   if (c.kind !== 'video') return ''
-  if (dropping.value) {
+  if (dropping.value || smoothing.value) {
     const v = el.value
     const what = [c.codec.toUpperCase(), v?.videoWidth ? `${v.videoWidth}×${v.videoHeight}` : ''].filter(Boolean).join(' ')
-    return `Frames are being dropped — this machine is not decoding ${what || 'this video'} fast enough; `
-      + 'seeking will be slow too.'
+    return stutterNote(c, what, smoothing.value, copies.available)
   }
   if (c.faststart === false) {
     return 'This file keeps its index at the end, so the player fetches the tail before the '
@@ -203,8 +206,14 @@ watch(() => props.chapter.id, (_next, previous) => {
   lastSaved = 0
 })
 // new bytes behind the same entry — its playable copy landed, or the file was
-// replaced: whatever the window made of the last one says nothing about these
-watch(() => props.chapter.v, () => { failed.value = '' })
+// replaced: whatever the window made of the last one says nothing about these.
+// A copy that lands while the episode plays carries on from the same moment.
+watch(() => props.chapter.v, () => {
+  failed.value = ''
+  dropping.value = false
+  dropBase = null
+  if (el.value?.currentTime) startAt.value = el.value.currentTime
+})
 
 // The sheet is cut on first sight of an episode and kept in the vault, so this
 // asks once per chapter and never again. A surface that autoplays never needs
@@ -346,7 +355,11 @@ onBeforeUnmount(() => {
 
     <!-- said once, quietly, and only when the file explains itself — UNDER the
          picture, never over it: the player's own controls live on its bottom edge -->
-    <div v-if="playable && caveat" class="vcaveat">{{ caveat }}</div>
+    <div v-if="playable && caveat" class="vcaveat">
+      <span class="vcavtext">{{ caveat }}</span>
+      <button v-if="canSmooth" class="btn small" @click="requestCopy(title.id, chapter.id, true)">Make a smooth copy</button>
+      <button v-else-if="smoothing?.state === 'failed'" class="btn small" @click="retryCopy(smoothing.id)">Try again</button>
+    </div>
   </div>
 </template>
 
@@ -370,9 +383,10 @@ onBeforeUnmount(() => {
   width: 100%; height: 100%; justify-content: center;
 }
 .vcaveat {
-  flex: none; padding: 8px 14px; font: 400 var(--fs-small)/1.4 var(--sans);
-  color: var(--tx2); background: var(--bg); border-top: 1px solid var(--line);
+  flex: none; display: flex; align-items: center; gap: var(--sp-4); padding: 8px 14px;
+  font: 400 var(--fs-small)/1.4 var(--sans); color: var(--tx2); background: var(--bg); border-top: 1px solid var(--line);
 }
+.vcavtext { flex: 1; min-width: 0; }
 .vstall {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
   padding: 5px 12px; border-radius: var(--r-pill); pointer-events: none;

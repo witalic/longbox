@@ -377,6 +377,12 @@ that ships with the app and kept beside the original, which is never touched. A 
 already decodes is only re-containered (lossless, seconds); anything else is encoded to H.264,
 on the graphics card where it can be.
 
+**A picture that stutters.** Some files the window opens still play in jerks — the same in Chrome —
+though their picture is an ordinary one. When the player sees frames dropped, it says so under the
+picture and offers **Make a smooth copy**: the picture encoded anew, beside the original, the way a
+playable copy is. The player switches to it when it is made and carries on from the same second.
+Should the copy stutter too, the note says it is this computer that cannot keep up.
+
 **Streaming, not copying.** An episode is served out of the vault with Range support and read in
 windows, so seeking does not drag the whole file across a network drive, and a file that is
 playing is never replaced or deleted under the player.

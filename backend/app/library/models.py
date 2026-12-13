@@ -221,6 +221,7 @@ class ChapterOut(ChapterRow):
     duration: float = 0.0  # seconds, learned from the player on first play
     playable: bool = True  # the window plays it: as stored, or through its playable copy
     playableCopy: bool = False  # a playable copy stands in for it (library/copies.py)
+    copyEncoded: bool = False   # and its picture was made anew, not carried over
     container: str = ""    # mp4 / mkv / avi … — named in the list when it cannot play
     codec: str = ""        # h264 / hevc / av1 … — what the PLAYED file holds
     audio: str = ""        # opus / aac / ac3 … — read from an mkv's tracks or a copy, "" elsewhere
@@ -250,6 +251,7 @@ def chapter_out(c: ChapterRow, side: dict | None, user: UserLayer) -> ChapterOut
         duration=float((side or {}).get("duration") or 0.0),
         playable=bool((side or {}).get("playable", True)) or bool(copied),
         playableCopy=bool(copied),
+        copyEncoded=copied.get("remuxed") is False,
         container=(side or {}).get("container", ""),
         codec=played.get("codec", ""),
         audio=played.get("audio", ""),

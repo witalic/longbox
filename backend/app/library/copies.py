@@ -57,6 +57,7 @@ class CopyJob:
     label: str
     of: str  # the episode bytes it is for (original_of)
     requested: bool = False  # asked for by a window or by hand, whatever the sidecar says
+    encode: bool = False  # the picture made anew: it plays, but not smoothly (transcode.convert)
     state: str = "queued"  # queued | running | failed
     progress: float = 0.0
     error: str = ""
@@ -64,7 +65,7 @@ class CopyJob:
     def out(self) -> dict:
         return {"id": self.id, "titleId": self.title_id, "chapterId": self.chapter_id,
                 "title": self.title, "label": self.label, "state": self.state,
-                "progress": round(self.progress, 3), "error": self.error}
+                "progress": round(self.progress, 3), "error": self.error, "encode": self.encode}
 
 
 def _label(row: ChapterRow) -> str:
@@ -129,10 +130,13 @@ class CopyQueue:
                 if got is not None:
                     self.offer(title_id, got[0], sides)
 
-    def request(self, title_id: str, chapter_id: str) -> CopyJob | Literal["landed"] | None:
+    def request(self, title_id: str, chapter_id: str,
+                encode: bool = False) -> CopyJob | Literal["landed"] | None:
         """A window opened this episode and could not show it, or the human asked:
-        whatever the file says about itself, it needs a copy. "landed" when one
-        is already there; None when it is not an episode (or ffmpeg is missing)."""
+        whatever the file says about itself, it needs a copy — with `encode`, one
+        whose picture is made anew, as the window dropped frames of this one.
+        "landed" when one is already there; None when it is not an episode (or
+        ffmpeg is missing)."""
         if not self.available:
             return None
         got = self._lib.index.get(title_id)
@@ -140,12 +144,15 @@ class CopyQueue:
         row = next((c for c in got[0].chapters if c.id == chapter_id), None) if got else None
         if got is None or row is None or side.get("kind") != "video":
             return None
-        if side.get("copy") and self._lib.vault.chapter_copy_path(title_id, chapter_id).is_file():
+        copied = side.get("copy") or {}
+        # a remux carried the very picture that stuttered: it is no answer to `encode`
+        if copied and not (encode and copied.get("remuxed")) \
+                and self._lib.vault.chapter_copy_path(title_id, chapter_id).is_file():
             return "landed"
         of = original_of(side)
         with self._lock:
             self._declined.discard((title_id, chapter_id, of))
-        job = self._add(title_id, row, got[0].meta.title, of, requested=True)
+        job = self._add(title_id, row, got[0].meta.title, of, requested=True, encode=encode)
         if job is not None and job.state == "failed":
             self.retry(job.id)
         return job
@@ -217,7 +224,7 @@ class CopyQueue:
         return thread is None or not thread.is_alive()
 
     def _add(self, title_id: str, row: ChapterRow, title: str, of: str, *,
-             requested: bool) -> CopyJob | None:
+             requested: bool, encode: bool = False) -> CopyJob | None:
         with self._lock:
             for job in self._jobs.values():
                 if job.title_id == title_id and job.chapter_id == row.id:
@@ -226,12 +233,14 @@ class CopyQueue:
                         # ones (a failure, a place in line) says nothing about these
                         job.of, job.state, job.progress, job.error = of, "queued", 0.0, ""
                     job.requested = job.requested or requested
+                    if job is not self._running:
+                        job.encode = job.encode or encode
                     break
             else:
                 if not requested and (title_id, row.id, of) in self._declined:
                     return None
                 job = CopyJob(uuid.uuid4().hex[:12], title_id, row.id, title, _label(row), of,
-                              requested=requested)
+                              requested=requested, encode=encode)
                 self._jobs[job.id] = job
         self._start()
         return job
@@ -299,7 +308,7 @@ class CopyQueue:
                 except OSError:
                     pass  # still held open — not ours to take
             self._writing = tmp
-            held = transcode.convert(src, tmp, progress=moved, stop=self._stop)
+            held = transcode.convert(src, tmp, progress=moved, stop=self._stop, encode=job.encode)
         except transcode.Cancelled:
             tmp.unlink(missing_ok=True)
             self._forget(job)

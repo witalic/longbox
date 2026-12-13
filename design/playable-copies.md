@@ -83,6 +83,23 @@ licence and source pointer in `packaging/licenses/`) writes an mp4 with the inde
 - Copies that landed come back numbered from `/copies`, so a window that polls slowly still
   re-reads the titles they belong to.
 
+## A picture that stutters (owner, 2026-12-13)
+
+Some files the window opens and decodes still drop frames — an ordinary H.264 High 8-bit 1080p,
+decoded on the graphics card, played in jerks in the app and in Chrome alike. Remuxing it changed
+nothing; the same picture encoded anew played smoothly. So it is the file, not the machine:
+
+- The player measures dropped frames (VideoSurface: a tenth of them over five seconds of steady
+  playback) and then says so under the picture, offering **Make a smooth copy**. Nothing is made
+  without that click: whether a file stutters is only known by playing it.
+- The window asks with `encode` (`POST …/copy?encode=true`): the job skips the remux and encodes
+  the picture with the encoders above; the sound is copied as before. A remuxed copy already there
+  is no answer to it — it carries the same picture — and is replaced; an encoded one is.
+- The chapter reports `copyEncoded`. Frames dropped while an encoded copy plays are the machine's
+  after all, and the note says so, with nothing to offer.
+- A copy that lands while the episode plays re-points the player, which carries on from the second
+  it was at.
+
 ## Not in this pass
 
 - Embedded mkv subtitles (they need extracting to WebVTT — design/subtitles.md §4).

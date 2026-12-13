@@ -206,11 +206,13 @@ def encoders() -> tuple[Encoder, ...]:
 
 
 def convert(src: Path, dst: Path, *, progress: Callable[[float], None],
-            stop: threading.Event) -> dict:
+            stop: threading.Event, encode: bool = False) -> dict:
     """Write a playable mp4 of `src` to `dst` — any name, the muxer is named. A
     picture the window already decodes is carried over untouched (only the
-    container changes); anything else is encoded to H.264. Returns what the
-    copy holds: {"codec", "audio", "remuxed"}."""
+    container changes); anything else is encoded to H.264. `encode`: the picture
+    is encoded even so — one the window decodes but not smoothly, which a new
+    container does not change. Returns what the copy holds: {"codec", "audio",
+    "remuxed"}."""
     exe = ffmpeg()
     if exe is None:
         raise ConvertError("ffmpeg is not available")
@@ -227,7 +229,7 @@ def convert(src: Path, dst: Path, *, progress: Callable[[float], None],
     else:
         sound, audio = ["-c:a", "aac", "-b:a", "192k"], "aac"
     def attempts():
-        if held.pix_fmt in _COPY_VIDEO.get(held.video, ()):
+        if not encode and held.pix_fmt in _COPY_VIDEO.get(held.video, ()):
             yield ["-c:v", "copy"], held.video, True
         # an encode follows a remux ffmpeg refuses (broken timestamps in an avi
         # or ts), and each hardware encoder the one before it

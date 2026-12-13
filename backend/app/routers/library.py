@@ -790,12 +790,13 @@ def list_copies(request: Request) -> dict:
 
 
 @router.post("/titles/{title_id}/chapters/{chapter_id}/copy")
-def request_copy(request: Request, title_id: str, chapter_id: str) -> dict:
-    """The window opened this episode and could not show it, or the human asked."""
+def request_copy(request: Request, title_id: str, chapter_id: str, encode: bool = False) -> dict:
+    """The window opened this episode and could not show it, or the human asked.
+    `encode`: the window plays it but drops frames — the picture is made anew."""
     queue = _lib(request).copies
     if not queue.available:
         raise HTTPException(status_code=409, detail="ffmpeg is not available")
-    job = queue.request(title_id, chapter_id)
+    job = queue.request(title_id, chapter_id, encode)
     if job is None:
         raise HTTPException(status_code=404, detail="no episode for this chapter")
     return {"state": "landed"} if job == "landed" else job.out()

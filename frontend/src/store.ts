@@ -1078,10 +1078,11 @@ export async function pollCopies(): Promise<void> {
 export function copyJobFor(titleId: string, chapterId: string): CopyJob | undefined {
   return copies.jobs.find((j) => j.titleId === titleId && j.chapterId === chapterId)
 }
-// The window could not show an episode, or the human asked for its copy.
-export async function requestCopy(titleId: string, chapterId: string): Promise<void> {
+// The window could not show an episode, or the human asked for its copy — with
+// `encode`, one whose picture is made anew, as this one drops frames.
+export async function requestCopy(titleId: string, chapterId: string, encode = false): Promise<void> {
   try {
-    const got = await api.requestCopy(titleId, chapterId)
+    const got = await api.requestCopy(titleId, chapterId, encode)
     if (got.state === 'landed') await refreshTitle(titleId) // made already: show it
     else if (!copyJobFor(titleId, chapterId)) copies.jobs.push(got)
   } catch { /* no ffmpeg here — the player says what it can */ }

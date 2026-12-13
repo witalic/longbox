@@ -85,6 +85,7 @@ export interface Chapter extends ChapterRow {
   duration: number  // seconds (video only), learned from the player
   playable: boolean // the window plays it: as stored, or through its playable copy
   playableCopy: boolean // a playable copy stands in for it (design/playable-copies.md)
+  copyEncoded: boolean  // and its picture was made anew, not carried over
   container: string // mp4 / mkv / avi … — named in the list when it cannot play
   position: number  // seconds into a video chapter — the resume point
   codec: string     // h264 / hevc / av1 … — what the PLAYED file holds
@@ -932,6 +933,7 @@ export interface CopyJob {
   state: 'queued' | 'running' | 'failed'
   progress: number // 0…1 while running
   error: string
+  encode: boolean // the picture made anew: the window plays the file, but drops frames
 }
 // What the player says while an episode it cannot show waits for its copy.
 export function copyNote(job: CopyJob): string {
@@ -939,6 +941,23 @@ export function copyNote(job: CopyJob): string {
   const what = 'The app cannot play this file as stored, so it is making a copy it can — kept beside '
     + 'the original, which stays as it is.'
   return job.state === 'running' ? `${Math.round(job.progress * 100)}% · ${what}` : `Waiting its turn. ${what}`
+}
+// What the player says under a picture that drops frames. A picture the window
+// decodes can still stutter in it (a file plays as badly in Chrome), and the
+// same picture encoded anew plays smoothly — so it is the file, not the machine,
+// until the copy made anew is what stutters. `what`: codec and size, as played.
+export function stutterNote(c: Pick<Chapter, 'copyEncoded'>, what: string, job: CopyJob | undefined,
+  canCopy: boolean): string {
+  if (job?.state === 'failed') return `A smooth copy could not be made: ${job.error || 'ffmpeg could not convert this file.'}`
+  if (job?.state === 'running') {
+    return `Making a smooth copy — ${Math.round(job.progress * 100)}%. It plays in place of this file once made; `
+      + 'the file itself stays as it is.'
+  }
+  if (job) return 'Waiting to make a smooth copy.'
+  const named = what || 'this video'
+  if (c.copyEncoded) return `Frames are being dropped — this machine is not decoding ${named} fast enough; seeking will be slow too.`
+  return `Frames are being dropped — this file's picture (${named}) does not play smoothly in the window`
+    + (canCopy ? '; a copy with the picture encoded anew does.' : '.')
 }
 export function unsupportedNote(c: Chapter): string {
   return `${unsupportedTitle(c)} — ${UNSUPPORTED_HINT}`

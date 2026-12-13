@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addressKey, chaptersInScope, compareChapterNums, groupByNum, hostOf, labelChoices, matchTitles, movedBefore,
-  nextLabel, nextLabels, readableUrl, stretch, titleSimilarity, type TitleCard,
+  nextLabel, nextLabels, readableUrl, stretch, stutterNote, titleSimilarity, type CopyJob, type TitleCard,
 } from './data'
 
 describe('chapter order', () => {
@@ -83,5 +83,24 @@ describe('small helpers', () => {
     expect(stretch(106)).toBe('1 min 46 s')
     expect(stretch(106, true)).toBe('2 min')
     expect(stretch(7500)).toBe('2 h 5 min')
+  })
+})
+
+describe('a picture that drops frames', () => {
+  const job = (state: CopyJob['state'], progress = 0, error = ''): CopyJob =>
+    ({ id: 'j', titleId: 't', chapterId: 'c', title: 'T', label: '1', state, progress, error, encode: true })
+  it('blames the file and offers a copy made anew — the machine only when that copy stutters too', () => {
+    expect(stutterNote({ copyEncoded: false }, 'H264 1920×1080', undefined, true))
+      .toBe('Frames are being dropped — this file\'s picture (H264 1920×1080) does not play smoothly in the window; '
+        + 'a copy with the picture encoded anew does.')
+    expect(stutterNote({ copyEncoded: false }, '', undefined, false)).toMatch(/\(this video\) does not play smoothly in the window\.$/)
+    expect(stutterNote({ copyEncoded: true }, 'H264 1920×1080', undefined, true))
+      .toMatch(/^Frames are being dropped — this machine is not decoding H264 1920×1080 fast enough/)
+  })
+  it('says how the copy is getting on', () => {
+    expect(stutterNote({ copyEncoded: false }, 'H264', job('queued'), true)).toBe('Waiting to make a smooth copy.')
+    expect(stutterNote({ copyEncoded: false }, 'H264', job('running', 0.344), true)).toMatch(/^Making a smooth copy — 34%\./)
+    expect(stutterNote({ copyEncoded: false }, 'H264', job('failed', 0, 'no encoder'), true))
+      .toBe('A smooth copy could not be made: no encoder')
   })
 })

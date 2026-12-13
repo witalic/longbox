@@ -6,6 +6,12 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+### Added
+- **A smooth copy of a video that plays in jerks.** Some files the window opens still drop frames,
+  the same in Chrome, though their picture is an ordinary one. The player now says so under the
+  picture — it used to blame the computer — and offers **Make a smooth copy**: the picture encoded
+  anew beside the original, which plays in its place from the same second once it is made.
+
 ### Fixed
 - **Pages at the window's height no longer jump as new pages load.** On a reader that loads its
   pages as they come into view, each page arriving grew from its stand-in's size and moved the page
