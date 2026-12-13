@@ -6,6 +6,11 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+## [3.7.1] — 2026-12-13
+
+Two fixes that could not wait — a launch window that hung the app, and dragging pages into order —
+with a reader's pages at the window's height in the browser, and downloads that say when they begin.
+
 ### Added
 - **A download says so as it begins** — the file, or the entry and its title, with **Show** to
   follow it in Activity — as well as when it is done. A file a page started downloading gave no
