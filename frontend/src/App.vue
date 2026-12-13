@@ -10,7 +10,8 @@ import Toast from './components/Toast.vue'
 import RailSection from './components/RailSection.vue'
 import { store, init, shownAxes, runningDownloads, unfinishedDownloads, vaultPass, passIcon, passPercent, pausedImports, mediaJobs, copies, DRAFT } from './store'
 import {
-  activeAppTab, tabById, leaveDraft, goLibrary, goBrowse, isSection, newLibraryTab, openSection, sections, showApp, showSources,
+  activeAppTab, tabById, leaveDraft, goLibrary, goBrowse, isSection, copyLibraryTab, newLibraryTab, openSection, sections, showApp,
+  showSources,
   goBack, goForward, type AppTab, type LibraryPlace, type Section,
 } from './nav'
 import { openBrowse } from './browser'
@@ -220,7 +221,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
       <nav class="nav">
         <button v-for="n in nav" :key="n.key" class="navitem" :class="{ on: navActive(n.key) }"
                 :title="n.key === 'library' ? 'The library — middle-click for a new library tab' : n.label"
-                @click="navClick(n.key)" @auxclick.prevent="$event.button === 1 && n.key === 'library' && newLibraryTab({}, true)">
+                @click="navClick(n.key)" @mousedown.middle.prevent="n.key === 'library' && newLibraryTab({}, true)">
           <Icon :name="n.icon" :size="16" />{{ n.label }}
           <span v-if="n.key === 'web' && draftOpen" class="draftdot" title="A draft is open"></span>
           <span v-if="n.key === 'activity' && moving(liveRows)" class="meta hot">{{ moving(liveRows) }}</span>
@@ -230,15 +231,19 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
            section here (shelves, sources, groups). Empty is a valid state. -->
       <div id="siderail" class="siderail scroll">
         <!-- Shelves are navigation over GLOBAL state, so they stay put while you
-             open a title or read one; the per-view sections teleport in below. -->
+             open a title or read one; the per-view sections teleport in below.
+             A middle-click acts on the press: in a rail that scrolls, the press
+             starts the browser's autoscroll and the click never comes. -->
         <RailSection v-if="shelfViews" label="SHELVES">
-          <button class="row dense" :class="{ on: !shelfPicked }" @click="pickShelf('')">
+          <button class="row dense" :class="{ on: !shelfPicked }" title="All types — middle-click for a new tab"
+                  @click="pickShelf('')" @mousedown.middle.prevent="copyLibraryTab({ shelf: '' })">
             <span class="sdot" style="background: transparent"></span>
             <span class="main cap">All types</span>
             <span class="meta">{{ store.total }}</span>
           </button>
-          <button v-for="sh in shelves" :key="sh.v" class="row dense" :class="{ on: sh.on }" @click="pickShelf(sh.v)"
-                  @auxclick.prevent="$event.button === 1 && newLibraryTab({ shelf: sh.v }, true)">
+          <button v-for="sh in shelves" :key="sh.v" class="row dense" :class="{ on: sh.on }"
+                  :title="`${sh.v} — middle-click for a new tab`"
+                  @click="pickShelf(sh.v)" @mousedown.middle.prevent="copyLibraryTab({ shelf: sh.v })">
             <span class="sdot" :style="{ background: hueFor(sh.v) }"></span>
             <span class="main cap">{{ sh.v }}</span>
             <span class="meta">{{ sh.n }}</span>
@@ -248,9 +253,9 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         <RailSection v-if="shelfViews" label="BROWSE BY">
           <button v-for="f in axisFields" :key="f.id" class="row dense"
                   :class="{ on: store.view === 'authors' && focusedAxis === f.id }"
-                  :title="store.view === 'authors' && focusedAxis === f.id
-                    ? 'Back to the library' : `Browse by ${f.label.toLowerCase()} — middle-click for a new tab`"
-                  @click="goBrowse(f.id)" @auxclick.prevent="$event.button === 1 && newLibraryTab({ axis: f.id }, true)">
+                  :title="`${store.view === 'authors' && focusedAxis === f.id
+                    ? 'Back to the library' : `Browse by ${f.label.toLowerCase()}`} — middle-click for a new tab`"
+                  @click="goBrowse(f.id)" @mousedown.middle.prevent="copyLibraryTab({ axis: f.id })">
             <span class="main">{{ f.label }}</span>
           </button>
         </RailSection>

@@ -336,6 +336,12 @@ export function newLibraryTab(init: Partial<LibraryFilters> & { axis?: string } 
   tab.opener = from
   if (!background) showTab(tab.id)
 }
+// A shelf or an axis in the rail, middle-clicked: the library tab in focus,
+// copied, on that shelf or axis — in a new tab behind.
+export function copyLibraryTab(change: { shelf: string } | { axis: string }) {
+  const { sel, axis } = libraryTab().place
+  newLibraryTab({ ...cloneSel(sel), axis, ...change }, true)
+}
 // the library tab in focus, browsed by this axis ('' — its grid)
 export function openAxis(axis: string) {
   const tab = libraryTab()

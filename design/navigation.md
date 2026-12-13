@@ -84,8 +84,11 @@ web  (Web, Sources)
 ```
 
 - **Library** is the app strip's first tab and is always there: it is home. Its label says what
-  it shows — *Library*, *Manga*, *Tags*, *Manga · 2 filters*. A second library tab (middle-click
-  a shelf or *Library*) is a real tab and can be closed.
+  it shows — *Library*, *Manga*, *Tags*, *Manga · 2 filters*. A second library tab is a real tab
+  and can be closed: **+** or a middle-click on *Library* opens a fresh one; a middle-click on a
+  shelf or a Browse by axis, a copy of the library tab in focus on that shelf or axis, behind
+  (owner, 2026-12-13). A middle-click acts on the press: in a list that scrolls, the press
+  starts the browser's autoscroll and no click follows.
 - **Titles** keep their cover swatch, **pages** wear their face (a person's initials or image, a
   value's colour dot). The web strip is unchanged.
 - The app strip's **+** opens a new library tab; the web strip's, a new web tab.

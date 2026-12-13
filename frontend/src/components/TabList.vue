@@ -83,7 +83,7 @@ const count = computed(() => (stripMode.value === 'web' ? webTabs.value : appTab
               <button v-if="g.site" class="lnk quiet" @click="closeStripTabs(g.tabs)">Close all {{ g.tabs.length }}</button>
             </div>
             <div v-for="t in g.tabs" :key="t.id" class="item" :class="{ on: t.on, hov: rows[at]?.id === t.id }"
-                 :title="t.tip" @click="go(t)" @auxclick.prevent="$event.button === 1 && closeStripTab(t)">
+                 :title="t.tip" @click="go(t)" @mousedown.middle.prevent="closeStripTab(t)">
               <TabIcon :tab="t" />
               <span class="v">{{ t.label }}</span>
               <span class="acts">

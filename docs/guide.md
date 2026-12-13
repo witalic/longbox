@@ -92,7 +92,9 @@ and reopens your tabs.
   studio and any field of your own. Each value can be **included or excluded**; the counts
   beside every value follow the rest of the selection. Search covers titles and alternate names.
 - **Shelves** narrow the library by type; **Browse by** groups it along any list field (authors,
-  studios, characters, tags…), and each shelf keeps its own list of axes.
+  studios, characters, tags…), and each shelf keeps its own list of axes. Middle-click a shelf or
+  an axis for a copy of the library tab you are in (or were last in) — its search and filters
+  kept — on that shelf or axis, behind the current tab.
 - **Covers** — a title may wear several; the grid fades through them while you hover it. One you
   never gave a cover shows what it actually holds: the first page of each downloaded chapter, or
   an episode's own preview frame.

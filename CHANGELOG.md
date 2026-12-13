@@ -12,7 +12,15 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   picture — it used to blame the computer — and offers **Make a smooth copy**: the picture encoded
   anew beside the original, which plays in its place from the same second once it is made.
 
+### Changed
+- **A shelf or an axis middle-clicked opens a copy of the library** you are in (or were last in) —
+  its search and filters kept — on that shelf or axis, in a new tab. It used to open a bare
+  library on it.
+
 ### Fixed
+- **Middle-click works in a sidebar or a tab strip that scrolls.** With more shelves and axes than
+  the sidebar shows at once, middle-clicking a shelf or a Browse by entry did nothing; so did
+  middle-clicking a tab to close it once the strip or the all-tabs list was full.
 - **Pages at the window's height no longer jump as new pages load.** On a reader that loads its
   pages as they come into view, each page arriving grew from its stand-in's size and moved the page
   being read; now a page still to come already has its place, and the reader's keys go on to it.

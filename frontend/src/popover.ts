@@ -71,9 +71,10 @@ export function usePopover(width: () => number) {
   // a dialog the panel opened (a confirmation, the master password) is part of
   // it; the dialog it hangs in is not
   function onDocDown(e: MouseEvent) {
-    const t = e.target as Node
-    if (root.value?.contains(t) || panel.value?.contains(t)) return
-    const modal = t instanceof Element ? t.closest('[data-modal]') : null
+    // the path as the press began: a row its own press removed is still inside
+    const path = e.composedPath()
+    if ((root.value && path.includes(root.value)) || (panel.value && path.includes(panel.value))) return
+    const modal = path.find((n) => n instanceof Element && n.hasAttribute('data-modal')) as Element | undefined
     if (modal && !modal.contains(root.value)) return
     open.value = false
   }

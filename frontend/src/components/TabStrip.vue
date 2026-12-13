@@ -287,7 +287,8 @@ function card(t: Tab) {
       if (swallowClick) swallowClick = false
       else showStripTab(t)
     },
-    onAuxclick: (e: MouseEvent) => {
+    // on the press: in a strip that scrolls it starts the browser's autoscroll, and no click comes
+    onMousedown: (e: MouseEvent) => {
       if (e.button === 1) { e.preventDefault(); void closeFromStrip(t) }
     },
     onContextmenu: (e: MouseEvent) => { e.preventDefault(); void openMenu(t, e) },
