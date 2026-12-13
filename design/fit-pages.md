@@ -46,6 +46,11 @@ page. It knows no site — the owner shows it the pages — so it stays inside l
   place — the first page as it was gone, or showing another picture. Not whenever a setting
   changes, nor when the reader writes the page into its address as it scrolls, nor when more pages
   load: each of those threw a reader back to page 1.
+- **A page still to come is a page already.** A reader that loads its pages as they come into view
+  shows a stand-in until then — no picture, or a small one while the real address waits in a
+  `data-*` attribute. The extension left the stand-in out as too narrow, so it was drawn at its own
+  size, grew as its picture arrived and moved the page being read (the scroll snapping onto it as
+  well), and the keys found no page after the last loaded one and left the turn to the site.
 - **What is changed is given back.** An image's own sizes and the frames' are noted before they
   change and restored when the pages are off, forgotten, picked anew, or the frames no longer
   freed. A pick stays on the page picked, and Esc stops it from the page or the window.

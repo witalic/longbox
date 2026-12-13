@@ -963,11 +963,24 @@ if (window === window.top) {
   function matched() {
     try { return [...document.querySelectorAll(normalized(cfg.selector))].filter((e) => e.tagName === 'IMG') } catch { return [] }
   }
+  // A page that has not come yet: a reader loading its pages as they come into
+  // view shows a stand-in until then — no picture, or a small one while the real
+  // address waits in a data-* attribute. It is a page already, so it takes a
+  // page's size and place now: let go of while it waited, it was drawn at the
+  // stand-in's size, grew as it arrived and moved the page being read — and the
+  // reader's keys, finding no page after this one, left the turn to the site.
+  const ADDRESS = /^(https?:)?\/\/|^\/|\.(jpe?g|png|webp|gif|avif|bmp)\b/i
+  function standIn(img) {
+    const src = (img.getAttribute('src') || '').trim()
+    if (!src) return true
+    return [...img.attributes].some((a) => a.name.startsWith('data-') && !a.name.startsWith('data-lb-')
+      && a.value.trim() !== src && ADDRESS.test(a.value.trim()))
+  }
   // logos, avatars and banners are narrower than a page
   function targets() {
     return matched().filter((img) => {
       const w = img.naturalWidth || Math.round(img.getBoundingClientRect().width)
-      return !w || w >= cfg.minWidth
+      return !w || w >= cfg.minWidth || standIn(img)
     })
   }
   const fitted = () => [...document.querySelectorAll(`img[${FIT}="1"]`)]

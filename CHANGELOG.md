@@ -6,6 +6,11 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+### Fixed
+- **Pages at the window's height no longer jump as new pages load.** On a reader that loads its
+  pages as they come into view, each page arriving grew from its stand-in's size and moved the page
+  being read; now a page still to come already has its place, and the reader's keys go on to it.
+
 ## [3.7.1] — 2026-12-13
 
 Two fixes that could not wait — a launch window that hung the app, and dragging pages into order —
