@@ -230,12 +230,15 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
 
 **Phases**, each a release the owner can use:
 
-1. **The entries in the index, and the history.**
-   - Entry cards, `seen` and a chapter's page in the user layer.
+1. **The entries in the index, and the history** — done 2026-12-14.
+   - Entry cards (with the rev they were made at, so an older build's leftovers are found),
+     `seen` and a chapter's page in the user layer.
    - The episode that was marked watched when opened (§11) — fixed first.
-   - The watch endpoints with their tests.
+   - The history's feed, `/api/watch/history`, with its tests. The other feeds come with the
+     screens that list them.
 2. **Watch, for video.**
-   - The world, its strip and its rail; Home, Following, History, Later, Favourites.
+   - The world, its strip and its rail; Home, Following, History, Later, Favourites, and their
+     feeds.
    - The watch page with the player and the series; the search.
 3. **Watch, for pages.**
    - `PageSurface` out of the reader.
