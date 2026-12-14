@@ -850,6 +850,15 @@ export function formatDuration(seconds: number): string {
     : `${m}:${String(s).padStart(2, '0')}`
 }
 
+// An episode counts as watched at its last minute, as a chapter counts at its
+// last page (design/watch.md, D7). A short one has no minute to spare, so its
+// tail is a tenth of it: a clip is not watched the moment it starts.
+const WATCHED_TAIL_SECONDS = 60
+export function watchedAt(duration: number): number {
+  if (!(duration > 0) || !Number.isFinite(duration)) return Infinity
+  return duration - Math.min(WATCHED_TAIL_SECONDS, duration / 10)
+}
+
 // What a chapter's media can be, as the file pickers and the drop handler see
 // it. The vault decides by the same extensions (backend: media.VIDEO_EXTS),
 // and refuses anything whose bytes disagree with its name.

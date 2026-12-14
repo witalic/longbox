@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   addressKey, chaptersInScope, compareChapterNums, groupByNum, hostOf, labelChoices, matchTitles, movedBefore,
-  nextLabel, nextLabels, readableUrl, stretch, stutterNote, titleSimilarity, type CopyJob, type TitleCard,
+  nextLabel, nextLabels, readableUrl, stretch, stutterNote, titleSimilarity, watchedAt, type CopyJob,
+  type TitleCard,
 } from './data'
 
 describe('chapter order', () => {
@@ -102,5 +103,24 @@ describe('a picture that drops frames', () => {
     expect(stutterNote({ copyEncoded: false }, 'H264', job('running', 0.344), true)).toMatch(/^Making a smooth copy — 34%\./)
     expect(stutterNote({ copyEncoded: false }, 'H264', job('failed', 0, 'no encoder'), true))
       .toBe('A smooth copy could not be made: no encoder')
+  })
+})
+
+describe('when an episode counts as watched', () => {
+  it('is at its last minute', () => {
+    expect(watchedAt(1440)).toBe(1380)
+  })
+  it('is at its last tenth when it is shorter than ten minutes', () => {
+    expect(watchedAt(240)).toBe(216)
+    expect(watchedAt(30)).toBe(27)
+  })
+  it('is at its last minute from ten minutes up', () => {
+    expect(watchedAt(600)).toBe(540)
+  })
+  it('is never while its length is unknown', () => {
+    expect(watchedAt(0)).toBe(Infinity)
+    expect(watchedAt(-5)).toBe(Infinity)
+    expect(watchedAt(Number.NaN)).toBe(Infinity)
+    expect(watchedAt(Infinity)).toBe(Infinity)
   })
 })

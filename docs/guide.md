@@ -371,7 +371,11 @@ single frame a tile wears — is cut once, by the window that plays the file, an
 
 **Watching.** The title page previews the episode as that sheet, each tile a link to the second it
 came from, and plays it in place when asked. Arrow keys scrub it, the player's controls (including
-fullscreen) work, and the resume point survives leaving the page.
+fullscreen) work, and the resume point survives leaving the page. An episode is marked as begun
+once it plays — on the title page or in the reader — and as watched once playing reaches its last
+minute (the last tenth of one under ten minutes). Stopped inside that minute, it opens from the
+start next time. In the reader the page keys leave an episode alone; Space, as the player's own
+key, plays and pauses it once the picture has been clicked.
 
 **Files a browser cannot open** — every `avi`, `mov` and `ts`, an `mkv` whose tracks the window
 cannot decode, HEVC beyond Main10 — get a **playable copy**, made in the background by the ffmpeg

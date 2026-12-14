@@ -6,6 +6,13 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+### Fixed
+- **An episode counts as watched when you have watched it.** Opening one in the reader marked it
+  watched at once, and Space there marked it too and opened the next one; watching to the end, or
+  playing it on the title page, marked nothing. Now an episode is begun once it plays, wherever it
+  plays, and watched once playing reaches its last minute (the last tenth of a short one); one
+  stopped inside that minute opens from the start.
+
 ## [3.7.2] — 2026-12-13
 
 Library tabs that switch at once and middle-clicks that work wherever the sidebar scrolls, with a

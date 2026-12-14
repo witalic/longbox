@@ -11,8 +11,7 @@ host — its unit one episode or chapter, feeds that keep coming, a watch page w
 what comes next beside the stage, a page for every value, recommendations worked out from the
 vault alone. In four phases, each a release:
 
-1. the entries in the index, a history of what was opened and where it stopped, and an episode no
-   longer counted as watched the moment it opens;
+1. the entries in the index, and a history of what was opened and where it stopped;
 2. Watch for video: its world, strip and rail, Home, Following, History, Later, the watch page and
    the search;
 3. Watch for pages: the reader's pages as a stage of their own, for chapters, strips and sets;

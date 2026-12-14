@@ -17,11 +17,12 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import { api } from '../api'
 import { matches } from '../keys'
-import { copies, copyJobFor, requestCopy, retryCopy, setPlaybackPosition } from '../store'
+import { READ_ORDER, copies, copyJobFor, markForward, requestCopy, retryCopy, setPlaybackPosition }
+  from '../store'
 import { SHEET_CELLS, SHEET_COLS, SHEET_GRID, SHEET_ROWS, cellFraction, ensureSheet, isCutting }
   from '../frames'
-import { UNSUPPORTED_HINT, copyNote, formatDuration, stutterNote, unsupportedTitle, type Chapter, type Title }
-  from '../data'
+import { UNSUPPORTED_HINT, copyNote, formatDuration, stutterNote, unsupportedTitle, watchedAt, type Chapter,
+  type ReadState, type Title } from '../data'
 
 const props = withDefaults(
   defineProps<{ title: Title; chapter: Chapter; autoplay?: boolean }>(),
@@ -127,11 +128,10 @@ function play(at?: number) {
 // An episode the window cannot open (avi, ts, an mkv of HEVC…) is stored and
 // listed like any other — it simply has no surface here.
 const playable = computed(() => props.chapter.playable !== false && !failed.value)
+// where it was left, unless that was as far as counts as watched
+const resumable = computed(() => props.chapter.position > 1
+  && props.chapter.position < watchedAt(props.chapter.duration))
 
-// A resume point does not need to be current to the second, and each write
-// costs a document rewrite on the vault the stream is reading from — so
-// playback saves rarely, and the moments that matter (pause, end, leaving)
-// save immediately.
 // Every write rewrites the title document on the very disk the episode is
 // streaming from, so playback saves rarely and NEVER on a seek — the moments
 // that matter (pause, end, leaving the surface) force one instead.
@@ -153,11 +153,39 @@ function remember(seconds: number, force = false) {
   void setPlaybackPosition(props.title, props.chapter.id, seconds)
 }
 
+// The episode's length: the player's when it knows one (a webm without the
+// header says Infinity), else the one learned on an earlier play.
+function lengthOf(): number {
+  const d = el.value?.duration
+  return d && Number.isFinite(d) ? d : props.chapter.duration
+}
+
+// What the episode counts as is set by playing it, wherever it plays — the
+// reader or the title page: begun once it plays, watched once playing reaches
+// its last minute (a jump there is not watching it). Each mark is asked for
+// once an episode, so a write that fails is not sent four times a second, and
+// one the human takes back is not put back by the next tick.
+let asked: ReadState = 'unread'
+function ask(state: ReadState): Promise<void> {
+  if (READ_ORDER[state] <= READ_ORDER[asked]) return Promise.resolve()
+  asked = state
+  return markForward(props.title, props.chapter.id, state)
+}
+function onTime() {
+  const v = el.value
+  if (!v) return
+  remember(v.currentTime)
+  if (v.paused || v.seeking || !(v.currentTime > 0)) return
+  void ask(v.currentTime >= watchedAt(lengthOf()) ? 'read' : 'reading')
+}
+
 // Watched to the end: the resume point is dropped ON PURPOSE, which is the one
-// zero that means something and the only one written.
-function finished() {
+// zero that means something and the only one written. The mark goes first: its
+// answer is the whole title, which would put the old resume point back.
+async function finished() {
   lastSeen = 0
   lastSaved = 0
+  await ask('read')
   void setPlaybackPosition(props.title, props.chapter.id, 0)
 }
 
@@ -181,9 +209,9 @@ function onLoaded() {
     return
   }
   // a clicked cell wins over the resume point; otherwise carry on where the
-  // human stopped, unless they finished it
+  // human stopped, unless they got as far as counts as watched
   const at = startAt.value ?? props.chapter.position
-  if (at > 0 && (!v.duration || at < v.duration - 5)) v.currentTime = at
+  if (at > 0 && (startAt.value !== null || at < watchedAt(lengthOf()))) v.currentTime = at
   startAt.value = null
   if (!props.autoplay) void v.play().catch(() => { /* the sheet stays up */ })
   if (v.duration && Math.abs(v.duration - props.chapter.duration) > 0.5) {
@@ -204,6 +232,7 @@ watch(() => props.chapter.id, (_next, previous) => {
   armed.value = props.autoplay
   startAt.value = null
   lastSaved = 0
+  asked = 'unread'
 })
 // new bytes behind the same entry — its playable copy landed, or the file was
 // replaced: whatever the window made of the last one says nothing about these.
@@ -298,7 +327,7 @@ onBeforeUnmount(() => {
         :autoplay="autoplay"
         preload="auto"
         @loadedmetadata="onLoaded"
-        @timeupdate="remember(el?.currentTime ?? 0)"
+        @timeupdate="onTime"
         @pause="remember(el?.currentTime ?? 0, true)"
         @seeking="restartDropWindow()"
         @seeked="remember(el?.currentTime ?? 0)"
@@ -323,10 +352,10 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <img v-else-if="posterSrc" class="vstill" :src="posterSrc" alt="" />
-        <button class="vplay" :title="chapter.position > 1 ? 'Carry on where you stopped' : 'Play from the start'"
+        <button class="vplay" :title="resumable ? 'Carry on where you stopped' : 'Play from the start'"
                 @click="play()">
           <span class="vplayring"><Icon name="play" :size="20" fill="currentColor" /></span>
-          <span class="vplaylbl">{{ chapter.position > 1 ? `Resume ${formatDuration(chapter.position)}` : 'Play' }}</span>
+          <span class="vplaylbl">{{ resumable ? `Resume ${formatDuration(chapter.position)}` : 'Play' }}</span>
         </button>
         <div v-if="isCutting(title, chapter)" class="hint vprenote">Cutting a preview from the episode…</div>
       </div>

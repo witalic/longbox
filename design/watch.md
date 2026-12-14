@@ -232,7 +232,7 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
 
 1. **The entries in the index, and the history.**
    - Entry cards, `seen` and a chapter's page in the user layer.
-   - The episode that is marked watched when opened (§11).
+   - The episode that was marked watched when opened (§11) — fixed first.
    - The watch endpoints with their tests.
 2. **Watch, for video.**
    - The world, its strip and its rail; Home, Following, History, Later, Favourites.
@@ -248,24 +248,26 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
 
 - **D1 — Its name and place.** **Watch**, the first rail item, above Library, with
   its own strip.
-- **D2 — Where a click goes.** inside Watch, a click stays in the tab, as on YouTube;
+- **D2 — Where a click goes.** Inside Watch, a click stays in the tab, as on YouTube;
   the mouse's back button returns, a middle-click opens a new tab. The library keeps its own rule:
   there a value opens its own tab.
-- **D3 — The unit.** an entry — episode, chapter, issue, set. A work of one entry is
+- **D3 — The unit.** An entry — episode, chapter, issue, set. A work of one entry is
   shown as the work; a series not started, as one stacked card.
-- **D4 — The layout.** a media host's — the search on top, feeds that keep coming,
+- **D4 — The layout.** A media host's — the search on top, feeds that keep coming,
   chips for filters and order, the rail as the site's guide (Home, Following, You, what you
   follow, Explore). No band, counts, pager, Filters panel or Back and Forward buttons.
-- **D5 — Recommendations.** only from what is in the vault and what you have marked
+- **D5 — Recommendations.** Only from what is in the vault and what you have marked
   and seen; Home shows what you have not started, *Continue* and *New to you* are chips; why a
   card is there is in its ⋯; **Not interested** takes a series out.
-- **D6 — A history.** when each entry was opened and where you stopped, kept in the
+- **D6 — A history.** When each entry was opened and where you stopped, kept in the
   vault, with a pause and a clear that keeps the read marks.
-- **D7 — When an episode counts as watched.** at its last minute, as a chapter counts
-  at its last page. Today an episode opened in the reader is marked watched at once (§11).
-- **D8 — Follow.** the favourite mark people have, given to every value with a page;
+- **D7 — When an episode counts as watched.** When playing reaches its last minute (its last
+  tenth, under ten minutes), as a chapter counts at its last page; it is begun once it plays,
+  wherever it plays. A resume point inside that minute is not one: the episode opens from the
+  start. (Until 2026-12-14 an episode opened in the reader was marked watched at once, §11.)
+- **D8 — Follow.** The favourite mark people have, given to every value with a page;
   what came of them is the Following feed.
-- **D9 — A chapter on the watch page.** read in a stage the window's height, with
+- **D9 — A chapter on the watch page.** Read in a stage the window's height, with
   what it is under it and the series beside it; Theater and full screen as for video.
 - **"A collection".** Collection is not a field today. Your own list field (Settings › Fields)
   gets a page like any other value, and a series is a page of its own. If a collection is meant
@@ -277,4 +279,5 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
 An episode opened in the reader is marked **watched** at once. `ReaderView` marks an entry read
 when its page reaches the last one, and an episode has no pages (`page >= pages - 1` holds at
 0). Watching to the end only zeroes the position, and playing on the title page changes nothing.
-Phase 1 fixes it, with D7.
+Fixed with D7 (2026-12-14), as the first piece of phase 1 — with the reader's Space, which
+finished an episode and opened the next as it turns a page.

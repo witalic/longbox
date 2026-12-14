@@ -11,7 +11,7 @@ import Icon from '../components/Icon.vue'
 import Dropdown from '../components/Dropdown.vue'
 import VideoSurface from '../components/VideoSurface.vue'
 import { api } from '../api'
-import { setRead, setReaderPrefs, store, titleById } from '../store'
+import { markForward, setReaderPrefs, store, titleById } from '../store'
 import { closeReader, keepReaderSpot } from '../nav'
 import {
   READ_COLOR as readColor, coverStyle, filterOptions, formatDuration, groupByNum, hueFor,
@@ -168,13 +168,14 @@ watch([() => t.value?.id, () => store.reader.chapterId], () => {
     }
     return
   }
-  if (t.value && c.read === 'unread') void setRead(t.value, c.id, 'reading')
+  // an episode's player marks it when it plays: one that cannot is not begun
+  if (t.value && c.kind !== 'video') void markForward(t.value, c.id, 'reading')
 }, { immediate: true })
 
 // ---- page navigation + progress ----
 function markCurrentRead() {
   const c = chapter.value
-  if (t.value && c && c.read !== 'read') void setRead(t.value, c.id, 'read')
+  if (t.value && c && c.kind !== 'video') void markForward(t.value, c.id, 'read')
 }
 function finishAndAdvance() {
   markCurrentRead()
@@ -221,10 +222,11 @@ watch([() => store.reader.page, thumbs, chapter], async () => {
   await nextTick()
   railEl.value?.querySelector('.lthumb.on')?.scrollIntoView({ block: 'nearest' })
 }, { immediate: true }) // entering at a remembered page must open ON that thumbnail
-// reaching the last page marks the chapter read; the next two pages prefetch
+// reaching the last page marks the chapter read; the next two pages prefetch.
+// An episode has no pages — its player marks it at its last minute.
 watch([() => store.reader.page, chapter], () => {
   const c = chapter.value
-  if (!c) return
+  if (!c || c.kind === 'video') return
   if (store.reader.page >= c.pages - 1) markCurrentRead()
   if (mode.value === 'pages') {
     for (const d of [1, 2]) {
@@ -293,8 +295,10 @@ function onKey(e: KeyboardEvent) {
   if (store.view !== 'reader') return
   const tag = (e.target as HTMLElement | null)?.tagName
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
-  // an episode is scrubbed, not paged: the surface owns those keys
-  if (isVideo.value && (matches('video.back', e) || matches('video.fwd', e))) return
+  // An episode is played, not paged: its keys are the surface's, and a page
+  // key would finish it and open the next one (Space among them).
+  if (isVideo.value && !['reader.chapterNext', 'reader.chapterPrev', 'reader.sidebar', 'reader.back']
+    .some((id) => matches(id, e))) return
   const k = e.key
   if (matches('reader.next', e) || k === 'PageDown') { e.preventDefault(); nextPage() }
   else if (matches('reader.prev', e) || k === 'PageUp') { e.preventDefault(); prevPage() }

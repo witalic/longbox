@@ -949,6 +949,14 @@ export async function setRead(t: Title, chapterId: string, state: ReadState) {
                      () => api.patchUser(t.id, { read: { [chapterId]: state } }))
 }
 
+// What reading or playing finds only ever moves a mark on — unread, reading,
+// read. Taking one back is the human's, and nothing a reader does undoes it.
+export const READ_ORDER: Record<ReadState, number> = { unread: 0, reading: 1, read: 2 }
+export async function markForward(t: Title, chapterId: string, state: ReadState) {
+  const c = t.chapters.find((x) => x.id === chapterId)
+  if (c && READ_ORDER[state] > READ_ORDER[c.read]) await setRead(t, chapterId, state)
+}
+
 // A commit body built from a title's CURRENT state — for targeted meta-layer
 // edits (source unlink, chapter reorder) outside the draft flow.
 function commitBodyFrom(t: Title) {
