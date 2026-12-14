@@ -65,9 +65,10 @@ content). Full model: `design/state-model.md`; layout: `ARCHITECTURE.md`.
   (`title_values_v1`, from `fields.stored_values`), so `/library` is a join sending stored JSON
   and a facet is a `GROUP BY`. Anything a list shows goes into the card, anything a filter asks
   into the values — written at write time (`Library._index`), never fetched per title. Every
-  index write path (`upsert`, `upsert_many`, `apply_meta`, `rebuild`, `remove`) keeps both side
-  tables with the row; a card of another shape, or made by other rules (what a stand-in is,
-  what counts as unread), is a new `_vN` table.
+  index write path (`upsert`, `upsert_many`, `apply_meta`, `rebuild`, `remove`) keeps the side
+  tables with the row — the card, the values, and the entries' cards Watch lists
+  (`entry_cards_v1`, with the rev they were made at in `entry_stamps_v1`); a card of another
+  shape, or made by other rules (what a stand-in is, what counts as unread), is a new `_vN` table.
 - **One scan, not three stats per title.** `Vault.scan()` reads the whole vault through
   `os.scandir`, whose entries already carry their stat data; per-title `is_file()` probing (six
   extensions for a cover, say) is what made opening a shared drive take twenty seconds.

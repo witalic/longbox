@@ -26,6 +26,7 @@ import zipfile
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import ExitStack, contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import TypeVar
 
@@ -821,25 +822,14 @@ class Vault:
             doc = self.load(title_id)
             if doc is None:
                 return None
-            if patch.fav is not None:
-                doc.user.fav = patch.fav
-            if patch.rating is not None:
-                doc.user.rating = max(0, min(5, patch.rating))
-            if patch.read:
-                doc.user.read.update(patch.read)
-            if patch.position:
-                # a resume point, not a rating: 0 means "start over", so it is
-                # stored as sent rather than treated as "no value"
-                doc.user.position.update({k: max(0.0, float(v)) for k, v in patch.position.items()})
-            if patch.reader is not None:
-                doc.user.reader = patch.reader.model_dump()
-            # How the reader shows a title is not a change TO the title: the
-            # library's "updated" order is this document's mtime, and a zoom
-            # tweak must not lift the title to the top of the shelf. The stamp
-            # still MOVES — past anything a share rounds away — because backups,
-            # mirrors and other indexes find a changed file by it.
+            doc.user.apply(patch, datetime.now(timezone.utc).isoformat(timespec="milliseconds"))
+            # The library's "updated" order is this document's mtime, and a
+            # quiet patch (UserPatch.quiet) must not lift the title to the top of
+            # the shelf. The stamp still MOVES — past anything a share rounds
+            # away — because backups, mirrors and other indexes find a changed
+            # file by it.
             path = self._doc_path(title_id)
-            before = path.stat() if patch.model_fields_set == {"reader"} else None
+            before = path.stat() if patch.quiet() else None
             self._save(title_id, doc)
             if before is not None:
                 try:

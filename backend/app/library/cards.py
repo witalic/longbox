@@ -5,7 +5,7 @@ index keeps ready at every write. One place, so the two can never disagree
 about a field they share."""
 from __future__ import annotations
 
-from .models import STAND_INS, TitleCard, TitleDoc, TitleOut
+from .models import STAND_INS, EntryCard, TitleCard, TitleDoc, TitleOut, chapter_out, pages_of
 from .vault import safe_id
 from .versions import chapter_version, stills_version
 
@@ -60,3 +60,16 @@ def card(title_id: str, doc: TitleDoc, sidecars: dict[str, dict], covers: str, r
     own = covers.split()
     return TitleCard.from_doc(title_id, doc, own or stand_ins(title_id, doc, sidecars),
                               media_of(doc, sidecars), own=own, rev=rev)
+
+
+def entries(title_id: str, doc: TitleDoc, sidecars: dict[str, dict]) -> list[EntryCard]:
+    """What can be watched or read of a title, a card an entry: those whose
+    media is in the vault — an episode, or a chapter with pages — in its order."""
+    media = media_of(doc, sidecars)
+    out = []
+    for i, c in enumerate(doc.chapters):
+        side = media.get(c.id)
+        if side is None or (side.get("kind") != "video" and not pages_of(side)):
+            continue
+        out.append(chapter_out(c, side, doc.user, EntryCard, titleId=title_id, order=i))
+    return out

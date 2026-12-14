@@ -30,6 +30,7 @@ from .routers import metadata as metadata_router
 from .routers import pages as pages_router
 from .routers import recipes as recipes_router
 from .routers import settings as settings_router
+from .routers import watch as watch_router
 from .security import ApiGuard
 from .settings import get_settings, resolve_library_path
 from .vault_watch import VaultWatch
@@ -154,6 +155,7 @@ def create_app(library: Library | None = None) -> FastAPI:
     app.include_router(recipes_router.router)
     app.include_router(downloads_router.router)
     app.include_router(history_router.router)
+    app.include_router(watch_router.router)
     app.include_router(metadata_router.router)
     app.include_router(imports_router.router)
     app.include_router(pages_router.router)

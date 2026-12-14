@@ -122,10 +122,13 @@ class UserLayer(BaseModel):
     fav: bool = False
     rating: int = 0  # 0 = unrated, else 1..5
     read: dict[str, ReadState] = {}  # chapter id → read state
-    # chapter id → seconds. Where a page chapter remembers WHICH page, a video
-    # chapter remembers WHERE in the file — "read" alone cannot resume an
-    # episode. Both kinds can appear in one title, so both live here.
+    # chapter id → where it was left: seconds into an episode, the page (from 0)
+    # of a chapter — "read" alone cannot resume either. Both kinds can appear in
+    # one title, so both live here.
     position: dict[str, float] = {}
+    # chapter id → when it was last opened (ISO, UTC): the history Watch lists
+    # (design/watch.md). Stamped by the vault, never sent by a window's clock.
+    seen: dict[str, str] = {}
     # How the reader shows THIS title (ReaderPrefs; empty = never set). Kept
     # loose on the way in from disk: a hand-edited value must not cost the whole
     # title — the reader clamps what it reads, and a PATCH is validated.
@@ -135,6 +138,23 @@ class UserLayer(BaseModel):
     @classmethod
     def _any_reader(cls, v: object) -> dict:
         return v if isinstance(v, dict) else {}
+
+    def apply(self, patch: UserPatch, now: str) -> None:
+        """A write-through patch: only what it carries changes."""
+        if patch.fav is not None:
+            self.fav = patch.fav
+        if patch.rating is not None:
+            self.rating = max(0, min(5, patch.rating))
+        if patch.read:
+            self.read.update(patch.read)
+        if patch.position:
+            # a resume point, not a rating: 0 means "start over", so it is
+            # stored as sent rather than treated as "no value"
+            self.position.update({k: max(0.0, float(v)) for k, v in patch.position.items()})
+        if patch.seen:
+            self.seen.update(dict.fromkeys(patch.seen, now))
+        if patch.reader is not None:
+            self.reader = patch.reader.model_dump()
 
 
 class ReaderPrefs(BaseModel):
@@ -170,7 +190,15 @@ class UserPatch(BaseModel):
     rating: int | None = None
     read: dict[str, ReadState] | None = None
     position: dict[str, float] | None = None
+    seen: list[str] | None = None  # the chapters opened now
     reader: ReaderPrefs | None = None
+
+    # What only says where the reader is — how it shows the title, where it
+    # stopped, when it was opened — is not a change TO the title, and leaves
+    # it where it stands in the library's "updated" order.
+    def quiet(self) -> bool:
+        carried = {k for k in self.model_fields_set if getattr(self, k) is not None}
+        return bool(carried) and carried <= {"reader", "position", "seen"}
 
 
 # ---- wire DTOs (flat camelCase, composed from the layers) ----
@@ -213,7 +241,8 @@ class ChapterOut(ChapterRow):
     origName: str = ""
     dlAt: str = ""         # when it was downloaded (ISO, from the sidecar)
     v: str = ""            # media version — what a page/video URL is cached under
-    position: float = 0.0  # seconds into a video chapter (0 for page media)
+    position: float = 0.0  # where it was left: seconds into an episode, a chapter's page
+    seen: str = ""         # when it was last opened (ISO), "" for never
     # "pages" (a zip of images) or "video" (the episode file itself). The two
     # kinds are stored differently and READ differently; everything else about a
     # chapter — identity, provenance, translations, progress — is the same.
@@ -232,22 +261,32 @@ class ChapterOut(ChapterRow):
     subtitles: list[SubtitleOut] = []  # an episode's subtitle tracks
 
 
+class EntryCard(ChapterOut):
+    """What a feed shows of one entry (design/watch.md): the entry as its title
+    shows it, but its subtitle tracks, and whose it is."""
+    titleId: str
+    order: int  # its place in the title's order
+
+
 # How many stand-ins a title with no stored cover is worth composing. The grid
 # rotates them on hover, and past a handful nobody ever sees the rest.
 STAND_INS = 6
 
 
-def chapter_out(c: ChapterRow, side: dict | None, user: UserLayer) -> ChapterOut:
-    """One chapter row as the window sees it: the row, its sidecar, its progress."""
+def chapter_out(c: ChapterRow, side: dict | None, user: UserLayer, model: type[ChapterOut] = ChapterOut,
+                **extra) -> ChapterOut:
+    """One chapter row as the window sees it: the row, its sidecar, its progress
+    (as `model`, with `extra` — an entry's card is one)."""
     copied = (side or {}).get("copy") or {}
     # what the window is served: the playable copy wherever one exists
     played = copied or side or {}
-    return ChapterOut(
-        **c.model_dump(), read=user.read.get(c.id, "unread"),
-        dl=side is not None, pages=(side or {}).get("pages", 0),
+    return model(
+        **c.model_dump(), **extra, read=user.read.get(c.id, "unread"),
+        dl=side is not None, pages=pages_of(side),
         v=chapter_version(side),
         kind=(side or {}).get("kind", "pages"),
         position=float(user.position.get(c.id, 0.0)),
+        seen=user.seen.get(c.id, ""),
         duration=float((side or {}).get("duration") or 0.0),
         playable=bool((side or {}).get("playable", True)) or bool(copied),
         playableCopy=bool(copied),
@@ -316,7 +355,7 @@ class TitleCard(BaseModel):
         return cls(**_card_fields(title_id, doc, covers, media or {}, own, rev))
 
 
-def _pages(side: dict | None) -> int:
+def pages_of(side: dict | None) -> int:
     """A sidecar's page count as a number — one written by hand may say anything."""
     try:
         return max(0, int((side or {}).get("pages") or 0))
@@ -348,7 +387,7 @@ def _card_fields(title_id: str, doc: TitleDoc, covers: list[str] | None, media: 
         fav=u.fav, rating=u.rating,
         unread=sum(1 for c in doc.chapters if u.read.get(c.id, "unread") != "read"),
         chapterCount=len(doc.chapters),
-        pageCount=sum(_pages(media.get(c.id)) for c in doc.chapters),
+        pageCount=sum(pages_of(media.get(c.id)) for c in doc.chapters),
         chapterLangs=list(dict.fromkeys(c.lang for c in doc.chapters if c.lang)),
         chapterGroups=list(dict.fromkeys(c.group for c in doc.chapters if c.group)),
         standIns=stand, rev=rev,

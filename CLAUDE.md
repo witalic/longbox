@@ -50,8 +50,9 @@ The version has ONE source, `app-meta.json`; never hand-edit a version anywhere 
 - **A launch reads the index, not the vault:** only an empty index or a session that never settled
   (`.longbox/session.json`) verifies the whole vault; the shell closes the library through
   `POST /api/close` before it stops the sidecar.
-- **Lists are cards:** every index write keeps the title's card and filter values with its row
-  (`title_cards_v1`, `title_values_v1`); a listing or a facet never parses a document.
+- **Lists are cards:** every index write keeps the title's card, its filter values and its
+  entries' cards with its row (`title_cards_v1`, `title_values_v1`, `entry_cards_v1`); a listing,
+  a facet or a Watch feed never parses a document.
 - **Provenance rule:** automatic capture may write only into `auto`/empty fields — a manual edit
   is untouchable.
 - A meta commit **never** touches the user layer (fav/rating/read), and never orphans downloaded

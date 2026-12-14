@@ -87,7 +87,8 @@ export interface Chapter extends ChapterRow {
   playableCopy: boolean // a playable copy stands in for it (design/playable-copies.md)
   copyEncoded: boolean  // and its picture was made anew, not carried over
   container: string // mp4 / mkv / avi … — named in the list when it cannot play
-  position: number  // seconds into a video chapter — the resume point
+  position: number  // where it was left: seconds into an episode, a chapter's page
+  seen: string      // when it was last opened (ISO), '' for never
   codec: string     // h264 / hevc / av1 … — what the PLAYED file holds
   audio: string     // opus / aac / ac3 … — read from an mkv's tracks or a copy, '' elsewhere
   faststart: boolean // its index sits before the media, so playback starts at once
@@ -222,7 +223,8 @@ export interface UserPatch {
   fav?: boolean
   rating?: number
   read?: Record<string, ReadState>
-  position?: Record<string, number> // chapter id → seconds, for video chapters
+  position?: Record<string, number> // chapter id → seconds into an episode, a chapter's page
+  seen?: string[]                   // the chapters opened now: the vault stamps the time
   reader?: ReaderPrefs
 }
 

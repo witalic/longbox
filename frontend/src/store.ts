@@ -877,15 +877,30 @@ export async function setRating(t: TitleCard, value: number) {
 // same drive. The player is the authority while it runs, so the value is
 // applied locally and sent without merging the response back — merging one
 // would also replace the chapter list mid-playback and re-render the reader.
-export async function setPlaybackPosition(t: Title, chapterId: string, seconds: number) {
+export async function setPosition(t: Title, chapterId: string, at: number) {
   const chapter = t.chapters.find((c) => c.id === chapterId)
   if (!chapter) return
   const before = chapter.position
-  chapter.position = seconds
+  chapter.position = at
   try {
-    await api.patchUser(t.id, { position: { [chapterId]: seconds } })
+    await api.patchUser(t.id, { position: { [chapterId]: at } })
   } catch (e) {
-    chapter.position = before // the player keeps playing; the vault did not move
+    chapter.position = before // the reading goes on; the vault did not move
+    store.error = e instanceof Error ? e.message : String(e)
+  }
+}
+
+// When an entry was opened — Watch's history (design/watch.md). The vault
+// stamps the time; like a position it is sent without merging the answer back.
+export async function markSeen(t: Title, chapterId: string) {
+  const chapter = t.chapters.find((c) => c.id === chapterId)
+  if (!chapter) return
+  const before = chapter.seen
+  chapter.seen = new Date().toISOString()
+  try {
+    await api.patchUser(t.id, { seen: [chapterId] })
+  } catch (e) {
+    chapter.seen = before
     store.error = e instanceof Error ? e.message : String(e)
   }
 }

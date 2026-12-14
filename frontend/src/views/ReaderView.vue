@@ -11,7 +11,7 @@ import Icon from '../components/Icon.vue'
 import Dropdown from '../components/Dropdown.vue'
 import VideoSurface from '../components/VideoSurface.vue'
 import { api } from '../api'
-import { markForward, setReaderPrefs, store, titleById } from '../store'
+import { markForward, markSeen, setPosition, setReaderPrefs, store, titleById } from '../store'
 import { closeReader, keepReaderSpot } from '../nav'
 import {
   READ_COLOR as readColor, coverStyle, filterOptions, formatDuration, groupByNum, hueFor,
@@ -169,8 +169,35 @@ watch([() => t.value?.id, () => store.reader.chapterId], () => {
     return
   }
   // an episode's player marks it when it plays: one that cannot is not begun
-  if (t.value && c.kind !== 'video') void markForward(t.value, c.id, 'reading')
+  if (t.value && c.kind !== 'video') {
+    void markForward(t.value, c.id, 'reading')
+    void markSeen(t.value, c.id)
+  }
 }, { immediate: true })
+
+// Where a chapter was left goes into the vault (design/watch.md): seldom while
+// the pages turn — each write rewrites the title's document — and at once when
+// the chapter is left, for another one or for the title page.
+const SAVE_PAGE_MS = 30_000
+let at: { t: Title; id: string; page: number } | null = null
+let saved = { id: '', page: -1 }
+let since = 0
+function savePage() {
+  if (!at || (saved.id === at.id && saved.page === at.page)) return
+  saved = { id: at.id, page: at.page }
+  void setPosition(at.t, at.id, at.page)
+}
+watch([t, chapter, () => store.reader.page], ([title, c, page]) => {
+  if (at && at.id !== c?.id) savePage()
+  const entering = !!c && at?.id !== c.id
+  at = title && c && c.kind !== 'video' ? { t: title, id: c.id, page } : null
+  if (entering) since = Date.now()
+  else if (at && Date.now() - since >= SAVE_PAGE_MS) {
+    savePage()
+    since = Date.now()
+  }
+}, { immediate: true })
+onBeforeUnmount(savePage)
 
 // ---- page navigation + progress ----
 function markCurrentRead() {

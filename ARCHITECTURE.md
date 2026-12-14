@@ -361,13 +361,15 @@ backend/app/
             vault.py (shelves, locks, media ingest, covers,
             the vault/fields/authors/health files) · media.py (zip ops, conversion, thumbnails,
             mp4/Matroska probe + faststart, digests) ·
-            index.py (rows, cards and filter values; selections and facets in SQL) · service.py ·
+            index.py (rows, cards, filter values and entry cards; selections and facets in SQL) · service.py ·
+            watch.py (Watch's feeds, a page at a time) ·
             migrations.py (title.json schema steps) · versions.py (versions + cache keys) ·
             fields.py (the metadata registry: builtin + per-library custom) ·
             comicinfo.py (the ComicInfo.xml mirror: build, parse, write into an archive)
   scraper/  models.py (recipe v2, page filter) · recipes.py (recipes.json) ·
             sources.py (sources.json) · covers.py (fallback fetch)
-  routers/  library.py · downloads.py · history.py · recipes.py · settings.py · metadata.py · imports.py
+  routers/  library.py · downloads.py · history.py · recipes.py · settings.py · metadata.py · imports.py ·
+            watch.py
 frontend/src/
   App.vue (the frame: views, tabs, the activity corner) · styles.css (the design tokens)
   store.ts (app state: library data, facets, user layer, downloads) ·

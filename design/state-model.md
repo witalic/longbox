@@ -214,7 +214,8 @@ library/
   "user": {                       // written ONLY via instant write-through
     "fav": false, "rating": 0,
     "read": {"<chapter-id>": "read|reading|unread"},
-    "position": {"<chapter-id>": 0.0},  // seconds into an episode
+    "position": {"<chapter-id>": 0.0},  // where it was left: an episode's second, a chapter's page
+    "seen": {"<chapter-id>": "2026-12-14T18:40:12.345+00:00"},  // last opened; stamped by the vault
     "reader": {"mode": "pages", "fit": "height", "width": 720, "margins": 0}  // {} = never set
   }
 }
@@ -247,17 +248,19 @@ its media — tens of megabytes for a library of thousands, and a parse of every
 each row's **card** (`TitleCard`: what a grid, a value page or a picker shows — no chapters) is
 written with the row, in `title_cards_v1`, and every value a filter or a facet asks about is a
 row of `title_values_v1`: a listing is a join that sends stored JSON, a facet a `GROUP BY`, and
-neither parses a document — nor does a browse axis, a hovered chip's peek or a value's spelling;
+neither parses a document. Each entry that can be watched or read has its card too
+(`entry_cards_v1`, design/watch.md), so Watch's feeds parse none either — nor does a browse axis, a hovered chip's peek or a value's spelling;
 a value page reads the documents of the titles that hold the value, and no others. A whole title (`TitleOut`, which IS a card) is fetched when it is
 opened, or for the detailed rows of the page on screen. The window keeps both: `store.cards`
 (everything it has listed — what a picker or a name match searches) and `store.byId` (the titles
 it has opened); every whole title it receives refreshes its card. Every card carries a `rev` that
 moves with each write of its title: when the index has moved on (its `epoch`), the window asks
 where the titles it holds whole are now and fetches again only the ones that moved — a whole
-title is never patched from a card, so an edit is never seeded from a stale one. Both side tables
+title is never patched from a card, so an edit is never seeded from a stale one. The side tables
 are derived from `titles` alone: filled in place at the first read that needs them, and a row
 written without them (by an older build) is found by its stamps — `touched`, `media_at`, `cover`,
-read off an index of those columns, never a document.
+read off an index of those columns, and for the entries the card's `rev` they were made at
+(`entry_stamps_v1`) — never a document.
 
 **The app is served from the index, and a launch checks only what the index cannot know.**
 A launch opens the database and answers immediately. The index lives in the vault and every
@@ -423,7 +426,10 @@ GET    /api/titles/{id}           flat DTO + provenance map
 POST   /api/titles                commit a NEW draft   {meta, chapters, provenance}
 PUT    /api/titles/{id}           commit a draft into an existing title (meta layers only)
 DELETE /api/titles/{id}
-PATCH  /api/titles/{id}/user      write-through user layer {fav?, rating?, read?, position?, reader?}
+PATCH  /api/titles/{id}/user      write-through user layer {fav?, rating?, read?, position?, seen?, reader?}
+                                  (reader, position and seen alone leave the "updated" order)
+GET    /api/watch/history         Watch: what was opened, the last first {entries, titles, next};
+                                  ?cursor= the next page, ?kind=video|pages|set
 POST   /api/titles/{id}/cover     cover bytes captured in page context (base64 + source URL);
                                   or {url, referer} → server-side fetch, only for a window
                                   with no shell (in the app the shell fetches it and sends bytes).

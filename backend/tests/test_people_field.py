@@ -11,7 +11,7 @@ import os
 from app.library import comicinfo
 from app.library import folder_import as fi
 from app.library import operations as ops
-from app.library.migrations import migrate
+from app.library.migrations import CURRENT_SCHEMA, migrate
 from app.library.models import DraftIn, TitleMeta
 from app.library.rules import Rule, RuleStore, apply
 from app.library.service import Library
@@ -26,7 +26,7 @@ def v5(meta: dict, provenance: dict | None = None) -> dict:
 def test_the_artists_join_the_authors_each_name_once():
     doc, changed = migrate(v5({"authors": ["Kei Yamada", "Mitsuki Arata"],
                                "artists": ["mitsuki arata", "Rin Sato", ""]}))
-    assert changed and doc["schema"] == 6
+    assert changed and doc["schema"] == CURRENT_SCHEMA
     assert doc["meta"]["authors"] == ["Kei Yamada", "Mitsuki Arata", "Rin Sato"]
     assert "artists" not in doc["meta"]
 

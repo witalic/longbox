@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 # the shape this build writes
-CURRENT_SCHEMA = 6
+CURRENT_SCHEMA = 7
 
 # Fields since folded into another (the title step that folded each says why).
 # The other documents that name fields — recipes, rules, import profiles, the
@@ -100,12 +100,21 @@ def _v5_to_v6(doc: dict) -> dict:
     return {**doc, "meta": meta, "provenance": provenance}
 
 
+def _v6_to_v7(doc: dict) -> dict:
+    """Watch keeps a history in the user layer: when each entry was last
+    opened. Nothing to fill in — none is an empty one. The number is what a
+    later build refuses to write over (Vault._save); 3.7.2 and older did not
+    refuse, and drop the history of a title they save."""
+    return doc
+
+
 _STEPS: dict[int, Callable[[dict], dict]] = {
     1: _v1_to_v2,
     2: _v2_to_v3,
     3: _v3_to_v4,
     4: _v4_to_v5,
     5: _v5_to_v6,
+    6: _v6_to_v7,
 }
 
 

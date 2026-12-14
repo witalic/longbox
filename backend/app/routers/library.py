@@ -309,7 +309,8 @@ def commit_title(request: Request, title_id: str, draft: DraftIn) -> TitleOut:
 
 @router.patch("/titles/{title_id}/user", response_model=TitleOut)
 def patch_user(request: Request, title_id: str, patch: UserPatch) -> TitleOut:
-    """Instant write-through: favorite, rating, per-chapter read state."""
+    """Instant write-through: favorite, rating, per-chapter read state, where
+    each entry was left and when it was opened, how the reader shows it."""
     title = _lib(request).patch_user(title_id, patch)
     if title is None:
         raise HTTPException(status_code=404, detail="title not found")

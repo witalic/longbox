@@ -111,6 +111,10 @@ JOURNAL_KEEP = 50
 # values again. `rev` moves with every card written: what a window holds of a
 # title is current while its rev is. `video` says the title holds an episode —
 # what a pass over the episodes finds them by, without reading every row's media.
+# An entry's card (design/watch.md) is kept with its title's, a row an entry
+# that can be watched or read: what Watch's feeds list without a document. An
+# older build writes the title's card and not its entries': the rev they were
+# made at (`entry_stamps_v1`, a title with none has a stamp too) finds them.
 _SIDE = """
 CREATE TABLE IF NOT EXISTS title_values_v1 (
     id    TEXT NOT NULL,
@@ -129,10 +133,35 @@ CREATE TABLE IF NOT EXISTS title_cards_v1 (
     card     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS title_cards_v1_video ON title_cards_v1 (video) WHERE video = 1;
+CREATE TABLE IF NOT EXISTS entry_cards_v1 (
+    id    TEXT NOT NULL,
+    entry TEXT NOT NULL,
+    ord   INTEGER NOT NULL,
+    kind  TEXT NOT NULL,
+    type  TEXT NOT NULL,
+    added TEXT NOT NULL,
+    seen  TEXT NOT NULL,
+    read  TEXT NOT NULL,
+    card  TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS entry_cards_v1_key ON entry_cards_v1 (id, entry);
+CREATE INDEX IF NOT EXISTS entry_cards_v1_seen ON entry_cards_v1 (seen, id, entry) WHERE seen != '';
+CREATE TABLE IF NOT EXISTS entry_stamps_v1 (
+    id  TEXT PRIMARY KEY,
+    rev INTEGER NOT NULL
+);
 """
 _SIDE_COLUMNS = {"title_values_v1": {"id", "field", "value"},
-                 "title_cards_v1": {"id", "touched", "media_at", "cover", "rev", "video", "card"}}
+                 "title_cards_v1": {"id", "touched", "media_at", "cover", "rev", "video", "card"},
+                 "entry_cards_v1": {"id", "entry", "ord", "kind", "type", "added", "seen", "read", "card"},
+                 "entry_stamps_v1": {"id", "rev"}}
 _SIDE_TABLES = tuple(_SIDE_COLUMNS)
+
+
+# What a feed's kind chips narrow it to (design/watch.md): an episode, a
+# chapter, a set — the last by its title's type, as a set is a kind of work.
+_KINDS = {"video": "kind = 'video'", "pages": "kind = 'pages' AND type != 'image set'",
+          "set": "type = 'image set'"}
 
 
 def _marks(values) -> str:
@@ -202,12 +231,14 @@ class LibraryIndex:
             have = {r["name"] for r in self._db.execute(f"PRAGMA table_info({table})")}
             if have and have != columns:
                 self._db.execute(f"DROP TABLE {table}")
-        no_values = not self._db.execute(
-            "SELECT 1 FROM sqlite_master WHERE name = 'title_values_v1'").fetchone()
+        no_values, no_entries = (not self._db.execute("SELECT 1 FROM sqlite_master WHERE name = ?",
+                                                      (t,)).fetchone() for t in ("title_values_v1", "entry_cards_v1"))
         self._db.executescript(_SIDE)
-        if no_values:  # a card stands for its values too: both are made again
-            with self._db:
+        with self._db:
+            if no_values:  # a card stands for its values too: both are made again
                 self._db.execute("DELETE FROM title_cards_v1")
+            if no_entries:  # stamps without the cards they stand for
+                self._db.execute("DELETE FROM entry_stamps_v1")
         if added:
             self._fill_sources()
         # checked against the rows at the first read that needs them (`_side`),
@@ -236,8 +267,9 @@ class LibraryIndex:
         with self._lock, self._db:
             stale = [r["id"] for r in self._db.execute(
                 "SELECT t.id AS id FROM titles t LEFT JOIN title_cards_v1 c ON c.id = t.id"
+                " LEFT JOIN entry_stamps_v1 e ON e.id = t.id"
                 " WHERE c.id IS NULL OR c.touched != t.touched OR c.media_at != t.media_at"
-                " OR c.cover != t.cover")]
+                " OR c.cover != t.cover OR e.id IS NULL OR e.rev != c.rev")]
             for i in range(0, len(stale), 500):  # under SQLite's variable limit
                 chunk = stale[i:i + 500]
                 for r in self._db.execute(
@@ -268,6 +300,15 @@ class LibraryIndex:
         self._db.executemany(
             "INSERT OR IGNORE INTO title_values_v1 (id, field, value) VALUES (?, ?, ?)",
             [(title_id, fid, v) for fid, vs in fields.stored_values(doc).items() for v in vs])
+        self._db.execute("DELETE FROM entry_cards_v1 WHERE id = ?", (title_id,))
+        # a chapter id twice in one document keeps its first row: refusing it
+        # would fail the index write after the vault's had landed
+        self._db.executemany(
+            "INSERT OR IGNORE INTO entry_cards_v1 (id, entry, ord, kind, type, added, seen, read, card)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [(title_id, e.id, e.order, e.kind, doc.meta.type, e.dlAt, e.seen, e.read,
+              e.model_dump_json(exclude={"subtitles"})) for e in cards.entries(title_id, doc, sidecars)])
+        self._db.execute("INSERT OR REPLACE INTO entry_stamps_v1 (id, rev) VALUES (?, ?)", (title_id, rev))
 
     def _fill_sources(self) -> None:
         """The new column, from the documents this table holds — read by
@@ -584,11 +625,6 @@ class LibraryIndex:
         with self._lock:
             return {r["id"] for r in self._db.execute("SELECT id FROM titles")}
 
-    def types(self) -> dict[str, str]:
-        """Every title's type — which says the shelf it lives on."""
-        with self._lock:
-            return {r["id"]: r["type"] for r in self._db.execute("SELECT id, type FROM titles")}
-
     def shelf_stamps(self) -> dict[str, int]:
         """Each shelf's folder time as the last settled session left it
         (library/session.py) — empty when none did."""
@@ -705,6 +741,25 @@ class LibraryIndex:
                + "".join(f" AND {w}" for w in where) + " ORDER BY " + _SORTS["updated"])
         with self._lock:
             return [(r["value"], r["id"], r["card"]) for r in self._db.execute(sql, [field, *params])]
+
+    def seen_entries(self, limit: int, after: tuple[str, str, str] | None = None,
+                     kind: str = "") -> tuple[list[tuple[str, str, str, str]], list[str]]:
+        """A page of the history: the entries opened, the last first — after the
+        (seen, title, entry) the page before ended at, so a feed that keeps
+        coming never repeats or skips one written meanwhile — as (seen, title
+        id, entry id, card), with the cards of their titles, read together."""
+        self._side()
+        where, params = ["seen != ''"], []
+        if after:
+            where.append("(seen, id, entry) < (?, ?, ?)")
+            params += after
+        if kind in _KINDS:
+            where.append(_KINDS[kind])
+        sql = (f"SELECT seen, id, entry, card FROM entry_cards_v1 WHERE {' AND '.join(where)}"
+               " ORDER BY seen DESC, id DESC, entry DESC LIMIT ?")
+        with self._lock:
+            rows = [(r["seen"], r["id"], r["entry"], r["card"]) for r in self._db.execute(sql, [*params, limit])]
+            return rows, self.cards(ids=list(dict.fromkeys(r[1] for r in rows))) if rows else []
 
     def cards(self, sort: str = "updated", **selection) -> list[str]:
         """The cards of a selection, in its order, as the JSON each was stored as."""

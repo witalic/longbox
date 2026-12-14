@@ -17,7 +17,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import { api } from '../api'
 import { matches } from '../keys'
-import { READ_ORDER, copies, copyJobFor, markForward, requestCopy, retryCopy, setPlaybackPosition }
+import { READ_ORDER, copies, copyJobFor, markForward, markSeen, requestCopy, retryCopy, setPosition }
   from '../store'
 import { SHEET_CELLS, SHEET_COLS, SHEET_GRID, SHEET_ROWS, cellFraction, ensureSheet, isCutting }
   from '../frames'
@@ -150,7 +150,7 @@ function remember(seconds: number, force = false) {
   lastSeen = seconds
   if (!force && Math.abs(seconds - lastSaved) < SAVE_EVERY_SECONDS) return
   lastSaved = seconds
-  void setPlaybackPosition(props.title, props.chapter.id, seconds)
+  void setPosition(props.title, props.chapter.id, seconds)
 }
 
 // The episode's length: the player's when it knows one (a webm without the
@@ -166,6 +166,8 @@ function lengthOf(): number {
 // once an episode, so a write that fails is not sent four times a second, and
 // one the human takes back is not put back by the next tick.
 let asked: ReadState = 'unread'
+// …and it is opened, for the history, once it plays
+let seenFor = ''
 function ask(state: ReadState): Promise<void> {
   if (READ_ORDER[state] <= READ_ORDER[asked]) return Promise.resolve()
   asked = state
@@ -176,6 +178,10 @@ function onTime() {
   if (!v) return
   remember(v.currentTime)
   if (v.paused || v.seeking || !(v.currentTime > 0)) return
+  if (seenFor !== props.chapter.id) {
+    seenFor = props.chapter.id
+    void markSeen(props.title, seenFor)
+  }
   void ask(v.currentTime >= watchedAt(lengthOf()) ? 'read' : 'reading')
 }
 
@@ -186,7 +192,7 @@ async function finished() {
   lastSeen = 0
   lastSaved = 0
   await ask('read')
-  void setPlaybackPosition(props.title, props.chapter.id, 0)
+  void setPosition(props.title, props.chapter.id, 0)
 }
 
 // Sound over black, said instead — and the copy that plays asked for.
@@ -223,7 +229,7 @@ function onLoaded() {
 // being left has to record where it got to before its player is repointed
 watch(() => props.chapter.id, (_next, previous) => {
   const at = el.value?.currentTime || lastSeen
-  if (previous && at > 0) void setPlaybackPosition(props.title, previous, at)
+  if (previous && at > 0) void setPosition(props.title, previous, at)
   lastSeen = 0
   failed.value = ''
   stalled.value = false
@@ -309,7 +315,7 @@ onBeforeUnmount(() => {
   if (window_ !== null) clearTimeout(window_)
   clearInterval(dropTimer)
   const at = el.value?.currentTime || lastSeen
-  if (at > 0) void setPlaybackPosition(props.title, props.chapter.id, at)
+  if (at > 0) void setPosition(props.title, props.chapter.id, at)
 })
 
 

@@ -6,6 +6,13 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+### Changed
+- **The vault keeps a history.** Each title now notes when each of its episodes and chapters was
+  last opened, and the page a chapter was left at, as an episode's second was — the history the
+  coming Watch section lists. Where you are reading or watching no longer moves a title up the
+  library's *Recently updated* order; a read mark still does. Version 3.7.2 and older know nothing
+  of the history and drop it from any title they save.
+
 ### Fixed
 - **A title written by a newer longbox is no longer rewritten by this one.** Starring it, marking
   it read or saving its details wrote it back without whatever the newer version keeps there;
