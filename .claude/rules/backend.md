@@ -42,7 +42,8 @@ content). Full model: `design/state-model.md`; layout: `ARCHITECTURE.md`.
   operation does — the preview runs it over index docs, the run over docs read under the lock —
   and the run writes through `Vault.rewrite_in_place` + batched `LibraryIndex.apply_meta`, never
   a `save_meta_value` + `_index` loop (that re-reads every chapter sidecar per title). The
-  journal and rule stats in `index.db` are versioned by table name and survive a rebuild.
+  journal, the rule stats and what Watch's Home offered (`offered_v1`) in `index.db` are
+  versioned by table name and survive a rebuild.
 - **Zip invariant.** Every stored chapter archive is a plain zip (`chapters/<id>.zip`). Ingest
   converts (cbz → rename, rar/7z → repack, single image → append as next page) and REJECTS what
   it can't read (`UnsupportedArchiveError` → 409/422) — never store opaque files, never let a
@@ -67,7 +68,7 @@ content). Full model: `design/state-model.md`; layout: `ARCHITECTURE.md`.
   into the values — written at write time (`Library._index`), never fetched per title. Every
   index write path (`upsert`, `upsert_many`, `apply_meta`, `rebuild`, `remove`) keeps the side
   tables with the row — the card, the values, and the entries' cards Watch lists
-  (`entry_cards_v1`, with the rev they were made at in `entry_stamps_v1`); a card of another
+  (`entry_cards_v2`, with the rev they were made at in `entry_stamps_v1`); a card of another
   shape, or made by other rules (what a stand-in is, what counts as unread), is a new `_vN` table.
 - **One scan, not three stats per title.** `Vault.scan()` reads the whole vault through
   `os.scandir`, whose entries already carry their stat data; per-title `is_file()` probing (six

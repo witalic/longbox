@@ -5,11 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 
 from ..library import watch
 from ..library.service import Library
+from .library import _selection
 
 router = APIRouter(prefix="/api/watch")
 
@@ -18,6 +19,12 @@ Kind = Literal["", "video", "pages", "set"]
 
 def _lib(request: Request) -> Library:
     return request.app.state.library
+
+
+def _only(request: Request, search: str | None, progress: str | None, fav: bool, min_rating: int | None,
+          f: list[str], nf: list[str]) -> set[str] | None:
+    """The titles the library's filters hold, as the library is asked for them."""
+    return _lib(request).index.selected(**_selection(search, progress, fav, min_rating, f, nf))
 
 
 def _json(body: str) -> Response:
@@ -40,11 +47,14 @@ def watch_history(request: Request, cursor: str = "", kind: Kind = "") -> Respon
 
 
 @router.get("/home")
-def watch_home(request: Request, chip: str = "", cursor: str = "") -> Response:
+def watch_home(request: Request, chip: str = "", cursor: str = "", search: str | None = None,
+               progress: str | None = None, fav: bool = False, min_rating: int | None = None,
+               f: list[str] = Query(default=[]), nf: list[str] = Query(default=[])) -> Response:
     """Recommendations; a chip narrows them (`continue`, `new`, `t:<type>`,
-    `v:<field>:<value>`)."""
+    `v:<field>:<value>`), and the library's filters (`f`, `nf`, …) to the titles they hold."""
     lib = _lib(request)
-    return _feed(lambda: watch.home(lib.index, lib.vault.author_favorites(), chip, cursor))
+    return _feed(lambda: watch.home(lib.index, lib.vault.author_favorites(), chip, cursor,
+                                    only=lambda: _only(request, search, progress, fav, min_rating, f, nf)))
 
 
 @router.get("/chips")
@@ -65,10 +75,21 @@ def watch_favourites(request: Request, cursor: str = "", kind: Kind = "") -> Res
 
 
 @router.get("/related")
-def watch_related(request: Request, title: str, chip: str = "", cursor: str = "") -> Response:
-    """Works close to `title`; a chip narrows them (`unseen`, `v:<field>:<value>`)."""
+def watch_related(request: Request, title: str, entry: str = "", chip: str = "", cursor: str = "",
+                  search: str | None = None, progress: str | None = None, fav: bool = False,
+                  min_rating: int | None = None, f: list[str] = Query(default=[]),
+                  nf: list[str] = Query(default=[])) -> Response:
+    """What comes next beside `entry` of `title`; a chip narrows it (`unseen`,
+    `v:<field>:<value>`), and the library's filters to the titles they hold."""
     lib = _lib(request)
-    return _feed(lambda: watch.related(lib.index, lib.vault.author_favorites(), title, chip, cursor))
+    return _feed(lambda: watch.related(lib.index, lib.vault.author_favorites(), title, chip, cursor, entry_id=entry,
+                                       only=lambda: _only(request, search, progress, fav, min_rating, f, nf)))
+
+
+@router.get("/value")
+def watch_value(request: Request, field: str, value: str, cursor: str = "", kind: Kind = "") -> Response:
+    """A value's page: the entries of the works that hold it, the newest first."""
+    return _feed(lambda: watch.value(_lib(request).index, field, value, kind, cursor))
 
 
 @router.get("/search")

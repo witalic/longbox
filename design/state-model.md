@@ -249,7 +249,7 @@ each row's **card** (`TitleCard`: what a grid, a value page or a picker shows �
 written with the row, in `title_cards_v1`, and every value a filter or a facet asks about is a
 row of `title_values_v1`: a listing is a join that sends stored JSON, a facet a `GROUP BY`, and
 neither parses a document. Each entry that can be watched or read has its card too
-(`entry_cards_v1`, design/watch.md), so Watch's feeds parse none either — nor does a browse axis, a hovered chip's peek or a value's spelling;
+(`entry_cards_v2`, design/watch.md), so Watch's feeds parse none either — nor does a browse axis, a hovered chip's peek or a value's spelling;
 a value page reads the documents of the titles that hold the value, and no others. A whole title (`TitleOut`, which IS a card) is fetched when it is
 opened, or for the detailed rows of the page on screen. The window keeps both: `store.cards`
 (everything it has listed — what a picker or a name match searches) and `store.byId` (the titles

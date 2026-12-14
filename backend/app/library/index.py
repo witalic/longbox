@@ -28,6 +28,7 @@ import logging
 import sqlite3
 import threading
 from collections import Counter
+from collections.abc import Callable
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -98,6 +99,14 @@ CREATE TABLE IF NOT EXISTS shelf_stamps_v1 (
     shelf TEXT PRIMARY KEY,
     mtime INTEGER NOT NULL
 );
+-- the works Watch's Home offered lately: how often (the count it had faded to,
+-- and one), and when last — so what was passed by sinks (library/watch.py). A
+-- tuning signal, not the user's: kept across a rebuild, lost without harm
+CREATE TABLE IF NOT EXISTS offered_v1 (
+    id TEXT PRIMARY KEY,
+    n  REAL NOT NULL,
+    at TEXT NOT NULL
+);
 """
 JOURNAL_KEEP = 50
 
@@ -114,7 +123,7 @@ JOURNAL_KEEP = 50
 # An entry's card (design/watch.md) is kept with its title's, a row an entry
 # that can be watched or read: what Watch's feeds list without a document. An
 # older build writes the title's card and not its entries': the rev they were
-# made at (`entry_stamps_v1`, a title with none has a stamp too) finds them.
+# made at (`entry_stamps_v2`, a title with none has a stamp too) finds them.
 _SIDE = """
 CREATE TABLE IF NOT EXISTS title_values_v1 (
     id    TEXT NOT NULL,
@@ -133,10 +142,15 @@ CREATE TABLE IF NOT EXISTS title_cards_v1 (
     card     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS title_cards_v1_video ON title_cards_v1 (video) WHERE video = 1;
-CREATE TABLE IF NOT EXISTS entry_cards_v1 (
+-- what a build before this one made of the entries
+DROP TABLE IF EXISTS entry_cards_v1;
+DROP TABLE IF EXISTS entry_stamps_v1;
+CREATE TABLE IF NOT EXISTS entry_cards_v2 (
     id    TEXT NOT NULL,
     entry TEXT NOT NULL,
     ord   INTEGER NOT NULL,
+    num   TEXT NOT NULL,
+    lang  TEXT NOT NULL,
     kind  TEXT NOT NULL,
     type  TEXT NOT NULL,
     added TEXT NOT NULL,
@@ -144,17 +158,23 @@ CREATE TABLE IF NOT EXISTS entry_cards_v1 (
     read  TEXT NOT NULL,
     card  TEXT NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS entry_cards_v1_key ON entry_cards_v1 (id, entry);
-CREATE INDEX IF NOT EXISTS entry_cards_v1_seen ON entry_cards_v1 (seen, id, entry) WHERE seen != '';
-CREATE TABLE IF NOT EXISTS entry_stamps_v1 (
+CREATE UNIQUE INDEX IF NOT EXISTS entry_cards_v2_key ON entry_cards_v2 (id, entry);
+CREATE INDEX IF NOT EXISTS entry_cards_v2_seen ON entry_cards_v2 (seen, id, entry) WHERE seen != '';
+-- what a feed ranks by, without the cards: a ranking reads this, never the table;
+-- by label before order, so a label's other translations are found at once
+DROP INDEX IF EXISTS entry_cards_v2_feed;
+CREATE INDEX IF NOT EXISTS entry_cards_v2_by_label
+    ON entry_cards_v2 (id, num, ord, lang, kind, type, added, seen, read, entry);
+CREATE TABLE IF NOT EXISTS entry_stamps_v2 (
     id  TEXT PRIMARY KEY,
     rev INTEGER NOT NULL
 );
 """
 _SIDE_COLUMNS = {"title_values_v1": {"id", "field", "value"},
                  "title_cards_v1": {"id", "touched", "media_at", "cover", "rev", "video", "card"},
-                 "entry_cards_v1": {"id", "entry", "ord", "kind", "type", "added", "seen", "read", "card"},
-                 "entry_stamps_v1": {"id", "rev"}}
+                 "entry_cards_v2": {"id", "entry", "ord", "num", "lang", "kind", "type", "added", "seen", "read",
+                                    "card"},
+                 "entry_stamps_v2": {"id", "rev"}}
 _SIDE_TABLES = tuple(_SIDE_COLUMNS)
 
 
@@ -165,7 +185,7 @@ _KINDS = {"video": "{a}kind = 'video'", "pages": "{a}kind = 'pages' AND {a}type 
 
 
 def kind_where(kind: str, alias: str = "") -> str:
-    """The condition on `entry_cards_v1` (as `alias`) for a kind chip; "" for all."""
+    """The condition on `entry_cards_v2` (as `alias`) for a kind chip; "" for all."""
     return _KINDS[kind].replace("{a}", f"{alias}." if alias else "") if kind in _KINDS else ""
 
 
@@ -237,13 +257,13 @@ class LibraryIndex:
             if have and have != columns:
                 self._db.execute(f"DROP TABLE {table}")
         no_values, no_entries = (not self._db.execute("SELECT 1 FROM sqlite_master WHERE name = ?",
-                                                      (t,)).fetchone() for t in ("title_values_v1", "entry_cards_v1"))
+                                                      (t,)).fetchone() for t in ("title_values_v1", "entry_cards_v2"))
         self._db.executescript(_SIDE)
         with self._db:
             if no_values:  # a card stands for its values too: both are made again
                 self._db.execute("DELETE FROM title_cards_v1")
             if no_entries:  # stamps without the cards they stand for
-                self._db.execute("DELETE FROM entry_stamps_v1")
+                self._db.execute("DELETE FROM entry_stamps_v2")
         if added:
             self._fill_sources()
         # checked against the rows at the first read that needs them (`_side`),
@@ -272,7 +292,7 @@ class LibraryIndex:
         with self._lock, self._db:
             stale = [r["id"] for r in self._db.execute(
                 "SELECT t.id AS id FROM titles t LEFT JOIN title_cards_v1 c ON c.id = t.id"
-                " LEFT JOIN entry_stamps_v1 e ON e.id = t.id"
+                " LEFT JOIN entry_stamps_v2 e ON e.id = t.id"
                 " WHERE c.id IS NULL OR c.touched != t.touched OR c.media_at != t.media_at"
                 " OR c.cover != t.cover OR e.id IS NULL OR e.rev != c.rev")]
             for i in range(0, len(stale), 500):  # under SQLite's variable limit
@@ -305,15 +325,15 @@ class LibraryIndex:
         self._db.executemany(
             "INSERT OR IGNORE INTO title_values_v1 (id, field, value) VALUES (?, ?, ?)",
             [(title_id, fid, v) for fid, vs in fields.stored_values(doc).items() for v in vs])
-        self._db.execute("DELETE FROM entry_cards_v1 WHERE id = ?", (title_id,))
+        self._db.execute("DELETE FROM entry_cards_v2 WHERE id = ?", (title_id,))
         # a chapter id twice in one document keeps its first row: refusing it
         # would fail the index write after the vault's had landed
         self._db.executemany(
-            "INSERT OR IGNORE INTO entry_cards_v1 (id, entry, ord, kind, type, added, seen, read, card)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [(title_id, e.id, e.order, e.kind, doc.meta.type, e.dlAt, e.seen, e.read,
+            "INSERT OR IGNORE INTO entry_cards_v2 (id, entry, ord, num, lang, kind, type, added, seen, read, card)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [(title_id, e.id, e.order, e.num.strip(), e.lang, e.kind, doc.meta.type, e.dlAt, e.seen, e.read,
               e.model_dump_json(exclude={"subtitles"})) for e in cards.entries(title_id, doc, sidecars)])
-        self._db.execute("INSERT OR REPLACE INTO entry_stamps_v1 (id, rev) VALUES (?, ?)", (title_id, rev))
+        self._db.execute("INSERT OR REPLACE INTO entry_stamps_v2 (id, rev) VALUES (?, ?)", (title_id, rev))
 
     def _fill_sources(self) -> None:
         """The new column, from the documents this table holds — read by
@@ -532,6 +552,22 @@ class LibraryIndex:
                     chunk).fetchall()
                 found.update({r["id"]: TitleDoc.model_validate_json(r["doc"]) for r in rows})
         return [(i, found[i]) for i in ids if i in found]
+
+    def offered(self) -> list[sqlite3.Row]:
+        """What Watch's Home offered lately (`offered_v1`)."""
+        with self._lock:
+            return self._db.execute("SELECT id, n, at FROM offered_v1").fetchall()
+
+    def note_offered(self, ids: list[str], at: str, count: Callable[[str, float, str], float], since: str) -> None:
+        """Home offered these works now: each one's count made anew from the
+        one it had (`count(id, n, at)`), in one step — and what was last offered
+        before `since` is let go. The titles' epoch does not move."""
+        with self._lock, self._db:
+            held = {r["id"]: (r["n"], r["at"]) for r in self._db.execute(
+                "SELECT id, n, at FROM offered_v1 WHERE id IN (SELECT value FROM json_each(?))", (json.dumps(ids),))}
+            self._db.executemany("INSERT OR REPLACE INTO offered_v1 (id, n, at) VALUES (?, ?, ?)",
+                                 [(i, count(i, *held.get(i, (0.0, ""))), at) for i in dict.fromkeys(ids)])
+            self._db.execute("DELETE FROM offered_v1 WHERE at < ?", (since,))
 
     def journal_open(self, at: str, summary: str, scope: dict, actions: list[dict]) -> int:
         with self._lock, self._db:
@@ -760,11 +796,21 @@ class LibraryIndex:
             params += after
         if kind_where(kind):
             where.append(kind_where(kind))
-        sql = (f"SELECT seen, id, entry, card FROM entry_cards_v1 WHERE {' AND '.join(where)}"
+        sql = (f"SELECT seen, id, entry, card FROM entry_cards_v2 WHERE {' AND '.join(where)}"
                " ORDER BY seen DESC, id DESC, entry DESC LIMIT ?")
         with self._lock:
             rows = [(r["seen"], r["id"], r["entry"], r["card"]) for r in self._db.execute(sql, [*params, limit])]
             return rows, self.cards(ids=list(dict.fromkeys(r[1] for r in rows))) if rows else []
+
+    def selected(self, **selection) -> set[str] | None:
+        """The titles a selection holds — None for one that narrows nothing."""
+        where, params = self._where(**selection)
+        if not where:
+            return None
+        self._side()  # the values it filters by stand for every row
+        with self._lock:
+            return {r["id"] for r in self._db.execute(f"SELECT titles.id AS id FROM titles WHERE {' AND '.join(where)}",
+                                                      params)}
 
     def select(self, sql: str, params: list | tuple = ()) -> list[sqlite3.Row]:
         """A READ of the cache for a module that asks its own questions of it

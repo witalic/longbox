@@ -53,8 +53,9 @@ echo before loading the UI. **Never send the library or a token over a non-TLS r
 
 ```
 library/
-  index.db                   rebuildable cache — plus the journal of bulk metadata runs and
-                             the rules' fired counts, which a rebuild leaves alone
+  index.db                   rebuildable cache — plus the journal of bulk metadata runs, the
+                             rules' fired counts and what Watch's Home offered lately, which
+                             a rebuild leaves alone
   vault.json                 the vault's identity (`id`) + one-time migration markers
                              (zipNormalized, videoFaststart); a folder without one is not a vault
   fields.json                the library's own metadata fields (registry additions)

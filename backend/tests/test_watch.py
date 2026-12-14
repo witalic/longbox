@@ -7,6 +7,7 @@ import json
 import os
 import sqlite3
 import zipfile
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -128,10 +129,10 @@ def test_only_what_can_be_watched_or_read_has_an_entry_card(tmp_path):
     lib.patch_user(manga, UserPatch(seen=["c1", "c2"]))  # c2 has no media: nothing to show
     assert _entries(watch.history(lib.index)) == [(manga, "c1")]
     with sqlite3.connect(tmp_path / "v" / "index.db") as db:
-        assert db.execute("SELECT entry, ord FROM entry_cards_v1").fetchall() == [("c1", 0)]
+        assert db.execute("SELECT entry, ord FROM entry_cards_v2").fetchall() == [("c1", 0)]
     lib.delete(manga)
     with sqlite3.connect(tmp_path / "v" / "index.db") as db:
-        assert db.execute("SELECT COUNT(*) FROM entry_cards_v1").fetchone() == (0,)
+        assert db.execute("SELECT COUNT(*) FROM entry_cards_v2").fetchone() == (0,)
     lib.close()
 
 
@@ -171,7 +172,7 @@ def test_an_index_kept_without_entry_cards_gives_every_title_its_cards(tmp_path)
     idx.upsert("kept", doc, touched=1, media={"c1": {"pages": 3}})
     idx.close()
     with sqlite3.connect(db) as raw:
-        raw.execute("DROP TABLE entry_cards_v1")
+        raw.execute("DROP TABLE entry_cards_v2")
 
     idx = LibraryIndex(db)
     assert _entries(watch.history(idx)) == [("kept", "c1")]
@@ -245,25 +246,33 @@ def shelf(tmp_path):
 
 
 def _home(lib, chip="", followed=frozenset()) -> list[tuple[str, str]]:
-    return _entries(watch.home(lib.index, set(followed), chip))
+    return _entries(watch.home(lib.index, set(followed), chip, drawn=False))
 
 
-def test_home_offers_what_was_not_started_the_closest_to_what_you_like_first(shelf):
+def test_home_offers_episodes_and_chapters_not_seen_the_closest_to_what_you_like_first(shelf):
+    """Watch's unit is the entry: Home lists episodes and chapters, a work's in
+    its order — not one card a work."""
     lib, w = shelf
-    feed = json.loads(watch.home(lib.index, set()))
-    assert _entries(feed) == [(w["roof"], "c1"), (w["otter"], "c1"), (w["war"], "c1")]  # the almanac is begun
-    roof, otter, war = feed["items"]
-    assert roof["series"] is True and otter["series"] is False
-    assert roof["why"] == "By Noor Vance, whose work you like"
-    assert war["why"] == "New in the vault"  # nothing it holds is liked: it is offered as what is new
-    followed = json.loads(watch.home(lib.index, {"noor-vance"}))["items"][0]["why"]
+    feed = json.loads(watch.home(lib.index, set(), drawn=False))
+    got = _entries(feed)
+    assert set(got) == {(w["almanac"], "c2"), (w["almanac"], "c3"), (w["roof"], "c1"), (w["roof"], "c2"),
+                        (w["roof"], "c3"), (w["otter"], "c1"), (w["war"], "c1")}  # the almanac's first is read
+    for work in ("almanac", "roof"):
+        mine = [e for t, e in got if t == w[work]]
+        assert mine == sorted(mine)
+    why = {k: i["why"] for k, i in zip(got, feed["items"])}
+    assert why[(w["roof"], "c1")] == "By Noor Vance, whose work you like"
+    assert why[(w["war"], "c1")] == "New in the vault"  # nothing it holds is liked: offered as what is new
+    assert got[-1] == (w["war"], "c1") and "series" not in feed["items"][0]
+    followed = json.loads(watch.home(lib.index, {"noor-vance"}, drawn=False))["items"][0]["why"]
     assert followed == "By Noor Vance, whom you follow"
 
 
 def test_home_chips_narrow_it_to_a_kind_or_a_value(shelf):
     lib, w = shelf
     assert _home(lib, "t:anime") == [(w["otter"], "c1")]
-    assert _home(lib, "v:tags:slow life") == [(w["roof"], "c1"), (w["otter"], "c1")]
+    assert set(_home(lib, "v:tags:slow life")) == {(w["roof"], f"c{i}") for i in (1, 2, 3)} | {
+        (w["almanac"], "c2"), (w["almanac"], "c3"), (w["otter"], "c1")}
     chips = watch.chips(lib.index, set())
     assert {c["v"] for c in chips["types"]} == {"manga", "anime"}
     assert {"field": "authors", "value": "Noor Vance"} in chips["values"]
@@ -323,7 +332,7 @@ def test_the_search_finds_works_by_name_and_people_and_leads_with_the_value(shel
     assert feed["value"] == {"field": "authors", "value": "Noor Vance", "n": 2}
     assert set(_entries(feed)) == {(w["almanac"], "c2"), (w["roof"], "c1")}
     named = json.loads(watch.search(lib.index, "tin roof"))
-    assert _entries(named) == [(w["roof"], "c1")] and named["items"][0]["series"] is True
+    assert _entries(named) == [(w["roof"], "c1")]
     assert _entries(watch.search(lib.index, "noor", kind="video")) == []
     assert json.loads(watch.search(lib.index, "  "))["items"] == []
 
@@ -343,10 +352,13 @@ def test_suggestions_offer_values_and_works_and_the_last_searches(shelf):
 def test_what_comes_next_is_the_closest_work_and_the_chips_narrow_it(shelf):
     lib, w = shelf
     got = json.loads(watch.related(lib.index, set(), w["roof"]))
-    assert _entries(got)[:2] == [(w["almanac"], "c2"), (w["otter"], "c1")]
+    assert _entries(got)[:3] == [(w["almanac"], "c2"), (w["almanac"], "c3"), (w["otter"], "c1")]
     assert got["items"][0]["why"] == "Also by Noor Vance"
-    assert _entries(watch.related(lib.index, set(), w["roof"], "v:authors:Noor Vance")) == [(w["almanac"], "c2")]
-    assert _entries(watch.related(lib.index, set(), w["roof"], "unseen"))[0] == (w["otter"], "c1")
+    order = _entries(got)
+    assert order.index((w["almanac"], "c1")) > order.index((w["otter"], "c1"))  # what was seen sinks
+    assert _entries(watch.related(lib.index, set(), w["roof"], "v:authors:Noor Vance")) == [
+        (w["almanac"], "c2"), (w["almanac"], "c3"), (w["almanac"], "c1")]
+    assert (w["almanac"], "c1") not in _entries(watch.related(lib.index, set(), w["roof"], "unseen"))
     with TestClient(create_app(lib)) as c:
         assert c.get("/api/watch/related", params={"title": w["roof"], "cursor": "x"}).status_code == 400
         assert c.get("/api/watch/related", params={"title": "gone"}).status_code == 404
@@ -391,7 +403,7 @@ def test_a_work_rated_low_counts_against_its_people(tmp_path):
     lib.patch_user(bad, UserPatch(rating=1, read={"c1": "read", "c2": "read"}, seen=["c1"]))
     more = _work(lib, tmp_path, "More Grim", authors=["Grim"], added=60)
     fresh = _work(lib, tmp_path, "Plain", authors=["Someone"], added=60)
-    feed = json.loads(watch.home(lib.index, set()))
+    feed = json.loads(watch.home(lib.index, set(), drawn=False))
     assert _entries(feed) == [(fresh, "c1"), (more, "c1")]  # what counts against you comes last
     assert all("Grim" not in i["why"] for i in feed["items"])
     lib.close()
@@ -411,7 +423,7 @@ def test_the_search_keeps_to_what_was_asked_and_escapes_what_is_typed(shelf):
     lib, w = shelf
     lib.patch_user(w["roof"], UserPatch(seen=["c1"]))
     unseen = json.loads(watch.search(lib.index, "tin roof", unseen=True))
-    assert _entries(unseen) == [(w["roof"], "c2")] and unseen["items"][0]["series"] is True
+    assert _entries(unseen) == [(w["roof"], "c2")]
     assert _entries(watch.search(lib.index, "_")) == [] and watch.suggest(lib.index, "%")["series"] == []
     newest = _entries(watch.search(lib.index, "o", recent=True))
     assert newest[0] == (w["war"], "c1")
@@ -444,3 +456,162 @@ def test_the_last_searches_are_kept_to_a_few(shelf):
         state.searched(f"q{i}")
     assert state.searches() == [f"q{i}" for i in range(11, 11 - watch.RECENT_SEARCHES, -1)]
 
+
+
+def _translated(lib: Library, tmp_path, name: str, nums=("1", "2"), langs=("en", "uk"), type_="manga",
+                added: float = 40) -> str:
+    """A work whose every chapter came in each language."""
+    rows = [ChapterRow(id=f"c{n}{lang}", num=n, lang=lang) for n in nums for lang in langs]
+    tid = lib.create(DraftIn(meta=TitleMeta(title=name, type=type_), chapters=rows)).id
+    for r in rows:
+        lib.attach_chapter_media(tid, num=r.num, lang=r.lang, group="", chapter_id=r.id,
+                                 src=_zip(tmp_path / f"{tid}{r.id}.zip"), sidecar={"downloadedAt": _at(added)})
+    return tid
+
+
+def test_the_translations_of_a_chapter_are_one_card_in_the_language_last_read(tmp_path, clock):
+    lib = Library(tmp_path / "v")
+    tid = _translated(lib, tmp_path, "Polyglot")
+    assert _home(lib) == [(tid, "c1en"), (tid, "c2en")]  # one card a chapter, not one a translation
+    lib.patch_user(tid, UserPatch(seen=["c1uk"], read={"c1uk": "read"}))
+    assert _home(lib) == [(tid, "c2uk")]  # read in Ukrainian: chapter 1 is read, and 2 comes in Ukrainian
+    assert _home(lib, "continue") == [(tid, "c2uk")]
+    assert _entries(watch.following(lib.index, set())) == []
+    lib.patch_user(tid, UserPatch(fav=True))
+    assert [e for _, e in _entries(watch.following(lib.index, set()))] == ["c2en", "c1en"]
+    lib.close()
+
+
+def test_beside_an_episode_come_episodes_first(tmp_path):
+    lib = Library(tmp_path / "v")
+    show = lib.create(DraftIn(meta=TitleMeta(title="Show", type="anime", tags=["sea"]),
+                              chapters=[ChapterRow(id="e1", num="1")])).id
+    lib.attach_chapter_media(show, num="1", lang="", group="", chapter_id="e1", src=_mp4(tmp_path / "s.mp4"),
+                             sidecar={"filename": "s.mp4"})
+    other = lib.create(DraftIn(meta=TitleMeta(title="Other Show", type="anime"),
+                               chapters=[ChapterRow(id="e1", num="1")])).id
+    lib.attach_chapter_media(other, num="1", lang="", group="", chapter_id="e1", src=_mp4(tmp_path / "o.mp4"),
+                             sidecar={"filename": "o.mp4"})
+    manga = _work(lib, tmp_path, "Sea Manga", tags=["sea"])
+    assert _entries(watch.related(lib.index, set(), show, entry_id="e1")) == [(other, "e1"), (manga, "c1")]
+    lib.close()
+
+
+def test_the_feeds_keep_to_the_librarys_filters(shelf):
+    lib, w = shelf
+    with TestClient(create_app(lib)) as c:
+        got = c.get("/api/watch/home", params={"f": "tags:night"}).json()
+        assert {i["entry"]["titleId"] for i in got["items"]} == {w["roof"]}
+        near = c.get("/api/watch/related", params={"title": w["roof"], "nf": "authors:Noor Vance"}).json()
+        assert w["almanac"] not in {i["entry"]["titleId"] for i in near["items"]}
+
+
+def test_a_values_page_lists_the_entries_of_the_works_that_hold_it(shelf):
+    lib, w = shelf
+    feed = json.loads(watch.value(lib.index, "tags", "slow life"))
+    assert (feed["works"], feed["entries"]) == (3, 7)
+    assert {t for t, _ in _entries(feed)} == {w["almanac"], w["roof"], w["otter"]}
+    assert _entries(watch.value(lib.index, "authors", "Noor Vance", kind="video")) == []
+
+
+def test_the_search_finds_works_by_a_tag_they_hold(shelf):
+    lib, w = shelf
+    feed = json.loads(watch.search(lib.index, "night"))
+    assert {t for t, _ in _entries(feed)} == {w["roof"]}
+    assert feed["value"]["value"] == "night"
+
+
+def test_each_home_is_drawn_anew_and_what_is_closest_is_likelier_to_come_early_never_sure_to(tmp_path):
+    lib = Library(tmp_path / "v")
+    loved = _work(lib, tmp_path, "Loved", authors=["Amy"], tags=["calm"])
+    lib.patch_user(loved, UserPatch(rating=5, read={"c1": "read"}, seen=["c1"]))
+    best = _work(lib, tmp_path, "More Amy", authors=["Amy"], tags=["calm"])
+    alike = [_work(lib, tmp_path, f"Calm {i}", authors=[f"P{i}"], tags=["calm"]) for i in range(8)]
+    plain = [_work(lib, tmp_path, f"Plain {i}", authors=[f"Q{i}"], tags=[f"t{i}"], added=40 + i) for i in range(6)]
+    orders = [[t for t, _ in _entries(watch.home(lib.index, set(), seed=s, limit=40, remember=False))] for s in range(40)]
+    assert all(set(o) == {best, *alike, *plain} for o in orders)  # the same entries, every time
+    firsts = Counter(o[0] for o in orders)
+    assert len(firsts) > 3  # no one work holds the top
+    assert firsts[best] == max(firsts.values())  # the closest comes first the most often
+    lib.close()
+
+
+def test_what_home_offered_and_you_passed_by_sinks_until_you_open_it(tmp_path):
+    lib = Library(tmp_path / "v")
+    loved = _work(lib, tmp_path, "Loved", authors=["Amy"], tags=["calm"])
+    lib.patch_user(loved, UserPatch(rating=5, read={"c1": "read"}, seen=["c1"]))
+    for i in range(12):
+        _work(lib, tmp_path, f"Calm {i}", authors=[f"P{i}"], tags=["calm"], rows=2)
+    titles = lambda feed: [t for t, _ in _entries(feed)]  # noqa: E731
+    first = set(titles(watch.home(lib.index, set(), seed=1, limit=4)))  # noted as offered
+    assert {r["id"] for r in lib.index.offered()} == first
+    for _ in range(2):  # offered three times over, and passed by
+        watch._note_offered(lib.index, set(), sorted(first))
+    # where a work stands, on average over Homes drawn: 0 — first, 1 — last
+    at = lambda w: sum(h.index(w) / len(h) for h in homes) / len(homes)  # noqa: E731
+    draw = lambda: [titles(watch.home(lib.index, set(), seed=s, limit=60, remember=False)) for s in range(20)]  # noqa: E731
+    homes = draw()
+    assert all(at(w) > 0.7 for w in first)  # what was passed by comes late, as a rule
+    opened = sorted(first)[0]
+    lib.patch_user(opened, UserPatch(seen=["c1"]))  # opened since: forgiven
+    homes = draw()
+    assert all(at(opened) < at(w) - 0.2 for w in first - {opened})
+    watch._note_offered(lib.index, set(), [opened])  # offered again: it starts over at one
+    assert {r["id"]: r["n"] for r in lib.index.offered()}[opened] == 1.0
+    homes = draw()
+    assert all(at(opened) < at(w) - 0.2 for w in first - {opened})
+    lib.close()
+
+
+def test_home_is_drawn_without_what_it_offered_when_that_cannot_be_read(shelf, monkeypatch):
+    lib, w = shelf
+
+    def broken(*_a, **_k):
+        raise sqlite3.OperationalError("disk I/O error")
+    monkeypatch.setattr(lib.index, "offered", broken)
+    monkeypatch.setattr(lib.index, "note_offered", broken)
+    with TestClient(create_app(lib)) as c:
+        got = c.get("/api/watch/home")
+        assert got.status_code == 200 and got.json()["items"]
+
+
+def test_with_nothing_to_go_on_home_does_not_list_one_series_through(tmp_path):
+    lib = Library(tmp_path / "v")
+    for i in range(4):
+        _work(lib, tmp_path, f"Work {i}", authors=[f"P{i}"], rows=5, added=10 + i)
+    for drawn in (False, True):
+        got = [t for t, _ in _entries(watch.home(lib.index, set(), limit=6, drawn=drawn, seed=3, remember=False))]
+        assert len(set(got)) > 2, got
+    lib.close()
+
+
+def test_new_lists_a_label_until_any_translation_is_seen_and_keeps_to_the_filters(tmp_path):
+    lib = Library(tmp_path / "v")
+    tr = _translated(lib, tmp_path, "Translated", added=2)
+    lib.patch_user(tr, UserPatch(seen=["c1uk"]))
+    other = _work(lib, tmp_path, "Other", tags=["night"], added=3)
+    new = lambda only=None: _entries(watch.home(lib.index, set(), "new", only=lambda: only))  # noqa: E731
+    assert [e for t, e in new() if t == tr] == ["c2en"]  # chapter 1 is seen, in Ukrainian
+    assert {t for t, _ in new({other})} == {other}
+    lib.close()
+
+
+def test_the_search_finds_works_by_what_they_are_about_not_by_their_kind(shelf):
+    lib, _ = shelf
+    assert _entries(watch.search(lib.index, "manga")) == []
+
+
+def test_a_values_page_comes_in_pages_and_says_its_counts_once(shelf):
+    lib, _ = shelf
+    ask = {"field": "tags", "value": "slow life"}
+    with TestClient(create_app(lib)) as c:
+        page = c.get("/api/watch/value", params=ask).json()
+        assert page["works"] == 3
+        seen = [(i["entry"]["titleId"], i["entry"]["id"]) for i in page["items"]]
+        while page["next"]:
+            page = c.get("/api/watch/value", params={**ask, "cursor": page["next"]}).json()
+            assert "works" not in page
+            seen += [(i["entry"]["titleId"], i["entry"]["id"]) for i in page["items"]]
+        assert len(seen) == len(set(seen)) == 7
+        assert c.get("/api/watch/value", params={**ask, "kind": "pages"}).json()["works"] == 3
+        assert c.get("/api/watch/value", params={**ask, "kind": "video"}).json()["works"] == 0

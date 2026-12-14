@@ -51,7 +51,7 @@ The version has ONE source, `app-meta.json`; never hand-edit a version anywhere 
   (`.longbox/session.json`) verifies the whole vault; the shell closes the library through
   `POST /api/close` before it stops the sidecar.
 - **Lists are cards:** every index write keeps the title's card, its filter values and its
-  entries' cards with its row (`title_cards_v1`, `title_values_v1`, `entry_cards_v1`); a listing,
+  entries' cards with its row (`title_cards_v1`, `title_values_v1`, `entry_cards_v2`); a listing,
   a facet or a Watch feed never parses a document.
 - **Provenance rule:** automatic capture may write only into `auto`/empty fields — a manual edit
   is untouchable.
