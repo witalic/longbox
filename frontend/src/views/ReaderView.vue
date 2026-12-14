@@ -14,7 +14,7 @@ import { api } from '../api'
 import { markForward, markSeen, setPosition, setReaderPrefs, store, titleById } from '../store'
 import { closeReader, keepReaderSpot } from '../nav'
 import {
-  READ_COLOR as readColor, coverStyle, filterOptions, formatDuration, groupByNum, hueFor,
+  READ_COLOR as readColor, coverStyle, filterOptions, formatDuration, groupByNum, hueFor, translationLike,
   isReadable, mediaLabel, opensSection, orderedChaptersOf, readerPrefsOf, type Chapter, type Title,
 } from '../data'
 import { bindingsFor, keyLabel, matches } from '../keys'
@@ -109,9 +109,7 @@ function chapterAt(offset: 1 | -1): Chapter | undefined {
   if (i < 0) return offset > 0 ? rows[0] : undefined
   const next = nodes[i + offset]
   if (next === undefined) return undefined
-  return next.rows.find((c) => c.lang === cur?.lang && c.group === cur?.group)
-    ?? next.rows.find((c) => c.lang === cur?.lang)
-    ?? next.rows[0]
+  return translationLike(next.rows, cur)
 }
 
 // the sidebar list, grouped by label (same tree as the title page)

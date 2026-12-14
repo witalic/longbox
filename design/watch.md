@@ -194,8 +194,10 @@ never by a meta commit.
 - **Follow** is the favourite mark people already have (`authors.json`), given to every value
   with a page.
 - **Later**, **Not interested**, **the history's pause** and **the recent searches** live in one
-  vault document, `watch.json`.
-- **The index** gains an entry's card beside its title's (`entry_cards_v1`): kind, number, name,
+  vault document, `watch.json`. What Home offered lately is a tuning signal, not the user's: the
+  index keeps it (`offered_v1`, beside the journal, kept across a rebuild), so scrolling Home never
+  rewrites the document that holds Later.
+- **The index** gains an entry's card beside its title's (`entry_cards_v2`): kind, number, name,
   section, language, added, length, read state, position, last seen, and the stills' version. It
   is written with the title's row, as every card is, so a feed never opens a document.
 
@@ -236,15 +238,42 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
    - The episode that was marked watched when opened (§11) — fixed first.
    - The history's feed, `/api/watch/history`, with its tests. The other feeds come with the
      screens that list them.
-2. **Watch, for video.**
+2. **Watch, for video** — done 2026-12-14.
    - The world, its strip and its rail; Home, Following, History, Later, Favourites, and their
-     feeds.
+     feeds. A ranking is worked out on its first page and kept under the cursor's token, so the
+     next pages are slices of one order and an entry opened meanwhile shifts nothing.
    - The watch page with the player and the series; the search.
+   - As the owner used it (2026-12-14), it changed:
+     - **the unit is the entry everywhere** — Home and what comes next rank episodes and chapters,
+       a work's in its order, each a step (`SERIES_STEP`) below the one before; the translations
+       of one label are one card, in the language last opened (`entry_cards_v2` holds `num` and
+       `lang`); the playlist is one row a label, with the language switched under the stage;
+     - **Home is drawn, not sorted**: a work's worth, measured against how far apart the works
+       are, is how likely it comes early (a Gumbel lot each, drawn anew for each Home), and a work
+       Home offered and you did not open since sinks — the index keeps what Home offered
+       (`offered_v1`: a count fading by half in three days, let go after two weeks without an
+       offer, started over once the work is opened). A sorted Home showed the same cards every
+       time;
+     - **what comes next** has plain rules: the same kind first, then the work's people, then its
+       rarer values, then what you like; chips and the library's **Filters** narrow it, as they do
+       Home (the filters are the library's own block, kept with the tab);
+     - **a card opens a tab of its own** (middle-click: behind); what the watch page opens — the
+       series' entries, what comes next — is a step in its tab. Another entry of the same work
+       keeps the page (`pageKey`): the playlist and the scroll stay;
+     - **a chapter, a strip or a set reads on the stage** (`PageStage`: a page at a time or one
+       strip, the left third back, the reader's keys) — pulled in from phase 3;
+     - **an author's or a tag's page** in Watch — its counts and its entries, newest first, by
+       kind — pulled in from phase 4; the search finds works by a value they hold, and a value
+       it offers opens its page;
+     - the search sits in the middle of the top, as a media site's does; cards are wider.
+   - Not yet: Theater, the rail's *Following* list and Explore, *Follow* on the watch page, the
+     history's pause and clear, Watch's tabs coming back at the next launch.
 3. **Watch, for pages.**
-   - `PageSurface` out of the reader.
-   - Chapters, strips and sets on the stage; Theater and full screen.
+   - `PageSurface` out of the reader, shared by the reader and the stage (the stage has its own
+     for now); spreads and the reader's fits on the stage.
+   - Theater and full screen for a video.
 4. **Values' pages and following.**
-   - The channel page, Explore, Follow on every value.
+   - The channel page proper (its picture, description, Follow), Explore, Follow on every value.
    - Not interested, Start over, the history's pause and clear.
 
 ## 10. Decisions (approved 2026-12-14)

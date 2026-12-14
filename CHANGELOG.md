@@ -6,6 +6,18 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+### Added
+- **Watch, the vault as a place to watch and read.** A section of its own above the library, with
+  its own tabs, laid out as a video site: its unit is one episode or chapter. **Home** recommends
+  episodes and chapters you have not seen, worked out on this computer from what you rated,
+  marked, finished and opened lately — never sent anywhere — drawn anew each time, what you passed
+  by sinking; chips for what you are in (*Continue*), what is *New to you*, a kind or a value you
+  like, and the library's filters. **Following**, **History**, **Favourites** and **Later** are
+  feeds of their own, and every author and tag has a page. A card opens the **watch page** in a
+  tab of its own: an episode plays and a chapter or a set reads right there, the series beside it
+  as a playlist (one row a chapter, in the language you read) with *Autoplay*, and what comes next
+  under it. A series opens as a playlist, and the search finds works by name, people or tag.
+
 ### Changed
 - **The vault keeps a history.** Each title now notes when each of its episodes and chapters was
   last opened, and the page a chapter was left at, as an episode's second was — the history the

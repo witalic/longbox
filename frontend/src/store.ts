@@ -20,7 +20,7 @@ import { stopCaptureFor } from './pagecapture'
 import type { AppTab } from './nav'
 
 export type View = 'library' | 'title' | 'reader' | 'authors' | 'page' | 'sources' | 'metadata' | 'import'
-  | 'activity' | 'settings' | 'browser'
+  | 'activity' | 'settings' | 'browser' | 'watch'
 export type Density = 'grid' | 'dense' | 'expanded'
 export type ThemePref = 'dark' | 'light' | 'system'
 

@@ -11,6 +11,7 @@ import {
   refreshSources, reloadIfChanged, store, type LibraryFilters, type View,
 } from './store'
 import { adoptChildren, forgetOpeners, inStripOrder, insertionIndex, nextAfterClose, type Opening } from './tabstrip'
+import { forgetWatchTitle } from './watch'
 
 // Everything the app shows is a PLACE. An app tab holds one, the trail that
 // led to it (Back / Forward) and — kept alive by TabHost — what was done there,
@@ -233,6 +234,7 @@ export function openTitleBackground(id: string, from: OpenedFrom = 'page') {
 function forgetTitleTabs(id: string) {
   const gone = store.tabs.filter((t) => (t.place.kind === 'title' || t.place.kind === 'reader') && t.place.id === id)
   for (const t of gone) dropTab(t.id)
+  forgetWatchTitle(id)
 }
 // Closing is the only thing that forgets. The home tab stays; a tab holding
 // unsaved work asks first.
@@ -390,9 +392,9 @@ export const sections: Record<Section, AppTab> = reactive({
 export function isSection(view: View): view is Section {
   return (SECTIONS as readonly string[]).includes(view)
 }
-// the window shows something no app tab holds: the web, Sources, a section
+// the window shows something no app tab holds: the web, Sources, Watch, a section
 function offTabs(): boolean {
-  return store.view === 'browser' || store.view === 'sources' || isSection(store.view)
+  return store.view === 'browser' || store.view === 'sources' || store.view === 'watch' || isSection(store.view)
 }
 export function openSection(kind: Section) {
   store.view = kind

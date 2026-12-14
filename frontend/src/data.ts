@@ -219,6 +219,30 @@ export interface DraftCommit {
   chapters: ChapterRow[]
 }
 
+// ---- Watch (design/watch.md) ----
+// One entry as a feed lists it: the entry as its title shows it, and whose it is.
+export interface EntryCard extends Chapter {
+  titleId: string
+  order: number // its place in its title's order
+}
+// a card in a feed, and why it is there; `series` — it stands for its whole series
+export interface WatchItem { entry: EntryCard; why?: string; series?: boolean }
+export interface WatchFeed {
+  items: WatchItem[]
+  titles: TitleCard[] // the titles the items belong to
+  next: string        // where the next page starts; '' — there is none
+  value?: { field: string; value: string; n: number } | null // a search's best-matching value
+  works?: number   // a value's page, on its first: how many works hold it…
+  entries?: number // …and how many entries they have
+}
+export interface WatchChips { types: { v: string; n: number }[]; values: { field: string; value: string }[] }
+export interface WatchSuggest {
+  values: { field: string; value: string; n: number }[]
+  series: { id: string; title: string; type: string }[]
+  recent: string[]
+}
+export type WatchKind = '' | 'video' | 'pages' | 'set'
+
 export interface UserPatch {
   fav?: boolean
   rating?: number
@@ -992,14 +1016,25 @@ export function filterOptions<T>(rows: T[], pick: (row: T) => string): { v: stri
 
 // Group chapter-like rows by their label (num), first-seen order kept — the
 // shared tree grammar of the title page, the reader sidebar and the dock.
-export function groupByNum<T extends { num: string }>(rows: T[]): { num: string; rows: T[] }[] {
+// `apart`: a row without a label is one of its own (Watch's playlist, whose
+// unnumbered film is not one entry with every other extra).
+export function groupByNum<T extends { num: string }>(rows: T[], apart = false): { num: string; rows: T[] }[] {
   const order: string[] = []
-  const by = new Map<string, T[]>()
-  for (const r of rows) {
-    if (!by.has(r.num)) { by.set(r.num, []); order.push(r.num) }
-    by.get(r.num)!.push(r)
-  }
-  return order.map((num) => ({ num, rows: by.get(num)! }))
+  const by = new Map<string, { num: string; rows: T[] }>()
+  rows.forEach((r, i) => {
+    const key = apart && !r.num ? `\0${i}` : r.num
+    if (!by.has(key)) { by.set(key, { num: r.num, rows: [] }); order.push(key) }
+    by.get(key)!.rows.push(r)
+  })
+  return order.map((key) => by.get(key)!)
+}
+
+// The translation of a label to go on in: the language and group of the one
+// being read, else its language, else the label's first.
+export function translationLike<T extends { lang: string; group: string }>(rows: T[], like?: { lang: string; group: string }): T | undefined {
+  return rows.find((c) => c.lang === like?.lang && c.group === like?.group)
+    ?? rows.find((c) => c.lang === like?.lang)
+    ?? rows[0]
 }
 
 // A section heading opens wherever the part changes — in display order, so a

@@ -14,21 +14,23 @@ import { confirmDiscard, discardDraft } from '../draft'
 import { newLibraryTab, showDraft } from '../nav'
 import { PAGE_PRESS } from '../popover'
 import {
-  appTabs, closeStripTab, closeStripTabs, draftTab, duplicatePage, moveStripTab, onDraft, pinStripTab,
-  showStripTab, stripMode, webTabs, type Tab,
+  closeStripTab, closeStripTabs, draftTab, duplicatePage, moveStripTab, onDraft, pinStripTab,
+  showStripTab, stripMode, stripTabs, type Tab,
 } from '../striptabs'
+import { newWatchTab } from '../watch'
 import { putToSleep } from '../tabsleep'
 import { TAB_GAP, TAB_MAX, tabWidth } from '../tabstrip'
 
-const tabs = computed(() => (stripMode.value === 'web' ? webTabs.value : appTabs.value))
+const tabs = computed(() => stripTabs.value)
 const docked = computed(() => tabs.value.filter((t) => t.home || t.pinned))
 const flowing = computed(() => tabs.value.filter((t) => !t.home && !t.pinned))
 const playing = (t: Tab) => !!t.web?.audible && !t.web.muted
 
 // The "+" opens a new tab OF THE WORLD the strip belongs to: a page on the
-// homepage in the web's, a fresh library tab in the app's.
+// homepage in the web's, Home in Watch's, a fresh library tab in the app's.
 function newStripTab() {
   if (stripMode.value === 'web') newTab()
+  else if (stripMode.value === 'watch') newWatchTab()
   else newLibraryTab()
 }
 async function closeDraft() {
@@ -346,7 +348,7 @@ function card(t: Tab) {
         <Icon v-if="past[side].playing" class="loud" name="sound" :size="12" />
       </button>
     </div>
-    <button ref="plusEl" class="tabnew" :title="stripMode === 'web' ? 'New browser tab' : 'New library tab'" @click="newStripTab">
+    <button ref="plusEl" class="tabnew" :title="stripMode === 'web' ? 'New browser tab' : stripMode === 'watch' ? 'New Watch tab: Home' : 'New library tab'" @click="newStripTab">
       <Icon name="plus" :size="14" />
     </button>
 

@@ -9,6 +9,7 @@ folder you own, which it organizes, searches, reads and plays, with a browser bu
 bringing things home.
 
 - [The vault](#the-vault)
+- [Watch](#watch)
 - [Library](#library)
 - [Capture browser](#capture-browser)
 - [Sources](#sources)
@@ -83,6 +84,50 @@ If the vault drops while the app is open, the app stops using it: nothing is rea
 nothing is written anywhere until it is back, the browser's pages and running transfers are
 stopped, and the window says what stopped. When the vault answers again the app restarts into it
 and reopens your tabs.
+
+## Watch
+
+Watch is the vault as a place to watch and read, first in the sidebar, above the library. Its
+unit is one episode or one chapter — a film or a single set is shown as itself — and it is laid
+out as a video site: the search on top, feeds of cards that keep coming as you scroll, chips over
+them for what they show.
+
+- **Home** recommends episodes and chapters you have not seen — a work's in its order, each a step
+  below the one before, so a series does not fill the feed; the translations of one chapter are
+  one card, in the language you last read it in. It is worked out on this computer from the vault
+  alone — what you rated (below three counts against), marked ♥, finished and opened lately, and
+  the authors you marked ♥ on their pages — with rare tags and people counting more than common
+  ones, no more than two cards of eight from one person, and one in eight from outside what you
+  like. It is drawn anew each time you open it: what is closest to what you like is likelier to
+  come early, never sure to, and what Home offered before and you passed by sinks for a few days
+  (until you open it). Each card says why it is offered. The chips narrow it: **Continue** (what
+  you are in, by its next entry), **New to you** (what came in the last two weeks), the kinds the
+  vault holds and the values you like most; **Filters** opens the library's own filters on it.
+- **Following** lists what came from the authors you follow and your favourite works, newest
+  first; **History**, what you opened, by day, with where you stopped; **Favourites**, the works you
+  marked ♥; **Later**, what you put by from a card's ⋯ or the watch page, with *Play all* and
+  *Shuffle*.
+- **The watch page** — a card opens it in a tab of its own (middle-click: behind). The stage plays
+  an episode, or shows a chapter or a set a page at a time or as one strip (click the left third
+  to go back, the rest to go on; the reader's keys turn the pages), counting it read at its last
+  page and keeping where you stopped. Under it: its name, its author (their page), your rating, ♥,
+  *Mark watched*, *Later*, and its description and tags (each its page); a chapter held in more
+  than one language switches language there. Beside it, the series as a playlist, one row a
+  chapter or episode — *Autoplay* goes on to the next in the same language — and what comes next:
+  the same kind first (an episode beside an episode), then what shares its people, then its rarer
+  tags, narrowed by chips and by the library's **Filters**. What it opens stays in this tab: the
+  mouse's back button or Alt+← returns. Played from *Later*, it goes on through Later.
+- **A person's or a tag's page** — a click on an author or a tag, anywhere in Watch: its name,
+  how many works and entries hold it, and their episodes and chapters, the newest first, by kind.
+  *Its page in the library* opens the full page, with its picture and description.
+- **A series** opens as a playlist: its picture, *Continue* or *Start*, *Shuffle*, and its
+  entries in order under their volumes or seasons, one row a chapter, in the language you pick.
+- **The search**, in the middle of the top, offers your last searches, then — as you type — the
+  values (each to its page) and the works whose names hold what you typed. Enter lists the works
+  by name, by people or by a tag they hold, and the entries by their own name, the matching value
+  first; chips narrow them to a kind, to what you have not seen, or put the newest first.
+- **Tabs** — Watch has its own strip. A click opens the place in the tab in front, the mouse's back
+  button (or Alt+←) returns; a middle-click opens it in a new tab behind; **+** opens Home.
 
 ## Library
 

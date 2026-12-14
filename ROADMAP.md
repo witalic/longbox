@@ -11,11 +11,13 @@ host — its unit one episode or chapter, feeds that keep coming, a watch page w
 what comes next beside the stage, a page for every value, recommendations worked out from the
 vault alone. In four phases, each a release:
 
-1. the entries in the index, and a history of what was opened and where it stopped;
+1. the entries in the index, and a history of what was opened and where it stopped — in;
 2. Watch for video: its world, strip and rail, Home, Following, History, Later, the watch page and
-   the search;
-3. Watch for pages: the reader's pages as a stage of their own, for chapters, strips and sets;
-4. values' pages and following: the channel page, Explore, Not interested.
+   the search — in, with chapters and sets read on the stage and a page for every author and tag;
+3. Watch for pages: one page surface shared by the reader and the stage, spreads and fits on the
+   stage; Theater;
+4. following: the channel page proper, Explore, Not interested; Watch's tabs back at the next
+   launch.
 
 **Then**:
 

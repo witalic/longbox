@@ -35,12 +35,16 @@ import ValuePeek from './components/ValuePeek.vue'
 import VaultLost from './components/VaultLost.vue'
 import SourcesView from './views/SourcesView.vue'
 import BrowserView from './views/BrowserView.vue'
+import WatchHost from './components/WatchHost.vue'
+import WatchRail from './components/WatchRail.vue'
+import { newWatchTab, showWatch, watchBack, watchForward, watchSaid, watchState, type WatchTab } from './watch'
 
 // The destinations. Browsing BY a field is not one of them: it is the library
 // seen through an axis, and you enter it by picking that axis in the rail below
 // — which is also where you leave it. A nav item for it duplicated the rail and
 // read like a second browser.
 const nav = [
+  { key: 'watch', label: 'Watch', icon: 'watch' },
   { key: 'library', label: 'Library', icon: 'library' },
   { key: 'web', label: 'Web', icon: 'browser' },
   { key: 'sources', label: 'Sources', icon: 'sources' },
@@ -52,6 +56,7 @@ const nav = [
 
 // what the window shows — a section, or the app tab in front — lights its line
 function navActive(key: string): boolean {
+  if (key === 'watch') return store.view === 'watch'
   if (key === 'web') return store.view === 'browser'
   if (key === 'sources') return store.view === 'sources'
   if (isSection(store.view)) return key === store.view
@@ -61,33 +66,38 @@ function navActive(key: string): boolean {
 // moving around; no guard is needed here (discarding is what asks). A section
 // is a screen of its own, as it was left.
 function navClick(key: string) {
-  if (key === 'web') openBrowse()
+  if (key === 'watch') showWatch()
+  else if (key === 'web') openBrowse()
   else if (key === 'sources') showSources()
-  // From the web, Library is the way back: to the app tab that was left there,
-  // whatever it holds (as Web returns to the page you were on). Within the app
-  // it is the library itself.
-  else if (key === 'library') { if (stripMode.value === 'web') showApp(); else goLibrary() }
+  // From the web or Watch, Library is the way back: to the app tab that was left
+  // there, whatever it holds (as Web returns to the page you were on). Within the
+  // app it is the library itself.
+  else if (key === 'library') { if (stripMode.value !== 'app') showApp(); else goLibrary() }
   else openSection(key as Section)
 }
 
-// Back / Forward for the app tab in front: Alt+← / Alt+→ and the mouse's side
-// buttons. In the web the page's own history answers them.
+// Back / Forward for the tab in front: Alt+← / Alt+→ and the mouse's side
+// buttons — an app tab's, or a Watch tab's (which has no buttons for them). In
+// the web the page's own history answers them.
+const walks = () => (stripMode.value === 'watch' ? [watchBack, watchForward]
+  : stripMode.value === 'app' && !isSection(store.view) ? [goBack, goForward] : null)
 function onHistoryKey(e: KeyboardEvent) {
-  if (stripMode.value !== 'app' || isSection(store.view) || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  const walk = walks()
+  if (!walk || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
   if (e.code === 'ArrowLeft') {
     e.preventDefault()
-    goBack()
+    walk[0]()
   } else if (e.code === 'ArrowRight') {
     e.preventDefault()
-    goForward()
+    walk[1]()
   }
 }
 function onHistoryButton(e: MouseEvent) {
-  if (stripMode.value !== 'app' || isSection(store.view) || (e.button !== 3 && e.button !== 4)) return
+  const walk = walks()
+  if (!walk || (e.button !== 3 && e.button !== 4)) return
   e.preventDefault()
   if (e.type !== 'mouseup') return
-  if (e.button === 3) goBack()
-  else goForward()
+  walk[e.button === 3 ? 0 : 1]()
 }
 onMounted(() => {
   window.addEventListener('keydown', onHistoryKey)
@@ -124,7 +134,25 @@ function hostOf(id: string): Component {
   }
   return host
 }
-const keptIds = computed(() => [...Object.values(sections), ...store.tabs].map((t) => t.id))
+// Watch's tabs are kept the same way, each by a host of its own
+const watchHosts = new Map<string, Component>()
+function watchHostOf(id: string): Component {
+  let host = watchHosts.get(id)
+  if (!host) {
+    host = defineComponent({
+      name: `tab-${id}`,
+      props: { tab: { type: Object as PropType<WatchTab>, required: true } },
+      setup: (props) => () => h(WatchHost, { tab: props.tab }),
+    })
+    watchHosts.set(id, host)
+  }
+  return host
+}
+const watching = computed(() => (store.view === 'watch' ? watchState.tabs.find((t) => t.id === watchState.activeId) ?? null : null))
+watch(() => watchState.tabs.map((t) => t.id), (open) => {
+  for (const id of watchHosts.keys()) if (!open.includes(id)) watchHosts.delete(id)
+})
+const keptIds = computed(() => [...Object.values(sections), ...store.tabs, ...watchState.tabs].map((t) => t.id))
 const keptHosts = computed(() => keptIds.value.map((id) => `tab-${id}`))
 watch(keptIds, (open) => {
   for (const id of hosts.keys()) if (!open.includes(id)) hosts.delete(id)
@@ -220,8 +248,10 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
     <aside class="side">
       <nav class="nav">
         <button v-for="n in nav" :key="n.key" class="navitem" :class="{ on: navActive(n.key) }"
-                :title="n.key === 'library' ? 'The library — middle-click for a new library tab' : n.label"
-                @click="navClick(n.key)" @mousedown.middle.prevent="n.key === 'library' && newLibraryTab({}, true)">
+                :title="n.key === 'library' ? 'The library — middle-click for a new library tab'
+                  : n.key === 'watch' ? 'Watch — middle-click for a new Watch tab' : n.label"
+                @click="navClick(n.key)"
+                @mousedown.middle.prevent="n.key === 'library' ? newLibraryTab({}, true) : n.key === 'watch' && newWatchTab(true)">
           <Icon :name="n.icon" :size="16" />{{ n.label }}
           <span v-if="n.key === 'web' && draftOpen" class="draftdot" title="A draft is open"></span>
           <span v-if="n.key === 'activity' && moving(liveRows)" class="meta hot">{{ moving(liveRows) }}</span>
@@ -230,6 +260,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
       <!-- Contextual rail: whichever view is on screen teleports its own
            section here (shelves, sources, groups). Empty is a valid state. -->
       <div id="siderail" class="siderail scroll">
+        <WatchRail v-if="store.view === 'watch'" />
         <!-- Shelves are navigation over GLOBAL state, so they stay put while you
              open a title or read one; the per-view sections teleport in below.
              A middle-click acts on the press: in a rail that scrolls, the press
@@ -320,6 +351,7 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
         <!-- every app tab but a title keeps its screen while it is open -->
         <KeepAlive :include="keptHosts">
           <component :is="hostOf(hosted.id)" v-if="hosted" :key="hosted.id" :tab="hosted" />
+          <component :is="watchHostOf(watching.id)" v-else-if="watching" :key="watching.id" :tab="watching" />
         </KeepAlive>
         <TitleView v-if="store.view === 'title'" />
         <ReaderView v-else-if="store.view === 'reader'" class="reader-host" />
@@ -334,6 +366,9 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
          shown: a refused upload, a failed reorder or delete simply did nothing. -->
     <div id="toasts" class="toasts">
       <Toast v-if="store.error" tone="danger" class="failed" @click="store.error = null">{{ store.error }}</Toast>
+      <Transition name="pass">
+        <Toast v-if="store.view === 'watch' && watchSaid" passing tone="good">{{ watchSaid }}</Toast>
+      </Transition>
       <Transition name="pass">
         <Toast v-if="store.notice" passing :tone="store.notice.going ? undefined : 'good'" :icon="store.notice.going ? 'download' : undefined"
                @mouseenter="noticeHeld" @mouseleave="noticeGoes(2000)">{{ store.notice.text }}

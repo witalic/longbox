@@ -218,6 +218,8 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 /* the quieter one: a tag, a value only some hold, one given from elsewhere */
 .chip.dashed { border-style: dashed; background: transparent; color: var(--tx2); }
 .chip.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+/* as tall as a control: the line of chips over a feed (design/watch.md) */
+.chip.big { height: var(--h-ctl); padding: 0 12px; font-size: var(--fs-ui); }
 .chip.on .meta { color: inherit; opacity: .7; }
 /* removable: an inline button at its end */
 .chip.rm { padding-right: 3px; }
@@ -243,6 +245,7 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--on-media); font: 600 var(--fs-small)/1 var(--sans); }
 .av.s20 { width: 20px; height: 20px; font-size: var(--fs-label); }
 .av.s40 { width: 40px; height: 40px; font-size: var(--fs-title); }
+.av.sq { border-radius: var(--r-box); } /* a value that is not a person (a tag, a studio): square */
 
 /* a text input, wherever one is typed into */
 .in {
@@ -262,6 +265,17 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 .inbox > svg { position: absolute; left: 10px; color: var(--tx3); pointer-events: none; }
 .inbox > .in { padding-left: 30px; padding-right: 28px; }
 .inbox > .iconbtn { position: absolute; right: 5px; }
+/* the search a page is built around (Watch's top): as tall as the chrome, a pill,
+   its button joined at the end */
+.inbox.big > svg { left: var(--sp-5); color: var(--tx2); }
+.inbox.big > .in { height: var(--h-chrome); padding-left: 42px; padding-right: 36px; border-radius: var(--r-pill) 0 0 var(--r-pill);
+  border-color: var(--tx3); background: var(--bg); font-size: var(--fs-body); }
+.inbox.big > .in:focus { border-color: var(--accent); }
+.inbox.big > .iconbtn { right: 76px; }
+.inbox.big > .go { flex: none; display: flex; align-items: center; justify-content: center; width: 64px; height: var(--h-chrome);
+  border: 1px solid var(--tx3); border-left: 0; border-radius: 0 var(--r-pill) var(--r-pill) 0; background: var(--panel2);
+  color: var(--tx); cursor: pointer; }
+.inbox.big > .go:hover { background: var(--hover); }
 /* a field and its label: the label above (.field), or beside it in a grid (.form) */
 .field { display: flex; flex-direction: column; gap: var(--sp-2); }
 .flabel { font: 500 var(--fs-small)/1.2 var(--sans); color: var(--tx2); }
@@ -400,6 +414,7 @@ html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
 .bar.done > span { background: var(--good); }
 .bar.bad > span { background: var(--danger); }
 .bar.quiet > span { background: var(--tx3); }
+.bar.media { background: var(--shade); } /* over a picture: the stage's pages */
 /* in the colour of the text it stands beside */
 .spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
 .spin.small { width: 12px; height: 12px; }
@@ -582,10 +597,34 @@ button.railsec:hover > .eyebrow { color: var(--tx2); }
 /* how far it has been read or watched, along the foot of a cover or a poster */
 .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--shade); }
 .prog > span { display: block; height: 100%; background: var(--accent); }
+.prog.quiet > span { background: var(--tx3); } /* watched or read through: done, not under way */
 /* only a tile or a cover that opens something says so when pointed at; .on is picked */
 .tile.link, .cover.link { cursor: pointer; }
 .tile.link:not(.on):hover .cover, .cover.link:not(.on):hover { outline: 1px solid var(--accent); outline-offset: 2px; }
 .tile.on .cover, .cover.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a clip (design/watch.md): an entry as a feed shows it — a 16:9 picture, its
+   maker's face beside its name, people and when; beside its text in a column
+   (.beside), smaller in a side column (.small) or a series' list (.tiny) */
+.tile.clip { gap: var(--sp-4); }
+.tile.clip .cover { aspect-ratio: 16 / 9; border-radius: var(--r-box); box-shadow: none; }
+.tile.clip .tt { font: 600 var(--fs-title)/1.35 var(--sans); height: 2.7em; margin-bottom: var(--sp-1); }
+.tile.clip.beside { flex-direction: row; align-items: flex-start; gap: var(--sp-5); }
+.tile.clip.beside > .cover { width: 320px; }
+.tile.clip.beside .tt { font: 500 var(--fs-title)/1.35 var(--sans); height: 2.7em; margin-bottom: var(--sp-2); }
+.tile.clip.beside.small, .tile.clip.beside.tiny { gap: var(--sp-3); }
+.tile.clip.beside.small > .cover { width: 168px; }
+.tile.clip.beside.tiny { align-items: center; }
+.tile.clip.beside.tiny > .cover { width: 100px; }
+.tile.clip.beside:is(.small, .tiny) .cover { border-radius: var(--r-ctl); }
+.tile.clip.beside:is(.small, .tiny) .tt { font: 600 var(--fs-ui)/1.35 var(--sans); height: 2.7em; margin-bottom: 2px; }
+/* …a row of a list (a series, Later): the row lights, not its picture */
+/* Watch's screens (design/watch.md): their frame, and a feed's group heads (Today, a season) */
+.wpage { padding: 0 var(--edge) var(--sp-7); }
+.ghead { font: 600 var(--fs-title)/1.3 var(--sans); color: var(--tx); }
+.tile.clip.inlist { padding: var(--sp-2); border-radius: var(--r-box); }
+.tile.clip.inlist:hover { background: var(--hover); }
+.tile.clip.inlist.on { background: var(--accentSoft); }
+.tile.clip.inlist.on .cover, .tile.clip.inlist.link:not(.on):hover .cover { outline: none; }
 /* a tile's geometry never follows its title: two lines are kept whether the
    title needs them or not, and the meta line clips rather than wraps */
 .tile .tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 2.6em; overflow: hidden; color: var(--tx); font: 600 var(--fs-ui)/1.3 var(--sans); }

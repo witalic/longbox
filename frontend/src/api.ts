@@ -6,7 +6,8 @@ import type {
   ImportPlan, ImportProfile, ImportReport, ImportScan, LooseFile, MetaAction, MetaField, MetaHeld, MetaPreview,
   MetaRun, MetaScope, MetaValue, PageFilter, PageLink, PageLinkEdits, PageLinkOn, PausedImport, Recipe, Rule, RuleApply, RuleStats, SitePrefs, Source, SourceLayer,
   CopyJob, PastDownload, PastJob,
-  StoredPage, Subtitle, Title, TitleCard, UserPatch, ValuePage, ValuePeek,
+  StoredPage, Subtitle, Title, TitleCard, UserPatch, ValuePage, ValuePeek, WatchChips, WatchFeed, WatchKind,
+  WatchSuggest,
 } from './data'
 
 export class ApiError extends Error {
@@ -87,6 +88,12 @@ export interface CoverUpload {
   append?: boolean     // add another cover instead of replacing the first
 }
 
+// What was typed or picked goes as it is — "all" too, which qs() reads as no filter.
+function asked(said: Record<string, string>, rest: Record<string, string | number | boolean | string[] | undefined>) {
+  const more = qs(rest)
+  return `?${new URLSearchParams(said).toString()}${more ? `&${more.slice(1)}` : ''}`
+}
+
 export const api = {
   // what a metadata field IS — served, not hardcoded, so a new one needs no
   // frontend change (design/metadata-model.md)
@@ -97,6 +104,25 @@ export const api = {
   // the cards of a selection; a title is opened whole (`title`, `titles`)
   library: (q: LibraryQuery = {}) => req<TitleCard[]>(`/library${qs({ ...q })}`),
   titles: (ids: string[]) => req<Title[]>(`/library/titles${qs({ ids })}`),
+  // Watch's feeds (design/watch.md), a page at a time from `cursor`
+  // `sel`: the library's filters, as the library is asked them
+  watchHome: (chip: string, cursor = '', sel: LibraryQuery = {}) =>
+    req<WatchFeed>(`/watch/home${qs({ ...sel, chip, cursor })}`),
+  watchChips: () => req<WatchChips>('/watch/chips'),
+  watchHistory: (kind: WatchKind, cursor = '') => req<WatchFeed>(`/watch/history${qs({ kind, cursor })}`),
+  watchFollowing: (kind: WatchKind, cursor = '') => req<WatchFeed>(`/watch/following${qs({ kind, cursor })}`),
+  watchFavourites: (kind: WatchKind, cursor = '') => req<WatchFeed>(`/watch/favourites${qs({ kind, cursor })}`),
+  watchRelated: (title: string, entry: string, chip: string, cursor = '', sel: LibraryQuery = {}) =>
+    req<WatchFeed>(`/watch/related${qs({ ...sel, title, entry, chip, cursor })}`),
+  watchSearch: (q: string, o: { kind?: WatchKind; unseen?: boolean; recent?: boolean }, cursor = '') =>
+    req<WatchFeed>(`/watch/search${asked({ q }, { ...o, cursor })}`),
+  watchValue: (field: string, value: string, kind: WatchKind, cursor = '') =>
+    req<WatchFeed>(`/watch/value${asked({ field, value }, { kind, cursor })}`),
+  watchSuggest: (q: string) => req<WatchSuggest>(`/watch/suggest${asked({ q }, {})}`),
+  watchSearched: (q: string) => req<string[]>('/watch/searches', jsonBody('POST', { q })),
+  watchLater: () => req<WatchFeed>('/watch/later'),
+  putLater: (title: string, entry: string, put: boolean) =>
+    req<WatchFeed>('/watch/later', jsonBody('POST', { title, entry, put })),
   // where these titles are now; one that is gone is not named
   revs: (ids: string[]) => req<Record<string, number>>('/library/revs', jsonBody('POST', { ids })),
   // the unfiltered size of the vault — never list titles just to count them

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addressKey, chaptersInScope, compareChapterNums, groupByNum, hostOf, labelChoices, matchTitles, movedBefore,
+  translationLike,
   nextLabel, nextLabels, readableUrl, stretch, stutterNote, titleSimilarity, watchedAt, type CopyJob,
   type TitleCard,
 } from './data'
@@ -122,5 +123,21 @@ describe('when an episode counts as watched', () => {
     expect(watchedAt(-5)).toBe(Infinity)
     expect(watchedAt(Number.NaN)).toBe(Infinity)
     expect(watchedAt(Infinity)).toBe(Infinity)
+  })
+})
+
+describe('a label and its translations', () => {
+  const row = (id: string, num: string, lang = '', group = '') => ({ id, num, lang, group })
+  it('apart, a row without a label is one of its own', () => {
+    const rows = [row('a', '1'), row('b', ''), row('c', '1', 'uk'), row('d', '')]
+    expect(groupByNum(rows).map((g) => g.rows.map((r) => r.id))).toEqual([['a', 'c'], ['b', 'd']])
+    expect(groupByNum(rows, true).map((g) => g.rows.map((r) => r.id))).toEqual([['a', 'c'], ['b'], ['d']])
+  })
+  it('goes on in the language and group being read, else the language, else the first', () => {
+    const rows = [row('a', '2', 'en', 'x'), row('b', '2', 'uk', 'y'), row('c', '2', 'uk', 'z')]
+    expect(translationLike(rows, { lang: 'uk', group: 'z' })?.id).toBe('c')
+    expect(translationLike(rows, { lang: 'uk', group: 'q' })?.id).toBe('b')
+    expect(translationLike(rows, { lang: 'ja', group: '' })?.id).toBe('a')
+    expect(translationLike(rows)?.id).toBe('a')
   })
 })

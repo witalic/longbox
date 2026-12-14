@@ -27,6 +27,8 @@ import { UNSUPPORTED_HINT, copyNote, formatDuration, stutterNote, unsupportedTit
 const props = withDefaults(
   defineProps<{ title: Title; chapter: Chapter; autoplay?: boolean }>(),
   { autoplay: false })
+// played to its end — what Watch's Autoplay goes on from
+const emit = defineEmits<{ ended: [] }>()
 
 const el = ref<HTMLVideoElement | null>(null)
 // Why the window gave up on an episode the vault calls playable: it refused
@@ -193,6 +195,7 @@ async function finished() {
   lastSaved = 0
   await ask('read')
   void setPosition(props.title, props.chapter.id, 0)
+  emit('ended')
 }
 
 // Sound over black, said instead — and the copy that plays asked for.

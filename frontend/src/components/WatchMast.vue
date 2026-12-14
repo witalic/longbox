@@ -1,0 +1,112 @@
+<script setup lang="ts">
+// The top of every Watch screen (design/watch.md): the search, first at the
+// top left. Focused it offers the last searches; as you type, the search itself,
+// then the values (each to its page) and the works whose names hold what was
+// typed. Enter opens the answer as a step in the tab.
+import { computed, nextTick, ref, watch } from 'vue'
+import Icon from './Icon.vue'
+import { api } from '../api'
+import { usePopover } from '../popover'
+import { store } from '../store'
+import { goWatch, openValue, useWatchTab } from '../watch'
+import { valueKind } from '../watchcards'
+import type { WatchSuggest } from '../data'
+
+const tab = useWatchTab()
+const asked = computed(() => (tab.place.kind === 'search' ? tab.place.q : ''))
+const q = ref(asked.value)
+watch(asked, (v) => { q.value = v })
+
+const { open, root, panel, pos, place, show, close } = usePopover(() => root.value?.offsetWidth ?? 480)
+const offer = ref<WatchSuggest>({ values: [], series: [], recent: [] })
+let due: number | undefined
+let ask = 0
+function suggest() {
+  window.clearTimeout(due)
+  due = window.setTimeout(async () => {
+    const mine = ++ask
+    try {
+      const got = await api.watchSuggest(q.value)
+      if (mine === ask) {
+        offer.value = got
+        void nextTick(place) // as tall as what it offers now
+      }
+    } catch { /* the field stays a field: nothing offered */ }
+  }, 120)
+}
+// the suggestions open with the field, and again on a click or a key after a pick
+function focus() {
+  if (!open.value) void show()
+  suggest()
+}
+watch(q, () => { if (open.value) suggest() })
+
+// each in this tab, or — middle-clicked — in a new one behind
+function search(text = q.value, background = false) {
+  const v = text.trim()
+  if (!v) return
+  close()
+  if (!background) q.value = v
+  void api.watchSearched(v).catch(() => { /* a search not remembered is still run */ })
+  goWatch({ kind: 'search', q: v, chip: '' }, background, tab)
+}
+function series(id: string, background = false) {
+  close()
+  goWatch({ kind: 'series', title: id }, background, tab)
+}
+// a person or a tag offered: its page — in this tab, or a new one behind
+function value(field: string, v: string, background = false) {
+  close()
+  if (background) openValue(field, v, true)
+  else goWatch({ kind: 'value', field, value: v, chip: '' }, false, tab)
+}
+const kindOf = (id: string) => valueKind(id, store.fields.find((f) => f.id === id)?.label)
+const typed = computed(() => q.value.trim())
+const shows = computed(() => open.value && (typed.value || offer.value.recent.length))
+</script>
+
+<template>
+  <div class="mast">
+    <div ref="root" class="inbox big find">
+      <Icon name="search" :size="16" />
+      <input v-model="q" class="in" placeholder="Search episodes, chapters, series, people, tags…" autocomplete="off"
+             spellcheck="false" @focus="focus" @click="focus" @input="!open && focus()" @keydown.enter.prevent="search()" @keydown.esc="close()" />
+      <button v-if="q" class="iconbtn inline" title="Clear" @click="q = ''"><Icon name="x" :size="12" /></button>
+      <button class="go" title="Search (Enter)" @click="search()"><Icon name="search" :size="18" /></button>
+    </div>
+    <Teleport to="body">
+      <div v-if="shows" ref="panel" class="menu suggest"
+           :style="{ width: `${root?.offsetWidth ?? 480}px`, left: `${pos.left}px`, top: `${pos.top}px` }">
+        <template v-if="!typed">
+          <div class="mlabel eyebrow">Recent</div>
+          <button v-for="r in offer.recent" :key="r" class="item" @click="search(r)" @mousedown.middle.prevent="search(r, true)">
+            <Icon name="clock" :size="14" /><span class="v">{{ r }}</span>
+          </button>
+        </template>
+        <template v-else>
+          <button class="item" @click="search()">
+            <Icon name="search" :size="14" /><span class="v">{{ typed }}</span><span class="hint">Enter</span>
+          </button>
+          <div v-if="offer.values.length" class="sep"></div>
+          <button v-for="v in offer.values" :key="`${v.field}:${v.value}`" class="item" title="Its page — middle-click for a new tab"
+                  @click="value(v.field, v.value)" @mousedown.middle.prevent="value(v.field, v.value, true)">
+            <Icon :name="v.field === 'authors' ? 'authors' : 'tag'" :size="14" />
+            <span class="v">{{ v.value }}</span><span class="hint">{{ kindOf(v.field) }} · {{ v.n }}</span>
+          </button>
+          <div v-if="offer.series.length" class="sep"></div>
+          <button v-for="s in offer.series" :key="s.id" class="item" @click="series(s.id)" @mousedown.middle.prevent="series(s.id, true)">
+            <Icon name="list" :size="14" /><span class="v">{{ s.title }}</span><span class="hint">{{ s.type }}</span>
+          </button>
+        </template>
+      </div>
+    </Teleport>
+  </div>
+</template>
+
+<style scoped>
+/* the search in the middle of the top, as a media site has it: the first thing in sight */
+.mast { display: flex; align-items: center; justify-content: center; flex: none; padding: var(--sp-4) var(--edge) var(--sp-3); }
+.find { flex: 0 1 720px; }
+.suggest { position: fixed; }
+.suggest .item .hint { margin-left: auto; flex: none; }
+</style>

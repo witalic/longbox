@@ -8,7 +8,10 @@ import TabIcon from './TabIcon.vue'
 import { canReopen, newTab, reopenClosedTab, toggleTabMute } from '../browser'
 import { usePopover } from '../popover'
 import { restoreSession, sessionHistory, sessionLabel } from '../sessions'
-import { appTabs, closeStripTab, closeStripTabs, pinStripTab, repeatedPages, showStripTab, stripMode, webTabs, type Tab } from '../striptabs'
+import {
+  appTabs, closeStripTab, closeStripTabs, pinStripTab, repeatedPages, showStripTab, stripMode, stripTabs, watchTabs, webTabs,
+  type Tab,
+} from '../striptabs'
 
 const { open, root, panel, pos, toggle, close } = usePopover(() => 400)
 
@@ -41,7 +44,10 @@ const groups = computed<Group[]>(() => {
     ...sites,
     { label: sites.length ? 'Other pages' : 'Pages', tabs: lone, site: false },
   ]
-  return (stripMode.value === 'web' ? [...web, app] : [app, ...web]).filter((g) => g.tabs.length)
+  const watching: Group = { label: 'Watch', tabs: watchTabs.value.filter(hit), site: false }
+  const order = stripMode.value === 'web' ? [...web, app, watching]
+    : stripMode.value === 'watch' ? [watching, app, ...web] : [app, watching, ...web]
+  return order.filter((g) => g.tabs.length)
 })
 const rows = computed(() => groups.value.flatMap((g) => g.tabs))
 
@@ -61,7 +67,7 @@ function onKey(e: KeyboardEvent) {
     void nextTick(() => panel.value?.querySelector('.item.hov')?.scrollIntoView({ block: 'nearest' }))
   }
 }
-const count = computed(() => (stripMode.value === 'web' ? webTabs.value : appTabs.value).length)
+const count = computed(() => stripTabs.value.length)
 </script>
 
 <template>

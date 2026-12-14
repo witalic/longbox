@@ -16,7 +16,9 @@ import { ensurePoster } from '../frames'
 import { useShown } from '../nav'
 import Icon from './Icon.vue'
 
-const props = defineProps<{ titleId: string; chapter: Chapter }>()
+// `marks`: how far it was read or watched — a chapter's page too — and a full
+// bar once it was (a feed's clip, design/watch.md)
+const props = defineProps<{ titleId: string; chapter: Chapter; marks?: boolean }>()
 
 const SLICES = 3
 
@@ -57,8 +59,10 @@ watch(key, () => whenShown(() => ensurePoster(props.titleId, c.value)), { immedi
 
 const progress = computed(() => {
   const ch = c.value
-  if (ch.kind !== 'video' || ch.read === 'read' || !ch.position || !ch.duration) return ''
-  return `${Math.min(100, (100 * ch.position) / ch.duration)}%`
+  if (props.marks && ch.read === 'read') return '100%'
+  if (ch.read === 'read' || !ch.position) return ''
+  if (ch.kind === 'video') return ch.duration ? `${Math.min(100, (100 * ch.position) / ch.duration)}%` : ''
+  return props.marks && ch.pages ? `${Math.min(100, (100 * (ch.position + 1)) / ch.pages)}%` : ''
 })
 </script>
 
@@ -73,7 +77,7 @@ const progress = computed(() => {
     <img v-else-if="wide !== false" :src="pageAt(0, 960)" :class="{ probe: wide === undefined }"
          loading="lazy" alt="" @load="measure" />
     <template v-else><img v-for="i in picks" :key="i" :src="pageAt(i, 400)" loading="lazy" alt="" /></template>
-    <span v-if="progress" class="prog"><span :style="{ width: progress }"></span></span>
+    <span v-if="progress" class="prog" :class="{ quiet: c.read === 'read' }"><span :style="{ width: progress }"></span></span>
   </div>
 </template>
 
