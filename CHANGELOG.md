@@ -7,6 +7,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 ## [Unreleased]
 
 ### Fixed
+- **A title written by a newer longbox is no longer rewritten by this one.** Starring it, marking
+  it read or saving its details wrote it back without whatever the newer version keeps there;
+  now it is shown, and a change to it is refused with a note to make it in the newer version.
 - **An episode counts as watched when you have watched it.** Opening one in the reader marked it
   watched at once, and Space there marked it too and opened the next one; watching to the end, or
   playing it on the title page, marked nothing. Now an episode is begun once it plays, wherever it

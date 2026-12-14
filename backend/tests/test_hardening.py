@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.library import comicinfo, media
+from app.library.migrations import CURRENT_SCHEMA
 from app.library.models import ChapterRow, DraftIn, TitleDoc, TitleMeta
 from app.library.service import Library
 from app.library.vault import Vault
@@ -1261,3 +1262,24 @@ def test_a_document_restored_older_is_read_once_not_at_every_verification(tmp_pa
     assert lib.sync() == 0
     assert lib.get(out.id).title == "Restored"
     lib.close()
+
+
+def test_a_title_a_newer_build_wrote_is_read_but_never_written(client, tmp_path):
+    """It may hold what this build does not know — a star or a commit made here
+    would write it back without that, still saying it is the newer shape."""
+    tid = client.post("/api/titles", json={"meta": {"title": "Akira"}, "provenance": {},
+                                           "chapters": []}).json()["id"]
+    doc = next(d for d in (tmp_path / "lib").rglob("title.json") if d.parent.name == tid)
+    raw = json.loads(doc.read_text(encoding="utf-8"))
+    raw["schema"] = CURRENT_SCHEMA + 1
+    raw["user"]["kept by a newer build"] = {"c1": 1}
+    body = json.dumps(raw)
+    doc.write_text(body, encoding="utf-8")
+
+    assert client.get(f"/api/titles/{tid}").json()["title"] == "Akira"
+    r = client.patch(f"/api/titles/{tid}/user", json={"fav": True})
+    assert r.status_code == 409 and "newer" in r.json()["detail"]
+    assert client.put(f"/api/titles/{tid}", json={"meta": {"title": "Akira (1988)"}, "provenance": {},
+                                                  "chapters": []}).status_code == 409
+    assert doc.read_text(encoding="utf-8") == body
+

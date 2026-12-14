@@ -42,8 +42,9 @@ class UnreadableDocument(RuntimeError):
     """A vault-level document this build cannot read or must not write."""
 
 
-class NewerDocument(RuntimeError):
-    """A title document a newer build wrote: read, never rewritten in bulk."""
+class NewerDocument(UnreadableDocument):
+    """A title document a newer build wrote: read, never written — it may hold
+    what this build would drop, on a vault that build still opens."""
 
 
 class ShelfMoveError(RuntimeError):
@@ -656,6 +657,8 @@ class Vault:
         return sorted(sid for sid in self.title_dirs()[0] if self._find(sid) is not None)
 
     def _save(self, title_id: str, doc: TitleDoc) -> None:
+        if doc.schema_version > CURRENT_SCHEMA:
+            raise NewerDocument(f"{title_id} was written by a newer longbox — this one only reads it")
         self.make_dir(self._dir(title_id))
         payload = doc.model_dump_json(indent=2, by_alias=True).encode("utf-8")
         _atomic_write(self._doc_path(title_id), payload)
@@ -792,6 +795,8 @@ class Vault:
                 existing = self.load(title_id)
             if existing is None and not create:
                 return None
+            if existing is not None and existing.schema_version > CURRENT_SCHEMA:  # before the shelf moves
+                raise NewerDocument(f"{title_id} was written by a newer longbox — this one only reads it")
             # the TYPE decides the shelf — a change moves the whole directory
             self._relocate_for_type(safe_id(title_id), draft.meta.type)
             doc = TitleDoc(meta=draft.meta, provenance=draft.provenance, chapters=draft.chapters)
