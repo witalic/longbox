@@ -158,10 +158,15 @@ _SIDE_COLUMNS = {"title_values_v1": {"id", "field", "value"},
 _SIDE_TABLES = tuple(_SIDE_COLUMNS)
 
 
-# What a feed's kind chips narrow it to (design/watch.md): an episode, a
+# What a Watch feed's kind chips narrow it to (design/watch.md): an episode, a
 # chapter, a set — the last by its title's type, as a set is a kind of work.
-_KINDS = {"video": "kind = 'video'", "pages": "kind = 'pages' AND type != 'image set'",
-          "set": "type = 'image set'"}
+_KINDS = {"video": "{a}kind = 'video'", "pages": "{a}kind = 'pages' AND {a}type != 'image set'",
+          "set": "{a}type = 'image set'"}
+
+
+def kind_where(kind: str, alias: str = "") -> str:
+    """The condition on `entry_cards_v1` (as `alias`) for a kind chip; "" for all."""
+    return _KINDS[kind].replace("{a}", f"{alias}." if alias else "") if kind in _KINDS else ""
 
 
 def _marks(values) -> str:
@@ -753,13 +758,23 @@ class LibraryIndex:
         if after:
             where.append("(seen, id, entry) < (?, ?, ?)")
             params += after
-        if kind in _KINDS:
-            where.append(_KINDS[kind])
+        if kind_where(kind):
+            where.append(kind_where(kind))
         sql = (f"SELECT seen, id, entry, card FROM entry_cards_v1 WHERE {' AND '.join(where)}"
                " ORDER BY seen DESC, id DESC, entry DESC LIMIT ?")
         with self._lock:
             rows = [(r["seen"], r["id"], r["entry"], r["card"]) for r in self._db.execute(sql, [*params, limit])]
             return rows, self.cards(ids=list(dict.fromkeys(r[1] for r in rows))) if rows else []
+
+    def select(self, sql: str, params: list | tuple = ()) -> list[sqlite3.Row]:
+        """A READ of the cache for a module that asks its own questions of it
+        (library/watch.py) — every side table current first. A write goes
+        through the index's own methods, which keep the epoch and `missed`."""
+        if not sql.lstrip().upper().startswith(("SELECT", "WITH")):
+            raise ValueError("the index is read here, never written")
+        self._side()
+        with self._lock:
+            return self._db.execute(sql, params).fetchall()
 
     def cards(self, sort: str = "updated", **selection) -> list[str]:
         """The cards of a selection, in its order, as the JSON each was stored as."""

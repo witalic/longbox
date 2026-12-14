@@ -75,6 +75,8 @@ library/
                              own file, so startup never parses it
   settings.json              what the human set: the browser's homepage, the window's
                              preferences (every `lb.*` key local.ts keeps)
+  watch.json                 Watch's own (design/watch.md): what was put by for Later, in
+                             its order, and the last searches
   .longbox/                  the app's own working files (design/vault-home.md):
     lock.json                who has the vault open — one app per vault
     longbox.log              the app's log (app/logs.py), however it was started: the

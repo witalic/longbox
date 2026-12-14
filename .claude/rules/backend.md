@@ -25,7 +25,7 @@ content). Full model: `design/state-model.md`; layout: `ARCHITECTURE.md`.
   `routers/downloads.py` are the pattern). Absolute paths are kept only for places outside the
   vault (an import's source folder). `recipes.json`,
   `sources.json`, `rules.json`, `import-profiles.json`, `.pages/<vocabulary>.json`,
-  `settings.json`, `.longbox/state.json`, `.longbox/session.json` and `.longbox/downloads.json` go through
+  `settings.json`, `watch.json`, `.longbox/state.json`, `.longbox/session.json` and `.longbox/downloads.json` go through
   `Vault.read_doc()` / `Vault.doc_transaction()` (a list in one is read with `Vault.doc_items`):
   "absent" is the only empty answer — an unparseable file raises (409), a failed read raises as
   itself, and a newer build's document is never written. `read_doc` keeps the bytes it read against
