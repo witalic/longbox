@@ -1,0 +1,280 @@
+# longbox — Watch: a media host over the vault
+
+Status: **approved** (2026-12-14) with its mockup `design/watch-mockup.html` (third draft) and
+the decisions in §10; built in four phases (§9).
+Builds on `design/navigation.md` (places, tabs, Back and Forward) and `design/value-pages.md`
+(a page for every value).
+
+## 1. What the owner asked for (2026-12-13)
+
+A level above the library, made for watching and reading rather than for keeping:
+
+- its unit is not a work but **one episode or one chapter**;
+- a **platform to watch on**, after YouTube, iwara and their kind, but as much for image sets,
+  manga and comics as for video;
+- **a section of its own, with its own tabs**: a tab is the home page or the page of a tag, an
+  author, a collection — any field that has pages;
+- **the home page** is the way into search, and recommendations;
+- **a click on an episode or a chapter** opens the player, with recommendations and related works
+  beside it or under it (YouTube's watch page);
+- the section stands **above the library** in the rail.
+
+**The drafts, and what they taught:**
+
+- The first (2026-12-13) was raw: buttons scattered over the page, the search alone in the middle,
+  recently watched above the recommendations, a rail with no clear logic.
+- The second (2026-12-14) laid every screen out as the library's — a band with Back and Forward,
+  counts, an order dropdown, densities and a Filters panel of its own, a pager in the foot. The
+  owner: that drags the library's format into a media host.
+- **So Watch is laid out as a media host**, not as the library. It takes its forms from the
+  platforms it is after — a feed that keeps coming, chips over it, the watch page, the channel and
+  the playlist pages — and draws them with the app's parts. It invents no format of its own.
+
+## 2. What it lists
+
+An **entry** is what a title holds: an episode, a chapter, a comic issue, an image set. It is the
+platform's unit, as a video is YouTube's.
+
+- A work of **one entry** — a film, a clip, a single image set — is shown as itself: its name is
+  the work's, not "Episode 1".
+- **A clip** (`.tile.clip`) is the card for an entry:
+  - a 16:9 picture: the episode's poster, the chapter's first pages side by side, a set's first
+    pictures;
+  - its length in the corner (`23:41`, `24 pages`, `64 pictures`), how far you got along its foot,
+    **New** while it is unseen and less than a week in the vault;
+  - under it, the author's face (to their page) beside three lines: the name
+    (*Moss Street Almanac — Chapter 32: Paper lanterns*, two lines kept), the people, and when
+    (*Volume 4 · 3 days ago*, *stopped at page 10*, *watched yesterday*);
+  - **⋯** on hover: why it is offered (on Home), Later, open in a new tab, go to the series or the
+    author, Not interested, open in the library.
+- **A series** not yet started is one card: the clip of its first entry with the others stacked
+  behind, its count in the corner (*24 episodes*), and *View the whole series*. A click plays the
+  first entry with the series beside it, as a playlist does.
+- **Beside its text**, the same clip makes the rows of search, History, a series and what comes
+  next on the watch page.
+
+## 3. Where it lives, and how it is laid out
+
+**Watch** is a world beside the library and the web: **the first rail item, above Library**, with
+its own strip in the title bar, as the web has.
+
+**Every Watch screen** has the search on top and the page under it:
+
+- **The search** is the first thing at the top left, as wide as a search on such a site is, on
+  every screen (§4).
+- **Feeds keep coming.** A feed shows its first cards, and more come as you scroll; stand-in cards
+  hold the place while they load. There are no pages, no pager, no counts in a band.
+- **Filters are chips** over the feed, one line that the arrows scroll: what you see is what you
+  pick. There is no Filters panel and no order dropdown; where an order matters, it is a chip
+  (*Latest*, *Top rated*, *Oldest*).
+- **No Back and Forward buttons.** A tab keeps its history as it does now: the mouse's back button
+  and Alt+← / Alt+→ go through it.
+- A page that has something of its own to do says it in its head: History's *Pause the history*
+  and *Clear the history…*, Following's *Manage*.
+
+**The rail** is Watch's guide:
+
+- **Home**, **Following** (a dot when something came).
+- **You**: **History**, **Later** (its count), **Favourites**.
+- **Following**: every value you follow, with its face and a dot when something came;
+  **All you follow**.
+- **Explore**: **Authors**, **Tags**, **Studios**, **Characters** — the fields with pages, each a
+  directory of faces.
+
+**A click stays in the tab** (D2): a card opens the watch page in the same tab, a face its page, a
+series its page; the mouse's back button returns. A middle-click (or Ctrl+click) opens the same
+thing in a new tab behind, as everywhere in the app. **+** opens a new tab on Home. A tab's label
+says what it shows: *Home*, *Noor Vance*, *Harbour of Small Ghosts · 7*, *“sea”*.
+
+## 4. Home, and the search
+
+- **Home is recommendations**, one feed of what you have not started — a series by its stacked
+  card, a work of one entry by its clip (§7).
+- **The chips over it**:
+  - **All**;
+  - **Continue** — what you stopped in, and the next entry of each series you are in;
+  - **New to you** — what came in the last two weeks and is unseen;
+  - the **kinds** the vault holds: *Anime*, *Manga*, *Manhwa*, *Comics*, *Videos*, *Films*,
+    *Image sets*;
+  - **your values** — the tags and people that weigh most in what you like.
+- **Why a card is there** is in its ⋯: *By Noor Vance, whom you follow and rate highly*.
+- **The search**:
+  - focused and empty, it offers your recent searches;
+  - as you type, it offers the search itself, then the values and the series whose names match —
+    a value or a series opens its page at once;
+  - Enter opens the results in the tab: a matching value first (its face, counts and **Follow**),
+    then matching series (stacked rows), then the entries, as rows with their description.
+  - Chips over the results: *All*, *Videos*, *Chapters*, *Image sets*, *Not seen*,
+    *Recently added*.
+
+## 5. The watch page
+
+- **The stage**, top left: the player for an episode, the reader for a chapter, the pictures with
+  a filmstrip for a set.
+  - A video's stage is 16:9 at the column's width.
+  - A chapter's is as tall as the window allows; it reads a page, a spread or a strip, as the
+    reader does now.
+  - Its controls are the player's: play, next, volume, time, **Autoplay** (a switch: the next entry
+    starts at the end, or the last page leads on), subtitles, settings, **Theater** (T: the whole
+    width), full screen (F).
+- **Under the stage**:
+  - the entry's name, large;
+  - its **author's line**: face, name, counts (to their page), **Follow**; and at the right, what
+    you can do: your **rating**, **Favourite** (the work's ♥), **Mark watched** / **Mark read**,
+    **Later**, ⋯ (open the title in the library, show the file, edit the entry, not interested);
+  - **its description box**: *Episode 7 of 12 · Season 1 · added 2 months ago · 23:27 · stopped
+    at 7:12*, the description, its tags and studio as links, *Show more*.
+- **At the right** (under it all in a narrow window):
+  - **the series**, as a playlist: its name (to its page), *Rin Aoyama · 7 / 12 · Season 1*, Loop,
+    Shuffle and fold; its entries in order, the open one marked;
+  - **chips**: *All*, *From Rin Aoyama*, the work's tags, *Not seen*;
+  - **what comes next**: a feed of clips beside their text, close to this work, that keeps
+    coming.
+
+## 6. The other places
+
+- **A value's page** is a channel. It is the page the library already has — picture, description,
+  links — written once and shown in both.
+  - Its banner (the value's picture, or a wash of its works' colours; a tag has none), its face,
+    its name, *Author · 3 series · 71 entries · 33 seen*, a line of the description with *…more*,
+    **Follow** and ⋯ (its page in the library, edit the page, not interested).
+  - Tabs: **Entries** and **Series**; chips: *Latest*, *Top rated*, *Oldest*; the feed.
+- **A series** is a playlist:
+  - at the left, a head in the cover's colours: the cover, the name, the author (to their page),
+    ♥ and ⋯, *Manga · 48 chapters · 31 read · updated 3 days ago*, **Continue · Chapter 32** (or
+    **Start**) and **Shuffle**, the description;
+  - at the right, its entries in the work's order, under their volumes or seasons, the one you are
+    at marked.
+- **Later** is a playlist too: **Play all**, **Shuffle**, the entries in the order put by, dragged
+  to reorder.
+- **History**: its head with **Pause the history** and **Clear the history…** (asks first; the
+  read and watched marks stay); chips by kind; rows by day — *Today*, *Yesterday*, *This week*… —
+  each with where you stopped, and ✕ to take one out. Paused, the page says so.
+- **Following**: what came from what you follow and from your favourite works, newest first, by
+  *Today*, *This week*, *This month*, *Older*; chips by kind; **Manage** opens *All you follow*.
+- **Favourites**: the works you marked ♥, here and in the library.
+- **Explore**: a field's values as faces, with their counts and **Follow**; chips for the order.
+
+## 7. Recommendations
+
+Everything is worked out in the sidecar from the vault's own index. Nothing leaves the computer,
+and nothing is fetched (the scope rule).
+
+- **What you like** is a weight on every value — person, tag, genre, studio, character, your own
+  list fields. It comes from the titles you:
+  - rated (above three counts for, below against);
+  - marked favourite;
+  - finished;
+  - saw lately (fading over about a month);
+  - and it comes from the values you follow.
+- **A rare value counts more** than a common one: a value on 3 works says more than one on 300.
+- **A work you have not started** scores what its values weigh, plus a lift for what is new.
+  - A series stands for itself by its first entry.
+  - **Not interested** takes a series out for good, until Settings › Watch gives it back.
+- **The feed keeps variety**:
+  - one card a series;
+  - no more than two of eight from the same person;
+  - a few unseen works from outside what you like, so the feed is not a mirror.
+- **Its reason** is the value or the title that lifted it most, in the card's ⋯.
+- **With nothing yet to go on** — no marks, no history — Home is the newest of each kind.
+- **Settings › Watch**: *Not interested…* (to give back), *Start over…* (forgets what was learned,
+  keeps your marks and history), the history's pause.
+
+## 8. What the vault keeps, new
+
+What is new is written the way the user layer already is: instant, in the title's own document,
+never by a meta commit.
+
+- **Per entry, in the user layer**:
+  - when it was last opened (`seen`);
+  - where you stopped: a video's second (`position`, as now) and now a chapter's page too.
+
+  It is written on leaving and every half minute, never on each page turn. Like the reader's
+  preferences, it does not move the title in "Recently updated".
+- **Follow** is the favourite mark people already have (`authors.json`), given to every value
+  with a page.
+- **Later**, **Not interested**, **the history's pause** and **the recent searches** live in one
+  vault document, `watch.json`.
+- **The index** gains an entry's card beside its title's (`entry_cards_v1`): kind, number, name,
+  section, language, added, length, read state, position, last seen, and the stills' version. It
+  is written with the title's row, as every card is, so a feed never opens a document.
+
+## 9. How it is built
+
+**Backend:**
+
+- `library/watch.py`: the feeds, related, search and suggestions over entries, the scoring;
+- `routers/watch.py`: `/api/watch/home`, `/following`, `/history`, `/later`, `/search`,
+  `/suggest`, `/related` — each a feed that takes a cursor and returns the next cards;
+- the entry cards in `index.py`.
+
+**Window:**
+
+- `watch.ts` holds the Watch tabs and their places — a third strip beside `nav.ts`'s and
+  `browser.ts`'s.
+- `views/WatchView.vue`, with `WatchHome`, `WatchPage`, `WatchChannel`, `WatchPlaylist`,
+  `WatchHistory`; `WatchFeed` loads the next cards when its last ones come into sight.
+- `ClipTile.vue` draws the card, from what `EntryPreview` draws now.
+- **The parts grow variants** in `styles.css`, not local copies: `.tile.clip` (with `.beside` and
+  its sizes), `.chip.big` (a chip as tall as a control, for the line over a feed), `.av.s120` and
+  `.av.sq` (a value's face on its page; a tag's is square).
+
+**The stage:**
+
+- `VideoSurface` is already embeddable.
+- The page reader is not. Today it is the whole-window `ReaderView`, which reads global state,
+  so it is split first: `PageSurface.vue` (a chapter's pages: page, spread, strip, the keys) and
+  the reader's own chrome around it.
+
+No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not touched.
+
+**Phases**, each a release the owner can use:
+
+1. **The entries in the index, and the history.**
+   - Entry cards, `seen` and a chapter's page in the user layer.
+   - The episode that is marked watched when opened (§11).
+   - The watch endpoints with their tests.
+2. **Watch, for video.**
+   - The world, its strip and its rail; Home, Following, History, Later, Favourites.
+   - The watch page with the player and the series; the search.
+3. **Watch, for pages.**
+   - `PageSurface` out of the reader.
+   - Chapters, strips and sets on the stage; Theater and full screen.
+4. **Values' pages and following.**
+   - The channel page, Explore, Follow on every value.
+   - Not interested, Start over, the history's pause and clear.
+
+## 10. Decisions (approved 2026-12-14)
+
+- **D1 — Its name and place.** **Watch**, the first rail item, above Library, with
+  its own strip.
+- **D2 — Where a click goes.** inside Watch, a click stays in the tab, as on YouTube;
+  the mouse's back button returns, a middle-click opens a new tab. The library keeps its own rule:
+  there a value opens its own tab.
+- **D3 — The unit.** an entry — episode, chapter, issue, set. A work of one entry is
+  shown as the work; a series not started, as one stacked card.
+- **D4 — The layout.** a media host's — the search on top, feeds that keep coming,
+  chips for filters and order, the rail as the site's guide (Home, Following, You, what you
+  follow, Explore). No band, counts, pager, Filters panel or Back and Forward buttons.
+- **D5 — Recommendations.** only from what is in the vault and what you have marked
+  and seen; Home shows what you have not started, *Continue* and *New to you* are chips; why a
+  card is there is in its ⋯; **Not interested** takes a series out.
+- **D6 — A history.** when each entry was opened and where you stopped, kept in the
+  vault, with a pause and a clear that keeps the read marks.
+- **D7 — When an episode counts as watched.** at its last minute, as a chapter counts
+  at its last page. Today an episode opened in the reader is marked watched at once (§11).
+- **D8 — Follow.** the favourite mark people have, given to every value with a page;
+  what came of them is the Following feed.
+- **D9 — A chapter on the watch page.** read in a stage the window's height, with
+  what it is under it and the series beside it; Theater and full screen as for video.
+- **"A collection".** Collection is not a field today. Your own list field (Settings › Fields)
+  gets a page like any other value, and a series is a page of its own. If a collection is meant
+  to be something else — works put together by hand — it would be a playlist of its own, as Later
+  is.
+
+## 11. Found on the way
+
+An episode opened in the reader is marked **watched** at once. `ReaderView` marks an entry read
+when its page reaches the last one, and an episode has no pages (`page >= pages - 1` holds at
+0). Watching to the end only zeroes the position, and playing on the title page changes nothing.
+Phase 1 fixes it, with D7.

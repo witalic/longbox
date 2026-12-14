@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch: a media host over the vault — a mockup, third version</title>
+<style>
+/* ---- the app's stylesheet (frontend/src/styles.css), verbatim ---- */
+/* longbox's tokens and shared parts — the one source (design/design-system.md).
+   A component's own style names these tokens; it never writes a raw size,
+   radius, colour, shadow or layer. Two themes; the active one is stamped as
+   data-theme on <html> by the store. */
+:root {
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  /* type: seven sizes; 9 and 10 are set in mono only */
+  --fs-label: 9px; --fs-meta: 10px; --fs-small: 11px; --fs-ui: 12px; --fs-body: 13px; --fs-title: 15px; --fs-display: 22px;
+  /* display type outside the scale, one role each: the name heading a title's
+     or a value's own page (TitleView, ValuePage), and a value's initials where
+     its page has no picture (ValuePage) */
+  --fs-name: 30px; --fs-initial: 40px;
+  --h-chrome: 40px; --h-band: 44px; --h-row: 36px; --h-ctl: 30px; --h-ctl-s: 26px; --h-chip: 24px; --h-inline: 20px; --h-badge: 18px;
+  --r-in: 4px; --r-ctl: 6px; --r-box: 10px; --r-pill: 999px;
+  --sp-1: 4px; --sp-2: 6px; --sp-3: 8px; --sp-4: 12px; --sp-5: 16px; --sp-6: 24px; --sp-7: 32px;
+  /* a surface's left edge, where its bands and its content start: a view's;
+     a side panel or a popover sets its own */
+  --edge: 24px;
+  /* a toast stands above a dialog, so an error from the dialog's own action is seen */
+  --z-sticky: 10; --z-menu: 100; --z-dialog: 200; --z-toast: 300; --z-veil: 900;
+  --tile-s: 104px; --tile-m: 158px; --tile-l: 220px;
+  /* a video's own black, around and behind its frame, in either theme */
+  --letterbox: #000;
+  --ring: 0 0 0 2px var(--accentSoft);
+}
+:root[data-theme='dark'] {
+  --bg: #0a0b0d; --bg2: #0f1115; --panel: #15171b; --panel2: #1b1e24;
+  --line: #262a31; --hover: #2a2e36;
+  --tx: #e8eaef; --tx2: #9aa1ad; --tx3: #697080;
+  --accent: #7089e6; --accent-ink: #0d0e11; --accentSoft: rgba(112, 137, 230, .14);
+  --fav: #e0687a; --good: #5fb88a; --warn: #d6a44f; --danger: #e0687a;
+  --adult: #e0687a; --ai: #6bb6c4; --cens: #c48fd0;
+  /* what stands in for a cover, what dims the window behind a dialog, and
+     what sits over media (a cover's badge, its title, a button on it) */
+  --stand-in: #181a1f; --scrim: rgba(9, 10, 13, .62); --shade: rgba(9, 10, 13, .82); --on-media: #f2ede6;
+  --sh-1: 0 5px 14px rgba(0, 0, 0, .35); --sh-2: 0 14px 34px rgba(0, 0, 0, .5); --sh-3: 0 22px 50px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  /* softer than pure white-on-beige: panels are just off the background, the
+     LINES carry the structure (stronger than before), text eases off black */
+  --bg: #f0eeea; --bg2: #e6e3dd; --panel: #faf9f6; --panel2: #edeae4;
+  --line: #d2cdc2; --hover: #e2ded6;
+  --tx: #2a2c31; --tx2: #575d67; --tx3: #8d95a1;
+  --accent: #5f77d4; --accent-ink: #ffffff; --accentSoft: rgba(95, 119, 212, .15);
+  --fav: #d6516a; --good: #3f9e6f; --warn: #b07d2a; --danger: #d6516a;
+  --adult: #d6516a; --ai: #3d8fa0; --cens: #9a5fb0;
+  --stand-in: #dcd7ce; --scrim: rgba(42, 44, 49, .32); --shade: rgba(9, 10, 13, .72); --on-media: #f2ede6;
+  --sh-1: 0 4px 12px rgba(70, 58, 36, .16); --sh-2: 0 12px 30px rgba(70, 58, 36, .2); --sh-3: 0 20px 48px rgba(70, 58, 36, .26);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--tx);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; }
+a { color: var(--accent); text-decoration: none; }
+
+/* themed scrollbars — global (Chromium shell), so menus and panels match too */
+.scroll { overflow: auto; }
+/* STABLE scrollbar gutter on the main scroll columns: aspect-ratio covers make
+   the content height depend on the width, so an appearing scrollbar shrinks
+   the grid enough to not need it — and flickers in a feedback loop. Reserving
+   the gutter removes the width jump (and the phantom scrollbar with it). */
+.lmain, .amain, .viewscroll, .fbody { scrollbar-gutter: stable; }
+
+/* EVERY player, everywhere. Scrubbing with the arrows flips Chromium into
+   keyboard modality, and it answers with a focus ring — on the element, on the
+   built-in timeline, on whichever control last held focus. The keys are the
+   app's (VideoSurface handles them wherever it runs), so the ring marks nothing
+   a human can act on. Separate rules on purpose: a pseudo-element this engine
+   does not know would drop a whole comma-joined group with it. */
+video:focus { outline: none; }
+video:focus-visible { outline: none; }
+video::-webkit-media-controls-panel { outline: none; }
+video::-webkit-media-controls-timeline { outline: none; }
+video::-webkit-media-controls-play-button { outline: none; }
+video::-webkit-media-controls-fullscreen-button { outline: none; }
+*::-webkit-scrollbar { width: 11px; height: 11px; }
+*::-webkit-scrollbar-thumb { background: var(--hover); border-radius: var(--r-ctl); border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--tx3); background-clip: padding-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---- shared parts ---- */
+.mono { font-family: var(--mono); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  border: 1px solid var(--line); background: var(--panel); color: var(--tx);
+  border-radius: var(--r-ctl); height: var(--h-ctl); padding: 0 12px; cursor: pointer;
+  font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
+/* a button with nothing to do must look it: a click that does nothing reads as a broken app */
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.accent:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--tx2); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+/* compact: the 26px sibling, for buttons that sit inside a panel row rather than in a band */
+.btn.small { height: var(--h-ctl-s); padding: 0 10px; gap: 5px; font-size: var(--fs-small); }
+/* a button that destroys something — never the only signal, always beside a word
+   that says what goes; filled only as the confirming button of a dialog */
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.btn.danger:hover:not(:disabled) { border-color: var(--danger); }
+.btn.danger.fill { background: var(--danger); border-color: var(--danger); color: var(--accent-ink); }
+/* a button saying, for a moment, that what it did is done ("Saved") — the
+   answer belongs on the button that was pressed (moment.ts) */
+.btn.done, .btn.done:hover:not(:disabled) { background: var(--good); border-color: var(--good); color: var(--bg); }
+/* a band button whose panel is open (Filters) */
+.btn.on { border-color: var(--accent); color: var(--accent); background: var(--accentSoft); }
+/* the count badge a button or a row carries */
+.numbadge {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: 16px; height: 16px; padding: 0 5px; border-radius: var(--r-pill);
+  background: var(--accent); color: var(--accent-ink); font: 600 var(--fs-label)/1 var(--mono);
+}
+/* a text action, in prose or a section head; .quiet for the lesser one */
+.lnk { border: 0; background: none; padding: 0; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); cursor: pointer; text-align: left; }
+.lnk:disabled { color: var(--tx3); cursor: default; }
+.lnk.quiet { color: var(--tx3); }
+.lnk.quiet:hover:not(:disabled) { color: var(--tx2); }
+/* reads as the text it stands among, until pointed at: a site's name, a title's */
+.lnk.plain { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--tx2); font: 500 var(--fs-ui)/1.3 var(--sans); }
+.lnk.plain:disabled { color: var(--tx3); }
+.lnk.plain:hover:not(:disabled) { color: var(--accent); }
+/* what it does cannot be taken back */
+.lnk.danger { color: var(--danger); }
+
+.iconbtn {
+  width: var(--h-ctl); height: var(--h-ctl); flex: none; padding: 0; border: 1px solid var(--line);
+  background: var(--panel); border-radius: var(--r-ctl); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--tx2);
+}
+.iconbtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.iconbtn:disabled { opacity: .35; cursor: default; }
+.iconbtn.small { width: var(--h-ctl-s); height: var(--h-ctl-s); }
+.iconbtn.plain { border-color: transparent; background: transparent; }
+.iconbtn.plain:hover:not(:disabled) { background: var(--hover); border-color: transparent; color: var(--tx); }
+/* inside a chip, a field, a tab or a row */
+.iconbtn.inline { width: var(--h-inline); height: var(--h-inline); border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx3); }
+.iconbtn.inline:hover:not(:disabled) { background: var(--hover); color: var(--tx); }
+.iconbtn.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+/* removes something: says so when pointed at */
+.iconbtn.danger:hover:not(:disabled) { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.iconbtn.plain.danger:hover:not(:disabled), .iconbtn.inline.danger:hover:not(:disabled) { border-color: transparent; }
+/* over a cover or a page */
+.iconbtn.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+.iconbtn.media.on { background: var(--shade); color: var(--fav); }
+
+/* a dropdown's trigger */
+.dd {
+  display: inline-flex; align-items: center; gap: var(--sp-3);
+  height: var(--h-ctl); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+  background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.dd:hover, .dd.on { border-color: var(--accent); }
+.dd .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+.dd .chev { color: var(--tx3); }
+
+/* segmented control — the one way to pick one of a few */
+.seg { display: inline-flex; gap: 2px; height: var(--h-ctl); padding: 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); }
+.seg .opt {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: 24px;
+  padding: 0 10px; border: 0; border-radius: var(--r-in); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.seg .opt:hover:not(:disabled) { color: var(--tx); }
+.seg .opt:disabled { opacity: .45; cursor: default; }
+.seg .opt.on { background: var(--accentSoft); color: var(--accent); }
+.seg .opt .meta { color: inherit; opacity: .7; }
+/* what the options set, named inside the track before them */
+.seg .k { align-self: center; padding: 0 var(--sp-1) 0 var(--sp-2); font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* compact: inside a panel */
+.seg.small { height: var(--h-ctl-s); }
+.seg.small .opt { padding: 0 8px; font-size: var(--fs-small); }
+.seg .opt.ic { padding: 0 6px; }
+
+/* the panels of one surface; in a 44 band, the band sets the height */
+.tabs { display: flex; flex: none; align-items: stretch; gap: 18px; height: var(--h-row); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); }
+.tabs .tab {
+  position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0; border: 0; background: none;
+  color: var(--tx2); font: 600 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
+}
+.tabs .tab:hover { color: var(--tx); }
+.tabs .tab.on { color: var(--tx); }
+.tabs .tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+
+/* a value, always a pill; a long one is cut in its .v, and the chip's title holds it whole */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; height: var(--h-chip); padding: 0 9px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--panel2); color: var(--tx);
+  font: 500 var(--fs-small)/1 var(--sans); white-space: nowrap;
+}
+.chip .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+/* only a chip that does something when clicked says so when pointed at */
+.chip:is(button, a, .link) { cursor: pointer; }
+.chip:is(button, a, .link):hover:not(:disabled) { border-color: var(--accent); }
+.chip:disabled { cursor: default; }
+/* .chip's font shorthand would otherwise take the family back from .mono */
+.chip.mono { font-family: var(--mono); }
+/* what the value is of, inside the chip before it */
+.chip .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+/* a filter's value, included or ruled out */
+.chip.inc { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.chip.exc { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.chip.exc .v { text-decoration: line-through; color: var(--tx2); }
+.chip .sign { font: 600 var(--fs-small)/1 var(--mono); }
+.chip.inc .sign { color: var(--accent); }
+.chip.exc .sign { color: var(--danger); }
+/* the quieter one: a tag, a value only some hold, one given from elsewhere */
+.chip.dashed { border-style: dashed; background: transparent; color: var(--tx2); }
+.chip.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent); }
+.chip.on .meta { color: inherit; opacity: .7; }
+/* removable: an inline button at its end */
+.chip.rm { padding-right: 3px; }
+.chip .iconbtn.inline { width: 18px; height: 18px; border-radius: var(--r-pill); }
+/* a person's chip leads with their avatar */
+.chip > .av:first-child { margin-left: -7px; }
+
+/* a mark or a status; a tone is its colour, and the border follows it */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; height: var(--h-badge); padding: 0 6px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--r-in); color: var(--tx3);
+  font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+/* in a title's head */
+.badge.large { height: 22px; padding: 0 8px; }
+.badge.accent { color: var(--accent); } .badge.good { color: var(--good); } .badge.warn { color: var(--warn); }
+.badge.danger { color: var(--danger); } .badge.ai { color: var(--ai); } .badge.cens { color: var(--cens); }
+.badge.solid { border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+/* over a cover or a page */
+.badge.media { border-color: transparent; background: var(--shade); color: var(--on-media); }
+
+/* a person, drawn by Avatar: their picture, or their initials on their name's colour */
+.av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--on-media); font: 600 var(--fs-small)/1 var(--sans); }
+.av.s20 { width: 20px; height: 20px; font-size: var(--fs-label); }
+.av.s40 { width: 40px; height: 40px; font-size: var(--fs-title); }
+
+/* a text input, wherever one is typed into */
+.in {
+  width: 100%; height: var(--h-ctl); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+  background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); outline: none;
+}
+.in:focus { border-color: var(--accent); box-shadow: var(--ring); }
+.in::placeholder { color: var(--tx3); font-weight: 400; }
+.in.bad { border-color: var(--danger); }
+.in.small { height: var(--h-ctl-s); padding: 0 8px; font-size: var(--fs-small); }
+/* .in's font shorthand would otherwise take the family back from .mono */
+.in.mono { font-family: var(--mono); }
+/* longer text: grows with the rows it is given, never below three lines' worth */
+.in.area { height: auto; min-height: 64px; padding: 7px 10px; line-height: 1.45; font-weight: 400; resize: vertical; }
+/* a field with a leading icon (a search), and room for an inline clear button */
+.inbox { position: relative; display: flex; align-items: center; }
+.inbox > svg { position: absolute; left: 10px; color: var(--tx3); pointer-events: none; }
+.inbox > .in { padding-left: 30px; padding-right: 28px; }
+.inbox > .iconbtn { position: absolute; right: 5px; }
+/* a field and its label: the label above (.field), or beside it in a grid (.form) */
+.field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.flabel { font: 500 var(--fs-small)/1.2 var(--sans); color: var(--tx2); }
+.form { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px var(--sp-5); align-items: center; }
+.form > .hint { grid-column: 2; margin-top: -4px; }
+/* a checkbox or a radio with its label; a button carries one as well as a label does */
+.check {
+  display: inline-flex; align-items: center; gap: var(--sp-3); padding: 0; border: 0; background: none;
+  color: var(--tx); font: 500 var(--fs-ui)/1.2 var(--sans); text-align: left; cursor: pointer;
+}
+.check.dis, .check:disabled { opacity: .45; cursor: default; }
+/* a checkbox — the app draws its own, so it looks the same in every panel */
+.fbox { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: var(--r-in); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-ink); }
+.fbox.on { background: var(--accent); border-color: var(--accent); }
+/* ruled out: a filter's value excluded */
+.fbox.exc { background: var(--danger); border-color: var(--danger); }
+/* over a cover or a page */
+.fbox.media { width: 20px; height: 20px; border-radius: var(--r-ctl); border-color: var(--on-media); background: var(--shade); }
+.fbox.media.on { background: var(--accent); border-color: var(--accent); }
+.radio { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--tx3); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.radio.on { border-color: var(--accent); }
+.radio.on::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+/* an on/off switch (a rule enabled, a site shown in the browser) */
+/* a value along a scale (a width, a margin, how dark) */
+.range { width: 100%; accent-color: var(--accent); }
+.toggle { width: 26px; height: 15px; border-radius: var(--r-pill); background: var(--line); position: relative; flex: none; cursor: pointer; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--tx3); transition: left .12s ease; }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { left: 13px; background: var(--accent-ink); }
+
+/* every menu: the same surface, the same rows; where it hangs and how wide it is are its own */
+.menu {
+  display: flex; flex-direction: column; gap: 1px; min-width: 200px; padding: var(--sp-1);
+  border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu);
+}
+/* one line, never squeezed by a menu held to a height; a long label is cut in its .v */
+.menu .item {
+  display: flex; align-items: center; gap: var(--sp-3); flex: none; width: 100%; height: var(--h-ctl); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: none; color: var(--tx2);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.menu .item > svg { color: var(--tx3); }
+.menu .item:hover:not(:disabled), .menu .item.hov { background: var(--hover); color: var(--tx); }
+.menu .item:disabled { opacity: .45; cursor: default; }
+/* the current one: the tab in front, the option chosen — the same mark as a picked row */
+.menu .item.on { background: var(--accentSoft); color: var(--tx); }
+.menu .item .v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.menu .item .meta, .menu .item .tick { margin-left: auto; flex: none; }
+.menu .item .tick { color: var(--accent); }
+.menu .item.danger, .menu .item.danger > svg { color: var(--danger); }
+.menu .sep { flex: none; height: 1px; margin: var(--sp-1) calc(-1 * var(--sp-1)); background: var(--line); }
+.menu .mlabel { flex: none; padding: 8px 10px 5px; }
+/* hung from a button of a dialog */
+.menu.over { z-index: var(--z-dialog); }
+/* a popover: a menu's surface with a head */
+.pop { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); z-index: var(--z-menu); overflow: hidden; }
+.pop .phead { display: flex; flex: none; align-items: center; gap: var(--sp-3); height: var(--h-row); padding: 0 6px 0 14px; border-bottom: 1px solid var(--line); font: 600 var(--fs-ui)/1 var(--sans); }
+.pop .phead .iconbtn { margin-left: auto; }
+.pop .pbody { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+
+/* every surface that groups settings or facts */
+.card { border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+/* a setting or a fact: what it is on the left, its control on the right */
+.card .srow { display: flex; align-items: center; gap: var(--sp-5); min-height: var(--h-band); padding: 9px var(--sp-5); }
+.card .srow + .srow { border-top: 1px solid var(--line); }
+.srow .what { flex: 1; min-width: 0; }
+.srow .what > b { display: block; font: 500 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
+.srow .what > span { display: block; margin-top: 2px; }
+
+/* ---- bands: 40 for the window's chrome, 44 for work ----
+   EVERY in-app view ends with the same 44px foot band (.lfoot; its line runs on
+   into the rail's foot). Browse and the reader are immersive and exempt. */
+.viewcol { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.viewscroll { flex: 1; min-height: 0; overflow-y: auto; }
+/* the window's own strips: a toolbar over a page, a window's title bar */
+.chrome { display: flex; align-items: center; gap: 9px; flex: none; height: var(--h-chrome); padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+/* a view's head, a panel's head, a tool line: the surface's edge on the left,
+   16 on the right; a button can be one */
+.band { display: flex; align-items: center; gap: 10px; flex: none; height: var(--h-band); padding: 0 var(--sp-5) 0 var(--edge); border: 0; border-bottom: 1px solid var(--line); }
+.band .right, .lfoot .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+/* tabs in a band: the band sets the height and draws the line */
+.band > .tabs { align-self: stretch; height: auto; padding: 0; border: 0; }
+.lfoot { flex: none; height: var(--h-band); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5) 0 var(--edge); border-top: 1px solid var(--line); background: var(--bg2); }
+
+/* ---- frameless chrome (desktop shell only; html gets .frameless) ----
+   ONLY the top band drags the window: the tab strip's empty stretch and the
+   brand. Every interactive child opts out explicitly. */
+html.frameless .tabbar { -webkit-app-region: drag; padding-right: 138px; }
+html.frameless .tabbar .tab,
+html.frameless .tabbar .tact,
+html.frameless .tabbar .stripbtn,
+html.frameless .tabbar .stripend,
+html.frameless .tabbar .tabnew,
+html.frameless .tabbar .alltabs,
+/* a tab's right-click menu opens over the band */
+html.frameless .tabmenu { -webkit-app-region: no-drag; }
+/* a browser page gone fullscreen covers the strip, which would still drag */
+html.frameless.pagefull .tabbar { -webkit-app-region: no-drag; }
+
+/* ---- text roles ---- */
+.h1 { margin: 0; font: 600 var(--fs-display)/1.1 var(--sans); letter-spacing: -.4px; color: var(--tx); }
+/* a dialog's, a section's, an empty state's */
+.title { margin: 0; font: 600 var(--fs-title)/1.3 var(--sans); color: var(--tx); }
+.prose { font: 400 var(--fs-body)/1.55 var(--sans); color: var(--tx2); }
+/* beside a heading */
+.count { font: 500 var(--fs-body)/1 var(--mono); color: var(--tx3); white-space: nowrap; flex: none; }
+/* counts, sizes and dates beside a row or an option */
+.meta { font: 500 var(--fs-meta)/1 var(--mono); color: var(--tx3); white-space: nowrap; }
+/* something is going on */
+.meta.hot { color: var(--accent); }
+/* a section's or a field's label */
+.eyebrow { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; color: var(--tx3); text-transform: uppercase; }
+.hint { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
+/* flex, so a warn icon before the message sits beside it */
+.err { display: flex; align-items: flex-start; gap: var(--sp-2); font: 500 var(--fs-small)/1.45 var(--sans); color: var(--danger); }
+/* a label, its count, and actions on the right */
+.sechead { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); }
+.sechead .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+
+/* ---- status ---- */
+/* a note inside a view, led by its 14px icon */
+.callout { display: flex; align-items: flex-start; gap: var(--sp-3); padding: 8px 10px; border: 1px solid; border-radius: var(--r-ctl); color: var(--tx2); font: 400 var(--fs-ui)/1.5 var(--sans); }
+.callout > svg { margin-top: 2px; }
+.callout b { color: var(--tx); font-weight: 600; }
+.callout.info { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.callout.info > svg { color: var(--accent); }
+.callout.warn { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.callout.warn > svg { color: var(--warn); }
+.callout.danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.callout.danger > svg { color: var(--danger); }
+.callout.good { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); background: color-mix(in srgb, var(--good) 7%, transparent); }
+.callout.good > svg { color: var(--good); }
+/* progress (ProgressBar); .quiet for a share of a whole, where nothing is under way */
+.bar { display: block; height: 4px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.bar.done > span { background: var(--good); }
+.bar.bad > span { background: var(--danger); }
+.bar.quiet > span { background: var(--tx3); }
+/* in the colour of the text it stands beside */
+.spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
+.spin.small { width: 12px; height: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* ---- dialog, toast, empty state ---- */
+/* behind a dialog (Dialog): the window dimmed, the dialog centred over it */
+.scrim { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; background: var(--scrim); }
+.dialog { width: 420px; max-width: calc(100vw - 40px); padding: 20px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); box-shadow: var(--sh-3); }
+.dialog .prose { margin: 8px 0 0; }
+.dialog > .acts { display: flex; justify-content: flex-end; gap: var(--sp-3); margin-top: 20px; }
+/* more than a question: what it holds scrolls between its title and its foot */
+.dialog.wide { display: flex; flex-direction: column; width: 600px; max-height: calc(100vh - 48px); }
+.dialog.wide > .scroll { flex: 1; min-height: 0; margin: var(--sp-4) -20px 0; padding: 0 20px; }
+/* a list to work in: it draws its own bands */
+.dialog.large { display: flex; flex-direction: column; width: 900px; height: min(680px, calc(100vh - 48px)); padding: 0; overflow: hidden; }
+/* a passing answer (Toast, stacked by App.vue): led by its tone's icon; the
+   words wrap, the action and the close stay whole */
+.toast { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; max-width: 520px; padding: var(--sp-2) 6px var(--sp-2) 12px; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel2); box-shadow: var(--sh-2); color: var(--tx); font: 500 var(--fs-ui)/1.35 var(--sans); }
+.toast > svg, .toast > button { flex: none; }
+.toast .v { min-width: 0; overflow-wrap: anywhere; }
+.toast.good > svg { color: var(--good); }
+.toast.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.toast.danger > svg { color: var(--danger); }
+.toast .lnk { font-size: var(--fs-ui); margin-left: 4px; }
+/* one that goes by itself: no × to end it with, so its words end where it does */
+.toast.passing { padding-right: 12px; }
+/* how a passing one comes and goes */
+.pass-enter-active, .pass-leave-active { transition: opacity .2s ease, transform .2s ease; }
+.pass-enter-from, .pass-leave-to { opacity: 0; transform: translateY(8px); }
+/* nothing here, and what to do about it (EmptyState); .inset is the dashed box inside a panel */
+.empty { display: flex; flex-direction: column; align-items: center; max-width: 440px; margin: 0 auto; padding: 40px var(--sp-6); text-align: center; }
+.empty .ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel2); color: var(--tx3); }
+.empty .prose { margin: 0; font-size: var(--fs-ui); }
+.empty .title + .prose { margin-top: 6px; }
+.empty .acts { display: flex; gap: var(--sp-3); margin-top: var(--sp-5); }
+.empty.inset { max-width: none; padding: 22px; border: 1px dashed var(--line); border-radius: var(--r-box); }
+.empty.inset .ico { display: none; }
+
+/* ---- lists: three row heights, 30 / 36 / 44 ---- */
+/* a column of rows; where it scrolls and how far it is inset are its own */
+.list { display: flex; flex-direction: column; gap: 1px; }
+/* one line, never wrapped: what it is (.main, cut when long), its marks, and at
+   its end the actions (.acts) that show when it is pointed at */
+.row {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx);
+  font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; text-align: left;
+}
+/* only a row that does something when clicked says so when pointed at */
+.row:is(button, a, .link) { cursor: pointer; }
+.row > svg { flex: none; color: var(--tx3); }
+.row .main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.row .acts { display: flex; flex: none; align-items: center; gap: 2px; visibility: hidden; }
+/* only a row that does something answers the pointer; a group head does not */
+.row:is(button, a, .link):hover { background: var(--hover); }
+.row:hover .acts, .row:focus-within .acts { visibility: visible; }
+/* picked */
+.row.on { background: var(--accentSoft); }
+.row.on .main, .row.on > svg { color: var(--accent); }
+.row.dense { height: var(--h-ctl); }
+.row.two { height: var(--h-band); }
+/* a row that adds one: quiet until pointed at */
+.row.add { color: var(--tx3); }
+.row.add:hover { color: var(--accent); }
+.row.add > svg { color: inherit; }
+/* two lines: what it is in a <b>, and a .hint or a .meta under it, each cut */
+.row.two .main > *, .table .tr.two .main > * { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.row.two .main > b, .table .tr.two .main > b { font-weight: 500; }
+.row.two .main > :is(.hint, .meta), .table .tr.two .main > :is(.hint, .meta) { margin-top: 1px; line-height: 1.3; }
+/* the rail's way to each place */
+.navitem {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: var(--h-row); padding: 0 12px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--tx2);
+  font: 500 var(--fs-body)/1 var(--sans); white-space: nowrap; text-align: left; cursor: pointer;
+}
+.navitem > svg { flex: none; }
+.navitem:hover { background: var(--hover); color: var(--tx); }
+.navitem.on { background: var(--accentSoft); color: var(--accent); }
+.navitem .meta { margin-left: auto; }
+/* a rail section's head: its label, a hint, and the chevron when it folds */
+.railsec { display: flex; align-items: center; gap: var(--sp-2); flex: none; width: 100%; height: var(--h-ctl); padding: 0 12px; border: 0; background: none; color: inherit; text-align: left; }
+.railsec > .eyebrow { flex: 1; min-width: 0; }
+.railsec > svg { margin-left: auto; color: var(--tx3); }
+button.railsec { cursor: pointer; }
+button.railsec:hover > .eyebrow { color: var(--tx2); }
+/* rows of the same columns (--cols) under a head of .eyebrow cells; a text cell
+   is a span and is cut, a cell that holds controls is a div */
+.table { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--panel); }
+.table .th, .table .tr { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--sp-4); flex: none; padding: 0 14px; white-space: nowrap; }
+.table .th { height: var(--h-ctl); border-bottom: 1px solid var(--line); }
+.table .tr { height: var(--h-row); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); }
+.table .tr + .tr { border-top: 1px solid var(--line); }
+.table .tr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.table .tr.link { cursor: pointer; }
+.table .tr.link:hover { background: var(--hover); }
+.table .tr.on { background: var(--accentSoft); }
+/* pointed at, a picked row still looks picked */
+.table .tr.link.on:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.table .tr.dense { height: var(--h-ctl); }
+.table .tr.two { height: var(--h-band); }
+.table :is(.th, .tr) .num { text-align: right; }
+.table .tr .acts { display: flex; align-items: center; justify-content: flex-end; gap: 2px; visibility: hidden; }
+.table .tr:hover .acts, .table .tr:focus-within .acts { visibility: visible; }
+/* a line between groups of its rows: a day, a kind */
+.table .grp { display: flex; align-items: center; gap: var(--sp-3); flex: none; height: var(--h-ctl); padding: 0 14px; border-top: 1px solid var(--line); background: var(--bg2); }
+.table .th + .grp { border-top: 0; }
+.table .grp + .tr { border-top: 1px solid var(--line); }
+.table .grp > .lnk { margin-left: auto; }
+/* what a row is, by its icon, and how it is doing */
+.table .tr > svg { color: var(--tx3); }
+.table .tr > svg.hot { color: var(--accent); }
+.table .tr > svg.good { color: var(--good); }
+.table .tr > svg.warn { color: var(--warn); }
+.table .tr > svg.bad { color: var(--danger); }
+/* a cell of figures, and what one can say by its colour */
+.table .tr .fig { font: 500 var(--fs-small)/1.3 var(--mono); color: var(--tx2); }
+.table .tr .fig.dim { color: var(--tx3); }
+.table .tr .fig.warn { color: var(--warn); }
+.table .tr .fig.bad { color: var(--danger); }
+/* full-bleed in a view: no box, the rows start at the view's edge and each is
+   closed by a line; visible, so a head can stick in the scroll around it */
+.table.flush { overflow: visible; border: 0; border-radius: 0; background: none; }
+.table.flush :is(.th, .tr) { padding: 0 var(--sp-5) 0 var(--edge); }
+.table.flush .tr { border-bottom: 1px solid var(--line); }
+.table.flush .tr + .tr { border-top: 0; }
+/* a tree in it: a .grp is a line over what it holds — its box, its chevron, its
+   icon, its name, its count, and at the end what can be done to it. .head is the
+   top level and stays in sight, .label only names what follows it. How far a
+   level stands in is --in: a line's own, and the rows' under it */
+.table.tree { --in: 0px; user-select: none; }
+.tree .grp { position: relative; height: var(--h-row); padding: 0 var(--sp-5) 0 var(--edge); border-top: 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.tree .grp + .tr { border-top: 0; }
+.tree .grp.link { cursor: pointer; }
+.tree .grp.link:not(.head):hover { background: var(--hover); }
+.tree .grp.head { position: sticky; top: 0; z-index: 3; background: var(--bg2); }
+.tree .grp.label { height: var(--h-ctl); }
+.tree .grp > .check { align-self: stretch; margin-right: calc(var(--sp-1) + var(--in)); }
+.tree .grp > svg { flex: none; color: var(--tx3); }
+.tree .grp > .chev { transition: transform .12s ease; }
+.tree .grp.shut > .chev { transform: rotate(-90deg); }
+.tree .grp > .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-ui)/1.3 var(--sans); color: var(--tx); }
+.tree .grp.head > .name { font-size: var(--fs-body); }
+.tree .grp.head > svg:not(.chev) { color: var(--tx2); }
+.tree .grp > .in { width: 260px; }
+.tree .grp > .right { display: flex; flex: none; align-items: center; gap: var(--sp-4); margin-left: auto; }
+.tree .grp .acts { display: flex; gap: 2px; visibility: hidden; }
+.tree .grp:hover .acts, .tree .grp:focus-within .acts { visibility: visible; }
+.tree .tr .check { height: 100%; }
+.tree .tr.two .main { position: relative; min-width: 0; padding-left: calc(var(--in) + 22px); }
+.tree .tr.two .main > svg { position: absolute; left: calc(var(--in) + 1px); top: 50%; margin-top: -6px; }
+/* taken by its grip, in the edge: shown where it can be dragged */
+.tree .grip { position: absolute; left: 4px; top: 0; bottom: 0; width: 16px; display: flex; align-items: center; justify-content: center; color: var(--tx2); cursor: grab; visibility: hidden; }
+.tree .grip svg { transform: rotate(90deg); }
+.tree :is(.tr, .grp):hover > .grip { visibility: visible; }
+.tree .tr { position: relative; }
+/* where what is dragged would land: before a line, after it, or in it */
+.tree .before { box-shadow: inset 0 2px 0 var(--accent); }
+.tree .after { box-shadow: inset 0 -2px 0 var(--accent); }
+.tree .into { background: var(--accentSoft); box-shadow: inset 0 0 0 1px var(--accent); }
+/* just put here, so it is found */
+.tree .fresh { animation: fresh 1.6s ease-out; }
+@keyframes fresh { 0%, 35% { background: color-mix(in srgb, var(--good) 22%, var(--bg)); } }
+
+/* ---- covers: one tile wherever a cover is shown, one thumbnail wherever a page is ---- */
+/* a grid of tiles, each at least --tile wide */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 20px var(--sp-5); }
+.tile { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+/* the stand-in shows until the art has come, and wherever there is none; how
+   wide a cover is is its own, its height follows */
+.cover { position: relative; display: block; flex: none; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r-ctl); background: var(--stand-in); box-shadow: var(--sh-1); }
+.cover .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* its corners: the marks top-left, the favourite top-right */
+.cover .nw { position: absolute; top: var(--sp-2); left: var(--sp-2); display: flex; gap: var(--sp-1); }
+.cover .ne { position: absolute; top: var(--sp-2); right: var(--sp-2); }
+/* no art: the title's initial, and a line where the shadow was */
+.cover.none { box-shadow: none; border: 1px solid var(--line); }
+.cover.none .art { color: var(--tx3); font: 600 26px/1 Georgia, serif; }
+/* how far it has been read or watched, along the foot of a cover or a poster */
+.prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--shade); }
+.prog > span { display: block; height: 100%; background: var(--accent); }
+/* only a tile or a cover that opens something says so when pointed at; .on is picked */
+.tile.link, .cover.link { cursor: pointer; }
+.tile.link:not(.on):hover .cover, .cover.link:not(.on):hover { outline: 1px solid var(--accent); outline-offset: 2px; }
+.tile.on .cover, .cover.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a tile's geometry never follows its title: two lines are kept whether the
+   title needs them or not, and the meta line clips rather than wraps */
+.tile .tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 2.6em; overflow: hidden; color: var(--tx); font: 600 var(--fs-ui)/1.3 var(--sans); }
+.tile .tm { display: flex; align-items: center; gap: var(--sp-2); height: 12px; margin-top: -3px; overflow: hidden; white-space: nowrap; }
+.tile .tm .meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+/* a page's thumbnail: the whole page on the stand-in, its number a .badge.media
+   in the corner; the image is absolute, so the tile's size never waits on it */
+.ptile {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none; aspect-ratio: 2 / 3;
+  overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--stand-in);
+}
+.ptile > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.ptile > .badge { position: absolute; right: var(--sp-1); bottom: var(--sp-1); }
+.ptile:is(button, .link) { cursor: pointer; }
+.ptile:is(button, .link):hover { border-color: var(--accent); }
+.ptile.on { border-color: var(--accent); box-shadow: var(--ring); }
+</style>
+<style>
+/* ---- around the app: the switches ---- */
+body { display: flex; flex-direction: column; overflow: hidden; background: var(--bg2); }
+.outer { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-5); }
+.stage { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--sp-5) var(--sp-5); }
+.holder { margin: 0 auto; }
+
+/* ---- the app's window ---- */
+.frame { position: relative; display: flex; flex-direction: column; overflow: hidden; transform-origin: 0 0; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--bg); user-select: none; }
+.tabbar { height: var(--h-chrome); flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding-left: 14px; }
+.brand { display: flex; align-items: center; gap: 9px; padding-right: 18px; flex: none; }
+.brand .logo { width: 24px; height: 24px; border-radius: var(--r-ctl); background: linear-gradient(#8194f4, #3e4eb2); }
+.brand b { font: 700 var(--fs-body)/1 var(--sans); letter-spacing: -.2px; }
+.ftab { align-self: flex-end; display: inline-flex; align-items: center; gap: 7px; height: 35px; max-width: 200px; padding: 0 14px; margin-right: 3px; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-bottom: 0; border-radius: var(--r-box) var(--r-box) 0 0; background: color-mix(in srgb, var(--panel) 55%, var(--bg2)); color: var(--tx3); font: 500 var(--fs-ui)/1 var(--sans); cursor: pointer; }
+.ftab span.v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.ftab.on { background: var(--bg); color: var(--tx); border-color: var(--line); box-shadow: inset 0 2.5px 0 var(--accent); }
+.ftab .tf { position: relative; width: 16px; height: 16px; flex: none; border-radius: var(--r-in); overflow: hidden; }
+.ftab .tf.round { border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 7px/1 var(--sans); color: var(--on-media); }
+.tabnew { align-self: center; margin-left: 4px; }
+.approw { flex: 1; min-height: 0; display: flex; }
+.side { width: 220px; flex: none; background: var(--bg2); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.nav { padding: 12px 10px 6px; display: flex; flex-direction: column; gap: 2px; flex: none; }
+.siderail { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px 10px; }
+.siderail .row > .av { margin-left: -4px; }
+.siderail .row .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+.side .lfoot .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+.appmain { flex: 1; min-width: 0; position: relative; }
+
+/* ==== variants this design adds to the parts (they go into styles.css) ==== */
+.chip.leaf { height: var(--h-ctl); padding: 0 12px; font-size: var(--fs-ui); }
+.av.s120 { width: 120px; height: 120px; font-size: var(--fs-initial); }
+.av.sq { border-radius: var(--r-box); }
+.av.s20.sq, .av.sq:not(.s120):not(.s40) { border-radius: var(--r-in); }
+/* a clip: a 16:9 picture, its maker's face beside its text, the text in three lines */
+.tile.clip { gap: var(--sp-4); }
+.tile.clip .cover { aspect-ratio: 16 / 9; border-radius: var(--r-box); box-shadow: none; }
+.tile.clip .mb { display: flex; align-items: flex-start; gap: var(--sp-4); min-width: 0; }
+.tile.clip .mb > .av { cursor: pointer; }
+.tile.clip .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tile.clip .tt { font-size: var(--fs-body); margin-bottom: var(--sp-1); }
+.tile.clip .ln { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx3); }
+.tile.clip .ln .lk { cursor: pointer; }
+.tile.clip .ln .lk:hover { color: var(--tx); }
+.tile.clip .tmore { flex: none; visibility: hidden; margin: -5px -8px 0 0; }
+.tile.clip:hover .tmore { visibility: visible; }
+/* a series: the same clip with its other entries stacked behind */
+.tile.clip .stk { position: relative; }
+.tile.clip .stk::before, .tile.clip .stk::after { content: ''; position: absolute; left: var(--sp-4); right: var(--sp-4); top: -4px; height: 4px; border-radius: var(--r-in) var(--r-in) 0 0; background: var(--stack, var(--line)); opacity: .7; }
+.tile.clip .stk::after { left: var(--sp-6); right: var(--sp-6); top: -7px; height: 3px; opacity: .4; }
+/* beside its text: results, history, what is next */
+.tile.clip.beside { flex-direction: row; align-items: flex-start; gap: var(--sp-5); }
+.tile.clip.beside > .cover, .tile.clip.beside > .stk { width: 320px; flex: none; }
+.tile.clip.beside .tt { font: 500 var(--fs-title)/1.35 var(--sans); height: 2.7em; margin-bottom: var(--sp-2); }
+.tile.clip.beside .snip { margin-top: var(--sp-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx3); }
+.tile.clip.beside .wholn { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); font: 400 var(--fs-ui)/1 var(--sans); color: var(--tx3); }
+.tile.clip.beside .wholn:hover { color: var(--tx); }
+.tile.clip.beside.mid { gap: var(--sp-4); }
+.tile.clip.beside.mid > .cover, .tile.clip.beside.mid > .stk { width: 168px; }
+.tile.clip.beside.mid .cover { border-radius: var(--r-ctl); }
+.tile.clip.beside.mid .tt { font: 500 var(--fs-body)/1.35 var(--sans); }
+.tile.clip.beside.small { gap: var(--sp-3); }
+.tile.clip.beside.small > .cover, .tile.clip.beside.small > .stk { width: 168px; }
+.tile.clip.beside.small .cover, .tile.clip.beside.tiny .cover { border-radius: var(--r-ctl); }
+.tile.clip.beside.small .tt, .tile.clip.beside.tiny .tt { font: 600 var(--fs-ui)/1.35 var(--sans); height: 2.7em; margin-bottom: 2px; }
+.tile.clip.beside.small .ln, .tile.clip.beside.tiny .ln { font-size: var(--fs-small); }
+.tile.clip.beside.tiny { gap: var(--sp-3); align-items: center; }
+.tile.clip.beside.tiny > .cover { width: 100px; }
+.tile.clip.beside .tmore { margin: -4px -6px 0 0; }
+
+/* ---- a Watch tab: the search on top, what scrolls under it ---- */
+.wv { display: flex; flex-direction: column; height: 100%; overflow: hidden; container-type: inline-size; }
+.mast { display: flex; align-items: center; flex: none; height: var(--h-band); padding: 0 var(--edge); }
+.mast .find { flex: 0 1 560px; }
+.wscroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+/* the chips: what the feed under them shows; one line, scrolled by the arrows */
+.chipbar { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--sp-2); height: var(--h-band); padding: 0 var(--edge); background: var(--bg); }
+.chipbar .chiprow { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); overflow: hidden; scroll-behavior: smooth; }
+.chipbar .chiprow > * { flex: none; }
+.chipbar .vsep { width: 1px; height: var(--h-badge); background: var(--line); }
+.chipbar .scr { position: absolute; top: calc((var(--h-band) - var(--h-ctl-s)) / 2); background: var(--bg); }
+.chipbar .scr::before { content: ''; position: absolute; top: 0; bottom: 0; width: var(--sp-7); pointer-events: none; }
+.chipbar .scr.prev { left: var(--edge); }
+.chipbar .scr.prev::before { left: 100%; background: linear-gradient(90deg, var(--bg), transparent); }
+.chipbar .scr.next { right: var(--edge); }
+.chipbar .scr.next::before { right: 100%; background: linear-gradient(270deg, var(--bg), transparent); }
+.chipbar .scr.gone { display: none; }
+/* the feed: cards that keep coming */
+.feedwrap { padding: var(--sp-2) var(--edge) var(--sp-7); }
+.feedwrap .tiles { --tile: 248px; row-gap: var(--sp-7); }
+.feedwrap .tiles + .tiles { margin-top: var(--sp-7); }
+.feedskel { grid-template-rows: auto; grid-auto-rows: 0; overflow: hidden; }
+.ghead { grid-column: 1 / -1; margin: var(--sp-4) 0 calc(-1 * var(--sp-3)); font: 600 var(--fs-title)/1.3 var(--sans); color: var(--tx); }
+.ghead:first-child { margin-top: 0; }
+.rowfeed { display: flex; flex-direction: column; gap: var(--sp-5); }
+.rowfeed.tight { gap: var(--sp-4); }
+.skel .cover { background: var(--stand-in); animation: pulse 1.4s ease-in-out infinite; }
+.skel .sk { display: block; height: 10px; margin: var(--sp-1) 0; border-radius: var(--r-in); background: var(--stand-in); animation: pulse 1.4s ease-in-out infinite; }
+.skel .av { background: var(--stand-in); }
+@keyframes pulse { 50% { opacity: .5; } }
+.feedend { padding: var(--sp-6) 0 0; text-align: center; }
+/* a page's own head: what it is, and what it alone can do */
+.pagehead { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--edge) var(--sp-1); }
+.pagehead .sub { font: 400 var(--fs-ui)/1.4 var(--sans); color: var(--tx3); }
+.pagehead .right { margin-left: auto; display: flex; gap: var(--sp-3); }
+
+/* ---- what a thumbnail shows: a still, a chapter's first pages, a set's pictures ---- */
+.art1 { position: absolute; inset: 0; }
+.pg3 { position: absolute; inset: 0; display: flex; justify-content: center; gap: 3px; padding: 7px 10px; background: var(--letterbox); }
+.pg3.strip { padding: 0 10px; }
+.pg { position: relative; height: 100%; aspect-ratio: 5 / 7; flex: none; overflow: hidden; border-radius: 2px; }
+.pg3.strip .pg { aspect-ratio: 9 / 16; border-radius: 0; }
+.leaf { position: relative; height: 100%; aspect-ratio: 5 / 7; flex: none; overflow: hidden; box-shadow: var(--sh-2); }
+.cover .se { position: absolute; right: var(--sp-2); bottom: calc(var(--sp-2) + 3px); }
+
+/* ---- the watch page ---- */
+.watch { display: grid; grid-template-columns: minmax(0, 1fr) 384px; grid-template-rows: auto 1fr; grid-template-areas: 'stage side' 'info side'; column-gap: var(--sp-6); padding: var(--sp-1) var(--edge) var(--sp-7); align-items: start; }
+.watch.theater { grid-template-areas: 'stage stage' 'info side'; padding-top: 0; }
+.watch.one { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: 'stage' 'info' 'side'; }
+.watch > .stagecol { grid-area: stage; min-width: 0; }
+.watch > .infocol { grid-area: info; min-width: 0; }
+.watch > .sidecol { grid-area: side; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
+.watch.one > .sidecol { margin-top: var(--sp-6); }
+.watch.theater > .stagecol { margin: 0 calc(-1 * var(--edge)) var(--sp-1); }
+.watch.theater > .sidecol { margin-top: var(--sp-4); }
+.box { position: relative; overflow: hidden; border-radius: var(--r-box); background: var(--letterbox); }
+.watch.theater .box { border-radius: 0; }
+.box.video { aspect-ratio: 16 / 9; }
+.watch.theater .box.video { aspect-ratio: auto; height: var(--boxh); }
+.box.read { height: var(--boxh); }
+.spread { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 2px; padding: 14px 0 54px; }
+.stripview { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding-bottom: 54px; }
+.stripview .leaf { width: min(520px, 70%); height: auto; aspect-ratio: 9 / 16; box-shadow: none; }
+.filmstrip { position: absolute; left: 0; right: 0; bottom: 52px; display: flex; justify-content: center; gap: 4px; padding: 0 var(--sp-4); }
+.filmstrip .ft { position: relative; width: 44px; height: 44px; border-radius: var(--r-in); overflow: hidden; opacity: .55; cursor: pointer; }
+.filmstrip .ft.on { opacity: 1; outline: 2px solid var(--accent); outline-offset: 1px; }
+.ctl { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px var(--sp-4) var(--sp-2); background: linear-gradient(transparent, var(--shade)); color: var(--on-media); }
+.ctl .track { position: relative; height: 4px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--on-media) 25%, transparent); margin-bottom: var(--sp-2); }
+.ctl .track > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: var(--accent); }
+.ctl .track > i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); }
+.ctl .crow { display: flex; align-items: center; gap: var(--sp-1); }
+.ctl .crow .meta { color: var(--on-media); margin-left: var(--sp-2); font-size: var(--fs-small); }
+.ctl .crow .grow { flex: 1; }
+.ctl .iconbtn.media { background: transparent; }
+.ctl .iconbtn.media:hover { background: var(--shade); }
+.ctl .seg { --panel: var(--shade); border-color: transparent; }
+.ctl .seg .opt { color: var(--on-media); }
+.ctl .apl { display: inline-flex; align-items: center; gap: var(--sp-2); margin-right: var(--sp-3); cursor: pointer; }
+.wtitle { margin: var(--sp-4) 0 0; font: 600 var(--fs-display)/1.3 var(--sans); letter-spacing: -.3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ownerrow { display: flex; align-items: center; gap: var(--sp-5); margin-top: var(--sp-4); min-width: 0; }
+.ownerrow .who { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; cursor: pointer; }
+.ownerrow .who b { display: block; font: 600 var(--fs-body)/1.35 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ownerrow .who:hover b { color: var(--accent); }
+.ownerrow .who .ln { display: block; font: 400 var(--fs-small)/1.4 var(--sans); color: var(--tx3); white-space: nowrap; }
+.ownerrow .wacts { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); flex: none; }
+.stars { display: inline-flex; align-items: center; gap: 1px; height: var(--h-ctl); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); color: var(--tx3); }
+.stars > span { display: flex; cursor: pointer; }
+.stars .on { color: var(--warn); }
+.desc { margin-top: var(--sp-4); padding: var(--sp-4) var(--sp-5); }
+.desc .dline { display: flex; flex-wrap: wrap; gap: 2px var(--sp-4); font: 600 var(--fs-ui)/1.5 var(--sans); color: var(--tx); }
+.desc .dline span { color: var(--tx2); font-weight: 400; }
+.desc .dtext { margin: var(--sp-2) 0 0; max-width: 84ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--fs-ui)/1.55 var(--sans); color: var(--tx2); }
+.desc .tagline { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-3); font: 500 var(--fs-ui)/1.5 var(--sans); color: var(--tx3); }
+.desc .tagline .lk { color: var(--accent); cursor: pointer; }
+.desc .tagline .lk:hover { text-decoration: underline; }
+.desc .more { margin-top: var(--sp-2); font: 600 var(--fs-ui)/1.5 var(--sans); color: var(--tx); cursor: pointer; }
+/* the series it is in, beside the stage */
+.plist { overflow: hidden; }
+.plist .ph { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-3) var(--sp-3) var(--sp-5); border-bottom: 1px solid var(--line); }
+.plist .ph .tx { flex: 1; min-width: 0; }
+.plist .ph b { display: block; font: 600 var(--fs-body)/1.35 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.plist .ph b:hover { color: var(--accent); }
+.plist .ph .ln { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--tx3); }
+.plist .pl { max-height: 330px; overflow-y: auto; padding: var(--sp-1) var(--sp-2) var(--sp-2) 0; }
+.plist .pl .tile { padding: var(--sp-1) 0; border-radius: var(--r-ctl); }
+.plist .pl .tile:hover { background: var(--hover); }
+.plist .pl .tile.on { background: var(--accentSoft); }
+.plist .pl .tile.on .cover { outline: none; }
+.ord { width: 26px; flex: none; text-align: center; font: 500 var(--fs-small)/1 var(--sans); color: var(--tx3); }
+.sidechips { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.sidechips .chiprow { flex: 1; min-width: 0; display: flex; gap: var(--sp-2); overflow: hidden; }
+.sidechips .chiprow > * { flex: none; }
+
+/* ---- a value's page: its banner, its face, its feed ---- */
+.banner { position: relative; display: flex; gap: 2px; height: 132px; margin: var(--sp-1) var(--edge) 0; overflow: hidden; border-radius: var(--r-box); }
+.banner > span { position: relative; flex: 1; }
+.chead { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-5) var(--edge) var(--sp-5); }
+.chead > .av.sq { border-radius: var(--r-box); }
+.chead .tx { flex: 1; min-width: 0; }
+.chead .cname { margin: 0; font: 700 var(--fs-name)/1.15 var(--sans); letter-spacing: -.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chead .cmeta { margin-top: var(--sp-2); font: 400 var(--fs-ui)/1.4 var(--sans); color: var(--tx3); }
+.chead .cmeta b { color: var(--tx2); font-weight: 600; }
+.chead .cdesc { margin-top: var(--sp-2); max-width: 80ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx2); }
+.chead .cdesc b { color: var(--tx); cursor: pointer; }
+.chead .cacts { display: flex; gap: var(--sp-3); margin-top: var(--sp-4); }
+.wv .tabs { padding: 0 var(--edge); }
+
+/* ---- a series, and Later: the head at the left, the list at the right ---- */
+.plpage { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--sp-6); padding: var(--sp-3) var(--edge) var(--sp-7); align-items: start; }
+.plhead { position: sticky; top: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-box); color: var(--on-media); }
+.plhead .cover { aspect-ratio: 16 / 9; border-radius: var(--r-box); box-shadow: var(--sh-2); cursor: pointer; }
+.plhead h2 { margin: 0; font: 700 var(--fs-display)/1.25 var(--sans); letter-spacing: -.4px; }
+.plhead .pline { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--h-ctl); }
+.plhead .pwho { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; margin-right: auto; font: 600 var(--fs-ui)/1 var(--sans); cursor: pointer; }
+.plhead .pm { font: 400 var(--fs-ui)/1.6 var(--sans); opacity: .78; }
+.plhead .pacts { display: flex; gap: var(--sp-3); }
+.plhead .pacts .btn { flex: 1; }
+.plhead .pacts .btn:not(.accent), .plhead .pline .iconbtn { border-color: transparent; background: var(--shade); color: var(--on-media); }
+.plhead .pline .iconbtn.on { color: var(--fav); }
+.plhead .pdesc { margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--fs-ui)/1.55 var(--sans); opacity: .85; }
+.pllist { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pllist .tile { padding: var(--sp-2) var(--sp-2) var(--sp-2) 0; border-radius: var(--r-box); }
+.pllist .tile:hover { background: var(--hover); }
+.pllist .tile.on { background: var(--accentSoft); }
+.pllist .tile.on .cover { outline: none; }
+.pllist .tile .ord { align-self: center; }
+.pllist .ghead { margin: var(--sp-5) 0 var(--sp-2); }
+.pllist .ghead:first-child { margin-top: 0; }
+
+/* ---- History, Following: a column of rows under a day ---- */
+.hlist { max-width: 900px; padding: var(--sp-2) var(--edge) var(--sp-7); }
+.hlist .ghead { margin: var(--sp-6) 0 var(--sp-4); }
+.hlist .ghead:first-child { margin-top: var(--sp-2); }
+.hlist .tile.clip.beside { margin-bottom: var(--sp-4); }
+.hlist .tile .rm { visibility: hidden; flex: none; }
+.hlist .tile:hover .rm { visibility: visible; }
+.paused { margin: var(--sp-3) var(--edge) 0; max-width: 852px; }
+
+/* ---- the search's results: a value, a series, the entries ---- */
+.results { max-width: 1080px; padding: var(--sp-2) var(--edge) var(--sp-7); display: flex; flex-direction: column; gap: var(--sp-5); }
+.chanres { display: flex; align-items: center; gap: var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--line); cursor: pointer; }
+.chanres .avcol { width: 320px; flex: none; display: flex; justify-content: center; }
+.chanres .tx { flex: 1; min-width: 0; }
+.chanres b { display: block; font: 500 var(--fs-title)/1.35 var(--sans); }
+.chanres .ln { display: block; margin-top: var(--sp-1); font: 400 var(--fs-ui)/1.5 var(--sans); color: var(--tx3); }
+
+/* ---- Explore: every value of a field, as faces ---- */
+.chans { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--sp-6) var(--sp-5); padding: var(--sp-3) var(--edge) var(--sp-7); }
+.chan { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-2); border-radius: var(--r-box); text-align: center; cursor: pointer; }
+.chan:hover { background: var(--hover); }
+.chan .av { margin-bottom: var(--sp-2); }
+.chan .av.sq { border-radius: var(--r-box); }
+.chan b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-body)/1.3 var(--sans); }
+.chan .ln { font: 400 var(--fs-small)/1.4 var(--sans); color: var(--tx3); }
+.chan .btn { margin-top: var(--sp-2); }
+
+#menus { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-menu); }
+#menus .menu { position: absolute; pointer-events: auto; }
+#menus .menu .item .av { margin-left: -2px; }
+#menus .menu .item .hint { margin-left: auto; flex: none; }
+.toasts { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); z-index: var(--z-toast); display: flex; flex-direction: column; gap: var(--sp-2); align-items: center; }
+@container (max-width: 900px) {
+  .tile.clip.beside > .cover, .tile.clip.beside > .stk { width: 260px; }
+  .chanres .avcol { width: 260px; }
+  .plpage { grid-template-columns: 300px minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="outer" id="outer"></div>
+<div class="stage" id="stage"><div class="holder" id="holder"><div class="frame" id="frame">
+  <div class="tabbar"><div class="brand"><span class="logo"></span><b>longbox</b></div><div id="tabs" style="display:flex;align-self:stretch;align-items:flex-end;min-width:0"></div></div>
+  <div class="approw">
+    <aside class="side"><nav class="nav" id="nav"></nav><div class="siderail" id="rail"></div><div class="lfoot"><span class="dot"></span><span class="hint">Local library</span></div></aside>
+    <main class="appmain" id="main"></main>
+  </div>
+  <div id="menus"></div><div class="toasts" id="toasts"></div>
+</div></div></div>
+
+<script>
+const P = { library: 'M4 5h11v14H4zM17 7h3v12h-3', watch: 'M3 5h18v12H3zM10 9v4l3.5-2zM8 20h8', browser: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', sources: 'M10.5 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.6 1.6M13.5 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.6-1.6', meta: 'M4 7h9M4 12h16M4 17h6M17 5v4M13 15v4', import: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13l3 3 3-3', activity: 'M3 12h4l3-8 4 16 3-8h4', settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.6h-4l-.3 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z', plus: 'M12 5v14M5 12h14', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-3.5-3.5', back: 'M15 18l-6-6 6-6', forward: 'M9 18l6-6-6-6', chevron: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', star: 'M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z', heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', x: 'M6 6l12 12M18 6L6 18', check: 'M20 6L9 17l-5-5', more: 'M12 5h.01M12 12h.01M12 19h.01', play: 'M8 5l11 7-11 7z', next: 'M6 5l9 7-9 7zM18 5v14', sound: 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6', cc: 'M3 6h18v12H3zM10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3', theater: 'M3 7h18v10H3z', full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2', later: 'M6 4h12v17l-6-4-6 4z', history: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2', tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01', person: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c0-4 4-6 8-6s8 2 8 6', eyeoff: 'M3 3l18 18M10.6 6.3A9.6 9.6 0 0 1 12 6.2c5 0 8.5 5.8 8.5 5.8a17 17 0 0 1-2.9 3.6M6.4 8.2A17 17 0 0 0 3.5 12s3.5 5.8 8.5 5.8c1 0 2-.2 2.8-.5', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', pausec: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M10 9v6M14 9v6', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', single: 'M7 4h10v16H7z', double: 'M3 5h8.5v14H3zM12.5 5H21v14h-8.5z', strip: 'M8 2h8v20H8zM8 9h8M8 15h8', shuffle: 'M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3', spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', open: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', image: 'M4 16l5-5 4 4 3-3 4 4M4 5h16v14H4z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', home: 'M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z', subs: 'M5 9h14v11H5zM7 6h10M9 3h6M10.5 12.5v4l3.5-2z', studio: 'M4 8h16v12H4zM8 4l4 4 4-4', face: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 10h.01M15 10h.01M8.5 14.5c1.8 1.8 5.2 1.8 7 0', grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', loop: 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4' };
+const ic = (n, s = 14, o = {}) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${o.fill || 'none'}" stroke="currentColor" stroke-width="${s <= 10 ? 2.4 : s <= 12 ? 2.1 : s <= 14 ? 1.9 : s <= 16 ? 1.8 : 1.6}" stroke-linecap="round" stroke-linejoin="round" style="flex:none;${o.st || ''}"><path d="${P[n] || ''}"/></svg>`;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pick = (l) => l[Math.floor(rnd() * l.length)];
+
+/* ------------------------------------------------------------------ sample */
+const PEOPLE = { 'Noor Vance': 210, 'Rin Aoyama': 330, 'Suki Arden': 150, 'Pell Ashdown': 20, 'Teo Brandvik': 270, 'Mirre Solberg': 185, 'Halden Frye': 95, 'Ines Calloway': 300, 'Bram Oduya': 40, 'Lio Marchetti': 120, 'Wren Halloway': 355, 'Kasimir Dene': 60, 'Odette Lune': 250 };
+const SERIES = [
+  { name: 'Harbour of Small Ghosts', type: 'anime', look: 'video', by: ['Rin Aoyama'], studio: 'Studio Lanterne', tags: ['slow life', 'seaside', 'ghosts'], hue: 200, rating: 5, fav: true, sec: 'Season 1', desc: 'A lighthouse keeper\'s granddaughter learns that the harbour\'s ghosts only want their letters delivered. Twelve quiet episodes about a town by the sea and the post that never stops.', eps: ['The keeper\'s key', 'Gulls at the window', 'A letter for no one', 'Low tide market', 'The ferryman\'s hat', 'Fog over Pier Nine', 'The tide clock', 'Lanterns on the water', 'Mr. Heron\'s parcel', 'Winter swim', 'The last postbag', 'All the lights at once'], dur: [1381, 1442] },
+  { name: 'Otter Weather', type: 'anime', look: 'video', by: ['Suki Arden'], studio: 'Kettle Works', tags: ['iyashikei', 'rain', 'friendship'], hue: 150, rating: 0, desc: 'Two friends run a weather station on a river island, and the otters always know first.', eps: ['First rain', 'The barometer', 'Fish for breakfast', 'Kite day', 'A storm in a teacup', 'The flooded path'], n: 24, dur: [1390, 1430] },
+  { name: 'Moss Street Almanac', type: 'manga', look: 'pages', by: ['Noor Vance'], tags: ['slow life', 'small town', 'seasons'], hue: 32, rating: 5, fav: true, n: 48, vol: 8, desc: 'A year on one street, month by month: the bakery, the bookbinder, the cat that belongs to everyone.', eps: { 32: 'Paper lanterns', 31: 'The bookbinder\'s glue', 33: 'First frost', 47: 'Snow on the awnings', 48: 'The almanac closes', 1: 'January, again' } },
+  { name: 'Salt Lamp Detectives', type: 'manhwa', look: 'strip', by: ['Pell Ashdown', 'Teo Brandvik'], tags: ['mystery', 'night', 'found family'], hue: 285, rating: 4, n: 80, desc: 'Three night-shift workers solve the small mysteries of a city that never turns its lamps off.' },
+  { name: 'Tin Roof Astronomers', type: 'manga', look: 'pages', by: ['Noor Vance'], tags: ['night', 'friendship', 'small town'], hue: 228, rating: 0, n: 22, vol: 6, desc: 'Schoolkids build a telescope from a tin roof and a borrowed lens.', eps: { 1: 'The roof', 2: 'A borrowed lens', 3: 'Clouds' } },
+  { name: 'Seaside sketchbook 2025', type: 'image set', look: 'set', by: ['Mirre Solberg'], tags: ['seaside', 'sketches'], hue: 192, rating: 0, n: 1, pages: 64, desc: 'A year of drawings made on the beach at Oldwater.' },
+  { name: 'Winter Bread: colour pages', type: 'image set', look: 'set', by: ['Noor Vance'], tags: ['food', 'winter'], hue: 22, rating: 4, n: 1, pages: 18 },
+  { name: 'Copper Fern', type: 'comic', look: 'comic', by: ['Halden Frye'], tags: ['craft', 'forest'], hue: 112, rating: 0, n: 6, desc: 'A tinsmith\'s apprentice and a fern that grows copper leaves.', eps: { 1: 'The apprentice', 6: 'Verdigris' } },
+  { name: 'Night Bus Sessions', type: 'video', look: 'video', by: ['Teo Brandvik'], tags: ['trains', 'night', 'music'], hue: 250, rating: 4, fav: true, eps: ['Route 9, rain', 'Depot at 2 a.m.', 'The last tram', 'Bridge lights', 'Empty terminal', 'Morning shift'], dur: [240, 760] },
+  { name: 'The Polite Volcano', type: 'film', look: 'video', by: ['Suki Arden'], studio: 'Kettle Works', tags: ['family', 'seaside'], hue: 12, rating: 0, n: 1, dur: [5880, 5900], desc: 'An island volcano apologises before every eruption. A family film.' },
+];
+/* the rest of the vault, made up so the feed has something to keep bringing */
+const W1 = ['Paper', 'Quiet', 'Hollow', 'Glass', 'Velvet', 'Cinder', 'Amber', 'Northern', 'Little', 'Borrowed', 'Silver', 'Lantern'], W2 = ['Orchard', 'Ferry', 'Signals', 'Kitchen', 'Comet', 'Tramline', 'Garden', 'Archive', 'Workshop', 'Valley', 'Radio', 'Lighthouse'];
+const TAGS = ['slow life', 'seaside', 'night', 'iyashikei', 'small town', 'friendship', 'mystery', 'food', 'craft', 'forest', 'music', 'trains', 'seasons', 'rain', 'winter', 'sketches', 'ghosts', 'family'];
+const KINDS = [['anime', 'video', [6, 13], [1380, 1440]], ['manga', 'pages', [8, 40]], ['manhwa', 'strip', [20, 60]], ['comic', 'comic', [3, 8]], ['video', 'video', [4, 10], [180, 900]], ['image set', 'set', [1, 1]], ['film', 'video', [1, 1], [5400, 7200]], ['manga', 'pages', [1, 1]]];
+for (let i = 0; i < 40; i++) {
+  const [type, look, [a, b], dur] = pick(KINDS), n = a + Math.floor(rnd() * (b - a + 1));
+  const tags = [...new Set([pick(TAGS), pick(TAGS), pick(TAGS)])].slice(0, 2 + (i % 2));
+  const by = [pick(Object.keys(PEOPLE).slice(3))];
+  SERIES.push({ name: `${W1[i % 12]} ${W2[(i * 5 + Math.floor(i / 12)) % 12]}`, type, look, by, tags, hue: Math.floor(rnd() * 360), rating: 0, n, dur, pages: look === 'set' ? 20 + Math.floor(rnd() * 70) : 0, last: Math.round(rnd() * rnd() * 70 * 10) / 10, step: 3 + Math.floor(rnd() * 8), gen: true, desc: '' });
+}
+const DAY = 864e5, NOW = Date.UTC(2026, 11, 14, 20);
+const ENTRIES = [];
+SERIES.forEach((s, si) => {
+  s.id = si;
+  const n = s.n || (Array.isArray(s.eps) ? s.eps.length : 1);
+  for (let k = 1; k <= n; k++) {
+    const video = s.look === 'video';
+    const name = Array.isArray(s.eps) ? s.eps[k - 1] || '' : s.eps ? s.eps[k] || '' : '';
+    const added = s.gen ? NOW - (s.last + (n - k) * s.step) * DAY : NOW - (n - k) * 6 * DAY - 40 * DAY;
+    const e = { id: ENTRIES.length, s: si, k, name, video, pages: video ? 0 : s.look === 'set' ? s.pages : s.look === 'strip' ? 46 + Math.floor(rnd() * 20) : 20 + Math.floor(rnd() * 12), dur: video ? s.dur[0] + Math.floor(rnd() * (s.dur[1] - s.dur[0])) : 0, added, read: 'unread', at: 0, seen: 0, hue: (s.hue + k * 9) % 360 };
+    if (s.vol) e.sec = `Volume ${Math.ceil(k / s.vol)}`; else if (s.sec) e.sec = s.sec;
+    ENTRIES.push(e);
+  }
+});
+const ent = (si, k) => ENTRIES.find((e) => e.s === si && e.k === k);
+const hours = (h) => NOW - h * 36e5;
+for (let k = 1; k <= 6; k++) Object.assign(ent(0, k), { read: 'read', seen: hours(30 + (6 - k) * 26) });
+Object.assign(ent(0, 7), { read: 'reading', at: 432, seen: hours(2) });
+for (let k = 1; k <= 31; k++) Object.assign(ent(2, k), { read: 'read', seen: hours(48 + (31 - k) * 9) });
+Object.assign(ent(2, 32), { read: 'reading', at: 9, seen: hours(5) });
+for (let k = 1; k <= 54; k++) Object.assign(ent(3, k), { read: 'read', seen: hours(26 + (54 - k) * 4) });
+for (let k = 1; k <= 3; k++) Object.assign(ent(8, k), { read: 'read', seen: hours(70 + k * 3) });
+Object.assign(ent(8, 4), { read: 'reading', at: 291, seen: hours(22) });
+Object.assign(ent(6, 1), { read: 'read', seen: hours(98) });
+[[3, 79, 1], [3, 80, 1], [2, 47, 3], [2, 48, 3], [5, 1, 2], [7, 6, 4], [1, 6, 5], [8, 6, 6]].forEach(([si, k, d]) => { ent(si, k).added = NOW - d * DAY - 3 * 36e5; });
+[12, 15, 19, 23].forEach((si, j) => ENTRIES.filter((e) => e.s === si).slice(0, 2 + j).forEach((e, i) => Object.assign(e, { read: 'read', seen: hours(120 + j * 40 + i * 5) })));
+
+/* ---------------------------------------------------------------- helpers */
+const ser = (e) => SERIES[e.s];
+const of = (si) => ENTRIES.filter((e) => e.s === si);
+const count = (s) => s.n || (Array.isArray(s.eps) ? s.eps.length : 1);
+const single = (e) => count(ser(e)) === 1;
+const unit = (s) => (s.look === 'video' ? 'episode' : s.look === 'set' ? 'set' : s.look === 'comic' ? 'issue' : s.look === 'strip' ? 'episode' : 'chapter');
+const many = (n, one) => `${n} ${n === 1 || one === 'series' ? one : one.endsWith('y') ? `${one.slice(0, -1)}ies` : `${one}s`}`;
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const numLabel = (e) => { const s = ser(e); return s.type === 'video' ? `#${e.k}` : s.look === 'comic' ? `Issue ${e.k}` : s.look === 'pages' ? `Chapter ${e.k}` : `Episode ${e.k}`; };
+const titleOf = (e) => (single(e) ? ser(e).name : `${ser(e).name} — ${numLabel(e)}${e.name ? `: ${e.name}` : ''}`);
+const clock = (sec) => { const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(s).padStart(2, '0')}`; };
+const ago = (t) => { const h = (NOW - t) / 36e5; return h < 1 ? 'just now' : h < 24 ? `${Math.round(h)} hours ago` : h < 48 ? 'yesterday' : h < 24 * 14 ? `${Math.round(h / 24)} days ago` : h < 24 * 60 ? `${Math.round(h / 168)} weeks ago` : `${Math.round(h / 720)} months ago`; };
+const isNew = (e) => NOW - e.added < 7 * DAY && e.read === 'unread';
+const share = (e) => (e.video ? e.at / e.dur : e.at / Math.max(1, e.pages - 1));
+const hueOf = (n) => PEOPLE[n] ?? (n.length * 47) % 360;
+const ini = (n) => n.split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase();
+const av = (n, cls = '', tag = false, attrs = '') => `<span class="av ${cls} ${tag ? 'sq' : ''}" ${attrs} style="background:hsl(${hueOf(n)} 38% 42%)">${tag ? '#' : esc(ini(n))}</span>`;
+const avLink = (n) => av(n, '', false, `data-act="chan" data-f="Authors" data-v="${esc(n)}" title="${esc(n)}"`);
+const verb = (e) => (e.video ? 'watched' : 'read');
+const lastAdded = (s) => Math.max(...of(s.id).map((e) => e.added));
+const nextOf = (si) => ENTRIES.find((e) => e.s === si && e.read !== 'read');
+const inProgress = (si) => of(si).some((e) => e.seen) && !!nextOf(si);
+
+/* ---- what a thumbnail shows, drawn from the entry's hue ---- */
+function still(hue, k = 0) {
+  const sky = `hsl(${hue} 45% ${30 + (k % 3) * 6}%)`, deep = `hsl(${(hue + 40) % 360} 50% 12%)`, sun = `hsl(${(hue + 25) % 360} 70% 72% / .8)`, land = `hsl(${(hue + 200) % 360} 25% 14%)`;
+  return `background:radial-gradient(circle at ${30 + (k * 17) % 45}% 38%, ${sun} 0 9%, transparent 10%), linear-gradient(176deg, transparent 62%, ${land} 62.5%), radial-gradient(ellipse at ${60 - (k * 11) % 30}% 100%, ${land} 0 36%, transparent 37%), linear-gradient(180deg, ${sky}, ${deep})`;
+}
+function page(hue, k, look) {
+  const paper = look === 'pages' ? '#ece8df' : '#f3efe6', ink = '#2a2622';
+  const fill = look === 'pages' ? (i) => `linear-gradient(${135 + i * 40}deg, #d9d4ca, #bdb6aa)` : (i) => `linear-gradient(${160 + i * 30}deg, hsl(${(hue + i * 35) % 360} 45% 62%), hsl(${(hue + i * 35 + 30) % 360} 40% 38%))`;
+  const lay = [['1fr 1fr', '1.2fr 1fr .8fr', [[1, 3, 1, 2], [1, 2, 2, 3], [2, 3, 2, 3], [1, 3, 3, 4]]], ['1.3fr 1fr', '1fr 1fr 1fr', [[1, 2, 1, 3], [2, 3, 1, 2], [2, 3, 2, 3], [1, 3, 3, 4]]], ['1fr 1fr', '.9fr 1.3fr .8fr', [[1, 2, 1, 2], [2, 3, 1, 2], [1, 3, 2, 3], [1, 3, 3, 4]]]][k % 3];
+  const panels = lay[2].map(([c1, c2, r1, r2], i) => `<i style="grid-area:${r1}/${c1}/${r2}/${c2};border:1.2px solid ${ink};background:${fill(i + k)}"></i>`).join('');
+  return `<span style="position:absolute;inset:0;background:${paper};display:grid;grid-template-columns:${lay[0]};grid-template-rows:${lay[1]};gap:5%;padding:7%">${panels}</span>`;
+}
+function stripPanel(hue, k) {
+  return `<span style="position:absolute;inset:0;background:#f6f3ee;display:flex;flex-direction:column;gap:6%;padding:8% 0"><i style="flex:1.4;background:linear-gradient(170deg,hsl(${(hue + k * 20) % 360} 45% 58%),hsl(${(hue + k * 20 + 40) % 360} 50% 26%))"></i><i style="flex:1;margin:0 18%;border-radius:40%;background:#fff;border:1.5px solid #333"></i><i style="flex:1.6;background:linear-gradient(200deg,hsl(${(hue + k * 20 + 60) % 360} 40% 46%),hsl(${(hue + k * 20 + 90) % 360} 45% 20%))"></i></span>`;
+}
+const pic = (hue, k) => `background:radial-gradient(ellipse at ${20 + (k * 23) % 60}% ${30 + (k * 13) % 40}%, hsl(${(hue + 30) % 360} 60% 75% / .7) 0 18%, transparent 40%), radial-gradient(ellipse at 80% 90%, hsl(${(hue + 180) % 360} 30% 30% / .8) 0 30%, transparent 55%), linear-gradient(${120 + k * 20}deg, hsl(${hue} 40% 55%), hsl(${(hue + 50) % 360} 35% 25%))`;
+function thumb(e) {
+  const s = ser(e);
+  if (e.video) return `<span class="art1" style="${still(e.hue, e.k)}"></span>`;
+  if (s.look === 'set') return `<span class="pg3">${[0, 1, 2].map((i) => `<span class="pg" style="${pic(s.hue + i * 25, i + e.k)}"></span>`).join('')}</span>`;
+  if (s.look === 'strip') return `<span class="pg3 strip">${[0, 1, 2].map((i) => `<span class="pg">${stripPanel(e.hue, i + e.k)}</span>`).join('')}</span>`;
+  return `<span class="pg3">${[0, 1, 2].map((i) => `<span class="pg">${page(e.hue, i + e.k, s.look)}</span>`).join('')}</span>`;
+}
+const sface = (s) => (s.look === 'video' ? `<span class="art1" style="${still(s.hue, 1)}"></span>` : s.look === 'set' ? `<span class="art1" style="${pic(s.hue, 1)}"></span>` : s.look === 'strip' ? stripPanel(s.hue, 1) : page(s.hue, 1, s.look));
+
+/* ---- the cards: an entry, a series, a stand-in while more come ---- */
+const corner = (e) => `${isNew(e) ? '<span class="nw"><span class="badge solid">New</span></span>' : ''}<span class="se badge media">${single(e) && ser(e).look === 'set' ? `${e.pages} pictures` : e.video ? clock(e.dur) : `${e.pages} pages`}</span>${e.read === 'reading' ? `<span class="prog"><span style="width:${Math.round(share(e) * 100)}%"></span></span>` : e.read === 'read' ? '<span class="prog"><span style="width:100%;background:var(--tx3)"></span></span>' : ''}`;
+const byLinks = (s) => s.by.map((p) => `<span class="lk" data-act="chan" data-f="Authors" data-v="${esc(p)}">${esc(p)}</span>`).join(', ');
+const whenOf = (e) => { const pre = single(e) ? cap(ser(e).type) : e.sec || ''; return e.read === 'reading' ? `stopped at ${e.video ? clock(e.at) : `page ${e.at + 1}`}` : e.seen ? `${verb(e)} ${ago(e.seen)}` : `${pre ? `${pre} · ` : ''}${ago(e.added)}`; };
+const more = (e, why = '') => `<button class="iconbtn plain small tmore" data-act="cardmenu" data-e="${e.id}" data-why="${esc(why)}" title="More">${ic('more')}</button>`;
+function card(e, why = '') {
+  const s = ser(e);
+  return `<div class="tile clip link" data-act="watch" data-e="${e.id}"><div class="cover">${thumb(e)}${corner(e)}</div><div class="mb">${avLink(s.by[0])}<div class="tx"><div class="tt" title="${esc(titleOf(e))}">${esc(titleOf(e))}</div><div class="ln">${byLinks(s)}</div><div class="ln">${whenOf(e)}</div></div>${more(e, why)}</div></div>`;
+}
+function seriesCard(s, why = '') {
+  const l = of(s.id), done = l.filter((e) => e.read === 'read').length, first = nextOf(s.id) || l[0];
+  return `<div class="tile clip link" data-act="watch" data-e="${first.id}"><div class="stk" style="--stack:hsl(${s.hue} 30% 45%)"><div class="cover">${thumb(l[0])}<span class="se badge media">${ic('list', 10)}${many(l.length, unit(s))}</span>${done ? `<span class="prog"><span style="width:${(done / l.length) * 100}%"></span></span>` : ''}</div></div><div class="mb">${avLink(s.by[0])}<div class="tx"><div class="tt" title="${esc(s.name)}">${esc(s.name)}</div><div class="ln">${byLinks(s)} · ${esc(cap(s.type))}</div><div class="ln">${done ? `${done} of ${l.length} ${verb(l[0])} · ` : ''}<span class="lk" data-act="series" data-s="${s.id}">View the whole series</span></div></div>${more(first, why)}</div></div>`;
+}
+function rowCard(e, size = '', o = {}) {
+  const s = ser(e);
+  const cover = `<div class="cover">${thumb(e)}${corner(e)}</div>`;
+  const label = o.short && !single(e) ? (e.name ? `${numLabel(e)}: ${e.name}` : numLabel(e)) : titleOf(e);
+  if (size === 'tiny') return `<div class="tile clip beside tiny link ${o.on ? 'on' : ''}" data-act="watch" data-e="${e.id}"><span class="ord">${o.on ? ic('play', 10, { fill: 'currentColor' }) : e.k}</span>${cover}<div class="tx"><div class="tt">${esc(single(e) ? s.name : `${numLabel(e)}${e.name ? `: ${e.name}` : ''}`)}</div><div class="ln">${e.video ? clock(e.dur) : `${e.pages} pages`}${e.read === 'read' ? ` · ${verb(e)}` : e.read === 'reading' ? ` · stopped at ${e.video ? clock(e.at) : `page ${e.at + 1}`}` : ''}</div></div></div>`;
+  if (size === 'small') return `<div class="tile clip beside small link" data-act="watch" data-e="${e.id}">${cover}<div class="tx"><div class="tt" title="${esc(titleOf(e))}">${esc(titleOf(e))}</div><div class="ln">${byLinks(s)}</div><div class="ln">${whenOf(e)}</div></div>${more(e, o.why)}</div>`;
+  return `<div class="tile clip beside ${size} link ${o.on ? 'on' : ''}" data-act="watch" data-e="${e.id}">${o.ord != null ? `<span class="ord">${o.on ? ic('play', 10, { fill: 'currentColor' }) : o.ord}</span>` : ''}${o.grip ? `<span class="ord">${ic('grip', 14)}</span>` : ''}${cover}<div class="tx"><div class="tt" title="${esc(label)}">${esc(label)}</div><div class="ln">${whenOf(e)}</div>${o.short ? '' : `<span class="wholn" data-act="chan" data-f="Authors" data-v="${esc(s.by[0])}">${av(s.by[0], 's20')}${esc(s.by.join(', '))}</span>`}${o.snip ? `<div class="snip">${esc(o.snip)}</div>` : ''}</div>${o.rm ? `<button class="iconbtn plain small rm" data-act="toast" data-t="Taken out of the history" title="Take out of the history">${ic('x')}</button>` : ''}${more(e, o.why)}</div>`;
+}
+function seriesRow(s) {
+  const l = of(s.id);
+  return `<div class="tile clip beside link" data-act="series" data-s="${s.id}"><div class="stk" style="--stack:hsl(${s.hue} 30% 45%)"><div class="cover">${thumb(l[0])}<span class="se badge media">${ic('list', 10)}${many(l.length, unit(s))}</span></div></div><div class="tx"><div class="tt">${esc(s.name)}</div><div class="ln">${cap(s.type)} · updated ${ago(lastAdded(s))}</div><span class="wholn">${av(s.by[0], 's20')}${esc(s.by.join(', '))}</span><div class="snip">${l.slice(0, 3).map((e) => esc(`${numLabel(e)}${e.name ? `: ${e.name}` : ''}`)).join(' · ')} · <b style="color:var(--tx2)">View the whole series</b></div></div></div>`;
+}
+const skelTile = () => `<div class="tile clip skel"><div class="cover"></div><div class="mb"><span class="av"></span><div class="tx"><span class="sk" style="width:92%"></span><span class="sk" style="width:60%"></span><span class="sk" style="width:40%"></span></div></div></div>`;
+const skelRow = (size) => `<div class="tile clip beside ${size} skel"><div class="cover"></div><div class="tx"><span class="sk" style="width:80%"></span><span class="sk" style="width:50%"></span><span class="sk" style="width:30%"></span></div></div>`;
+const stars = (n) => `<span class="stars" title="Your rating of the work">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= n ? 'on' : ''}" data-act="rate" data-v="${i}">${ic('star', 13, { fill: i <= n ? 'currentColor' : 'none' })}</span>`).join('')}</span>`;
+
+/* ------------------------------------------- the feed: more as you scroll */
+let NEXT = null, FEED = null;
+function feed(items, render, o = {}) {
+  const first = Math.min(items.length, o.first || 16);
+  NEXT = { items, render, shown: first, group: o.group, last: null, step: o.step || 12, end: o.end };
+  const body = chunk(NEXT, 0, first);
+  const tail = items.length > first ? (o.rows ? `<div class="rowfeed ${o.cls || ''}" id="feedskel" style="margin-top:var(--sp-5)">${skelRow(o.size || '')}${skelRow(o.size || '')}</div>` : `<div class="tiles feedskel" id="feedskel">${skelTile().repeat(5)}</div>`) : o.end ? `<div class="feedend hint">${o.end}</div>` : '';
+  return `<div class="${o.rows ? `rowfeed ${o.cls || ''}` : 'tiles'}" id="feed">${body}</div>${tail}`;
+}
+function chunk(F, a, b) {
+  let h = '';
+  for (let i = a; i < b; i++) { const it = F.items[i]; if (F.group) { const g = F.group(it); if (g !== F.last) { h += `<div class="ghead">${g}</div>`; F.last = g; } } h += F.render(it); }
+  return h;
+}
+function grow(el) {
+  if (!FEED || FEED.shown >= FEED.items.length || el.scrollTop + el.clientHeight < el.scrollHeight - 260) return;
+  const b = Math.min(FEED.items.length, FEED.shown + FEED.step);
+  $('#feed').insertAdjacentHTML('beforeend', chunk(FEED, FEED.shown, b)); FEED.shown = b;
+  if (b >= FEED.items.length) $('#feedskel')?.replaceWith(Object.assign(document.createElement('div'), { className: 'feedend hint', textContent: FEED.end || '' }));
+}
+
+/* ------------------------------------------------- what the feeds bring */
+const TASTE = { 'slow life': 3, seaside: 2.5, night: 2, iyashikei: 2, friendship: 1.5, 'small town': 1.5, 'Noor Vance': 3, 'Rin Aoyama': 2, 'Suki Arden': 2, food: 1 };
+const valuesOf = (s) => [...s.by, ...s.tags, ...(s.studio ? [s.studio] : [])];
+function why(s) {
+  const top = valuesOf(s).filter((v) => TASTE[v]).sort((a, b) => TASTE[b] - TASTE[a])[0];
+  if (!top) return NOW - lastAdded(s) < 14 * DAY ? 'New in the vault this week' : 'Something you have not tried';
+  return PEOPLE[top] != null ? `By ${top}, whom you follow and rate highly` : `You finish and rate what is tagged ${top}`;
+}
+function homeItems(chip) {
+  if (chip === 'continue') return ENTRIES.filter((e) => e.read === 'reading').concat(SERIES.filter((s) => inProgress(s.id) && !of(s.id).some((e) => e.read === 'reading')).map((s) => nextOf(s.id))).sort((a, b) => Math.max(...of(b.s).map((x) => x.seen)) - Math.max(...of(a.s).map((x) => x.seen))).map((e) => ({ e }));
+  if (chip === 'new') return ENTRIES.filter((e) => NOW - e.added < 14 * DAY && !e.seen).sort((a, b) => b.added - a.added).map((e) => ({ e }));
+  const pool = SERIES.filter((s) => !S.hidden.has(s.id) && !of(s.id).some((e) => e.seen)).map((s) => ({ s, score: valuesOf(s).reduce((n, v) => n + (TASTE[v] || 0), 0) + rndOf(s.id) * 2.5 + (NOW - lastAdded(s) < 14 * DAY ? 1 : 0) })).sort((a, b) => b.score - a.score);
+  const [k, v] = chip.includes(':') ? chip.split(/:(.*)/) : [chip, ''];
+  return pool.filter(({ s }) => k === 't' ? s.type === v : k === 'v' ? valuesOf(s).includes(v) : true).map(({ s }) => ({ s, why: why(s) }));
+}
+const rndOf = (i) => ((i * 9301 + 49297) % 233280) / 233280;
+const renderHome = (it) => (it.s ? (count(it.s) > 1 ? seriesCard(it.s, it.why) : card(of(it.s.id)[0], it.why)) : card(it.e));
+const periodOf = (t) => { const h = (NOW - t) / 36e5; return h < 24 ? 'Today' : h < 48 ? 'Yesterday' : h < 24 * 7 ? 'This week' : h < 24 * 31 ? 'This month' : 'Older'; };
+const followed = (e) => valuesOf(ser(e)).some((v) => S.follow.has(v)) || ser(e).fav;
+const kindOk = (e, chip) => (chip === 'video' ? e.video : chip === 'set' ? ser(e).look === 'set' : chip === 'pages' ? !e.video && ser(e).look !== 'set' : chip === 'unseen' ? !e.seen : true);
+
+/* ------------------------------------------------------------- state + tabs */
+const S = { tabs: [], cur: 0, theater: false, autoplay: true, hist: true, page: 0, chip: 'all', ctab: 'entries', sidechip: 'all', plopen: true, later: [ent(1, 1).id, ent(9, 1).id, ent(4, 1).id, ent(8, 5).id], hidden: new Set(), follow: new Set(['Noor Vance', 'Rin Aoyama', 'Suki Arden', 'slow life', 'Kettle Works']), recent: ['sea', 'noor vance', 'night bus'] };
+const tab = () => S.tabs[S.cur];
+const place = () => tab().stack[tab().i];
+function openTab(p, front = true) { S.tabs.push({ stack: [p], i: 0 }); if (front) S.cur = S.tabs.length - 1; }
+function go(p) { const t = tab(); t.stack = t.stack.slice(0, t.i + 1); t.stack.push(p); t.i++; reset(p); draw(); }
+function reset(p) { S.chip = p.chip || 'all'; S.ctab = 'entries'; S.sidechip = 'all'; S.page = p.k === 'watch' ? (ENTRIES[p.e].read === 'reading' && !ENTRIES[p.e].video ? ENTRIES[p.e].at : 0) : 0; }
+openTab({ k: 'home' }); openTab({ k: 'watch', e: ent(0, 7).id }, false); openTab({ k: 'chan', f: 'Authors', v: 'Noor Vance' }, false);
+const PAGES = { home: ['home', 'Home'], following: ['subs', 'Following'], history: ['history', 'History'], later: ['later', 'Later'], favs: ['heart', 'Favourites'] };
+function tabFace(p) {
+  if (PAGES[p.k]) return [ic(PAGES[p.k][0], 12), PAGES[p.k][1]];
+  if (p.k === 'search') return [ic('search', 12), `“${p.q}”`];
+  if (p.k === 'dir') return [ic(DIRS[p.f][0], 12), p.f];
+  if (p.k === 'chan') return p.f === 'Authors' ? [`<span class="tf round" style="background:hsl(${hueOf(p.v)} 38% 42%)">${ini(p.v)}</span>`, p.v] : [`<span class="tf round" style="background:hsl(${hueOf(p.v)} 38% 42%)">${p.f === 'Tags' ? '#' : ini(p.v)}</span>`, p.v];
+  if (p.k === 'series') return [`<span class="tf">${sface(SERIES[p.s])}</span>`, SERIES[p.s].name];
+  const e = ENTRIES[p.e]; return [`<span class="tf">${e.video ? `<span class="art1" style="${still(e.hue, e.k)}"></span>` : sface(ser(e))}</span>`, single(e) ? ser(e).name : `${ser(e).name} · ${e.k}`];
+}
+
+/* ---- the top: the search, and the chips over a feed ---- */
+const mast = () => `<div class="mast"><div class="inbox find">${ic('search', 14)}<input class="in" id="q" autocomplete="off" placeholder="Search episodes, chapters, series, people, tags…" value="${esc(place().k === 'search' ? place().q : '')}"></div></div>`;
+function chipbar(chips, on, act = 'chip') {
+  return `<div class="chipbar"><button class="iconbtn plain small scr prev gone" data-act="chipscroll" data-v="-1" title="Back">${ic('back')}</button><div class="chiprow">${chips.map((c) => (c === '|' ? '<span class="vsep"></span>' : `<button class="chip big ${c[0] === on ? 'on' : ''}" data-act="${act}" data-v="${esc(c[0])}">${c[2] || ''}<span class="v">${esc(c[1])}</span></button>`)).join('')}</div><button class="iconbtn plain small scr next" data-act="chipscroll" data-v="1" title="More">${ic('forward')}</button></div>`;
+}
+const KINDCHIPS = [['all', 'All'], ['video', 'Videos'], ['pages', 'Chapters'], ['set', 'Image sets']];
+
+/* ---------------------------------------------------------------- the pages */
+function home() {
+  const types = [...new Set(SERIES.map((s) => s.type))];
+  const chips = [['all', 'All'], ['continue', 'Continue'], ['new', 'New to you'], '|', ...types.map((t) => [`t:${t}`, t === 'image set' ? 'Image sets' : `${t[0].toUpperCase()}${t.slice(1)}${t.endsWith('a') || t === 'anime' || t === 'manhwa' ? '' : 's'}`]), '|', ...['slow life', 'seaside', 'Noor Vance', 'night', 'iyashikei', 'friendship', 'Rin Aoyama', 'mystery'].map((v) => [`v:${v}`, v])];
+  const items = homeItems(S.chip);
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws">${chipbar(chips, S.chip)}<div class="feedwrap">${feed(items, renderHome, { end: 'That is all of it for now: what comes into the vault, and what you finish, brings more.' })}</div></div></div>`;
+}
+function following() {
+  const items = ENTRIES.filter((e) => followed(e) && kindOk(e, S.chip)).sort((a, b) => b.added - a.added);
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws"><div class="pagehead"><h1 class="h1">Following</h1><span class="sub">What came in from the ${S.follow.size} people, tags and studios you follow, and your favourite works</span><div class="right"><button class="btn" data-act="dir" data-f="Following">${ic('list')}Manage</button></div></div>
+    ${chipbar(KINDCHIPS, S.chip)}<div class="feedwrap">${feed(items, (e) => card(e), { group: (e) => periodOf(e.added) })}</div></div></div>`;
+}
+function history() {
+  const items = ENTRIES.filter((e) => e.seen && kindOk(e, S.chip)).sort((a, b) => b.seen - a.seen);
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws"><div class="pagehead"><h1 class="h1">History</h1><span class="sub">Kept in the vault, on this computer only</span><div class="right"><button class="btn" data-act="hist">${ic(S.hist ? 'pausec' : 'play')}${S.hist ? 'Pause the history' : 'Resume the history'}</button><button class="btn" data-act="toast" data-t="Asks first; what is marked watched or read stays">${ic('trash')}Clear the history…</button></div></div>
+    ${chipbar(KINDCHIPS, S.chip)}${S.hist ? '' : `<div class="callout warn paused">${ic('pausec')}<span>The history is <b>paused</b>: what you open now is not written down, and Home learns nothing from it.</span></div>`}
+    <div class="hlist">${feed(items, (e) => rowCard(e, '', { rm: true, snip: ser(e).desc || ser(e).tags.join(' · ') }), { rows: true, group: (e) => periodOf(e.seen), first: 10, step: 8 })}</div></div></div>`;
+}
+function plhead(o) {
+  return `<div class="plhead" style="background:linear-gradient(180deg, hsl(${o.hue} 38% 30%), hsl(${o.hue} 30% 16%))"><div class="cover" data-act="watch" data-e="${o.start.id}">${thumb(o.start)}</div><h2>${esc(o.name)}</h2><div class="pline">${o.who ? `<span class="pwho" data-act="chan" data-f="Authors" data-v="${esc(o.who)}">${av(o.who, 's20')}${esc(o.who)}</span>` : '<span class="pwho"></span>'}${o.more}</div><span class="pm">${o.meta}</span>
+    <div class="pacts"><button class="btn accent" data-act="watch" data-e="${o.start.id}">${ic('play', 12, { fill: 'currentColor' })}${esc(o.play)}</button><button class="btn" data-act="toast" data-t="Plays them in no order">${ic('shuffle')}Shuffle</button></div>${o.desc ? `<p class="pdesc">${esc(o.desc)}</p>` : ''}</div>`;
+}
+function series(p) {
+  const s = SERIES[p.s], l = of(s.id), done = l.filter((e) => e.read === 'read').length, nx = nextOf(s.id) || l[0];
+  const head = plhead({ hue: s.hue, start: nx, name: s.name, who: s.by[0], meta: `${cap(s.type)} · ${many(l.length, unit(s))} · ${done ? `${done} ${verb(l[0])}` : 'not started'} · updated ${ago(lastAdded(s))}`, play: done ? `Continue · ${numLabel(nx)}` : 'Start', more: `<button class="iconbtn ${s.fav ? 'on' : ''}" data-act="sfav" data-s="${s.id}" title="Favourite">${ic('heart', 14, { fill: s.fav ? 'currentColor' : 'none' })}</button><button class="iconbtn" data-act="sermenu" title="More">${ic('more')}</button>`, desc: s.desc });
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws"><div class="plpage">${head}<div class="pllist">${feed(l, (e) => rowCard(e, 'mid', { ord: e.k, on: e === nx && done > 0, short: true }), { rows: true, group: s.vol || s.sec ? (e) => e.sec : null, first: 40, step: 20, cls: 'tight', size: 'mid' })}</div></div></div></div>`;
+}
+function later() {
+  const l = S.later.map((id) => ENTRIES[id]), secs = l.reduce((n, e) => n + (e.video ? e.dur : e.pages * 20), 0);
+  const head = plhead({ hue: 228, start: l[0], name: 'Later', meta: `${many(l.length, 'entry')} · about ${Math.round(secs / 60)} minutes · put by from a card or the watch page`, play: 'Play all', more: `<button class="iconbtn" data-act="toast" data-t="Empty Later, or take out what is watched" title="More">${ic('more')}</button>`, desc: '' });
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws"><div class="plpage">${head}<div class="pllist">${feed(l, (e) => rowCard(e, 'mid', { grip: true }), { rows: true, cls: 'tight', size: 'mid' })}</div></div></div></div>`;
+}
+function favs() {
+  const l = SERIES.filter((s) => s.fav && (S.chip === 'all' || kindOk(of(s.id)[0], S.chip)));
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws"><div class="pagehead"><h1 class="h1">Favourites</h1><span class="sub">The works you marked ♥, here and in the library</span></div>${chipbar(KINDCHIPS, S.chip)}<div class="feedwrap">${feed(l, (s) => (count(s) > 1 ? seriesCard(s) : card(of(s.id)[0])))}</div></div></div>`;
+}
+const DIRS = { Authors: ['person', 'people'], Tags: ['tag', 'tags'], Studio: ['studio', 'studios'], Characters: ['face', 'characters'], Following: ['subs', 'follows'] };
+function dir(p) {
+  const all = p.f === 'Authors' ? Object.keys(PEOPLE) : p.f === 'Tags' ? TAGS : p.f === 'Studio' ? ['Studio Lanterne', 'Kettle Works'] : p.f === 'Following' ? [...S.follow] : ['Mina Harrow', 'Old Heron', 'The keeper'];
+  const fieldOf = (v) => (PEOPLE[v] != null ? 'Authors' : TAGS.includes(v) ? 'Tags' : 'Studio');
+  const n = (v) => ENTRIES.filter((e) => valuesOf(ser(e)).includes(v)).length;
+  const sorts = [['n', 'Most entries'], ['az', 'A–Z'], ['new', 'Newest entry'], ['fol', 'Followed']];
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws"><div class="pagehead"><h1 class="h1">${p.f === 'Following' ? 'What you follow' : p.f}</h1><span class="sub">${all.length} ${DIRS[p.f][1]}${p.f === 'Following' ? ': what comes of them leads Following' : ''}</span></div>${p.f === 'Following' ? '' : chipbar(sorts, S.chip === 'all' ? 'n' : S.chip)}
+    <div class="chans">${all.sort((a, b) => n(b) - n(a)).map((v) => { const f = p.f === 'Following' ? fieldOf(v) : p.f, fol = S.follow.has(v); return `<div class="chan" data-act="chan" data-f="${f}" data-v="${esc(v)}">${av(v, 's120', f === 'Tags')}<b>${f === 'Tags' ? '#' : ''}${esc(v)}</b><span class="ln">${n(v) || 3} entries · ${new Set(ENTRIES.filter((e) => valuesOf(ser(e)).includes(v)).map((e) => e.s)).size || 1} series</span><button class="btn small ${fol ? '' : 'accent'}" data-act="follow" data-v="${esc(v)}">${fol ? `${ic('check', 12)}Following` : 'Follow'}</button></div>`; }).join('')}</div></div></div>`;
+}
+function chan(p) {
+  const author = p.f === 'Authors', tag = p.f === 'Tags';
+  const mine = ENTRIES.filter((e) => valuesOf(ser(e)).includes(p.v));
+  const series = [...new Set(mine.map((e) => e.s))].map((si) => SERIES[si]);
+  const hrs = Math.round(mine.filter((e) => e.video).reduce((n, e) => n + e.dur, 0) / 3600);
+  const fol = S.follow.has(p.v);
+  const sorts = [['all', 'Latest'], ['top', 'Top rated'], ['old', 'Oldest']];
+  const items = S.ctab === 'series' ? series : [...mine].sort((a, b) => (S.chip === 'old' ? a.added - b.added : b.added - a.added));
+  const banner = tag ? '' : `<div class="banner" style="${pic(series[0].hue, 3)}"></div>`;
+  const desc = author ? 'Draws quiet stories about small towns and the people who keep them running. Writes the almanac a chapter a month.' : tag ? 'Stories where nothing is at stake and nobody is in a hurry.' : 'An animation studio by the river; small budgets, long takes.';
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws">${banner}
+    <div class="chead">${av(p.v, 's120', tag)}<div class="tx"><h1 class="cname">${tag ? '#' : ''}${esc(p.v)}</h1><div class="cmeta">${p.f === 'Authors' ? 'Author' : p.f === 'Tags' ? 'Tag' : p.f} · <b>${many(series.length, 'series')}</b> · <b>${many(mine.length, 'entry')}</b>${hrs ? ` · <b>${hrs} hours</b> of video` : ''} · ${mine.filter((e) => e.seen).length} seen</div><div class="cdesc">${esc(desc)} <b data-act="toast" data-t="The value's page: its description, links and picture, one record for the library and Watch">…more</b></div>
+      <div class="cacts"><button class="btn ${fol ? '' : 'accent'}" data-act="follow" data-v="${esc(p.v)}">${fol ? `${ic('check')}Following` : 'Follow'}</button><button class="iconbtn" data-act="chanmenu" title="More">${ic('more')}</button></div></div></div>
+    <div class="tabs"><button class="tab ${S.ctab === 'entries' ? 'on' : ''}" data-act="ctab" data-v="entries">Entries</button><button class="tab ${S.ctab === 'series' ? 'on' : ''}" data-act="ctab" data-v="series">Series</button></div>
+    ${chipbar(sorts, S.chip)}<div class="feedwrap">${feed(items, S.ctab === 'series' ? (s) => (count(s) > 1 ? seriesCard(s) : card(of(s.id)[0])) : (e) => card(e))}</div></div></div>`;
+}
+function search(p) {
+  const q = p.q.toLowerCase();
+  const val = [...Object.keys(PEOPLE).map((n) => ['Authors', n]), ...TAGS.map((t) => ['Tags', t])].find(([, v]) => v.toLowerCase().includes(q));
+  const sers = SERIES.filter((s) => s.name.toLowerCase().includes(q) && count(s) > 1).slice(0, 2);
+  const hits = ENTRIES.filter((e) => kindOk(e, S.chip) && `${titleOf(e)} ${ser(e).by} ${ser(e).tags}`.toLowerCase().includes(q)).sort((a, b) => (S.chip === 'recent' ? b.added - a.added : 0));
+  const one = (() => { const seen = new Set(); return hits.filter((e) => (seen.has(e.s) ? false : seen.add(e.s))); })();
+  const top = val && S.chip === 'all' ? `<div class="chanres" data-act="chan" data-f="${val[0]}" data-v="${esc(val[1])}"><span class="avcol">${av(val[1], 's120', val[0] === 'Tags')}</span><div class="tx"><b>${val[0] === 'Tags' ? '#' : ''}${esc(val[1])}</b><span class="ln">${val[0] === 'Authors' ? 'Author' : 'Tag'} · ${ENTRIES.filter((e) => valuesOf(ser(e)).includes(val[1])).length} entries</span><span class="ln">${new Set(ENTRIES.filter((e) => valuesOf(ser(e)).includes(val[1])).map((e) => e.s)).size} series · ${S.follow.has(val[1]) ? 'you follow it' : 'follow it, and what comes of it leads Following'}</span></div><button class="btn ${S.follow.has(val[1]) ? '' : 'accent'}" data-act="follow" data-v="${esc(val[1])}">${S.follow.has(val[1]) ? `${ic('check')}Following` : 'Follow'}</button></div>` : '';
+  const chips = [...KINDCHIPS, '|', ['unseen', 'Not seen'], ['recent', 'Recently added']];
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws">${chipbar(chips, S.chip)}<div class="results">${top}${S.chip === 'all' ? sers.map(seriesRow).join('') : ''}${feed(one, (e) => rowCard(e, '', { snip: ser(e).desc || ser(e).tags.join(' · ') }), { rows: true, first: 8, step: 8, end: 'Nothing more matches.' })}</div></div></div>`;
+}
+
+/* ---------------------------------------------------------- the watch page */
+function stage(e) {
+  const s = ser(e), H = SIZES[O.w] - 40 - 44 - 54;
+  if (e.video) {
+    const at = e.read === 'reading' ? e.at : 0;
+    return `<div class="box video" style="--boxh:${H}px"><span class="art1" style="${still(e.hue, e.k)}"></span>
+      <div class="ctl"><div class="track"><span style="width:${(at / e.dur) * 100}%"></span><i style="left:${(at / e.dur) * 100}%"></i></div>
+      <div class="crow"><button class="iconbtn media small" title="Play (Space)">${ic('play', 14, { fill: 'currentColor' })}</button><button class="iconbtn media small" title="Next (Shift+N)" data-act="next">${ic('next', 14)}</button><button class="iconbtn media small" title="Volume">${ic('sound', 14)}</button><span class="meta">${clock(at)} / ${clock(e.dur)}</span><span class="grow"></span>${single(e) ? '' : `<span class="apl" data-act="autoplay" title="Autoplay: the next entry starts when this one ends"><span class="toggle ${S.autoplay ? 'on' : ''}"></span></span>`}<button class="iconbtn media small" title="Subtitles (C)">${ic('cc', 14)}</button><button class="iconbtn media small" title="Settings">${ic('gear', 14)}</button><button class="iconbtn media small ${S.theater ? 'on' : ''}" data-act="theater" title="Theater (T)">${ic('theater', 14)}</button><button class="iconbtn media small" title="Full screen (F)">${ic('full', 14)}</button></div></div></div>`;
+  }
+  const n = e.pages, p = Math.min(S.page, n - 1);
+  let view;
+  if (s.look === 'strip') view = `<div class="stripview">${[0, 1, 2, 3].map((i) => `<span class="leaf">${stripPanel(e.hue, i + p)}</span>`).join('')}</div>`;
+  else if (s.look === 'set') view = `<div class="spread" style="padding-bottom:112px"><span class="leaf" style="aspect-ratio:4/3;height:100%;${pic(s.hue + p * 13, p)}"></span></div><div class="filmstrip">${Array.from({ length: 12 }, (_, i) => `<span class="ft ${i === p % 12 ? 'on' : ''}" data-act="pg" data-v="${i}" style="${pic(s.hue + i * 13, i)}"></span>`).join('')}</div>`;
+  else view = `<div class="spread">${p % 2 === 0 && p ? `<span class="leaf">${page(e.hue, p - 1, s.look)}</span>` : ''}<span class="leaf">${page(e.hue, p, s.look)}</span>${p % 2 === 1 && p < n - 1 ? `<span class="leaf">${page(e.hue, p + 1, s.look)}</span>` : ''}</div>`;
+  const modes = s.look === 'set' ? [['image', 'One'], ['grid', 'Grid']] : [['single', 'Page'], ['double', 'Spread'], ['strip', 'Strip']];
+  const on = s.look === 'strip' ? 'strip' : s.look === 'set' ? 'image' : 'double';
+  return `<div class="box read" style="--boxh:${H}px">${view}
+    <div class="ctl"><div class="track"><span style="width:${((p + 1) / n) * 100}%"></span></div>
+    <div class="crow"><button class="iconbtn media small" data-act="pg" data-v="${p - 1}" title="Previous page (←)">${ic('back', 14)}</button><button class="iconbtn media small" data-act="pg" data-v="${p + 1}" title="Next page (→)">${ic('forward', 14)}</button><span class="meta">${s.look === 'set' ? 'picture' : 'page'} ${p + 1} / ${n}</span><span class="grow"></span>
+    ${single(e) ? '' : `<span class="apl" data-act="autoplay" title="Autoplay: the last page leads on to the next entry"><span class="toggle ${S.autoplay ? 'on' : ''}"></span></span>`}<div class="seg small">${modes.map(([i, l]) => `<button class="opt ic ${i === on ? 'on' : ''}" title="${l}">${ic(i, 12)}</button>`).join('')}</div>
+    <button class="iconbtn media small ${S.theater ? 'on' : ''}" data-act="theater" title="Theater (T)">${ic('theater', 14)}</button><button class="iconbtn media small" title="Full screen (F)">${ic('full', 14)}</button></div></div></div>`;
+}
+function related(e, chip) {
+  const s = ser(e), mine = valuesOf(s);
+  const score = (x) => valuesOf(x).filter((v) => mine.includes(v)).length * 2 + valuesOf(x).reduce((n, v) => n + (TASTE[v] || 0), 0) * 0.3 + rndOf(x.id);
+  return SERIES.filter((x) => x.id !== s.id && !S.hidden.has(x.id) && (chip === 'all' || (chip === 'author' ? x.by.includes(s.by[0]) : chip === 'unseen' ? !of(x.id).some((y) => y.seen) : x.tags.includes(chip)))).sort((a, b) => score(b) - score(a)).map((x) => nextOf(x.id) || of(x.id)[0]);
+}
+function watch(e) {
+  const s = ser(e), one = O.w < 1240, l = of(s.id), i = l.indexOf(e), who = s.by[0], fol = S.follow.has(who);
+  const nWho = ENTRIES.filter((x) => ser(x).by.includes(who)).length, sWho = SERIES.filter((x) => x.by.includes(who)).length;
+  const tagline = `${s.tags.map((t) => `<span class="lk" data-act="chan" data-f="Tags" data-v="${esc(t)}">#${esc(t)}</span>`).join('')}${s.studio ? `<span>Studio <span class="lk" data-act="chan" data-f="Studio" data-v="${esc(s.studio)}">${esc(s.studio)}</span></span>` : ''}${s.by.length > 1 ? `<span>with <span class="lk" data-act="chan" data-f="Authors" data-v="${esc(s.by[1])}">${esc(s.by[1])}</span></span>` : ''}`;
+  const plist = single(e) ? '' : `<div class="card plist"><div class="ph"><div class="tx"><b data-act="series" data-s="${s.id}">${esc(s.name)}</b><span class="ln">${esc(who)} · ${i + 1} / ${l.length}${e.sec ? ` · ${esc(e.sec)}` : ''}</span></div><button class="iconbtn plain small" data-act="toast" data-t="Starts over from the first when the last ends" title="Loop">${ic('loop')}</button><button class="iconbtn plain small" data-act="toast" data-t="Plays the series in no order" title="Shuffle">${ic('shuffle')}</button><button class="iconbtn plain small" data-act="plopen" title="${S.plopen ? 'Fold' : 'Unfold'}">${ic(S.plopen ? 'up' : 'chevron')}</button></div>${S.plopen ? `<div class="pl" id="pl">${l.map((x) => rowCard(x, 'tiny', { on: x === e })).join('')}</div>` : ''}</div>`;
+  const chips = [['all', 'All'], ['author', `From ${who}`], ...s.tags.slice(0, 2).map((t) => [t, t]), ['unseen', 'Not seen']];
+  const rel = related(e, S.sidechip);
+  const seenLine = e.read === 'reading' ? `<span>stopped at ${e.video ? clock(e.at) : `page ${e.at + 1}`}</span>` : e.seen ? `<span>${verb(e)} ${ago(e.seen)}</span>` : '';
+  return `<div class="wv">${mast()}<div class="wscroll" id="ws"><div class="watch ${S.theater ? 'theater' : ''} ${one ? 'one' : ''}">
+    <div class="stagecol">${stage(e)}</div>
+    <div class="infocol">
+      <h1 class="wtitle" title="${esc(titleOf(e))}">${esc(titleOf(e))}</h1>
+      <div class="ownerrow"><div class="who" data-act="chan" data-f="Authors" data-v="${esc(who)}">${av(who, 's40')}<span style="min-width:0"><b>${esc(who)}</b><span class="ln">${many(sWho, 'series')} · ${many(nWho, 'entry')}</span></span></div>
+        <button class="btn ${fol ? '' : 'accent'}" data-act="follow" data-v="${esc(who)}">${fol ? `${ic('check')}Following` : 'Follow'}</button>
+        <div class="wacts">${stars(s.rating)}<button class="iconbtn ${s.fav ? 'on' : ''}" data-act="fav" title="Favourite work">${ic('heart', 14, { fill: s.fav ? 'currentColor' : 'none' })}</button><button class="btn ${e.read === 'read' ? 'on' : ''}" data-act="seen">${ic('check')}${e.read === 'read' ? (e.video ? 'Watched' : 'Read') : e.video ? 'Mark watched' : 'Mark read'}</button><button class="btn ${S.later.includes(e.id) ? 'on' : ''}" data-act="later" data-e="${e.id}">${ic('later')}Later</button><button class="iconbtn" data-act="wmenu" title="More">${ic('more')}</button></div></div>
+      <div class="card desc"><div class="dline">${single(e) ? esc(s.type[0].toUpperCase() + s.type.slice(1)) : `${numLabel(e)} of ${l.length}`}${e.sec ? `<span>${esc(e.sec)}</span>` : ''}<span>added ${ago(e.added)}</span><span>${e.video ? clock(e.dur) : `${e.pages} pages`}</span>${seenLine}</div>
+        <p class="dtext">${esc(s.desc || 'No description yet.')}</p><div class="tagline">${tagline}</div><div class="more" data-act="toast" data-t="Everything the title knows: its fields, its files, its links">Show more</div></div>
+    </div>
+    <div class="sidecol">${plist}<div class="sidechips"><div class="chiprow">${chips.map(([v, t]) => `<button class="chip ${S.sidechip === v ? 'on' : ''}" data-act="sidechip" data-v="${esc(v)}"><span class="v">${esc(t)}</span></button>`).join('')}</div><button class="iconbtn plain small" data-act="toast" data-t="The chips scroll" title="More">${ic('forward')}</button></div>
+      ${feed(rel, (x) => rowCard(x, 'small', { why: `Shares ${valuesOf(ser(x)).filter((v) => valuesOf(s).includes(v)).join(', ') || 'what you like'} with ${s.name}` }), { rows: true, cls: 'tight', size: 'small', first: 10, step: 8 })}</div>
+  </div></div></div>`;
+}
+
+/* ------------------------------------------------------------ the rail */
+function rail() {
+  const p = place();
+  const row = (on, act, data, icon, label, meta = '') => `<button class="row dense ${on ? 'on' : ''}" data-act="${act}" ${data}>${icon}<span class="main">${label}</span>${meta}</button>`;
+  const newOf = (v) => ENTRIES.some((e) => isNew(e) && valuesOf(ser(e)).includes(v));
+  const fol = [...S.follow];
+  return row(p.k === 'home', 'page', 'data-v="home"', ic('home', 14), 'Home')
+    + row(p.k === 'following', 'page', 'data-v="following"', ic('subs', 14), 'Following', ENTRIES.some((e) => isNew(e) && followed(e)) ? '<span class="dot"></span>' : '')
+    + `<div class="railsec" style="margin-top:var(--sp-3)"><span class="eyebrow">You</span></div>`
+    + row(p.k === 'history', 'page', 'data-v="history"', ic('history', 14), 'History', S.hist ? '' : '<span class="meta">paused</span>')
+    + row(p.k === 'later', 'page', 'data-v="later"', ic('later', 14), 'Later', `<span class="meta">${S.later.length}</span>`)
+    + row(p.k === 'favs', 'page', 'data-v="favs"', ic('heart', 14), 'Favourites', `<span class="meta">${SERIES.filter((s) => s.fav).length}</span>`)
+    + `<div class="railsec" style="margin-top:var(--sp-3)"><span class="eyebrow">Following</span></div>`
+    + fol.map((v) => { const f = PEOPLE[v] != null ? 'Authors' : TAGS.includes(v) ? 'Tags' : 'Studio'; return row(p.k === 'chan' && p.v === v, 'chan', `data-f="${f}" data-v="${esc(v)}"`, av(v, 's20', f === 'Tags'), esc(v), newOf(v) ? '<span class="dot"></span>' : ''); }).join('')
+    + row(p.k === 'dir' && p.f === 'Following', 'dir', 'data-f="Following"', ic('list', 14), 'All you follow')
+    + `<div class="railsec" style="margin-top:var(--sp-3)"><span class="eyebrow">Explore</span></div>`
+    + ['Authors', 'Tags', 'Studio', 'Characters'].map((f) => row(p.k === 'dir' && p.f === f, 'dir', `data-f="${f}"`, ic(DIRS[f][0], 14), f === 'Studio' ? 'Studios' : f)).join('');
+}
+function draw() {
+  $('#menus').innerHTML = '';
+  $('#tabs').innerHTML = S.tabs.map((t, i) => { const [f, l] = tabFace(t.stack[t.i]); return `<div class="ftab ${i === S.cur ? 'on' : ''}" data-act="tab" data-i="${i}" title="${esc(l)}">${f}<span class="v">${esc(l)}</span></div>`; }).join('') + `<button class="iconbtn plain small tabnew" data-act="newtab" title="New Watch tab: Home">${ic('plus')}</button>`;
+  const p = place();
+  NEXT = null;
+  $('#main').innerHTML = ({ home, following, history, later, favs })[p.k]?.() ?? (p.k === 'watch' ? watch(ENTRIES[p.e]) : p.k === 'chan' ? chan(p) : p.k === 'series' ? series(p) : p.k === 'dir' ? dir(p) : search(p));
+  FEED = NEXT;
+  $('#rail').innerHTML = rail();
+  chipEdges();
+  if (p.k === 'watch') { const on = $('#pl .tile.on'); if (on) $('#pl').scrollTop = on.offsetTop - $('#pl').offsetTop - 60; }
+  if (p.k === 'series') $('#main .pllist .tile.on')?.scrollIntoView({ block: 'center' });
+}
+function chipEdges() {
+  document.querySelectorAll('#main .chipbar').forEach((b) => { const r = $('.chiprow', b), [l, rt] = b.querySelectorAll('.scr'); l.classList.toggle('gone', r.scrollLeft < 4); rt.classList.toggle('gone', r.scrollLeft + r.clientWidth >= r.scrollWidth - 4); });
+}
+function toast(t) { const el = document.createElement('div'); el.className = 'toast passing'; el.innerHTML = `${ic('spark')}<span class="v">${esc(t)}</span>`; $('#toasts').append(el); setTimeout(() => el.remove(), 3200); }
+function menu(el, html, w = 230, left = false) {
+  const fr = $('#frame').getBoundingClientRect(), r = el.getBoundingClientRect(), k = fr.width / O.w;
+  const x = left ? (r.left - fr.left) / k : Math.max(8, Math.min((r.right - fr.left) / k - w, O.w - w - 8)), y = (r.bottom - fr.top) / k + 4;
+  $('#menus').innerHTML = `<div class="menu" style="left:${x}px;top:${y}px;width:${w}px">${html}</div>`;
+}
+const item = (icon, label, act, extra = '', hint = '') => `<button class="item" data-act="${act}" ${extra}>${icon.startsWith('<') ? icon : ic(icon)}<span class="v">${esc(label)}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</button>`;
+
+/* ---- what the search offers as you type ---- */
+function suggest(input) {
+  const q = input.value.trim().toLowerCase(), w = input.getBoundingClientRect().width / ($('#frame').getBoundingClientRect().width / O.w);
+  let html;
+  if (!q) html = `<div class="mlabel eyebrow">Recent</div>${S.recent.map((r) => item('clock', r, 'dosearch', `data-q="${esc(r)}"`)).join('')}`;
+  else {
+    const vals = [...Object.keys(PEOPLE).map((n) => ['Authors', n]), ...TAGS.map((t) => ['Tags', t]), ['Studio', 'Studio Lanterne'], ['Studio', 'Kettle Works']].filter(([, v]) => v.toLowerCase().includes(q)).slice(0, 4);
+    const sers = SERIES.filter((s) => s.name.toLowerCase().includes(q)).slice(0, 3);
+    html = item('search', input.value.trim(), 'dosearch', `data-q="${esc(input.value.trim())}"`, 'Enter')
+      + (vals.length ? `<div class="sep"></div>${vals.map(([f, v]) => item(av(v, 's20', f === 'Tags'), `${f === 'Tags' ? '#' : ''}${v}`, 'chan', `data-f="${f}" data-v="${esc(v)}"`, f === 'Authors' ? 'author' : f === 'Tags' ? 'tag' : 'studio')).join('')}` : '')
+      + (sers.length ? `<div class="sep"></div>${sers.map((s) => item('list', s.name, 'series', `data-s="${s.id}"`, s.type)).join('')}` : '');
+  }
+  menu(input, html, w, true);
+}
+
+/* ---------------------------------------------------------------- actions */
+const A = {
+  tab: (el) => { S.cur = +el.dataset.i; reset(place()); draw(); },
+  newtab: () => { openTab({ k: 'home' }); reset(place()); draw(); },
+  page: (el) => go({ k: el.dataset.v }),
+  chip: (el) => { S.chip = el.dataset.v; draw(); },
+  sidechip: (el) => { S.sidechip = el.dataset.v; draw(); },
+  chipscroll: (el) => { const r = $('.chiprow', el.closest('.chipbar')); r.scrollLeft += +el.dataset.v * 260; setTimeout(chipEdges, 350); },
+  later: (el) => { const id = +el.dataset.e; S.later = S.later.includes(id) ? S.later.filter((x) => x !== id) : [...S.later, id]; draw(); },
+  watch: (el) => go({ k: 'watch', e: +el.dataset.e }),
+  series: (el) => go({ k: 'series', s: +el.dataset.s }),
+  chan: (el) => go({ k: 'chan', f: el.dataset.f, v: el.dataset.v }),
+  dir: (el) => go({ k: 'dir', f: el.dataset.f }),
+  dosearch: (el) => go({ k: 'search', q: el.dataset.q }),
+  ctab: (el) => { S.ctab = el.dataset.v; draw(); },
+  theater: () => { S.theater = !S.theater; draw(); }, autoplay: () => { S.autoplay = !S.autoplay; draw(); }, plopen: () => { S.plopen = !S.plopen; draw(); },
+  hist: () => { S.hist = !S.hist; draw(); },
+  pg: (el) => { const e = ENTRIES[place().e]; S.page = Math.max(0, Math.min(+el.dataset.v, e.pages - 1)); draw(); },
+  next: () => { const e = ENTRIES[place().e], n = ENTRIES.find((x) => x.s === e.s && x.k === e.k + 1); if (n) go({ k: 'watch', e: n.id }); },
+  fav: () => { const s = ser(ENTRIES[place().e]); s.fav = !s.fav; draw(); },
+  sfav: (el) => { const s = SERIES[+el.dataset.s]; s.fav = !s.fav; draw(); },
+  rate: (el) => { const s = ser(ENTRIES[place().e]); s.rating = s.rating === +el.dataset.v ? 0 : +el.dataset.v; draw(); },
+  seen: () => { const e = ENTRIES[place().e]; e.read = e.read === 'read' ? 'unread' : 'read'; draw(); },
+  follow: (el) => { const v = el.dataset.v; S.follow.has(v) ? S.follow.delete(v) : S.follow.add(v); draw(); },
+  toast: (el) => toast(el.dataset.t),
+  cardmenu: (el) => { const e = ENTRIES[+el.dataset.e], w = el.dataset.why; menu(el, (w ? `<div class="mlabel eyebrow">Why this</div><div class="item" style="cursor:default">${ic('spark')}<span class="v" style="white-space:normal">${esc(w)}</span></div><div class="sep"></div>` : '') + item('later', S.later.includes(e.id) ? 'Take out of Later' : 'Later', 'later', `data-e="${e.id}"`) + item('plus', 'Open in a new tab', 'newtabof', `data-e="${e.id}"`) + (single(e) ? '' : item('list', 'Go to the series', 'series', `data-s="${e.s}"`)) + item('person', `Go to ${ser(e).by[0]}`, 'chan', `data-f="Authors" data-v="${esc(ser(e).by[0])}"`) + '<div class="sep"></div>' + item('eyeoff', `Not interested in ${ser(e).name}`, 'hide', `data-s="${e.s}"`) + item('library', 'Open in the library', 'toast', 'data-t="Opens the title in the library\'s strip"'), 290); },
+  wmenu: (el) => menu(el, item('library', 'Open the title in the library', 'toast', 'data-t="Opens the title in the library\'s strip"') + item('open', 'Show the file', 'toast', 'data-t="Shows the file in its folder"') + item('edit', 'Edit the entry…', 'toast', 'data-t="The library\'s entry editor, on this entry"') + '<div class="sep"></div>' + item('eyeoff', 'Not interested in the series', 'toast', 'data-t="Home stops offering it; Settings › Watch gives it back"'), 260),
+  chanmenu: (el) => menu(el, item('library', 'Its page in the library', 'toast', 'data-t="Opens the value\'s page in the library\'s strip"') + item('edit', 'Edit the page…', 'toast', 'data-t="Description, links, picture: one record for both"') + item('eyeoff', 'Not interested', 'toast', 'data-t="Home stops offering it"'), 240),
+  sermenu: (el) => menu(el, item('play', 'From the start', 'toast', 'data-t="Opens the first entry"') + item('later', 'All to Later', 'toast', 'data-t="Puts what is not seen into Later"') + '<div class="sep"></div>' + item('library', 'Open the title in the library', 'toast', 'data-t="Opens the title in the library\'s strip"'), 250),
+  newtabof: (el) => { openTab({ k: 'watch', e: +el.dataset.e }, false); draw(); toast('Opened in a new tab, behind'); },
+  hide: (el) => { S.hidden.add(+el.dataset.s); draw(); toast('Home stops offering it; Settings › Watch gives it back'); },
+};
+$('#frame').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!(el && /menu$/.test(el.dataset.act)) && e.target.id !== 'q') $('#menus').innerHTML = '';
+  if (!el || el.disabled) return;
+  e.stopPropagation(); A[el.dataset.act]?.(el);
+});
+$('#frame').addEventListener('mousedown', (e) => {
+  if (e.button === 3) { e.preventDefault(); if (tab().i) { tab().i--; reset(place()); draw(); } return; }
+  if (e.button !== 1) return; const el = e.target.closest('[data-act]'); if (!el) return; e.preventDefault();
+  const d = el.dataset, p = d.act === 'watch' ? { k: 'watch', e: +d.e } : d.act === 'series' ? { k: 'series', s: +d.s } : d.act === 'chan' ? { k: 'chan', f: d.f, v: d.v } : d.act === 'page' ? { k: d.v } : d.act === 'dir' ? { k: 'dir', f: d.f } : null;
+  if (p) { openTab(p, false); draw(); toast('Opened in a new tab, behind'); }
+});
+addEventListener('keydown', (e) => {
+  if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { const t = tab(), j = t.i + (e.key === 'ArrowLeft' ? -1 : 1); if (j >= 0 && j < t.stack.length) { t.i = j; reset(place()); draw(); } e.preventDefault(); }
+});
+$('#frame').addEventListener('focusin', (e) => { if (e.target.id === 'q') suggest(e.target); });
+$('#frame').addEventListener('input', (e) => { if (e.target.id === 'q') suggest(e.target); });
+$('#frame').addEventListener('keydown', (e) => { if (e.target.id === 'q' && e.key === 'Enter' && e.target.value.trim()) { S.recent = [e.target.value.trim(), ...S.recent.filter((r) => r !== e.target.value.trim())].slice(0, 5); go({ k: 'search', q: e.target.value.trim() }); } });
+$('#main').addEventListener('scroll', (e) => { if (e.target.id === 'ws') grow(e.target); }, true);
+
+/* ------------------------------------------------- the switches around it */
+const O = { w: 0 }, SIZES = { 1100: 760, 1440: 860 };
+const SCREENS = { home: { k: 'home' }, following: { k: 'following' }, history: { k: 'history' }, later: { k: 'later' }, ep: { k: 'watch', e: ent(0, 7).id }, ch: { k: 'watch', e: ent(2, 32).id }, strip: { k: 'watch', e: ent(3, 55).id }, set: { k: 'watch', e: ent(5, 1).id }, chan: { k: 'chan', f: 'Authors', v: 'Noor Vance' }, tag: { k: 'chan', f: 'Tags', v: 'slow life' }, series: { k: 'series', s: 2 }, search: { k: 'search', q: 'sea' }, dir: { k: 'dir', f: 'Authors' } };
+function outer() {
+  const seg = (k, name, opts, on) => `<div class="seg small"><span class="k">${name}</span>${opts.map(([v, l]) => `<button class="opt${String(on) === String(v) ? ' on' : ''}" data-o="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  $('#outer').innerHTML = seg('screen', 'Show', [['home', 'Home'], ['following', 'Following'], ['history', 'History'], ['later', 'Later'], ['ep', 'An episode'], ['ch', 'A chapter'], ['strip', 'A strip'], ['set', 'An image set'], ['chan', 'An author'], ['tag', 'A tag'], ['series', 'A series'], ['search', 'A search'], ['dir', 'Authors']], '') + seg('w', 'Window', [[1100, '1100'], [1440, '1440']], O.w) + seg('theme', 'Theme', [['dark', 'Dark'], ['light', 'Light']], document.documentElement.dataset.theme);
+}
+$('#outer').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (!b) return; const { o, v } = b.dataset; if (o === 'screen') go({ ...SCREENS[v] }); else if (o === 'w') { O.w = +v; fit(); draw(); } else document.documentElement.dataset.theme = v; outer(); });
+function fit() {
+  const room = $('#stage').clientWidth - 32; if (!O.w) O.w = room >= 1440 ? 1440 : 1100;
+  const k = Math.min(1, room / O.w), F = $('#frame'), H = $('#holder');
+  F.style.width = `${O.w}px`; F.style.height = `${SIZES[O.w]}px`; F.style.transform = `scale(${k})`; H.style.width = `${O.w * k}px`; H.style.height = `${SIZES[O.w] * k}px`;
+}
+addEventListener('resize', fit);
+$('#nav').innerHTML = [['watch', 'Watch'], ['library', 'Library'], ['browser', 'Web'], ['sources', 'Sources'], ['meta', 'Metadata'], ['import', 'Import'], ['activity', 'Activity'], ['settings', 'Settings']].map(([i, l]) => `<div class="navitem${l === 'Watch' ? ' on' : ''}">${ic(i, 16)}${l}</div>`).join('');
+fit(); outer(); draw();
+</script>
+</body>
+</html>

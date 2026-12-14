@@ -6,11 +6,22 @@ moves to the [changelog](CHANGELOG.md). What longbox will not do is at the end.
 
 ## Next
 
-**Polish, second pass**: the views of content — the grids and their variations — each from an
-approved mockup on the design system the first pass (3.7.0) built.
+**Watch** ([design/watch.md](design/watch.md)): a level above the library, laid out as a media
+host — its unit one episode or chapter, feeds that keep coming, a watch page with the series and
+what comes next beside the stage, a page for every value, recommendations worked out from the
+vault alone. In four phases, each a release:
+
+1. the entries in the index, a history of what was opened and where it stopped, and an episode no
+   longer counted as watched the moment it opens;
+2. Watch for video: its world, strip and rail, Home, Following, History, Later, the watch page and
+   the search;
+3. Watch for pages: the reader's pages as a stage of their own, for chapters, strips and sets;
+4. values' pages and following: the channel page, Explore, Not interested.
 
 **Then**:
 
+- **Polish, second pass**: the views of content — the grids and their variations — each from an
+  approved mockup on the design system the first pass (3.7.0) built.
 - **OPDS.** The vault served to readers on other devices — KOReader, Panels, Chunky and the rest —
   over the local network.
 - **Saved filter sets.** A combination of filters kept under a name, a click away.

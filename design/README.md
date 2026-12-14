@@ -36,6 +36,7 @@ The mockups open in any browser.
 | [sign-ins.md](sign-ins.md) | where a vault keeps the browser's sign-ins: in the vault, or on each computer | [sign-ins](sign-ins-mockup.html) |
 | [password-manager.md](password-manager.md) | logins kept encrypted in the vault, filled on click, edited in the browser | [password-manager](password-manager-mockup.html) |
 | [design-system.md](design-system.md) | every part of the interface from one set of tokens: type, size, colour, layers, and one part per job | [design-system](design-system-mockup.html) |
+| [watch.md](watch.md) | Watch: a media host over the vault — episodes and chapters in feeds, the watch page, recommendations | [watch](watch-mockup.html) |
 
 ## Other mockups
 
