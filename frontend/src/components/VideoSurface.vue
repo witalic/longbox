@@ -227,8 +227,10 @@ function onLoaded() {
 
 // switching episodes inside the reader keeps this component mounted: the one
 // being left has to record where it got to before its player is repointed
+// (an episode played to its end has had its place dropped already, on purpose)
+const leftAt = () => (el.value?.ended ? 0 : el.value?.currentTime || lastSeen)
 watch(() => props.chapter.id, (_next, previous) => {
-  const at = el.value?.currentTime || lastSeen
+  const at = leftAt()
   if (previous && at > 0) void setPosition(props.title, previous, at)
   lastSeen = 0
   failed.value = ''
@@ -305,16 +307,27 @@ function onKey(e: KeyboardEvent) {
   e.preventDefault()
   seekBy(back ? -SEEK_STEP : SEEK_STEP)
 }
+// A click on the player's own controls — its bar, its full screen — leaves the
+// keys with them, and they seek ten seconds of their own on each arrow whatever
+// this listener prevented: two seeks a press, unpaced, which a vault on a share
+// never catches up with. The page is told nothing of the click, nor of the focus
+// it took — only of what it did: a seek, a play or a pause, the volume, full
+// screen. On each the focus is given back.
+function handBack() {
+  requestAnimationFrame(() => { if (document.activeElement === el.value) el.value?.blur() })
+}
 onMounted(() => {
   document.addEventListener('keydown', onKey, true)
+  document.addEventListener('fullscreenchange', handBack)
   dropTimer = setInterval(sampleDrops, 1000)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKey, true)
+  document.removeEventListener('fullscreenchange', handBack)
   if (window_ !== null) clearTimeout(window_)
   clearInterval(dropTimer)
-  const at = el.value?.currentTime || lastSeen
+  const at = leftAt()
   if (at > 0) void setPosition(props.title, props.chapter.id, at)
 })
 
@@ -334,8 +347,10 @@ onBeforeUnmount(() => {
         preload="auto"
         @loadedmetadata="onLoaded"
         @timeupdate="onTime"
-        @pause="remember(el?.currentTime ?? 0, true)"
-        @seeking="restartDropWindow()"
+        @pause="remember(el?.currentTime ?? 0, true); handBack()"
+        @play="handBack"
+        @volumechange="handBack"
+        @seeking="restartDropWindow(); handBack()"
         @seeked="remember(el?.currentTime ?? 0)"
         @ended="finished"
         @waiting="stalled = true"

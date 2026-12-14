@@ -14,6 +14,12 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   of the history and drop it from any title they save.
 
 ### Fixed
+- **The arrow keys seek an episode five seconds at a time, full screen or not.** After a click on
+  the player's own controls — its bar, its full-screen button — each arrow seeked twice, the
+  player's ten seconds on top of longbox's five, and a held key on a vault on a network drive
+  left the episode stuck catching up.
+- **An episode watched to its end starts from the beginning next time.** Going on to another
+  episode right after one ended wrote the end of the last one back as where you stopped.
 - **A title written by a newer longbox is no longer rewritten by this one.** Starring it, marking
   it read or saving its details wrote it back without whatever the newer version keeps there;
   now it is shown, and a change to it is refused with a note to make it in the newer version.
