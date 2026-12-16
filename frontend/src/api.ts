@@ -278,6 +278,9 @@ export const api = {
   chapterFramesSrc: (tid: string, cid: string, kind: FrameKind, v: string, w = 0) =>
     `/api/titles/${tid}/chapters/${cid}/frames/${kind}`
     + `?v=${encodeURIComponent(v)}${w ? `&w=${w}` : ''}`,
+  // the one picture a chapter's card wears, composed of its pages and made ahead
+  entryPictureSrc: (tid: string, cid: string, v: string) =>
+    `/api/titles/${tid}/chapters/${cid}/picture?v=${encodeURIComponent(v)}`,
   putChapterFrames: (tid: string, cid: string, kind: FrameKind, jpeg: Blob, grid = '') =>
     req<Title>(`/titles/${tid}/chapters/${cid}/frames/${kind}${grid ? `?grid=${grid}` : ''}`,
       { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: jpeg }),
@@ -319,7 +322,7 @@ export const api = {
   // read while the library verifies itself against disk: a first open fills the index
   libraryStatus: () =>
     req<{ running: boolean; path: string; done: number; total: number; changed: number
-          migrating: boolean; migrated: number }>(
+          migrating: boolean; migrated: number; previews: { running: boolean; done: number; total: number } }>(
       '/settings/library/status'),
   normalizeArchives: () => req<{ converted: number }>('/settings/normalize-archives', { method: 'POST' }),
   // one pass, three answers — duplicates and gaps ride along on the same walk

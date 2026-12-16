@@ -42,8 +42,8 @@ content). Full model: `design/state-model.md`; layout: `ARCHITECTURE.md`.
   operation does — the preview runs it over index docs, the run over docs read under the lock —
   and the run writes through `Vault.rewrite_in_place` + batched `LibraryIndex.apply_meta`, never
   a `save_meta_value` + `_index` loop (that re-reads every chapter sidecar per title). The
-  journal, the rule stats and what Watch's Home offered (`offered_v1`) in `index.db` are
-  versioned by table name and survive a rebuild.
+  journal, the rule stats, what Watch's Home offered (`offered_v1`) and which entries' pictures
+  are made and still owed (`entry_looks_v1`, `looks_owed_v1`) in `index.db` are versioned by table name and survive a rebuild.
 - **Zip invariant.** Every stored chapter archive is a plain zip (`chapters/<id>.zip`). Ingest
   converts (cbz → rename, rar/7z → repack, single image → append as next page) and REJECTS what
   it can't read (`UnsupportedArchiveError` → 409/422) — never store opaque files, never let a
@@ -70,6 +70,12 @@ content). Full model: `design/state-model.md`; layout: `ARCHITECTURE.md`.
   tables with the row — the card, the values, and the entries' cards Watch lists
   (`entry_cards_v2`, with the rev they were made at in `entry_stamps_v1`); a card of another
   shape, or made by other rules (what a stand-in is, what counts as unread), is a new `_vN` table.
+- **A card costs one file.** What a list shows of an entry is ONE small picture made ahead
+  (`library/pictures.py`, `Previews.offer` at every write, `backfill` once per vault), with a tiny
+  one the index carries in the feed; nothing on the way to a card opens an archive that a made
+  picture covers. A new size a card asks for is made ahead too, or it is read from the archive at
+  every first look — on an HDD that is the wait. Background work that reads the vault waits its
+  turn (`Previews.aside`) and lets go of a title's files before they change (`Library._let_go`). Nothing of the vault is cached on the computer, not even for speed.
 - **One scan, not three stats per title.** `Vault.scan()` reads the whole vault through
   `os.scandir`, whose entries already carry their stat data; per-title `is_file()` probing (six
   extensions for a cover, say) is what made opening a shared drive take twenty seconds.

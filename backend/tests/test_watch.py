@@ -615,3 +615,14 @@ def test_a_values_page_comes_in_pages_and_says_its_counts_once(shelf):
         assert len(seen) == len(set(seen)) == 7
         assert c.get("/api/watch/value", params={**ask, "kind": "pages"}).json()["works"] == 3
         assert c.get("/api/watch/value", params={**ask, "kind": "video"}).json()["works"] == 0
+
+
+def test_a_feed_brings_the_tiny_pictures_the_index_holds(shelf):
+    lib, w = shelf
+    with TestClient(create_app(lib)) as c:
+        assert not any("tiny" in i for i in c.get("/api/watch/home").json()["items"])
+        v = {ch.id: ch.v for ch in lib.get(w["roof"]).chapters}
+        lib.index.note_looks([(w["roof"], "c1", v["c1"], b"RIFF"), (w["roof"], "c2", v["c2"], b"")])
+        tiny = {(i["entry"]["titleId"], i["entry"]["id"]): i.get("tiny") for i in c.get("/api/watch/home").json()["items"]}
+    assert tiny[(w["roof"], "c1")] == "UklGRg=="
+    assert tiny[(w["roof"], "c2")] is None  # one that could not be made says nothing

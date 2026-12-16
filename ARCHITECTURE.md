@@ -54,8 +54,9 @@ echo before loading the UI. **Never send the library or a token over a non-TLS r
 ```
 library/
   index.db                   rebuildable cache — plus the journal of bulk metadata runs, the
-                             rules' fired counts and what Watch's Home offered lately, which
-                             a rebuild leaves alone
+                             rules' fired counts, what Watch's Home offered lately, and each
+                             entry's tiny picture with the version its picture was made for,
+                             which a rebuild leaves alone
   vault.json                 the vault's identity (`id`) + one-time migration markers
                              (zipNormalized, videoFaststart); a folder without one is not a vault
   fields.json                the library's own metadata fields (registry additions)
@@ -104,7 +105,8 @@ library/
                              password (scrypt, AES-256-GCM; design/password-manager.md)
     secrets.prev.json        a second copy of the logins file, written just after it: what a
                              file that does not read falls back to
-    cache/thumbs/            downscaled previews (a tile's made at every write — library/previews.py)
+    cache/thumbs/            downscaled previews (a tile's and each chapter's card picture made at
+                             every write — library/previews.py)
   <type-shelf>/              one directory per TYPE (manga/, image-set/, …; typeless → other/)
     <title-id>/
       title.json             schema-versioned, layered:
@@ -353,7 +355,8 @@ backend/app/
             copies.py (playable copies: what needs one, the background queue, landing it) ·
             faststart.py (stored episodes: an mp4's index moved after an import, out of the
             title lock; the one-time episode pass) ·
-            previews.py (tile previews: made one at a time, ahead of the grid, once per vault for older content) ·
+            previews.py (tiles' and entries' pictures: made one at a time, ahead of the first look, once per vault for older content, aside while the window reads) ·
+            pictures.py (the one picture a chapter's card wears, and its tiny stand-in) ·
             transcode.py (ffmpeg: finding it, reading streams, remux or H.264 encode) ·
             loose.py (the library's downloads folder: what came with nothing armed) ·
             app_docs.py (the app's own documents: settings.json, .longbox/state.json) ·

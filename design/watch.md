@@ -219,6 +219,11 @@ never by a meta commit.
 - `views/WatchView.vue`, with `WatchHome`, `WatchPage`, `WatchChannel`, `WatchPlaylist`,
   `WatchHistory`; `WatchFeed` loads the next cards when its last ones come into sight.
 - `ClipTile.vue` draws the card, from what `EntryPreview` draws now.
+- **The card's picture** (2026-12-16): one 800×450 file an entry, composed by the sidecar
+  (`library/pictures.py`) and made ahead; a feed's items carry its 32×18 stand-in (`tiny`), so a
+  card looks like something before its file is read. A chapter's card used to ask for four pages at
+  sizes of its own, each a read of the archive — 28 files opened for one card at its first look,
+  and a vault on an HDD paid that for every card Home drew.
 - **The parts grow variants** in `styles.css`, not local copies: `.tile.clip` (with `.beside` and
   its sizes), `.chip.big` (a chip as tall as a control, for the line over a feed), `.av.s120` and
   `.av.sq` (a value's face on its page; a tag's is square).

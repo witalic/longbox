@@ -53,7 +53,7 @@ const person = (who: string, background = false) => openValue('authors', who, ba
       <Icon v-if="on" name="play" :size="10" fill="currentColor" /><template v-else>{{ ord }}</template>
     </span>
     <div class="cover">
-      <EntryPreview :title-id="e.titleId" :chapter="e" marks />
+      <EntryPreview :title-id="e.titleId" :chapter="e" :tiny="item.tiny" marks />
       <span v-if="fresh" class="nw"><span class="badge solid">New</span></span>
       <span v-if="length" class="badge media len"><Icon v-if="whole" name="list" :size="10" />{{ length }}</span>
     </div>

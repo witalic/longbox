@@ -19,6 +19,11 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   under it. A series opens as a playlist, and the search finds works by name, people or tag.
 
 ### Changed
+- **Previews of chapters and episodes come at once, on a slow drive too.** Each entry has one
+  small picture now, made ahead as it is added, where a card used to open the chapter's archive
+  several times over; in Watch a blurred one shows until it is read. A vault filled before gets
+  its pictures in one pass after the launch — it reads every archive once, waits while you watch or
+  browse, goes on at the next launch if it is cut short, and the sidebar's foot says how far it is.
 - **The vault keeps a history.** Each title now notes when each of its episodes and chapters was
   last opened, and the page a chapter was left at, as an episode's second was — the history the
   coming Watch section lists. Where you are reading or watching no longer moves a title up the

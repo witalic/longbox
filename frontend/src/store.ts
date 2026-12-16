@@ -1168,6 +1168,17 @@ export async function dropCopy(id: string): Promise<void> {
 // open fills the index here; later opens finish before anyone notices.
 export const opening = reactive({ active: false, path: '', done: 0, total: 0 })
 let syncPoll: number | undefined
+// The one-time pass that makes every entry's picture ahead (library/previews.py):
+// it may read every archive there is, so the rail's foot says what keeps the disk.
+export const previewPass = reactive({ running: false, done: 0, total: 0 })
+async function followPreviews() {
+  let again = true
+  try {
+    Object.assign(previewPass, (await api.libraryStatus()).previews)
+    again = previewPass.running
+  } catch { /* the sidecar is busy reading: asked again */ }
+  if (again) window.setTimeout(followPreviews, 5000)
+}
 
 export function watchLibrarySync() {
   window.clearInterval(syncPoll)
@@ -1177,6 +1188,7 @@ export function watchLibrarySync() {
       Object.assign(opening, { active: s.running, path: s.path, done: s.done, total: s.total })
       if (s.running || s.migrating) return
       window.clearInterval(syncPoll)
+      void followPreviews()
       moveLegacyReaderPrefs() // the library has verified itself: "not found" now means it
       // the verification (or a one-time pass) found the vault had moved on —
       // show what it now holds, in the grid and in titles a tab already drew

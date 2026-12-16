@@ -8,7 +8,7 @@ import ConfirmModal from './components/ConfirmModal.vue'
 import MasterDialog from './components/MasterDialog.vue'
 import Toast from './components/Toast.vue'
 import RailSection from './components/RailSection.vue'
-import { store, init, shownAxes, runningDownloads, unfinishedDownloads, vaultPass, passIcon, passPercent, pausedImports, mediaJobs, copies, DRAFT } from './store'
+import { store, init, shownAxes, runningDownloads, unfinishedDownloads, vaultPass, passIcon, passPercent, pausedImports, mediaJobs, copies, previewPass, DRAFT } from './store'
 import {
   activeAppTab, tabById, leaveDraft, goLibrary, goBrowse, isSection, copyLibraryTab, newLibraryTab, openSection, sections, showApp,
   showSources,
@@ -294,7 +294,9 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 
       <div class="lfoot">
         <span class="dot" :style="{ background: 'var(--good)' }"></span>
-        <span class="hint lib">Local library</span>
+        <span v-if="previewPass.running && previewPass.total" class="hint lib"
+              title="The picture of each entry is made once, ahead of the first look. It waits while you watch or browse.">Previews {{ previewPass.done }} / {{ previewPass.total }}</span>
+        <span v-else class="hint lib">Local library</span>
         <div style="flex:1"></div>
         <!-- what the app is doing right now, and the way into all of it: a library
              job draws how far it is around its own icon, the transfers their count -->

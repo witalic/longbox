@@ -15,6 +15,7 @@ track, another preview size) cannot quietly opt out of it.
 from __future__ import annotations
 
 import hashlib
+import re
 
 
 class UnversionedCacheKey(ValueError):
@@ -83,3 +84,13 @@ def cache_key(kind: str, version: str, *parts: object) -> str:
         raise UnversionedCacheKey(f"{kind}: refusing to cache without a version")
     tail = "-".join(str(p) for p in parts if p != "" and p is not None)
     return f"{kind}-{version}{'-' + tail if tail else ''}"
+
+
+# What a preview URL's `v=` may be — the versions this sidecar hands out: a
+# cover's mtime.size.ext, a chapter's rev.size.pages[.cSIZE.MADE], an episode's
+# stills count[.digest]. A client's version is only a cache key to TRY first;
+# anything else goes the long way, and it is checked so a version can never
+# carry a path into the cache's file name.
+V_COVER = re.compile(r"[0-9a-f]{1,20}\.\d{1,20}\.[A-Za-z0-9]{1,8}")
+V_CHAPTER = re.compile(r"\d{1,20}\.\d{1,20}\.\d{1,20}(\.c\d{1,20}\.\d{1,20})?")
+V_STILLS = re.compile(r"\d{1,20}(\.[0-9a-f]{12})?")

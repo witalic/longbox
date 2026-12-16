@@ -13,13 +13,11 @@ import re
 import shutil
 import threading
 import time
-import uuid
 import zipfile
 from collections import Counter
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
 
 from .. import logs
 from ..scraper.recipes import RecipeStore
@@ -39,20 +37,11 @@ from .models import (
     chapter_num_key,
 )
 from .vault import APP_DIR, FRAME_KINDS, UnreadableDocument, Vault, safe_id
-from .versions import cache_key, chapter_version, cover_version, page_image_version, stills_version
-
+from .versions import (
+    V_CHAPTER, V_COVER, V_STILLS, cache_key, chapter_version, cover_version, page_image_version, stills_version,
+)
 
 log = logging.getLogger("longbox.library")
-
-
-# What a preview URL's `v=` may be — the versions this sidecar hands out: a
-# cover's mtime.size.ext, a chapter's rev.size.pages[.cSIZE.MADE], an episode's
-# stills count[.digest]. A client's version is only a cache key to TRY first;
-# anything else goes the long way, and it is checked so a version can never
-# carry a path into the cache's file name.
-_V_COVER = re.compile(r"[0-9a-f]{1,20}\.\d{1,20}\.[A-Za-z0-9]{1,8}")
-_V_CHAPTER = re.compile(r"\d{1,20}\.\d{1,20}\.\d{1,20}(\.c\d{1,20}\.\d{1,20})?")
-_V_STILLS = re.compile(r"\d{1,20}(\.[0-9a-f]{12})?")
 
 
 def _retyped(value: object, to_type: str, sep: str) -> str | list[str] | None:
@@ -208,6 +197,7 @@ class Library:
         reads it in the background lets go (Windows refuses the change else)."""
         self.copies.release(title_id, chapter_id)
         self.faststart.release(title_id, chapter_id)
+        self.previews.release(title_id)
 
     def reindex(self, title_ids: list[str]) -> None:
         """Refresh the index rows for titles a PASS just rewrote — all of them,
@@ -346,14 +336,15 @@ class Library:
             except Exception:  # noqa: BLE001 — a failed verification must not take the app down
                 log.exception("background sync failed")
             finally:
+                owed = self.previews.owed()
                 self.sync_state["running"] = False
-            # the tile previews content stored before writes made them — once per
+            # the pictures of content stored before writes made them — once per
             # vault, and only after the verification, never competing with it
-            if self.vault.needs_previews():
+            if owed:
                 try:
                     self.previews.backfill()
                 except Exception:  # noqa: BLE001 — a preview pass must not take the app down
-                    log.exception("making the tile previews failed")
+                    log.exception("making the previews failed")
 
         self._sync_thread = threading.Thread(target=run, name="lb-sync", daemon=True)
         self._sync_thread.start()
@@ -503,7 +494,7 @@ class Library:
         self._closing.set()
         late = [name for name, done in (("playable copies", self.copies.close()),
                                         ("moving indexes", self.faststart.close())) if not done]
-        self.previews.close()  # it writes previews only, never the index
+        self.previews.close()  # what it had not made yet, the next launch finds owed
         for thread in (self._normalize_thread, self._sync_thread):
             if thread is not None and thread.is_alive():
                 thread.join(timeout=10)
@@ -599,7 +590,7 @@ class Library:
         # whatever just arrived or changed, an episode the window cannot show
         # goes to the playable-copy queue from here — the one place every write passes
         self.copies.offer(title_id, doc, sides)
-        self.previews.offer(title_id, self.tile_source(doc, sides, covers))
+        self.previews.offer(title_id)
         return sides, covers
 
     def _sidecars(self, title_id: str) -> dict[str, dict]:
@@ -636,59 +627,6 @@ class Library:
 
     def _out(self, title_id: str, doc: TitleDoc, sidecars: dict[str, dict], covers: str) -> TitleOut:
         return cards.title_out(title_id, doc, sidecars, covers, self.index.rev_of(title_id))
-
-    # ---- tile previews, made ahead (library/previews.py) ----
-
-    @staticmethod
-    def tile_source(doc: TitleDoc, sidecars: dict[str, dict], covers: str) -> previews.Source | None:
-        """What a title's tile shows first, with the version it is cached under
-        — read off what the index holds, so its key needs no disk."""
-        own = covers.split()
-        if own:
-            return ("cover", "", parse_qs(urlsplit(own[0]).query).get("v", [""])[0])
-        stand_ins = cards.stand_in_sources(doc, sidecars)
-        if not stand_ins:
-            return None
-        kind, chapter_id, side = stand_ins[0]
-        if kind == "poster":
-            return ("poster", chapter_id, stills_version(side))
-        return ("page", chapter_id, chapter_version(side))
-
-    def tile_sources(self) -> Iterator[tuple[str, previews.Source]]:
-        """Every title's, from the index — no disk."""
-        for title_id, doc, sides, covers in self.index.query(sort="title"):
-            source = self.tile_source(doc, sides, covers)
-            if source is not None:
-                yield title_id, source
-
-    def thumb_names(self) -> set[str]:
-        """Every preview the cache holds — ONE listing, where a stat per title
-        would be thousands of round trips to a network vault."""
-        try:
-            with os.scandir(self._thumb_file("x").parent) as items:
-                return {e.name for e in items}
-        except OSError:
-            return set()
-
-    def tile_preview(self, title_id: str, source: previews.Source, made: set[str] | None = None) -> None:
-        """Make the preview a tile shows first, unless it is made: a lookup in
-        `made` (the cache listed once) or one stat — never the preview read back."""
-        kind, chapter_id, version = source
-        w = previews.TILE_W
-        if version:
-            # the first cover's file is `cover.<ext>` (vault._cover_name): its stem is in the key
-            key = (self._cover_key(title_id, version, "cover", w) if kind == "cover"
-                   else self._frames_key(kind, title_id, chapter_id, version, w) if kind == "poster"
-                   else self._page_key(title_id, chapter_id, version, w, None, 0))
-            name = f"{key}.jpg"
-            if (name in made) if made is not None else self._thumb_file(key).is_file():
-                return
-        if kind == "cover":
-            self.cover_thumb(title_id, w)
-        elif kind == "page":
-            self.chapter_page(title_id, chapter_id, 0, w)
-        else:
-            self.chapter_frames(title_id, chapter_id, "poster", w)
 
     # ---- reads (via the index) ----
 
@@ -1538,29 +1476,13 @@ class Library:
         hit = self._cached(key)
         if hit is not None:
             return hit
-        with self.previews.making():
-            # made while this one waited its turn: a grid asks for a tile twice
-            hit = self._cached(key)
-            if hit is not None:
-                return hit
-            data, ct = source()
-            thumb = media.thumbnail(data, width, cap)
-            if thumb is None:
-                return data, ct
-            cfile = self._thumb_file(key)
-            try:
-                self.vault.make_dir(cfile.parent)
-            except OSError:
-                return thumb, "image/jpeg"  # a cache that cannot be written is only a miss next time
-            # unique temp name: a request the lock does not cover (another
-            # process on a shared vault) must not interleave into a corrupt JPEG
-            tmp = cfile.with_name(f"{cfile.name}.{uuid.uuid4().hex[:8]}.tmp")
-            try:
-                tmp.write_bytes(thumb)
-                os.replace(tmp, cfile)
-            except OSError:
-                tmp.unlink(missing_ok=True)
-            return thumb, "image/jpeg"
+        original: list[tuple[bytes, str]] = []
+
+        def make() -> bytes | None:
+            original.append(source())
+            return media.thumbnail(original[0][0], width, cap)
+        thumb = self.previews.made(key, make)
+        return (thumb, "image/jpeg") if thumb is not None else original[0]
 
     def page_image(self, vocab: str, name: str, width: int) -> tuple[bytes, str] | None:
         """A value page's image — downscaled and cached when `width` is given."""
@@ -1577,7 +1499,7 @@ class Library:
         """A cached downscaled cover — grids and lists never load the original.
         With the version the URL carries, a made preview is served by its key
         alone: no listing of the title's folder, no stat of the cover."""
-        if version and _V_COVER.fullmatch(version):
+        if version and V_COVER.fullmatch(version):
             # the slot's file name is `cover.<ext>` / `cover-<n>.<ext>` (vault._cover_name)
             hit = self._cached(self._cover_key(title_id, version, "cover" if slot == 0 else f"cover-{slot + 1}", width))
             if hit is not None:
@@ -1825,20 +1747,20 @@ class Library:
                        width: int | None = None, version: str = "") -> tuple[bytes, str] | None:
         if kind not in FRAME_KINDS:
             return None
-        if width and version and _V_STILLS.fullmatch(version):
+        if width and version and V_STILLS.fullmatch(version):
             hit = self._cached(self._frames_key(kind, title_id, chapter_id, version, width))
             if hit is not None:
                 return hit
         path = self.vault.chapter_frames_path(title_id, chapter_id, kind)
-        if not path.is_file():
-            return None
         try:
             if not width:
-                return path.read_bytes(), "image/jpeg"
+                return path.read_bytes(), "image/jpeg"  # one read, no stat first
             # the version the URL carries — a file's timestamp is not one
             key = self._frames_key(kind, title_id, chapter_id,
                                    stills_version(self._sidecars(title_id).get(safe_id(chapter_id))), width)
             return self._cached_thumb(key, lambda: (path.read_bytes(), "image/jpeg"), width, None)
+        except FileNotFoundError:
+            return None  # not cut yet
         except OSError as e:
             log.warning("%s %s/%s is unreadable: %s", kind, title_id, chapter_id, e)
             return None
@@ -1857,7 +1779,7 @@ class Library:
         MISSING page, not a broken server: one damaged entry must not answer a
         thumbnail request with a traceback, and a grid that asks for eight of
         them must not fill the log eight times over."""
-        if width and version and _V_CHAPTER.fullmatch(version):
+        if width and version and V_CHAPTER.fullmatch(version):
             # the version the URL carries: a made preview costs one read
             hit = self._cached(self._page_key(title_id, chapter_id, version, width, cap, index))
             if hit is not None:

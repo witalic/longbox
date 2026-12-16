@@ -76,13 +76,29 @@ def _answer(index: LibraryIndex, items: list[Item], nxt: str, extra: dict | None
             titles: list[str] | None = None) -> str:
     """The page as JSON. A title gone between the entries' read and its card's
     leaves its entries without one: the window passes those by."""
+    entries = [json.loads(card) for card, _ in items]
+    keys = [(e["titleId"], e["id"]) for e in entries]
     if titles is None:
-        ids = list(dict.fromkeys(json.loads(card)["titleId"] for card, _ in items))
+        ids = list(dict.fromkeys(tid for tid, _ in keys))
         titles = index.cards(ids=ids) if ids else []
-    body = ",".join("{" + ",".join([f'"entry":{card}', *(f'"{k}":{json.dumps(v)}' for k, v in more.items())]) + "}"
-                    for card, more in items)
+    tiny = _tinies(index, entries)
+    body = ",".join("{" + ",".join([f'"entry":{card}', *(f'"{k}":{json.dumps(v)}' for k, v in
+                                                         {**more, **tiny.get(key, {})}.items())]) + "}"
+                    for key, (card, more) in zip(keys, items))
     tail = "".join(f',"{k}":{json.dumps(v)}' for k, v in (extra or {}).items())
     return f'{{"items":[{body}],"titles":[{",".join(titles)}],"next":{json.dumps(nxt)}{tail}}}'
+
+
+def _tinies(index: LibraryIndex, entries: list[dict]) -> dict[tuple[str, str], dict]:
+    """The tiny pictures the index holds of these entries, as they are now
+    (library/pictures.py): a card has something to show before its file is read."""
+    if not entries:
+        return {}
+    rows = index.select("SELECT l.id, l.entry, l.tiny FROM json_each(?) j JOIN entry_looks_v1 l"
+                        " ON l.id = json_extract(j.value, '$[0]') AND l.entry = json_extract(j.value, '$[1]')"
+                        " WHERE l.tiny != x'' AND l.v IN (json_extract(j.value, '$[2]'), json_extract(j.value, '$[3]'))",
+                        [json.dumps([[e["titleId"], e["id"], e["v"], e["stills"]] for e in entries])])
+    return {(r["id"], r["entry"]): {"tiny": base64.b64encode(r["tiny"]).decode()} for r in rows}
 
 
 def _marks(n: int) -> str:

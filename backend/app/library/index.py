@@ -35,7 +35,7 @@ from urllib.parse import urlsplit
 
 from . import cards, fields
 from .fields import Field
-from .models import TitleDoc
+from .models import EntryCard, TitleDoc
 
 log = logging.getLogger("longbox.library")
 
@@ -107,7 +107,25 @@ CREATE TABLE IF NOT EXISTS offered_v1 (
     n  REAL NOT NULL,
     at TEXT NOT NULL
 );
+-- an entry's picture (library/previews.py): the version it was made for — what
+-- says it is made, without asking the disk — and the tiny one a feed brings
+-- along. Kept across a rebuild: making them again reads every archive
+CREATE TABLE IF NOT EXISTS entry_looks_v1 (
+    id    TEXT NOT NULL,
+    entry TEXT NOT NULL,
+    v     TEXT NOT NULL,
+    tiny  BLOB NOT NULL,
+    PRIMARY KEY (id, entry)
+) WITHOUT ROWID;
+-- the titles with a picture still to be made, kept with every write: at a launch
+-- this is asked, not every entry
+CREATE TABLE IF NOT EXISTS looks_owed_v1 (id TEXT PRIMARY KEY) WITHOUT ROWID;
 """
+# an entry (`e`) with a picture to be had and none made: a chapter, or an episode
+# with a poster. A look made for another version is taken out by the write that
+# moved it, so one that is there is current
+_UNMADE = ("""(e.kind != 'video' OR json_extract(e.card, '$.poster'))
+    AND NOT EXISTS (SELECT 1 FROM entry_looks_v1 l WHERE l.id = e.id AND l.entry = e.entry)""")
 JOURNAL_KEEP = 50
 
 # Derived from `titles` alone, so a cache of the cache: versioned by name like
@@ -325,6 +343,7 @@ class LibraryIndex:
         self._db.executemany(
             "INSERT OR IGNORE INTO title_values_v1 (id, field, value) VALUES (?, ?, ?)",
             [(title_id, fid, v) for fid, vs in fields.stored_values(doc).items() for v in vs])
+        entries = cards.entries(title_id, doc, sidecars)
         self._db.execute("DELETE FROM entry_cards_v2 WHERE id = ?", (title_id,))
         # a chapter id twice in one document keeps its first row: refusing it
         # would fail the index write after the vault's had landed
@@ -332,8 +351,21 @@ class LibraryIndex:
             "INSERT OR IGNORE INTO entry_cards_v2 (id, entry, ord, num, lang, kind, type, added, seen, read, card)"
             " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [(title_id, e.id, e.order, e.num.strip(), e.lang, e.kind, doc.meta.type, e.dlAt, e.seen, e.read,
-              e.model_dump_json(exclude={"subtitles"})) for e in cards.entries(title_id, doc, sidecars)])
+              e.model_dump_json(exclude={"subtitles"})) for e in entries])
         self._db.execute("INSERT OR REPLACE INTO entry_stamps_v2 (id, rev) VALUES (?, ?)", (title_id, rev))
+        self._owe_looks(title_id, entries)
+
+    def _owe_looks(self, title_id: str, entries: list[EntryCard]) -> None:
+        """Inside a write: the looks of entries gone, or changed since, go — and
+        the title is owed pictures while some entry of it has none."""
+        want = {e.id: e.stills if e.kind == "video" else e.v for e in entries if e.kind != "video" or e.poster}
+        have = {r["entry"]: r["v"] for r in self._db.execute(
+            "SELECT entry, v FROM entry_looks_v1 WHERE id = ?", (title_id,))}
+        self._db.executemany("DELETE FROM entry_looks_v1 WHERE id = ? AND entry = ?",
+                             [(title_id, entry) for entry, v in have.items() if want.get(entry) != v])
+        self._db.execute("INSERT OR IGNORE INTO looks_owed_v1 (id) VALUES (?)"
+                         if any(have.get(entry) != v for entry, v in want.items())
+                         else "DELETE FROM looks_owed_v1 WHERE id = ?", (title_id,))
 
     def _fill_sources(self) -> None:
         """The new column, from the documents this table holds — read by
@@ -553,6 +585,54 @@ class LibraryIndex:
                 found.update({r["id"]: TitleDoc.model_validate_json(r["doc"]) for r in rows})
         return [(i, found[i]) for i in ids if i in found]
 
+    def looks(self, title_id: str | None = None) -> dict[tuple[str, str], str]:
+        """The entries whose picture is made, each with the version it was made
+        for — a title's, or every one."""
+        with self._lock:
+            return {(r["id"], r["entry"]): r["v"] for r in self._db.execute(
+                "SELECT id, entry, v FROM entry_looks_v1" + (" WHERE id = ?" if title_id is not None else ""),
+                (title_id,) if title_id is not None else ())}
+
+    def look(self, title_id: str, entry: str) -> tuple[str, bool] | None:
+        """The version an entry's picture was made for, and whether there was
+        anything to make it of."""
+        with self._lock:
+            row = self._db.execute("SELECT v, tiny != x'' AS seen FROM entry_looks_v1 WHERE id = ? AND entry = ?",
+                                   (title_id, entry)).fetchone()
+        return (row["v"], bool(row["seen"])) if row else None
+
+    def note_looks(self, rows: list[tuple[str, str, str, bytes]]) -> None:
+        """Pictures made: (title, entry, the version, the tiny one) — of entries
+        still here and at that version: one deleted or changed since has nothing
+        to be told. No title moves by it."""
+        self._side()
+        with self._lock, self._db:
+            self._db.executemany(
+                "INSERT OR REPLACE INTO entry_looks_v1 (id, entry, v, tiny) SELECT ?1, ?2, ?3, ?4"
+                " WHERE EXISTS (SELECT 1 FROM entry_cards_v2 WHERE id = ?1 AND entry = ?2"
+                " AND ?3 IN (json_extract(card, '$.v'), json_extract(card, '$.stills')))", rows)
+            self._db.executemany(
+                "DELETE FROM looks_owed_v1 WHERE id = ?1"
+                f" AND NOT EXISTS (SELECT 1 FROM entry_cards_v2 e WHERE e.id = ?1 AND {_UNMADE})",
+                [(title_id,) for title_id in {r[0] for r in rows}])
+
+    def owes_looks(self) -> bool:
+        """Whether some title has a picture still to be made: the app closed
+        before its turn, a row written past the previews (a sync, a rebuild), an
+        index begun again."""
+        self._side()
+        with self._lock:
+            return bool(self._db.execute("SELECT EXISTS (SELECT 1 FROM looks_owed_v1)").fetchone()[0])
+
+    def unmade_looks(self, every: bool = False) -> list[tuple[str, int]]:
+        """The titles owed pictures and how many each lacks, the last changed
+        first — or `every` title, the ones that lack none too."""
+        self._side()
+        with self._lock:
+            return [(r["id"], r["n"]) for r in self._db.execute(
+                f"SELECT t.id, (SELECT COUNT(*) FROM entry_cards_v2 e WHERE e.id = t.id AND {_UNMADE}) AS n"
+                f" FROM titles t{'' if every else ' JOIN looks_owed_v1 o ON o.id = t.id'} ORDER BY t.touched DESC, t.id")]
+
     def offered(self) -> list[sqlite3.Row]:
         """What Watch's Home offered lately (`offered_v1`)."""
         with self._lock:
@@ -644,7 +724,7 @@ class LibraryIndex:
 
     def _drop(self, title_id: str) -> None:
         self._db.execute("DELETE FROM titles WHERE id = ?", (title_id,))
-        for table in _SIDE_TABLES:
+        for table in (*_SIDE_TABLES, "entry_looks_v1", "looks_owed_v1"):
             self._db.execute(f"DELETE FROM {table} WHERE id = ?", (title_id,))
 
     def revs(self, ids: list[str]) -> dict[str, int]:

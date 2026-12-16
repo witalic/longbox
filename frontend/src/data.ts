@@ -226,7 +226,8 @@ export interface EntryCard extends Chapter {
   order: number // its place in its title's order
 }
 // a card in a feed, and why it is there; `series` — it stands for its whole series
-export interface WatchItem { entry: EntryCard; why?: string; series?: boolean }
+// `tiny`: the entry's picture in a few hundred bytes (base64 WebP), until its file is read
+export interface WatchItem { entry: EntryCard; why?: string; series?: boolean; tiny?: string }
 export interface WatchFeed {
   items: WatchItem[]
   titles: TitleCard[] // the titles the items belong to

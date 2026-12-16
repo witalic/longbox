@@ -820,11 +820,15 @@ def image_entries(path: Path) -> list[str]:
     Empty for anything that isn't a readable zip (rar/7z are stored but opaque)."""
     try:
         with zipfile.ZipFile(path) as z:
-            names = [n for n in z.namelist()
-                     if not n.endswith("/") and Path(n).suffix.lower() in IMAGE_EXTS]
+            return image_names(z)
     except (zipfile.BadZipFile, OSError):
         return []
-    return sorted(names, key=natural_key)
+
+
+def image_names(z: zipfile.ZipFile) -> list[str]:
+    """An open archive's image entries, in the chapter's page order."""
+    return sorted((n for n in z.namelist() if not n.endswith("/") and Path(n).suffix.lower() in IMAGE_EXTS),
+                  key=natural_key)
 
 
 def read_entry(path: Path, name: str) -> tuple[bytes, str]:

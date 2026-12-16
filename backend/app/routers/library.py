@@ -343,6 +343,7 @@ def get_cover(request: Request, title_id: str, w: int = 0, i: int = 0, v: str = 
     """One cover; `i` is its position in the title's list (0 = the one every
     older URL means). `w` > 0 serves a cached high-quality downscale — the URL
     is versioned by mtime, so long client caching is safe."""
+    _lib(request).previews.aside()
     width = min(max(w, 0), 1024) or None
     slot = min(max(i, 0), MAX_COVERS - 1)
     if width:
@@ -615,6 +616,9 @@ def chapter_pages(request: Request, title_id: str, chapter_id: str) -> dict:
 # playback with 83 buffer fragments and 69 dropped frames, against 0.97x with 8
 # fragments and none.
 VIDEO_WINDOW = 8 * 1024 * 1024
+# A window lasts a player this long, about: the vault's background work keeps off
+# the disk from one ask to the next (library/previews.py)
+PLAYING = 20.0
 
 
 def _open_ended_start(range_header: str, size: int) -> int | None:
@@ -650,6 +654,7 @@ def chapter_video(request: Request, title_id: str, chapter_id: str) -> Response:
     (design/playable-copies.md) — sent as it is, never re-containered on the
     way out. An open-ended ask gets a window; anything else FileResponse answers,
     so an explicit range still comes back as a 206 and seeking works untouched."""
+    _lib(request).previews.aside(PLAYING)
     path = _lib(request).chapter_video_path(title_id, chapter_id)
     if path is None:
         raise HTTPException(status_code=404, detail="no video for this chapter")
@@ -824,6 +829,7 @@ def chapter_frames(request: Request, title_id: str, chapter_id: str, kind: str,
 
     404 until the window has cut one: an episode with no stills yet is a normal
     state, not an error."""
+    _lib(request).previews.aside()
     got = _lib(request).chapter_frames(title_id, chapter_id, kind,
                                        min(max(w, 0), 1600) or None, v)
     if got is None:
@@ -849,11 +855,25 @@ async def put_chapter_frames(request: Request, title_id: str, chapter_id: str,
     return out
 
 
+@router.get("/titles/{title_id}/chapters/{chapter_id}/picture")
+def entry_picture(request: Request, title_id: str, chapter_id: str, v: str = "") -> Response:
+    """The one picture a chapter's card wears (library/pictures.py): made ahead,
+    one small file. An episode wears its poster (`frames/poster`): none here."""
+    previews = _lib(request).previews
+    previews.aside()
+    got = previews.picture(title_id, chapter_id, v)
+    if got is None:
+        raise HTTPException(status_code=404, detail="no picture")
+    data, content_type = got
+    return Response(content=data, media_type=content_type, headers=_versioned(v))
+
+
 @router.get("/titles/{title_id}/chapters/{chapter_id}/pages/{index}")
 def chapter_page(request: Request, title_id: str, chapter_id: str, index: int,
                  w: int = 0, cap: float = 0, v: str = "") -> Response:
     """A page image; `w` > 0 serves a cached downscaled JPEG preview, and
     `cap` > 0 additionally crops very tall pages to width×cap from the top."""
+    _lib(request).previews.aside()
     width = min(max(w, 0), 1024) or None
     ratio = min(max(cap, 0.0), 4.0) or None
     got = _lib(request).chapter_page(title_id, chapter_id, index, width, ratio, v)

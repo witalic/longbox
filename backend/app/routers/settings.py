@@ -163,7 +163,8 @@ def library_status(request: Request) -> dict:
     vault pass the same way: what it rewrote is already on screen."""
     lib = _lib(request)
     return {"path": str(lib.root), **lib.sync_state,
-            "migrating": lib.migration_state["running"], "migrated": lib.migration_state["changed"]}
+            "migrating": lib.migration_state["running"], "migrated": lib.migration_state["changed"],
+            "previews": dict(lib.previews.state)}
 
 
 class NormalizeOut(BaseModel):
