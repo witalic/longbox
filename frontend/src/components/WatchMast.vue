@@ -9,7 +9,7 @@ import Icon from './Icon.vue'
 import { api } from '../api'
 import { usePopover } from '../popover'
 import { store } from '../store'
-import { goWatch, useWatchTab, watchBack, watchForward, watchPlaceLabel } from '../watch'
+import { goWatch, scopeName, scopeOf, useWatchTab, watchBack, watchForward, watchPlaceLabel } from '../watch'
 import { valueKind } from '../watchcards'
 import type { WatchSuggest } from '../data'
 
@@ -42,14 +42,17 @@ function focus() {
 }
 watch(q, () => { if (open.value) suggest() })
 
+// a search keeps to the page it is asked from (a tag's, an author's, Home under
+// its filters), unless it is asked of everything
+const within = computed(() => scopeName(scopeOf(tab.place).sel))
 // each in this tab, or — middle-clicked — in a new one behind
-function search(text = q.value, background = false) {
+function search(text = q.value, background = false, everywhere = false) {
   const v = text.trim()
   if (!v) return
   close()
   if (!background) q.value = v
   void api.watchSearched(v).catch(() => { /* a search not remembered is still run */ })
-  goWatch({ kind: 'search', q: v, chip: '' }, background, tab)
+  goWatch({ kind: 'search', q: v, ...(everywhere ? { chip: '' } : scopeOf(tab.place)) }, background, tab)
 }
 function series(id: string, background = false) {
   close()
@@ -72,7 +75,7 @@ const shows = computed(() => open.value && (typed.value || offer.value.recent.le
                    @back="watchBack" @forward="watchForward()" />
     <div ref="root" class="inbox big find">
       <Icon name="search" :size="16" />
-      <input v-model="q" class="in" placeholder="Search episodes, chapters, series, people, tags…" autocomplete="off"
+      <input v-model="q" class="in" :placeholder="within ? `Search in ${within}…` : 'Search episodes, chapters, series, people, tags…'" autocomplete="off"
              spellcheck="false" @focus="focus" @click="focus" @input="!open && focus()" @keydown.enter.prevent="search()" @keydown.esc="close()" />
       <button v-if="q" class="iconbtn inline" title="Clear" @click="q = ''"><Icon name="x" :size="12" /></button>
       <button class="go" title="Search (Enter)" @click="search()"><Icon name="search" :size="18" /></button>
@@ -87,8 +90,11 @@ const shows = computed(() => open.value && (typed.value || offer.value.recent.le
           </button>
         </template>
         <template v-else>
-          <button class="item" @click="search()">
-            <Icon name="search" :size="14" /><span class="v">{{ typed }}</span><span class="hint">Enter</span>
+          <button class="item" @click="search()" @mousedown.middle.prevent="search(undefined, true)">
+            <Icon name="search" :size="14" /><span class="v">{{ typed }}</span><span class="hint">{{ within ? `in ${within} · Enter` : 'Enter' }}</span>
+          </button>
+          <button v-if="within" class="item" @click="search(undefined, false, true)" @mousedown.middle.prevent="search(undefined, true, true)">
+            <Icon name="search" :size="14" /><span class="v">{{ typed }}</span><span class="hint">everywhere</span>
           </button>
           <div v-if="offer.values.length" class="sep"></div>
           <button v-for="v in offer.values" :key="`${v.field}:${v.value}`" class="item" title="Its page — middle-click for a new tab"

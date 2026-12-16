@@ -101,8 +101,11 @@ def watch_value(request: Request, field: str, value: str, cursor: str = "", kind
 
 @router.get("/search")
 def watch_search(request: Request, q: str, cursor: str = "", kind: Kind = "", unseen: bool = False,
-                 recent: bool = False) -> Response:
-    return _feed(lambda: watch.search(_lib(request).index, q, kind, unseen, recent, cursor))
+                 recent: bool = False, progress: str | None = None, fav: bool = False, min_rating: int | None = None,
+                 f: list[str] = Query(default=[]), nf: list[str] = Query(default=[])) -> Response:
+    """The entries `q` finds, among the titles the library's filters hold."""
+    return _feed(lambda: watch.search(_lib(request).index, q, kind, unseen, recent, cursor,
+                                      only=lambda: _only(request, None, progress, fav, min_rating, f, nf)))
 
 
 @router.get("/suggest")

@@ -831,18 +831,23 @@ def suggest(index: LibraryIndex, q: str, values: int = 4, series: int = 3) -> di
 
 
 def search(index: LibraryIndex, q: str, kind: str = "", unseen: bool = False, recent: bool = False,
-           cursor: str = "", limit: int = PAGE) -> str:
+           cursor: str = "", limit: int = PAGE, only: Callable[[], set[str] | None] = lambda: None) -> str:
     """Entries by their own name, their work's names, its people and the values
     it holds (a tag, a genre): a work found so by its next entry of what was
     asked, an entry named so by itself — the work's name first, its people and
     values next, entries last (or the newest first, `recent`). The value whose
-    name matches best leads the first page."""
+    name matches best leads the first page. `only`: a selection's titles, the
+    ones it looks among."""
     q = q.strip()
     if not q:
         return _answer(index, [], "")
     narrow = (f" AND {kind_where(kind, 'e')}" if kind_where(kind, "e") else "") + (_LABEL_UNSEEN if unseen else "")
+    kept_to = False
 
     def found() -> list[Pick]:
+        nonlocal kept_to
+        among = only()
+        kept_to = among is not None
         like, esc = _like(q), " ESCAPE '\\'"
         rows = index.select(
             "WITH held AS (SELECT DISTINCT id FROM title_values_v1 WHERE field IN (SELECT value FROM json_each(?))"
@@ -856,7 +861,8 @@ def search(index: LibraryIndex, q: str, kind: str = "", unseen: bool = False, re
             [json.dumps(_taste_fields()), like, like, like[1:], like, like, like, like, like])
         works: dict[str, list] = defaultdict(list)
         for r in rows:
-            works[r["id"]].append(r)
+            if among is None or r["id"] in among:
+                works[r["id"]].append(r)
         hits: list[tuple[int, str, Pick]] = []
         for tid, rs in works.items():
             if rs[0]["how"] < 3:  # the work: by its next label not read through, as everywhere
@@ -875,7 +881,7 @@ def search(index: LibraryIndex, q: str, kind: str = "", unseen: bool = False, re
         return [pick for _, _, pick in hits]
     kept, token, offset = _ranked(found, cursor)
     extra = {}
-    if not offset and not kind and not unseen:
+    if not offset and not kind and not unseen and not kept_to:
         top = suggest(index, q, values=1, series=0)["values"]
         extra["value"] = top[0] if top else None
     return _page_of(index, kept, token, offset, limit, extra=extra)

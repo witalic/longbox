@@ -8,7 +8,7 @@ vi.mock('./store', () => ({
   buildQuery: (f: { include: Record<string, string[]> }) => Object.entries(f.include).flatMap(([k, vs]) => vs.map((v) => `${k}:${v}`)), blankLibrary: () => ({ progress: 'all', include: {} }),
 }))
 
-const { closeWatchTab, forgetWatchTitle, goWatch, leftAt, liveEntry, newWatchTab, openValue, screenKey, showWatch, stepBeside, watchBack, watchForward, watchState } =
+const { closeWatchTab, forgetWatchTitle, goWatch, leftAt, liveEntry, newWatchTab, openValue, scopeName, scopeOf, screenKey, showWatch, stepBeside, watchBack, watchForward, watchState } =
   await import('./watch')
 const { store } = await import('./store')
 
@@ -95,6 +95,34 @@ describe('Watch tabs', () => {
     watchBack()
     forgetWatchTitle('film') // the work it was made for is deleted: what plays stands by itself
     expect(tab.place).toEqual({ kind: 'watch', title: 'series', entry: 'e2' })
+  })
+
+  it('a search keeps to the page it is asked from', () => {
+    const value = scopeOf({ kind: 'value', field: 'tags', value: 'sea: deep', chip: 'video' })
+    expect(value).toMatchObject({ chip: 'video', sel: { include: { tags: ['sea: deep'] } } })
+    expect(scopeName(value.sel)).toBe('#sea: deep')
+    expect(scopeOf({ kind: 'search', q: 'x', ...value })).toEqual(value) // asked again from its answer
+    const { sel } = scopeOf({ kind: 'home', chip: 't:manga', sel: { ...value.sel!, favOnly: true } })
+    expect(sel).toMatchObject({ favOnly: true, include: { tags: ['sea: deep'], type: ['manga'] } })
+    expect(scopeName(sel)).toBe('3 filters')
+    const both = scopeOf({ kind: 'home', chip: 't:manga', sel: { ...value.sel!, include: { type: ['comic'] } } })
+    expect(both.sel?.include.type).toEqual(['manga']) // never wider than Home
+    expect(scopeOf({ kind: 'home', chip: 'v:authors:Rin' }).sel?.include).toEqual({ authors: ['Rin'] })
+    expect(scopeOf({ kind: 'home', chip: 'new' })).toEqual({ chip: '' })
+    expect(scopeOf({ kind: 'history', chip: 'pages' })).toEqual({ chip: 'pages' })
+    expect(scopeName()).toBe('')
+  })
+
+  it('the same search asked again is made anew, not a step', () => {
+    newWatchTab()
+    const tab = watchState.tabs[0]
+    const sel = { progress: 'all', include: { tags: ['sea'] } } as never
+    goWatch({ kind: 'search', q: 'x', chip: '' }, false, tab)
+    tab.place = { kind: 'search', q: 'x', chip: '', sel: { include: { tags: [] }, progress: 'all' } as never } // as its page keeps it
+    goWatch({ kind: 'search', q: 'x', chip: '' }, false, tab)
+    expect([tab.back.length, tab.turn]).toEqual([1, 1])
+    goWatch({ kind: 'search', q: 'x', chip: '', sel }, false, tab) // kept to a tag: another search
+    expect(tab.back).toHaveLength(2)
   })
 
   it('Back finds what was left there; a list asked for where it stands is made anew', () => {

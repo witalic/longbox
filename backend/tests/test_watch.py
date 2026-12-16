@@ -338,6 +338,16 @@ def test_the_search_finds_works_by_name_and_people_and_leads_with_the_value(shel
     assert json.loads(watch.search(lib.index, "  "))["items"] == []
 
 
+def test_the_search_keeps_to_what_the_filters_hold(shelf):
+    lib, w = shelf
+    with TestClient(create_app(lib)) as c:
+        ask = lambda **kw: c.get("/api/watch/search", params={"q": "o", **kw}).json()  # noqa: E731
+        assert {t for t, _ in _entries(ask())} == set(w.values())
+        kept = ask(f="tags:slow life", nf="authors:Suki Arden")
+        assert {t for t, _ in _entries(kept)} == {w["almanac"], w["roof"]}
+        assert "value" not in kept  # a value found everywhere would lead out of it
+
+
 def test_suggestions_offer_values_and_works_and_the_last_searches(shelf):
     lib, w = shelf
     got = watch.suggest(lib.index, "slow")

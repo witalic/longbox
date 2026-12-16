@@ -8,6 +8,7 @@ import { api } from './api'
 import { emptyFacets, type EntryCard, type Facets, type WatchFeed, type WatchItem } from './data'
 import { readLocalOne, writeLocalOne } from './local'
 import { activeFilterCount, blankLibrary, buildQuery, cardById, store, type LibraryFilters } from './store'
+import { plural, valueName } from './watchcards'
 import { adoptChildren, forgetOpeners, inStripOrder, insertionIndex, nextAfterClose, type Opening } from './tabstrip'
 
 // a feed's chip: '' — all of it; Home's `sel`: the library's filters it keeps to
@@ -17,7 +18,8 @@ export type WatchPlace =
   | { kind: 'history'; chip: string }
   | { kind: 'later' }
   | { kind: 'favs'; chip: string }
-  | { kind: 'search'; q: string; chip: string }
+  // `sel`: what it keeps to — the page it was asked from (scopeOf)
+  | { kind: 'search'; q: string; chip: string; sel?: LibraryFilters }
   | { kind: 'series'; title: string }
   | { kind: 'value'; field: string; value: string; chip: string }
   // `list`: played on through Later, not the series; `side`: the entry the column
@@ -90,6 +92,12 @@ export function newWatchTab(background = false) {
   if (!background) showWatchTab(tab.id)
 }
 
+// A search is the same one when it asks the same of the same titles, whatever its
+// filters were written with.
+function samePlace(a: WatchPlace, b: WatchPlace): boolean {
+  const said = (p: WatchPlace) => JSON.stringify(p.kind === 'search' ? [p.q, p.chip, buildQuery(p.sel ?? blankLibrary())] : p)
+  return a.kind === b.kind && said(a) === said(b)
+}
 // A place from a page of Watch: a step in the tab the page is in — or,
 // middle-clicked, a new tab behind it. A page names its own tab: what it asks
 // for after a wait (an episode ending) goes there, whichever tab is in front,
@@ -103,7 +111,7 @@ export function goWatch(place: WatchPlace, background = false, tab = activeWatch
     return
   }
   if (place.kind === 'home' && tab.place.kind === 'home' && !place.sel) place = { ...place, sel: tab.place.sel }
-  if (JSON.stringify(tab.place) === JSON.stringify(place)) {
+  if (samePlace(tab.place, place)) {
     if (place.kind === 'watch' || place.kind === 'series') return
     tab.place = place
     tab.turn++
@@ -190,12 +198,35 @@ export function moveWatchTabBefore(dragId: string, targetId: string) {
   watchState.tabs.splice(to < 0 ? watchState.tabs.length : to, 0, tab)
 }
 
+// What a search asked on a page keeps to, as the library's filters: a value's
+// page searches the works that hold it, Home what its chip and its filters let
+// through, a search's own answer what it kept to. `chip`: the kind picked there.
+export function scopeOf(p: WatchPlace): { sel?: LibraryFilters; chip: string } {
+  if (p.kind === 'value') return { sel: { ...blankLibrary(), include: { [p.field]: [p.value] } }, chip: p.chip }
+  if (p.kind !== 'home' && p.kind !== 'search') return { chip: 'chip' in p ? p.chip : '' }
+  const sel: LibraryFilters = JSON.parse(JSON.stringify(p.sel ?? blankLibrary()))
+  if (p.kind === 'home') {
+    const [, field, value] = /^v:([^:]*):(.*)$/s.exec(p.chip) ?? []
+    if (value) sel.include[field] = [...new Set([...(sel.include[field] ?? []), value])]
+    // a work is of one type: beside another it would widen what Home shows
+    else if (p.chip.startsWith('t:')) sel.include.type = [p.chip.slice(2)]
+  }
+  return { ...(activeFilterCount(sel) ? { sel } : {}), chip: p.kind === 'search' ? p.chip : '' }
+}
+// …said in a word or two: "#sea", "Rin Aoyama, manga", "3 filters"
+export function scopeName(sel?: LibraryFilters): string {
+  const n = sel ? activeFilterCount(sel) : 0
+  if (!sel || !n) return ''
+  const held = Object.entries(sel.include).flatMap(([f, vs]) => vs.map((v) => valueName(f, v)))
+  return held.length === n && n < 3 ? held.join(', ') : plural(n, 'filter')
+}
+
 // What a tab says it holds: a list by its name, a search by what was asked, a
 // title by its name once its card is here.
 const LISTS: Record<string, string> = { home: 'Home', following: 'Following', history: 'History', later: 'Later',
                                         favs: 'Favourites' }
 export function watchPlaceLabel(p: WatchPlace): string {
-  if (p.kind === 'search') return `“${p.q}”`
+  if (p.kind === 'search') return [`“${p.q}”`, scopeName(p.sel)].filter(Boolean).join(' in ')
   if (p.kind === 'value') return p.value
   if (p.kind !== 'series' && p.kind !== 'watch') return LISTS[p.kind]
   const card = cardById(p.title)
