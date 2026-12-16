@@ -34,6 +34,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   episode right after one ended wrote the end of the last one back as where you stopped.
 - **Switches are drawn right.** Most of them — the ad blocker's, a site's fit, the passwords' — wore a
   stray border that pushed the knob past the edge.
+- **Episode previews are cut in the order you look.** The cards on screen come first instead of
+  waiting for every one asked for before them, and a preview that could not be read — a network
+  drive slow to answer — is tried again instead of staying an icon until the next launch.
 - **A title written by a newer longbox is no longer rewritten by this one.** Starring it, marking
   it read or saving its details wrote it back without whatever the newer version keeps there;
   now it is shown, and a change to it is refused with a note to make it in the newer version.

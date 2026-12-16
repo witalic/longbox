@@ -53,9 +53,16 @@ const picks = computed(() => {
 const pageAt = (i: number, w: number) => api.chapterPageSrc(props.titleId, c.value.id, i, c.value.v, w, 1.5)
 
 // an episode's card wears its poster, so the card is what asks for one — not
-// a pass over every episode the title holds (frames.ts: once, one at a time)
+// a pass over every episode the title holds (frames.ts: once, one at a time,
+// the cards in sight first)
+const root = ref<HTMLElement | null>(null)
+function inSight(): boolean {
+  if (!root.value?.isConnected) return false
+  const r = root.value.getBoundingClientRect()
+  return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight
+}
 const { whenShown } = useShown()
-watch(key, () => whenShown(() => ensurePoster(props.titleId, c.value)), { immediate: true })
+watch(key, () => whenShown(() => ensurePoster(props.titleId, c.value, inSight)), { immediate: true })
 
 const progress = computed(() => {
   const ch = c.value
@@ -67,7 +74,7 @@ const progress = computed(() => {
 </script>
 
 <template>
-  <div class="pv" :class="{ none: !isReadable(c) }">
+  <div ref="root" class="pv" :class="{ none: !isReadable(c) }">
     <template v-if="!isReadable(c)"><span class="meta">{{ c.dl ? 'nothing to show' : 'not downloaded' }}</span></template>
     <template v-else-if="c.kind === 'video'">
       <img v-if="c.poster" :src="api.chapterFramesSrc(titleId, c.id, 'poster', c.stills, 960)" loading="lazy" alt="" />

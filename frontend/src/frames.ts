@@ -14,7 +14,8 @@
 //
 // One at a time, only for the stills something on screen wears, and never twice
 // for the same chapter in a session: a grid of forty episodes must not become
-// forty concurrent video reads.
+// forty concurrent video reads. What is in sight goes first — a feed asks for
+// cards well past its edge, and one scrolled to must not wait for all of those.
 import { reactive } from 'vue'
 import { api } from './api'
 import { cache, store } from './store'
@@ -39,15 +40,34 @@ export function isCutting(t: TitleCard, c: Chapter): boolean {
   return cutting.has(`${t.id}:${c.id}`)
 }
 
-type Job = { tid: string; chapter: Chapter; sheet: boolean }
+// `seen`: whether a card that asked for it is in sight now — none of them can
+// say, for a still asked for by a list. `tries`: how often it failed so far.
+type Job = { key: string; tid: string; chapter: Chapter; sheet: boolean; seen: (() => boolean)[]; tries: number }
 
+// A read that fails may be the drive's, not the file's (a share that was slow to
+// answer): it is asked again, after everything that has not failed yet.
+const TRIES = 3
 const attempted = new Set<string>()
 const queue: Job[] = []
 let running = false
 
 /** The one frame a tile wears. Cheap: three spots. */
-export function ensurePoster(tid: string, c: Chapter): void {
-  if (!c.poster) enqueue(tid, c, false)
+export function ensurePoster(tid: string, c: Chapter, seen?: () => boolean): void {
+  if (!c.poster) enqueue(tid, c, false, seen)
+}
+
+/** The job to do next: in sight first, then what cannot say, then the rest —
+ *  each in the order it was asked for, and a failed one behind them all. */
+export function nextJob(jobs: Pick<Job, 'seen' | 'tries'>[]): number {
+  const rank = (j: Pick<Job, 'seen' | 'tries'>) =>
+    3 * j.tries + (!j.seen.length ? 1 : j.seen.some((is) => is()) ? 0 : 2)
+  let best = 0
+  let least = Infinity
+  jobs.forEach((j, i) => {
+    const r = rank(j)
+    if (r < least) [best, least] = [i, r]
+  })
+  return best
 }
 
 /** The contact grid a preview shows — and the poster too, if it is still missing. */
@@ -56,12 +76,15 @@ export function ensureSheet(t: Title, c: Chapter): void {
   if (c.sheet !== SHEET_GRID) enqueue(t.id, c, true)
 }
 
-function enqueue(tid: string, c: Chapter, sheet: boolean): void {
+function enqueue(tid: string, c: Chapter, sheet: boolean, seen?: () => boolean): void {
   if (c.kind !== 'video' || !c.dl || c.playable === false) return
   const key = `${tid}:${c.id}:${c.v}:${sheet ? 'sheet' : 'poster'}`
-  if (attempted.has(key)) return
+  if (attempted.has(key)) {
+    if (seen) queue.find((j) => j.key === key)?.seen.push(seen) // another card waits for the same still
+    return
+  }
   attempted.add(key)
-  queue.push({ tid, chapter: c, sheet })
+  queue.push({ key, tid, chapter: c, sheet, seen: seen ? [seen] : [], tries: 0 })
   void drain()
 }
 
@@ -69,7 +92,8 @@ async function drain(): Promise<void> {
   if (running) return
   running = true
   try {
-    for (let job = queue.shift(); job; job = queue.shift()) {
+    while (queue.length) {
+      const [job] = queue.splice(nextJob(queue), 1)
       const mark = `${job.tid}:${job.chapter.id}`
       cutting.add(mark)
       try {
@@ -88,7 +112,8 @@ async function drain(): Promise<void> {
                                             SHEET_GRID)])
         }
       } catch {
-        /* an episode that will not decode simply keeps its icon */
+        // one that will not decode keeps its icon
+        if (++job.tries < TRIES) queue.push(job)
       } finally {
         cutting.delete(mark)
       }
