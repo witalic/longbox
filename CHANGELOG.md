@@ -31,6 +31,9 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   of the history and drop it from any title they save.
 
 ### Fixed
+- **Very large pages have previews.** A page of more than 179 million pixels — a long strip, a big
+  scan — was refused as suspicious and shown without one; now up to twice that is read.
+- **Dropdowns work from the keyboard**, and open upwards where there is no room under them.
 - **The arrow keys seek an episode five seconds at a time, full screen or not.** After a click on
   the player's own controls — its bar, its full-screen button — each arrow seeked twice, the
   player's ten seconds on top of longbox's five, and a held key on a vault on a network drive

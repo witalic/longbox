@@ -68,7 +68,7 @@ def _entry(z: zipfile.ZipFile, name: str) -> bytes | None:
 
 def _wide(data: bytes) -> bool:
     """Wider than tall — its header says, nothing is decoded."""
-    from PIL import Image
+    Image = media.imaging()
     try:
         with Image.open(BytesIO(data)) as img:
             return img.width > img.height
@@ -79,7 +79,7 @@ def _wide(data: bytes) -> bool:
 def card(pages: list[bytes]) -> bytes | None:
     """The pages side by side, filling the card — each made small as it is
     decoded, so no two are held whole. None when none can be decoded."""
-    from PIL import Image
+    Image = media.imaging()
     if not pages:
         return None
     slices = [_filled(p, (_span(len(pages), i)[1], CARD[1])) for i, p in enumerate(pages)]
@@ -102,7 +102,7 @@ def _span(many: int, i: int) -> tuple[int, int]:
 def _filled(data: bytes, size: tuple[int, int]) -> Picture | None:
     """A picture covering a box whole, its middle kept — a strip's top. None for
     one nothing here decodes."""
-    from PIL import Image
+    Image = media.imaging()
     try:
         with Image.open(BytesIO(data)) as img:
             scale = min(1.0, max(size[0] / img.width, size[1] / img.height))

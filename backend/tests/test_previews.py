@@ -624,6 +624,56 @@ def test_the_pass_waits_for_a_title_being_changed(lib, tmp_path):
     assert set(lib.index.looks()) == {(tid, cid), (other, ocid)} and not lib.vault.needs_previews()
 
 
+@pytest.mark.previews
+def test_the_pass_is_held_and_goes_on_and_is_remembered_as_a_job(lib, tmp_path):
+    tids = [_chapter(lib, tmp_path, [_jpeg()], name)[0] for name in ("One", "Two", "Three")]
+    lib.previews._queue.clear()
+    with TestClient(create_app(lib)) as c:
+        assert c.post("/api/settings/previews/hold", json={"on": True}).json()["paused"]
+        run = threading.Thread(target=lib.previews.backfill)
+        run.start()
+        time.sleep(0.5)
+        state = c.get("/api/settings/library/status").json()["previews"]
+        assert state == {"running": True, "paused": True, "done": 0, "total": 3} and lib.index.made_looks() == 0
+        c.post("/api/settings/previews/hold", json={"on": False})
+        run.join(10)
+        assert c.get("/api/settings/library/status").json()["previews"]["running"] is False
+    assert {t for t, _ in lib.index.looks()} == set(tids)
+    job = lib.history.jobs()[0]
+    assert (job.key, job.state, job.outcome) == ("previews", "done", "3 entries")
+
+
+@pytest.mark.previews
+def test_a_pass_carried_on_says_how_far_it_is_and_a_held_one_lets_the_app_close(lib, tmp_path):
+    first, _ = _chapter(lib, tmp_path, [_jpeg()], "One")
+    _chapter(lib, tmp_path, [_jpeg()], "Two")
+    lib.previews._queue.clear()
+    lib.previews._owing(first)
+    lib.previews._tell()
+    lib.previews.hold(True)
+    run = threading.Thread(target=lib.previews.backfill)
+    run.start()
+    time.sleep(0.3)
+    assert (lib.previews.state["done"], lib.previews.state["total"]) == (1, 2)
+    lib.closing()
+    run.join(5)
+    assert not run.is_alive() and lib.vault.needs_previews()  # the next launch goes on with it
+    assert lib.history.jobs() == []
+
+
+def test_a_very_large_page_is_not_taken_for_an_attack(monkeypatch, recwarn):
+    """Pillow's own limit is a setting of the whole process: ours stands before
+    anything is opened, and what is past it twice over is still refused."""
+    monkeypatch.setattr(media, "MOST_PIXELS", 5_000)
+    page = _jpeg((100, 80))  # past the limit, not twice
+    assert media.thumbnail(page, 50) is not None and pictures.card([page]) is not None
+    assert media.thumbnail(_jpeg((200, 100)), 50) is None
+    monkeypatch.undo()
+    recwarn.clear()
+    assert media.thumbnail(page, 50) is not None
+    assert Image.MAX_IMAGE_PIXELS == media.MOST_PIXELS == 180_000_000 and not recwarn.list
+
+
 def test_an_archive_damaged_in_its_directory_is_no_picture(tmp_path, monkeypatch):
     src = _zip(tmp_path / "c.zip")
     for error in (NotImplementedError("zip file version 8.1"), OSError(22, "Invalid argument"),

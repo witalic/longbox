@@ -837,6 +837,20 @@ def read_entry(path: Path, name: str) -> tuple[bytes, str]:
     return data, CT_BY_EXT.get(Path(name).suffix.lower(), "application/octet-stream")
 
 
+# A scanned page or a long strip of 150 million pixels is an ordinary thing here,
+# where Pillow takes it for an attack: it warns past 89 million and refuses twice
+# that, which left such a page without a preview. Past this it warns, and past
+# twice this — a gigabyte, decoded — it still refuses.
+MOST_PIXELS = 180_000_000
+
+
+def imaging():
+    """Pillow's Image, taken in when a picture is first asked for."""
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = MOST_PIXELS
+    return Image
+
+
 def thumbnail(data: bytes, width: int, cap: float | None = None) -> bytes | None:
     """A JPEG preview downscaled to `width` — full-size chapter pages are MBs
     each and would choke a 54-tile grid. `cap` crops very TALL pages (webtoon
@@ -846,7 +860,7 @@ def thumbnail(data: bytes, width: int, cap: float | None = None) -> bytes | None
     try:
         from io import BytesIO
 
-        from PIL import Image
+        Image = imaging()
 
         with Image.open(BytesIO(data)) as img:
             # A JPEG decodes straight at a half, quarter or eighth of its size
@@ -928,7 +942,7 @@ def normalize_page(data: bytes, ext: str) -> tuple[bytes, str]:
     try:
         from io import BytesIO
 
-        from PIL import Image
+        Image = imaging()
 
         with Image.open(BytesIO(data)) as img:
             alpha = img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info)
