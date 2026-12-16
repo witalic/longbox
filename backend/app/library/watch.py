@@ -694,7 +694,7 @@ def chips(index: LibraryIndex, followed: set[str], many: int = 8) -> dict:
 
 
 def favourites(index: LibraryIndex, kind: str = "", cursor: str = "", limit: int = PAGE) -> str:
-    """The works marked ♥, each by its next entry of the kind asked — the last
+    """The favourite works, each by its next entry of the kind asked — the last
     changed first."""
     narrow = f" AND {kind_where(kind, 'e')}" if kind_where(kind, "e") else ""
 

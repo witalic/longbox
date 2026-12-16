@@ -270,7 +270,7 @@ export function useWatchTab(): WatchTab {
   return tab
 }
 export const WATCH_ICONS: Record<string, string> = { home: 'house', value: 'tag', following: 'subs', history: 'history',
-                                                     later: 'later', favs: 'heart', search: 'search' }
+                                                     later: 'later', favs: 'star', search: 'search' }
 
 // the screen a place is drawn on: a step to another screen starts it anew, at
 // its top — another entry of the same work is the same watch page, its stage

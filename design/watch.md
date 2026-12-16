@@ -122,7 +122,7 @@ says what it shows: *Home*, *Noor Vance*, *Harbour of Small Ghosts · 7*, *“se
 - **Under the stage**:
   - the entry's name, large;
   - its **author's line**: face, name, counts (to their page), **Follow**; and at the right, what
-    you can do: your **rating**, **Favourite** (the work's ♥), **Mark watched** / **Mark read**,
+    you can do: your **rating**, **Favourite** (the work's ★, the library's own mark), **Mark watched** / **Mark read**,
     **Later**, ⋯ (open the title in the library, show the file, edit the entry, not interested);
   - **its description box**: *Episode 7 of 12 · Season 1 · added 2 months ago · 23:27 · stopped
     at 7:12*, the description, its tags and studio as links, *Show more*.
@@ -143,7 +143,7 @@ says what it shows: *Home*, *Noor Vance*, *Harbour of Small Ghosts · 7*, *“se
   - Tabs: **Entries** and **Series**; chips: *Latest*, *Top rated*, *Oldest*; the feed.
 - **A series** is a playlist:
   - at the left, a head in the cover's colours: the cover, the name, the author (to their page),
-    ♥ and ⋯, *Manga · 48 chapters · 31 read · updated 3 days ago*, **Continue · Chapter 32** (or
+    ★ and ⋯, *Manga · 48 chapters · 31 read · updated 3 days ago*, **Continue · Chapter 32** (or
     **Start**) and **Shuffle**, the description;
   - at the right, its entries in the work's order, under their volumes or seasons, the one you are
     at marked.
@@ -154,7 +154,7 @@ says what it shows: *Home*, *Noor Vance*, *Harbour of Small Ghosts · 7*, *“se
   each with where you stopped, and ✕ to take one out. Paused, the page says so.
 - **Following**: what came from what you follow and from your favourite works, newest first, by
   *Today*, *This week*, *This month*, *Older*; chips by kind; **Manage** opens *All you follow*.
-- **Favourites**: the works you marked ♥, here and in the library.
+- **Favourites**: your favourite works (★), here and in the library.
 - **Explore**: a field's values as faces, with their counts and **Follow**; chips for the order.
 
 ## 7. Recommendations

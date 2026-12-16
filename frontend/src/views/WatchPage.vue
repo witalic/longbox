@@ -152,8 +152,8 @@ const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.valu
         </div>
         <div class="acts">
           <Stars :value="t.rating" :size="14" interactive title="Your rating of the work" @set="(v) => setRating(t!, v)" />
-          <button class="iconbtn" :class="{ on: t.fav }" title="Favourite work" @click="toggleFav(t)">
-            <Icon name="heart" :size="14" :fill="t.fav ? 'currentColor' : 'none'" />
+          <button class="iconbtn" :title="t.fav ? 'Unfavourite' : 'Favourite this work'" @click="toggleFav(t)">
+            <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
           </button>
           <button class="btn" :class="{ done: c.read === 'read' }" @click="markDone">
             <Icon name="check" :size="14" />{{ c.read === 'read' ? (c.kind === 'video' ? 'Watched' : 'Read')

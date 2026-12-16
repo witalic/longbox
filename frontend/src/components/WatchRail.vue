@@ -10,7 +10,7 @@ const here = computed(() => activeWatchTab()?.place.kind ?? '')
 const row = (kind: 'home' | 'following' | 'history' | 'later' | 'favs'): WatchPlace =>
   (kind === 'later' ? { kind } : { kind, chip: '' })
 const TOP = [['home', 'house', 'Home'], ['following', 'subs', 'Following']] as const
-const YOU = [['history', 'history', 'History'], ['later', 'later', 'Later'], ['favs', 'heart', 'Favourites']] as const
+const YOU = [['history', 'history', 'History'], ['later', 'later', 'Later'], ['favs', 'star', 'Favourites']] as const
 </script>
 
 <template>

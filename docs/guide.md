@@ -95,28 +95,29 @@ them for what they show.
 - **Home** recommends episodes and chapters you have not seen — a work's in its order, each a step
   below the one before, so a series does not fill the feed; the translations of one chapter are
   one card, in the language you last read it in. It is worked out on this computer from the vault
-  alone — what you rated (below three counts against), marked ♥, finished and opened lately, and
-  the authors you marked ♥ on their pages — with rare tags and people counting more than common
+  alone — what you rated (below three counts against), made a favourite, finished and opened lately,
+  and your favourite authors — with rare tags and people counting more than common
   ones, no more than two cards of eight from one person, and one in eight from outside what you
   like. It is drawn anew each time you ask for it: what is closest to what you like is likelier to
   come early, never sure to, and what Home offered before and you passed by sinks for a few days
   (until you open it). Each card says why it is offered. The chips narrow it: **Continue** (what
   you are in, by its next entry), **New to you** (what came in the last two weeks), the kinds the
   vault holds and the values you like most; **Filters** opens the library's own filters on it.
-- **Following** lists what came from the authors you follow and your favourite works, newest
-  first; **History**, what you opened, by day, with where you stopped; **Favourites**, the works you
-  marked ♥; **Later**, what you put by from a card's ⋯ or the watch page, with *Play all* and
+- **Following** lists what came from your favourite authors and works, newest first; **History**,
+  what you opened, by day, with where you stopped; **Favourites**, your favourite works (the ★ they
+  wear in the library); **Later**, what you put by from a card's ⋯ or the watch page, with *Play all* and
   *Shuffle*.
 - **The watch page** — a click on a card (middle-click: in a new tab behind). The stage plays
   an episode, or shows a chapter or a set a page at a time or as one strip (click the left third
   to go back, the rest to go on; the reader's keys turn the pages), counting it read at its last
-  page and keeping where you stopped. Under it: its name, its author (their page), your rating, ♥,
+  page and keeping where you stopped. Under it: its name, its author (their page), your rating, the favourite ★,
   *Mark watched*, *Later*, and its description and tags (each its page); a chapter held in more
   than one language switches language there. Beside it, the series as a playlist, one row a
   chapter or episode — *Autoplay* goes on to the next in the same language — and what comes next:
   the same kind first (an episode beside an episode), then what shares its people, then its rarer
-  tags, narrowed by chips and by the library's **Filters** — both hold as you go from one entry to
-  the next, and in a tab opened from this one. Played from *Later*, it goes on through Later.
+  tags. It keeps to the type of the work you opened — manga beside manga; the button with the type's
+  name, next to the filters, lets every type in. Chips and the library's **Filters** narrow it
+  further; all three hold as you go from one entry to the next, and in a tab opened from this one. Played from *Later*, it goes on through Later.
 - **A person's or a tag's page** — a click on an author or a tag, anywhere in Watch: its name,
   how many works and entries hold it, and their episodes and chapters, the newest first, by kind.
   *Its page in the library* opens the full page, with its picture and description.

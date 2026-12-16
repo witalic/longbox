@@ -72,8 +72,8 @@ watch(() => next.value?.id, async (now) => {
           <Avatar :name="t.authors[0]" :size="20" /><span class="names" :title="t.authors.join(', ')">{{ t.authors.join(', ') }}</span>
         </span>
         <span class="grow"></span>
-        <button class="iconbtn" :class="{ on: t.fav }" title="Favourite work" @click="toggleFav(t)">
-          <Icon name="heart" :size="14" :fill="t.fav ? 'currentColor' : 'none'" />
+        <button class="iconbtn" :title="t.fav ? 'Unfavourite' : 'Favourite this work'" @click="toggleFav(t)">
+          <Icon name="star" :size="14" :fill="t.fav ? 'var(--fav)' : 'none'" />
         </button>
         <button class="iconbtn" title="Open the title in the library" @click="openTitle(t.id)"><Icon name="library" :size="14" /></button>
       </div>
