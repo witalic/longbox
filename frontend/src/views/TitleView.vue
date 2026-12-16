@@ -9,6 +9,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Icon from '../components/Icon.vue'
 import Avatar from '../components/Avatar.vue'
+import SourceChips from '../components/SourceChips.vue'
 import Stars from '../components/Stars.vue'
 import HistoryNav from '../components/HistoryNav.vue'
 import SubtitleForm from '../components/SubtitleForm.vue'
@@ -22,6 +23,7 @@ import CoverArt from '../components/CoverArt.vue'
 import Dropdown from '../components/Dropdown.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { openInBrowser } from '../browser'
+import { factsOf, sourcesOf } from '../facts'
 import { hasValuePage, peekOff, peekOn } from '../peek'
 import {
   commitDraft, confirmDiscard, discardDraft, draftFromTitle, draftState, isDirty,
@@ -30,15 +32,11 @@ import { readLocal, readLocalOne, writeLocal, writeLocalOne } from '../local'
 import { api, type Gap } from '../api'
 import {
   ARCHIVE_RE, FILE_ACCEPT, FLAG_DEFS, IMAGE_RE, MAX_COVERS, MEDIA_ACCEPT, VIDEO_RE, compareChapterNums,
-  coverStyle, downloadSites, hostOf,
-  faviconFor, filterOptions, isReadable, isUnsupported, mediaLabel, mediaTitle, movedBefore,
+  coverStyle, filterOptions, isReadable, isUnsupported, mediaLabel, mediaTitle, movedBefore,
   orderedChaptersOf,
-  chaptersInScope, fieldValue, hasValue, labelChoices, nextLabel, nextLabels,
+  chaptersInScope, labelChoices, nextLabel, nextLabels,
   unsupportedNote, type FieldDef,
 } from '../data'
-
-// domains whose favicon failed to load → fall back to the initial letters
-const noIcon = reactive<Record<string, boolean>>({})
 import { addChapterRow, cache, commitChapterOrder, editChapterRow, groupRings, hiddenOf, langRings, mediaJobs, queueMedia, setFavorite, setFieldHidden, setRating, setRead, store, titleById, visibleFields, type MediaEntry } from '../store'
 import { deleteTitle, goLibrary, openReader, openTitle, openValuePage, showInLibrary } from '../nav'
 import { askConfirm } from '../confirm'
@@ -61,35 +59,8 @@ const editableFields = computed(() => store.fields.filter((f) => f.editable))
 const shownFields = computed(() => visibleFields('title', editableFields.value))
 const hiddenFieldsHere = computed(() => hiddenOf('title', editableFields.value))
 
-// A handful of fields are drawn by hand above because each earns it — avatars
-// for people, a colour per flag, badges that sit beside the title. EVERY other
-// field the registry offers is drawn here, by its TYPE, whether it is built in
-// or one of yours: `studio` was invisible for the same reason a user-defined
-// field was, and "add a field and every screen offers it" has to be true of
-// this screen too.
-//
-// The order is the REGISTRY's, which is the order the editor draws them in —
-// so a field appears where you would look for it, and one source decides that.
-const DRAWN = new Set(['title', 'alt', 'cover', 'type', 'status', 'year', 'flags',
-                       'authors', 'studio', 'characters', 'genres', 'tags', 'desc'])
-
-const extraRows = computed(() => {
-  const title = t.value
-  if (!title) return []
-  return shownFields.value
-    .filter((f) => !DRAWN.has(f.id) && hasValue(title, f))
-    .map((f) => {
-      const v = fieldValue(title, f)
-      // A value can outlive the shape its field had: never let it reach the
-      // page through JavaScript's own idea of joining a list, which is a comma
-      // and no space. The vault repairs these on the field's next save.
-      return { f, list: asList(v), text: Array.isArray(v) ? v.join(', ') : v }
-    })
-})
-
-function asList(v: string | string[]): string[] {
-  return Array.isArray(v) ? v : []
-}
+// What the page gives no place of its own, one row a filled field, by its type
+const extraRows = computed(() => (t.value ? factsOf(t.value, shownFields.value) : []))
 // Who made it and the studio are two rows, not two runs on one line.
 const makers = computed(() => {
   const title = t.value
@@ -164,19 +135,7 @@ async function removeTitle() {
 function cycleRead(c: Chapter) {
   if (t.value) void setRead(t.value, c.id, NEXT_READ[c.read])
 }
-// The source the title is bound to, then every other site an entry was
-// downloaded from — a title captured on one site is often fetched from another.
-const sourceChips = computed(() => {
-  const tt = t.value
-  if (!tt) return []
-  const sites = downloadSites(tt.chapters)
-  const own = tt.source.url ? (hostOf(tt.source.url) || tt.source.domain.replace(/^www\./, '')) : ''
-  return [
-    ...(tt.source.url ? [{ domain: tt.source.domain || own, url: tt.source.url, bound: true,
-                           count: sites.find((s) => s.domain === own)?.count ?? 0 }] : []),
-    ...sites.filter((s) => s.domain !== own).map((s) => ({ ...s, bound: false })),
-  ]
-})
+const sourceCount = computed(() => (t.value ? sourcesOf(t.value).length : 0))
 // the desktop shell opens folders; a plain browser has no file manager to hand one to
 const canOpenFolder = !!window.longbox?.openFolder
 async function openFolder() {
@@ -1042,25 +1001,9 @@ async function removeRow(c: Chapter) {
           </div>
         </div>
 
-        <div v-if="sourceChips.length" class="metarow">
-          <span class="eyebrow">{{ sourceChips.length > 1 ? 'SOURCES' : 'SOURCE' }}</span>
-          <div class="wrap">
-            <template v-for="s in sourceChips" :key="s.domain">
-              <span class="chip link"
-                    :title="s.bound
-                      ? `${s.url}${s.count ? `\n${s.count} downloaded from here` : ''}`
-                      : `${s.count} downloaded from ${s.domain} — open the latest one's page`"
-                    @click="openInBrowser(t.id, s.url)">
-                <span class="srcinit">
-                  <img v-if="!noIcon[s.domain]" class="favimg" :src="faviconFor(s.domain)" alt=""
-                       @error="noIcon[s.domain] = true" />
-                  <template v-else>{{ (s.domain.slice(0, 2) || '?').toUpperCase() }}</template>
-                </span><span class="v">{{ s.domain }}</span>
-                <span v-if="s.count" class="meta">{{ s.count }}</span>
-                <Icon name="forward" :size="12" style="color:var(--tx3)" />
-              </span>
-            </template>
-          </div>
+        <div v-if="sourceCount" class="metarow">
+          <span class="eyebrow">{{ sourceCount > 1 ? 'SOURCES' : 'SOURCE' }}</span>
+          <div class="wrap"><SourceChips :title="t" /></div>
         </div>
 
         <div class="metarow">
@@ -1504,8 +1447,6 @@ async function removeRow(c: Chapter) {
 .plainval.multi { margin: 0; max-width: 78ch; color: var(--tx2); font-size: var(--fs-body); line-height: 1.65; }
 .metarow .wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .desc { margin: 18px 0 0; max-width: 760px; }
-.srcinit { margin-left: -6px; width: 18px; height: 18px; border-radius: var(--r-ctl); display: inline-flex; align-items: center; justify-content: center; font: 600 var(--fs-label)/1 var(--sans); color: var(--tx); background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
-.favimg { width: 14px; height: 14px; object-fit: contain; }
 
 .lower { border-top: 1px solid var(--line); padding: 22px 26px 24px; display: flex; gap: 20px; align-items: flex-start; flex: 1 1 0; min-height: 240px; overflow: hidden; }
 /* The split is a PROPORTION of the window, never the content: a basis of `auto`
