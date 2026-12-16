@@ -107,30 +107,45 @@ them for what they show.
   what you opened, by day, with where you stopped; **Favourites**, your favourite works (the ★ they
   wear in the library); **Later**, what you put by from a card's ⋯ or the watch page, with *Play all* and
   *Shuffle*.
-- **The watch page** — a click on a card (middle-click: in a new tab behind). The stage plays
-  an episode, or shows a chapter or a set a page at a time or as one strip (click the left third
-  to go back, the rest to go on; the reader's keys turn the pages), counting it read at its last
-  page and keeping where you stopped. Under it: its name, its author (their page), your rating, the favourite ★,
-  *Mark watched*, *Later*, and its description and tags (each its page); a chapter held in more
-  than one language switches language there. Beside it, the series as a playlist, one row a
-  chapter or episode — *Autoplay* goes on to the next in the same language — and what comes next:
-  the same kind first (an episode beside an episode), then what shares its people, then its rarer
-  tags. It keeps to the type of the work you opened — manga beside manga; the **Type** button next to
-  the filters, on at first, lets every type in when it is let go. Chips and the library's **Filters** narrow it
-  further; all three hold as you go from one entry to the next, and in a tab opened from this one. Played from *Later*, it goes on through Later.
+- **The watch page** — a click on a card (middle-click: in a new tab behind). The stage plays an
+  episode, or shows a chapter or a set a page at a time or as one strip (click the left third to go
+  back, the rest to go on; the reader's keys turn the pages, **Home** and **End** go to the first
+  and the last), counting it read at its last page and keeping where you stopped. Its bar goes to
+  the page you press, and the page number is a field: type one and press Enter. Under the stage: its
+  name; who made it (their page; the studio when no author is named) and the buttons in one row —
+  your rating, *Mark watched*, *Favourite*, *Later*, *Reader* for a chapter or a set, *Library* for
+  its title page, and at the edge the language, for a series held in more than one; then everything
+  its record holds: the description, genres and tags, studio, cast, your own fields, the source —
+  each value opens its page, and a field you hid on title pages is hidden here too.
+- **Beside the stage** stands a list that switches between the **episodes** (or chapters) of the
+  series, one row each, and everything its **author** (or studio) made; a film or a single set
+  starts with the author's. An entry picked from it changes the stage alone, and *Autoplay* goes on
+  down it — in the same language, from an episode to an episode. Under it is what comes next: the
+  same kind first (an episode beside an episode), and the closer to the work you opened — its
+  people, its rarer tags — the likelier to come early. It is drawn anew for each work you open, and
+  what it offered and you passed by sinks for a few days, as on Home. It keeps to the type of the
+  work — manga beside manga; the **Type** button next to the filters, on at first, lets every type
+  in when it is let go. Chips and the library's **Filters** narrow it further; all three hold as you
+  go from one work to the next, and in a tab opened from this one. Played from *Later*, it goes on
+  through Later.
 - **A person's or a tag's page** — a click on an author or a tag, anywhere in Watch: its name,
   how many works and entries hold it, and their episodes and chapters, the newest first, by kind.
   *Its page in the library* opens the full page, with its picture and description.
 - **A series** opens as a playlist: its picture, *Continue* or *Start*, *Shuffle*, and its
   entries in order under their volumes or seasons, one row a chapter, in the language you pick.
 - **The search**, in the middle of the top, offers your last searches, then — as you type — the
-  values (each to its page) and the works whose names hold what you typed. Enter lists the works
-  by name, by people or by a tag they hold, and the entries by their own name, the matching value
-  first; chips narrow them to a kind, to what you have not seen, or put the newest first.
+  values (each to its page) and the works whose names hold what you typed. Enter lists the works by
+  name, by people or by a tag they hold, and the entries by their own name, the matching value
+  first; chips narrow them to a kind, to what you have not seen, or put the newest first. Asked on a
+  tag's or a person's page, or on Home under its filters, it looks only there: the field says so
+  before you type, *everywhere* is the line under the first, and the answer shows what it keeps to,
+  each with an × to let it go.
 - **Tabs** — Watch has its own strip. A click opens the place in the tab in front, a middle-click in
-  a new tab behind; **+** opens Home. **‹ ›** beside the search go back and forward (so do the
-  mouse's side buttons and Alt+← / Alt+→; a right-click on ‹ lists the steps): a list is there as
-  you left it, scrolled where it was. Clicking **Home** again draws another one.
+  a new tab behind; **+** opens Home. **Watch** in the sidebar shows Home with nothing picked: the
+  tab that stands on it, or a new one, and what is playing stays in its own. **‹ ›** beside the
+  search go back and forward (so do the mouse's side buttons and Alt+← / Alt+→; a right-click on ‹
+  lists the steps): a list is there as you left it, scrolled where it was. Clicking **Home** again
+  draws another one.
 
 ## Library
 

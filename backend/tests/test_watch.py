@@ -217,10 +217,11 @@ def _at(days: float) -> str:
     return (NOW - timedelta(days=days)).isoformat(timespec="seconds")
 
 
-def _work(lib: Library, tmp_path, name: str, *, type_: str = "manga", authors=(), tags=(), rows: int = 1,
+def _work(lib: Library, tmp_path, name: str, *, type_: str = "manga", authors=(), studio=(), tags=(), rows: int = 1,
           added: float = 40) -> str:
     """A work with `rows` entries that can be read, the last one `added` days ago."""
-    tid = lib.create(DraftIn(meta=TitleMeta(title=name, type=type_, authors=list(authors), tags=list(tags)),
+    tid = lib.create(DraftIn(meta=TitleMeta(title=name, type=type_, authors=list(authors), studio=list(studio),
+                                            tags=list(tags)),
                              chapters=[ChapterRow(id=f"c{i}", num=str(i)) for i in range(1, rows + 1)])).id
     for i in range(1, rows + 1):
         lib.attach_chapter_media(tid, num=str(i), lang="", group="", chapter_id=f"c{i}",
@@ -351,12 +352,12 @@ def test_suggestions_offer_values_and_works_and_the_last_searches(shelf):
 
 def test_what_comes_next_is_the_closest_work_and_the_chips_narrow_it(shelf):
     lib, w = shelf
-    got = json.loads(watch.related(lib.index, set(), w["roof"]))
+    got = json.loads(watch.related(lib.index, set(), w["roof"], drawn=False))
     assert _entries(got)[:3] == [(w["almanac"], "c2"), (w["almanac"], "c3"), (w["otter"], "c1")]
     assert got["items"][0]["why"] == "Also by Noor Vance"
     order = _entries(got)
     assert order.index((w["almanac"], "c1")) > order.index((w["otter"], "c1"))  # what was seen sinks
-    assert _entries(watch.related(lib.index, set(), w["roof"], "v:authors:Noor Vance")) == [
+    assert _entries(watch.related(lib.index, set(), w["roof"], "v:authors:Noor Vance", drawn=False)) == [
         (w["almanac"], "c2"), (w["almanac"], "c3"), (w["almanac"], "c1")]
     assert (w["almanac"], "c1") not in _entries(watch.related(lib.index, set(), w["roof"], "unseen"))
     with TestClient(create_app(lib)) as c:
@@ -369,12 +370,64 @@ def test_what_comes_next_keeps_to_the_type_of_the_work_open_when_asked(tmp_path)
     manga = _work(lib, tmp_path, "The Manga", authors=["Amy"])
     other = _work(lib, tmp_path, "Another Manga")
     manhwa = _work(lib, tmp_path, "The Manhwa", type_="manhwa", authors=["Amy"])  # closer, of another type
-    assert _entries(watch.related(lib.index, set(), manga)) == [(manhwa, "c1"), (other, "c1")]
+    assert _entries(watch.related(lib.index, set(), manga, drawn=False)) == [(manhwa, "c1"), (other, "c1")]
     assert _entries(watch.related(lib.index, set(), manga, same_type=True)) == [(other, "c1")]
     assert _entries(watch.related(lib.index, set(), manga, "v:authors:Amy", same_type=True)) == []
     with TestClient(create_app(lib)) as c:
         near = c.get("/api/watch/related", params={"title": manhwa, "same_type": "true"}).json()
         assert near["items"] == []
+    lib.close()
+
+
+def test_the_list_of_what_its_maker_made_holds_every_work_of_theirs(tmp_path, monkeypatch):
+    lib = Library(tmp_path / "v")
+    reel = _work(lib, tmp_path, "The Reel", authors=["Solo", "Amy"], studio=["Kite"], added=20)
+    newer = _work(lib, tmp_path, "Newer", authors=["Amy"], added=10)
+    series = _work(lib, tmp_path, "A Series", authors=["Amy"], added=30, rows=2)
+    pictures = _work(lib, tmp_path, "A Set", type_="image set", authors=["Amy"], added=5)
+    alone = _work(lib, tmp_path, "Alone", authors=["Nobody"], studio=["Kite"])
+    got = json.loads(watch.by_maker(lib.index, reel))
+    # its first author made nothing else; the second did, and the work itself stands in its place
+    assert got["of"] == {"field": "authors", "value": "Amy"} and got["entries"] == 5
+    assert _entries(got) == [(pictures, "c1"), (newer, "c1"), (reel, "c1"), (series, "c1"), (series, "c2")]  # a series from its start
+    monkeypatch.setattr(watch, "BY_MAKER", 2)
+    for entry in ("c1", "c2"):  # longer than the list gets: the stretch the entry open is in
+        cut = json.loads(watch.by_maker(lib.index, series, entry))
+        assert cut["entries"] == 5 and len(cut["items"]) == 2 and (series, entry) in _entries(cut)
+    studio = json.loads(watch.by_maker(lib.index, alone))
+    assert studio["of"] == {"field": "studio", "value": "Kite"} and set(_entries(studio)) == {(reel, "c1"), (alone, "c1")}
+    lonely = _work(lib, tmp_path, "Lonely")
+    with TestClient(create_app(lib)) as c:
+        assert c.get("/api/watch/maker", params={"title": lonely}).json() == {
+            "items": [], "titles": [], "next": "", "of": None, "entries": 0}
+        assert c.get("/api/watch/maker", params={"title": "gone"}).status_code == 404
+    lib.close()
+
+
+def test_the_list_beside_is_the_first_named_author_s(tmp_path):
+    lib = Library(tmp_path / "v")
+    names = ["Rin", "Noor", "Ilse", "Amy", "Zoe"]
+    film = _work(lib, tmp_path, "The Film", authors=names)
+    for who in names:
+        _work(lib, tmp_path, f"By {who}", authors=[who])
+    # as the record names them, not as the index happens to hold the values
+    assert json.loads(watch.by_maker(lib.index, film))["of"] == {"field": "authors", "value": "Rin"}
+    lib.close()
+
+
+def test_what_comes_next_is_another_list_each_time_and_what_was_passed_by_sinks(tmp_path):
+    lib = Library(tmp_path / "v")
+    here = _work(lib, tmp_path, "Here", tags=["sea"])
+    near = [_work(lib, tmp_path, f"Near {i}", authors=[f"N{i}"], tags=["sea"], added=40 + i) for i in range(12)]
+    ask = lambda **kw: _entries(watch.related(lib.index, set(), here, limit=6, **kw))  # noqa: E731
+    assert len({tuple(ask(seed=n, remember=False)) for n in range(8)}) > 1  # drawn, not sorted
+    assert ask(drawn=False, remember=False) == ask(drawn=False, remember=False)
+    first = {t for t, _ in ask(seed=1)}
+    met = lambda: sum(len(first & {t for t, _ in ask(seed=n, remember=False)}) for n in range(20))  # noqa: E731
+    before = met()
+    for _ in range(9):  # the same few offered again and again, and never opened
+        lib.index.note_offered(sorted(first), _at(0), lambda _id, times, _last: times + 1, _at(30))
+    assert met() < before / 3
     lib.close()
 
 
@@ -507,7 +560,7 @@ def test_beside_an_episode_come_episodes_first(tmp_path):
     lib.attach_chapter_media(other, num="1", lang="", group="", chapter_id="e1", src=_mp4(tmp_path / "o.mp4"),
                              sidecar={"filename": "o.mp4"})
     manga = _work(lib, tmp_path, "Sea Manga", tags=["sea"])
-    assert _entries(watch.related(lib.index, set(), show, entry_id="e1")) == [(other, "e1"), (manga, "c1")]
+    assert _entries(watch.related(lib.index, set(), show, entry_id="e1", drawn=False)) == [(other, "e1"), (manga, "c1")]
     lib.close()
 
 

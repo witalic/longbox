@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { EntryCard, TitleCard } from './data'
-import { entryIsNew, entryLength, entryName, entryNumber, entryWhen, kindLabel, periodOf, unitOf, plural, valueKind } from './watchcards'
+import {
+  entryIsNew, entryLength, entryName, entryNumber, entryWhen, kindLabel, ordOf, periodOf, unitOf, plural, translationName, valueKind, valueName,
+} from './watchcards'
 
 const NOW = Date.parse('2026-12-14T12:00:00Z')
 const entry = (o: Partial<EntryCard> = {}): EntryCard => ({
@@ -25,6 +27,19 @@ describe('what a card calls an entry', () => {
   it('a label that is a word by itself', () => {
     expect(entryNumber(entry({ num: 'Extra' }))).toBe('Extra')
     expect(entryNumber(entry({ num: '6' }), title({ type: 'comic' }))).toBe('Issue 6')
+  })
+})
+
+describe('what a list and a page call things', () => {
+  it('a number leads its row, a label of words does not', () => {
+    expect(['7', '10.5', '1024', 'Extra', '', '3 — the sea'].map(ordOf)).toEqual(['7', '10.5', '1024', '', '', ''])
+  })
+  it('a translation by its language and its group', () => {
+    expect(translationName({ lang: 'en', group: 'Lantern Scans' })).toBe('EN · Lantern Scans')
+    expect(translationName({ lang: '', group: '' })).toBe('No language')
+  })
+  it('only a tag wears its #', () => {
+    expect([valueName('tags', 'sea'), valueName('studio', 'Kestrel')]).toEqual(['#sea', 'Kestrel'])
   })
 })
 

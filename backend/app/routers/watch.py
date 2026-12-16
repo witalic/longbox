@@ -87,6 +87,12 @@ def watch_related(request: Request, title: str, entry: str = "", chip: str = "",
                                        only=lambda: _only(request, search, progress, fav, min_rating, f, nf)))
 
 
+@router.get("/maker")
+def watch_maker(request: Request, title: str, entry: str = "") -> Response:
+    """What the author of `title`, or its studio, made — the other list beside the stage."""
+    return _feed(lambda: watch.by_maker(_lib(request).index, title, entry))
+
+
 @router.get("/value")
 def watch_value(request: Request, field: str, value: str, cursor: str = "", kind: Kind = "") -> Response:
     """A value's page: the entries of the works that hold it, the newest first."""

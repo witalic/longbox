@@ -117,8 +117,9 @@ export const api = {
   watchFavourites: (kind: WatchKind, cursor = '') => req<WatchFeed>(`/watch/favourites${qs({ kind, cursor })}`),
   watchRelated: (title: string, entry: string, chip: string, sameType: boolean, cursor = '', sel: LibraryQuery = {}) =>
     req<WatchFeed>(`/watch/related${qs({ ...sel, title, entry, chip, same_type: sameType, cursor })}`),
-  watchSearch: (q: string, o: { kind?: WatchKind; unseen?: boolean; recent?: boolean }, cursor = '') =>
-    req<WatchFeed>(`/watch/search${asked({ q }, { ...o, cursor })}`),
+  watchSearch: (q: string, o: { kind?: WatchKind; unseen?: boolean; recent?: boolean }, cursor = '', sel: LibraryQuery = {}) =>
+    req<WatchFeed>(`/watch/search${asked({ q }, { ...sel, ...o, cursor })}`),
+  watchMaker: (title: string, entry: string) => req<WatchFeed>(`/watch/maker${asked({ title, entry }, {})}`),
   watchValue: (field: string, value: string, kind: WatchKind, cursor = '') =>
     req<WatchFeed>(`/watch/value${asked({ field, value }, { kind, cursor })}`),
   watchSuggest: (q: string) => req<WatchSuggest>(`/watch/suggest${asked({ q }, {})}`),

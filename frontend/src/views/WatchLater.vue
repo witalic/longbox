@@ -16,7 +16,7 @@ import type { WatchFeed, WatchItem } from '../data'
 
 const tab = useWatchTab()
 // what was last shown here stands while Later is read again, so Back finds the list where it was left
-const feed = ref<WatchFeed | null>(leftAt(tab.place).feed?.first ?? null)
+const feed = ref<WatchFeed | null>(leftAt(tab.place).page.feed?.first ?? null)
 // the last answer asked for is the one shown: a slow read of Later must not
 // bring back what was taken out meanwhile
 let asked = 0
@@ -31,7 +31,7 @@ function take(f: WatchFeed | null) {
   if (!f) return
   cacheCards(f.titles)
   feed.value = f
-  leftAt(tab.place).feed = { what: '', first: f, items: f.items, next: '', done: true }
+  leftAt(tab.place).page.feed = { what: '', first: f, items: f.items, next: '', done: true }
 }
 async function takeOut(i: WatchItem) {
   const mine = ++asked

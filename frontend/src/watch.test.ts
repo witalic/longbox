@@ -4,10 +4,11 @@ vi.mock('./api', () => ({ api: {} }))
 vi.mock('./local', () => ({ readLocalOne: (_k: string, _a: unknown, fallback: string) => fallback, writeLocalOne: () => {} }))
 vi.mock('./store', () => ({
   store: { view: 'watch', error: '', byId: {} as Record<string, unknown> }, cardById: () => undefined,
-  activeFilterCount: () => 0, buildQuery: () => ({}), blankLibrary: () => ({ progress: 'all', include: {} }),
+  activeFilterCount: (f: { include: Record<string, string[]>; favOnly?: boolean }) => Object.values(f.include ?? {}).flat().length + (f.favOnly ? 1 : 0),
+  buildQuery: (f: { include: Record<string, string[]> }) => Object.entries(f.include).flatMap(([k, vs]) => vs.map((v) => `${k}:${v}`)), blankLibrary: () => ({ progress: 'all', include: {} }),
 }))
 
-const { closeWatchTab, forgetWatchTitle, goWatch, leftAt, liveEntry, newWatchTab, openValue, screenKey, watchBack, watchForward, watchState } =
+const { closeWatchTab, forgetWatchTitle, goWatch, leftAt, liveEntry, newWatchTab, openValue, screenKey, showWatch, stepBeside, watchBack, watchForward, watchState } =
   await import('./watch')
 const { store } = await import('./store')
 
@@ -22,6 +23,26 @@ describe('Watch tabs', () => {
     expect(screenKey(a)).toBe(screenKey({ ...a, entry: 'c2' }))
     expect(screenKey(a)).not.toBe(screenKey({ ...a, title: 't2' }))
     expect(screenKey({ kind: 'home', chip: '' })).toBe(screenKey({ kind: 'home', chip: 'new' }))
+  })
+
+  it('the rail\'s Watch is a Home with nothing picked: the one open, or a new tab', () => {
+    showWatch()
+    expect(watchState.tabs.map((t) => t.place.kind)).toEqual(['home'])
+    const first = watchState.tabs[0]
+    showWatch()
+    expect(watchState.tabs).toHaveLength(1)
+    goWatch({ kind: 'watch', title: 't1', entry: 'c1' }, false, first)
+    showWatch() // what plays stays in its tab
+    expect(watchState.tabs.map((t) => t.place.kind)).toEqual(['watch', 'home'])
+    expect(watchState.activeId).toBe(watchState.tabs[1].id)
+    watchState.activeId = first.id
+    showWatch() // …and the Home open already is the one shown
+    expect(watchState.tabs).toHaveLength(2)
+    expect(watchState.activeId).toBe(watchState.tabs[1].id)
+    watchState.tabs[1].place = { kind: 'home', chip: 'new' }
+    showWatch() // one narrowed is not it
+    expect(watchState.tabs).toHaveLength(3)
+    expect(watchState.tabs[2].place).toMatchObject({ kind: 'home', chip: '' })
   })
 
   it('a step is undone by Back; Home asked for from Home keeps its filters', () => {
@@ -50,6 +71,30 @@ describe('Watch tabs', () => {
     expect(tab.place).toMatchObject({ kind: 'home' })
     watchForward()
     expect(tab.place).toMatchObject({ kind: 'value', value: 'calm' })
+  })
+
+  it('picked from the list beside it, an entry changes the stage alone', () => {
+    newWatchTab()
+    const tab = watchState.tabs[0]
+    goWatch({ kind: 'watch', title: 'film', entry: 'c1' }, false, tab)
+    const [key, feed] = [screenKey(tab.place), { what: 'w', first: {}, items: [], next: '', done: true } as never]
+    leftAt(tab.place).page.feed = feed
+    stepBeside(tab, 'film', 'c1') // the one open: no step
+    expect(tab.back).toHaveLength(1)
+    stepBeside(tab, 'series', 'e1')
+    stepBeside(tab, 'series', 'e2')
+    expect(tab.place).toMatchObject({ title: 'series', entry: 'e2', side: { title: 'film', entry: 'c1' } })
+    expect(screenKey(tab.place)).toBe(key) // the same page, and what came next on it
+    leftAt(tab.place).page.list = 'maker' // switched to here…
+    watchBack(2)
+    expect(leftAt(tab.place).page).toEqual({ feed, list: 'maker' }) // …it is so on the whole page
+    watchForward()
+    watchForward()
+    goWatch({ kind: 'watch', title: 'other', entry: 'c1' }, false, tab) // a recommendation: all of it anew
+    expect(screenKey(tab.place)).not.toBe(key)
+    watchBack()
+    forgetWatchTitle('film') // the work it was made for is deleted: what plays stands by itself
+    expect(tab.place).toEqual({ kind: 'watch', title: 'series', entry: 'e2' })
   })
 
   it('Back finds what was left there; a list asked for where it stands is made anew', () => {

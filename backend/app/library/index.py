@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS shelf_stamps_v1 (
     shelf TEXT PRIMARY KEY,
     mtime INTEGER NOT NULL
 );
--- the works Watch's Home offered lately: how often (the count it had faded to,
+-- the works Watch offered lately (Home, and what comes next beside the stage): how often (the count it had faded to,
 -- and one), and when last — so what was passed by sinks (library/watch.py). A
 -- tuning signal, not the user's: kept across a rebuild, lost without harm
 CREATE TABLE IF NOT EXISTS offered_v1 (

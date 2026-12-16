@@ -2,7 +2,7 @@
 // Following, History and Favourites (design/watch.md §6): a page's head, the
 // kinds as chips, and the feed — History by the day each was opened, Following
 // by when each came.
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import ChipBar from '../components/ChipBar.vue'
 import WatchFeed from '../components/WatchFeed.vue'
 import { api } from '../api'
@@ -29,15 +29,14 @@ const group = computed(() => (kind.value === 'history' ? (i: WatchItem) => perio
   : kind.value === 'following' ? (i: WatchItem) => periodOf(i.entry.dlAt) : undefined))
 // nothing in the list at all: the page says so, what fills it and the way there
 const EMPTY: Record<ListKind, { title: string; why: string; go: string; to: () => void }> = {
-  following: { title: 'You follow no one yet', why: 'Make an author or a work a favourite, and what comes of them shows here.',
+  following: { title: 'Nothing from your favourites yet', why: 'Make an author or a work a favourite, and what is downloaded of them shows here.',
                go: 'Open the authors', to: () => openAxis('authors') },
   history: { title: 'Nothing opened yet', why: 'What you watch and read is kept here, with where you stopped.',
              go: 'Open Home', to: () => goWatch({ kind: 'home', chip: '' }, false, tab) },
-  favs: { title: 'No favourites yet', why: 'A work you make a favourite, here or in the library, shows here.',
+  favs: { title: 'No favourite to watch yet', why: 'A work you make a favourite, here or in the library, shows here once something of it is downloaded.',
           go: 'Open the library', to: goLibrary },
 }
 const bare = ref(false)
-watch(kind, () => { bare.value = false })
 </script>
 
 <template>

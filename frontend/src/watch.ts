@@ -20,8 +20,9 @@ export type WatchPlace =
   | { kind: 'search'; q: string; chip: string }
   | { kind: 'series'; title: string }
   | { kind: 'value'; field: string; value: string; chip: string }
-  // `list`: played on through Later, not the series
-  | { kind: 'watch'; title: string; entry: string; list?: 'later' }
+  // `list`: played on through Later, not the series; `side`: the entry the column
+  // beside the stage was made for, when this one was picked from its list
+  | { kind: 'watch'; title: string; entry: string; list?: 'later'; side?: { title: string; entry: string } }
 
 export interface WatchTab {
   id: string
@@ -34,8 +35,8 @@ export interface WatchTab {
   label: string
   // what comes next beside the stage, as it was narrowed here: the tab's, not a
   // page's — each entry opened next is narrowed the same way (`sameType`: to
-  // the type of the work open, whichever it is)
-  beside: { chip: string; sel: LibraryFilters; sameType: boolean }
+  // the type of the work open, whichever it is); and the list over it, folded
+  beside: { chip: string; sel: LibraryFilters; sameType: boolean; folded: boolean }
   turn: number // moved when its place is asked for again: the same page, made anew
 }
 
@@ -62,17 +63,21 @@ function addTab(place: WatchPlace, how: Opening): WatchTab {
   const before = shown[insertionIndex(shown, from?.id ?? null, from ? how : 'end',
     watchState.tabs.filter((t) => t.pinned).length)]
   // opened from a tab, it goes on narrowed as that one is — a copy, its own from here
-  const beside = from ? JSON.parse(JSON.stringify(from.beside)) : { chip: '', sel: blankLibrary(), sameType: true }
+  const beside = from ? JSON.parse(JSON.stringify(from.beside)) : { chip: '', sel: blankLibrary(), sameType: true, folded: false }
   const tab: WatchTab = { id: `w${++seq}`, place, back: [], forward: [], pinned: false, opener: from?.id ?? null,
                           label: '', beside, turn: 0 }
   watchState.tabs.splice(before ? watchState.tabs.indexOf(before) : watchState.tabs.length, 0, tab)
   return watchTabById(tab.id)!
 }
 
-// Into Watch: the tab that was in front there, or a first one on Home.
+// The rail's Watch is its Home with nothing picked: the tab that stands on it —
+// the one in front, if it does — or a new one. What else is open stays in the strip.
 export function showWatch() {
-  if (!activeWatchTab()) watchState.activeId = (watchState.tabs[0] ?? addTab({ ...HOME }, 'end')).id
-  store.view = 'watch'
+  const plain = (t: WatchTab) => t.place.kind === 'home' && !t.place.chip && !(t.place.sel && activeFilterCount(t.place.sel))
+  const front = activeWatchTab()
+  const home = front && plain(front) ? front : watchStripOrder().find(plain)
+  if (home) showWatchTab(home.id)
+  else newWatchTab()
 }
 export function showWatchTab(id: string) {
   if (!watchTabById(id)) return
@@ -122,12 +127,27 @@ export function setWatchPlace(tab: WatchTab, place: WatchPlace) {
 // as far as it had come and the page where it was scrolled — a Home drawn anew
 // on the way back would have lost what was being looked at.
 export interface KeptFeed { what: string; first: WatchFeed; items: WatchItem[]; next: string; done: boolean }
-const left = new WeakMap<WatchPlace, { scroll?: number; feed?: KeptFeed }>()
-export function leftAt(place: WatchPlace): { scroll?: number; feed?: KeptFeed } {
+// `page` is shared by the places that are one page — the entries gone through on it:
+// its feed, and which of its two lists the column beside the stage was switched to.
+export type SideKind = 'series' | 'maker'
+interface Left { scroll?: number; page: { feed?: KeptFeed; list?: SideKind } }
+const left = new WeakMap<WatchPlace, Left>()
+export function leftAt(place: WatchPlace): Left {
   const key = toRaw(place) // one place, whether read off the tab or off its trail
-  const held = left.get(key) ?? {}
+  const held = left.get(key) ?? { page: {} }
   left.set(key, held)
   return held
+}
+
+// An entry picked from the list beside the stage, or come to as that list plays
+// on: the stage alone changes. The list and what comes next stay as they are —
+// the ones made for the entry they were opened with.
+export function stepBeside(tab: WatchTab, title: string, entry: string) {
+  const was = tab.place
+  if (was.kind !== 'watch' || (was.title === title && was.entry === entry)) return
+  const side = was.side ?? { title: was.title, entry: was.entry }
+  goWatch({ kind: 'watch', title, entry, side, ...(was.list ? { list: was.list } : {}) }, false, tab)
+  leftAt(tab.place).page = leftAt(was).page
 }
 
 export function watchBack(steps = 1) {
@@ -198,6 +218,7 @@ export function liveEntry(e: EntryCard): EntryCard {
 const holds = (p: WatchPlace, id: string) => (p.kind === 'watch' || p.kind === 'series') && p.title === id
 export function forgetWatchTitle(id: string) {
   for (const tab of [...watchState.tabs]) {
+    for (const p of [tab.place, ...tab.back, ...tab.forward]) if (p.kind === 'watch' && p.side?.title === id) delete p.side
     tab.back = tab.back.filter((p) => !holds(p, id))
     tab.forward = tab.forward.filter((p) => !holds(p, id))
     if (!holds(tab.place, id)) continue
@@ -274,11 +295,11 @@ export const WATCH_ICONS: Record<string, string> = { home: 'house', value: 'tag'
                                                      later: 'later', favs: 'star', search: 'search' }
 
 // the screen a place is drawn on: a step to another screen starts it anew, at
-// its top — another entry of the same work is the same watch page, its stage
-// changed and its playlist and scroll kept
+// its top — another entry of the same work, or of the list beside the stage, is
+// the same watch page, its stage changed and what is beside it and its scroll kept
 export function screenKey(p: WatchPlace): string {
   switch (p.kind) {
-    case 'watch': return `watch\n${p.title}`
+    case 'watch': return `watch\n${(p.side ?? p).title}`
     case 'series': return `series\n${p.title}`
     case 'search': return `search\n${p.q}`
     case 'value': return `value\n${p.field}\n${p.value}`

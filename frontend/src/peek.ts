@@ -3,7 +3,7 @@
 // and the way in. A click on the chip keeps doing what it always did.
 import { reactive, watch } from 'vue'
 import { api } from './api'
-import type { ValuePeek } from './data'
+import type { FieldDef, ValuePeek } from './data'
 import { store } from './store'
 
 const WIDTH = 320
@@ -38,6 +38,9 @@ export function hasValuePage(field: string): boolean {
   const f = store.fields.find((x) => x.id === field)
   return !!f && f.type === 'list' && f.control === 'chips' && f.editable
 }
+
+// …and a field whose values lead somewhere: to a page, or to the titles that hold them
+export const leadsOn = (f: FieldDef): boolean => hasValuePage(f.id) || f.facet
 
 export function peekOn(e: MouseEvent, field: string, value: string) {
   if (!hasValuePage(field)) return

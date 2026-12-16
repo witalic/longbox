@@ -4,8 +4,13 @@
 import { ago, formatDuration, type EntryCard, type TitleCard } from './data'
 
 const NEW_DAYS = 14 // as long as Home's New to you holds it
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-const numbered = (num: string) => /^\d/.test(num.trim())
+export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+export const numbered = (num: string) => /^\d/.test(num.trim())
+// the number at the start of a list's row: a label of words is said by its name alone
+export const ordOf = (num: string) => (/^\d[\d.,-]{0,4}$/.test(num.trim()) ? num.trim() : '')
+// a translation, picked among others of its label: "EN · Lantern Scans"
+export const translationName = (c: { lang: string; group: string }) =>
+  [c.lang.toUpperCase(), c.group].filter(Boolean).join(' · ') || 'No language'
 
 // "Episode 7", "Chapter 32", "Issue 6" — or the label itself when it is a word ("Extra")
 export function entryNumber(e: EntryCard, title?: TitleCard): string {
@@ -76,5 +81,7 @@ export const KIND_CHIPS = [{ v: '', label: 'All' }, { v: 'video', label: 'Videos
 const ONE: Record<string, string> = { authors: 'author', studio: 'studio', characters: 'character', genres: 'genre',
                                       tags: 'tag', type: 'type', status: 'status', language: 'language' }
 export const valueKind = (field: string, label = field) => ONE[field] ?? label.toLowerCase()
+// …as its page is headed: a tag or a genre as one, any other value by its name
+export const valueName = (field: string, value: string) => (field === 'tags' || field === 'genres' ? `#${value}` : value)
 // whose values are people: they wear a face, the others a tag's square (as on a value's page)
 export const isPersonField = (field: string) => field === 'authors'

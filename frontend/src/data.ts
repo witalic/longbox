@@ -235,6 +235,7 @@ export interface WatchFeed {
   value?: { field: string; value: string; n: number } | null // a search's best-matching value
   works?: number   // a value's page, on its first: how many works hold it…
   entries?: number // …and how many entries they have
+  of?: { field: string; value: string } | null // what its maker made: whose the list is
 }
 export interface WatchChips { types: { v: string; n: number }[]; values: { field: string; value: string }[] }
 export interface WatchSuggest {

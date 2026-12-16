@@ -119,16 +119,34 @@ says what it shows: *Home*, *Noor Vance*, *Harbour of Small Ghosts · 7*, *“se
   - Its controls are the player's: play, next, volume, time, **Autoplay** (a switch: the next entry
     starts at the end, or the last page leads on), subtitles, settings, **Theater** (T: the whole
     width), full screen (F).
-- **Under the stage**:
+- **Under the stage** (redrawn 2026-12-16, `design/watch-page-mockup.html`: the first build had
+  a favourite and tags of its own drawing, the language put where there was room, and half of the
+  record; a draft that copied the library's title card in said the name and the author twice and
+  stood the buttons on two levels):
   - the entry's name, large;
-  - its **author's line**: face, name, counts (to their page), **Follow**; and at the right, what
-    you can do: your **rating**, **Favourite** (the work's ★, the library's own mark), **Mark watched** / **Mark read**,
-    **Later**, ⋯ (open the title in the library, show the file, edit the entry, not interested);
-  - **its description box**: *Episode 7 of 12 · Season 1 · added 2 months ago · 23:27 · stopped
-    at 7:12*, the description, its tags and studio as links, *Show more*.
-- **At the right** (under it all in a narrow window):
-  - **the series**, as a playlist: its name (to its page), *Rin Aoyama · 7 / 12 · Season 1*, Loop,
-    Shuffle and fold; its entries in order, the open one marked;
+  - **one row**: who made it at the left — its authors, or its studio when it names none, each to
+    their page; the place stays empty when it names neither — and at the right every button of the
+    page: your **rating**, **Mark watched** / **Mark read**, **Favourite** (★, the library's own
+    mark), **Later**, **Reader** (not for an episode), **Library**, and at the edge the
+    **translation** on the stage, as a list. Every button has its word, or — where the row would
+    not hold them — none has. The row keeps its shape: the translation's list stands on every entry
+    of a series that has one anywhere, and the mark's two words share their room;
+  - **one box**: everything the record holds, said once — type, year, status, flags, section, when
+    it came; the description; genres and tags as chips; then a cell a field: studio, cast, other
+    names, **your own fields**, the source, long texts last. It is the title page's record
+    (`facts.ts`; a field hidden there is hidden here), and each value opens its page in Watch.
+- **At the right** (under it all in a narrow window), `SideList` — one list of two, switched between
+  in its head (2026-12-16); a switch with nothing behind it stays, disabled, so the head does not move:
+  - **the entries of the work on the stage**, as a playlist: its name (to its page), *7 / 12* — or
+    *12 episodes* where the entries have names instead of numbers, and then no number leads a row;
+    in order, the open one marked. The page starts with it when there are several;
+  - **what its maker made**, every work of theirs, the one that got something last first and each
+    work's entries in their order, this one among them: the first author with anything else, then the
+    studio (`watch.by_maker`). A work of one entry starts with it.
+  - *Autoplay* goes on down the list shown, from an episode to an episode.
+  - **An entry picked from it changes the stage alone** (`stepBeside`): the list and what comes next
+    were made for the entry the page was opened with (the place's `side`) and stand. Only what is
+    opened from elsewhere — a recommendation among them — makes the column anew.
   - **chips**: *All*, *From Rin Aoyama*, the work's tags, *Not seen*;
   - **what comes next**: a feed of clips beside their text, close to this work, that keeps
     coming.
@@ -196,7 +214,7 @@ never by a meta commit.
 - **Follow** is the favourite mark people already have (`authors.json`), given to every value
   with a page.
 - **Later**, **Not interested**, **the history's pause** and **the recent searches** live in one
-  vault document, `watch.json`. What Home offered lately is a tuning signal, not the user's: the
+  vault document, `watch.json`. What Watch offered lately — on Home, beside the stage — is a tuning signal, not the user's: the
   index keeps it (`offered_v1`, beside the journal, kept across a rebuild), so scrolling Home never
   rewrites the document that holds Later.
 - **The index** gains an entry's card beside its title's (`entry_cards_v2`): kind, number, name,
@@ -209,7 +227,7 @@ never by a meta commit.
 
 - `library/watch.py`: the feeds, related, search and suggestions over entries, the scoring;
 - `routers/watch.py`: `/api/watch/home`, `/following`, `/history`, `/later`, `/search`,
-  `/suggest`, `/related` — each a feed that takes a cursor and returns the next cards;
+  `/suggest`, `/related`, `/maker` — each a feed that takes a cursor and returns the next cards;
 - the entry cards in `index.py`.
 
 **Window:**
@@ -254,7 +272,7 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
      - **the unit is the entry everywhere** — Home and what comes next rank episodes and chapters,
        a work's in its order, each a step (`SERIES_STEP`) below the one before; the translations
        of one label are one card, in the language last opened (`entry_cards_v2` holds `num` and
-       `lang`); the playlist is one row a label, with the language switched under the stage;
+       `lang`); the playlist is one row a label, with the language picked under the stage;
      - **Home is drawn, not sorted**: a work's worth, measured against how far apart the works
        are, is how likely it comes early (a Gumbel lot each, drawn anew for each Home), and a work
        Home offered and you did not open since sinks — the index keeps what Home offered
@@ -262,7 +280,9 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
        offer, started over once the work is opened). A sorted Home showed the same cards every
        time;
      - **what comes next** has plain rules: the same kind first, then the work's people, then its
-       rarer values, then what you like. It keeps to the type of the work open (2026-12-16) until
+       rarer values, then what you like — the closer the likelier to come early, drawn anew for
+       each work opened, with what was offered and passed by sinking, as on Home (2026-12-16: sorted,
+       it was the same few beside every work). It keeps to the type of the work open (2026-12-16) until
        the *Type: manga* button beside the filters is let go; a type picked in the filters takes
        its place. Chips and the library's **Filters** narrow it, as they do
        Home (the filters are the library's own block, kept with the tab: beside the stage they, the

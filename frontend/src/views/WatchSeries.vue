@@ -6,6 +6,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import Avatar from '../components/Avatar.vue'
 import ClipTile from '../components/ClipTile.vue'
+import Dropdown from '../components/Dropdown.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Icon from '../components/Icon.vue'
 import PlaylistPage from '../components/PlaylistPage.vue'
@@ -15,7 +16,7 @@ import {
 import { openTitle } from '../nav'
 import { loadTitle, titleById, toggleFav } from '../store'
 import { anyOf, goWatch, leftAt, openValue, useWatchTab } from '../watch'
-import { entryNumber, plural, unitOf } from '../watchcards'
+import { entryNumber, ordOf, plural, unitOf } from '../watchcards'
 
 const tab = useWatchTab()
 const id = computed(() => (tab.place.kind === 'series' ? tab.place.title : ''))
@@ -77,9 +78,8 @@ watch(() => next.value?.id, async (now) => {
         </button>
         <button class="iconbtn" title="Open the title in the library" @click="openTitle(t.id)"><Icon name="library" :size="14" /></button>
       </div>
-      <div v-if="langs.length > 1" class="seg small langs" title="The language the list shows">
-        <button v-for="l in langs" :key="l" class="opt" :class="{ on: l === lang }" @click="picked = l">{{ l.toUpperCase() }}</button>
-      </div>
+      <Dropdown v-if="langs.length > 1" class="langs" choice title="The language the list shows" :model-value="lang"
+                :options="langs.map((l) => ({ v: l, l: l.toUpperCase() }))" @update:model-value="picked = String($event)" />
     </template>
     <template #acts>
       <button v-if="next" class="btn accent" @click="play(next)" @mousedown.middle.prevent="play(next, true)">
@@ -89,7 +89,7 @@ watch(() => next.value?.id, async (now) => {
     </template>
     <template v-for="(r, i) in nodes" :key="r.pick.id">
       <div v-if="opensSection(nodes, i)" class="ghead">{{ r.rows[0].section }}</div>
-      <ClipTile :item="items.get(r.pick.id)!" :title="t" size="small" class="inlist" :ord="r.num"
+      <ClipTile :item="items.get(r.pick.id)!" :title="t" size="small" class="inlist" :ord="ordOf(r.num)"
                 :on="begun && r.pick.id === next?.id" />
     </template>
   </PlaylistPage>

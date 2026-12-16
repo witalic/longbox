@@ -48,7 +48,7 @@ async function more(fresh = false) {
     next.value = feed.next
     done.value = !feed.next
     if (fresh) emit('loaded', first = feed)
-    leftAt(place).feed = { what, first: first ?? feed, items: items.value, next: next.value, done: done.value }
+    leftAt(place).page.feed = { what, first: first ?? feed, items: items.value, next: next.value, done: done.value }
   } catch (e) {
     if (mine !== run) return
     store.error = e instanceof Error ? e.message : String(e)
@@ -63,7 +63,7 @@ async function more(fresh = false) {
 // what was shown stays until what replaces it comes: a feed emptied first
 // shortens the page under the reader, and the scroll falls with it
 watch(() => props.what, (what) => {
-  const was = leftAt(tab.place).feed
+  const was = leftAt(tab.place).page.feed
   if (was?.what !== what) {
     done.value = false
     void more(true)

@@ -67,17 +67,17 @@ Icons come in five sizes, and `Icon` picks the stroke from the size:
 
 | Part | Variants | For |
 |---|---|---|
-| `.btn` | `.accent`, `.ghost`, `.danger`, `.danger.fill`, `.on`, `.done`, `.small` | A labelled action. `.accent` once per area. `.danger.fill` only as the confirming button of a dialog that deletes. `.on` when the button's panel is open. |
+| `.btn` | `.accent`, `.ghost`, `.danger`, `.danger.fill`, `.on`, `.done`, `.small` | A labelled action. `.accent` once per area. `.danger.fill` only as the confirming button of a dialog that deletes. `.on` when the button's panel is open, or what it sets is on. |
 | `.lnk` | `.quiet`, `.plain`, `.danger` | A text action inside prose or a section head. `.plain` reads as the text it stands among until pointed at. `.danger` when it cannot be taken back. |
 | `.iconbtn` | `.small` (26), `.inline` (20), `.plain`, `.on`, `.media`, `.danger` | An action without a word. `.inline` sits inside a chip, field, tab or row. `.media` sits over a cover. `.danger` turns red when pointed at, for an action that removes something. |
 | `.seg` | `.small`; `.opt.ic`; `.k` (what it sets, inside the track) | One of a few. The only segmented control. |
 | `.tabs` / `.tab` | — | Panels of one surface |
 | `.in` | `.small`, `.area`, `.bad`; `.inbox` around it for a search | Typed text |
-| `.dd` | — | A dropdown's trigger (`Dropdown`, `Combo` keep their behaviour) |
+| `.dd` | `Dropdown`'s `block` (a form's field), `choice` (one of a few that always holds, in a row of buttons: never lit), `end` (its list hangs from its right edge) | A dropdown's trigger (`Dropdown`, `Combo` keep their behaviour); its list opens over it where there is no room under it |
 | `.check` + `.fbox` / `.radio`; `.toggle` | `.fbox.media` over a cover | Choices |
 | `.chip` | `.on`, `.inc`, `.exc`, `.dashed`, `.rm`, `.link`; `.k`, `.v`, `.sign` inside | A value, always a pill. Only a button, a link or `.link` shows it can be clicked; a long value is cut in its `.v`. |
 | `.badge` | `.large`, tones, `.solid`, `.media`; `.numbadge` | A mark or a count |
-| `.eyebrow`, `.sechead`, `.hint`, `.err`, `.meta`, `.count`, `.h1`, `.title`, `.prose` | `.meta.hot` (something is going on) | Text roles |
+| `.eyebrow`, `.sechead`, `.hint`, `.err`, `.meta`, `.count`, `.h1`, `.title`, `.prose` | `.meta.hot` (something is going on); `.title.link` (opens the page of what it names) | Text roles |
 | `.callout` | `.info`, `.warn`, `.danger`, `.good` | A note inside a view |
 | `.bar` (`ProgressBar`), `.spin` | `.done`, `.bad`, `.quiet` (a share of a whole, nothing under way); `.small` | Progress |
 | `.card` + `.srow` | — | A group of settings or facts |

@@ -34,7 +34,8 @@ FADE_DAYS = 30         # what was opened lately counts for about a month
 OUTSIDE_EVERY = 8      # one card in so many is from outside what you like
 SAME_PERSON = 2        # …and no more than this many of eight from one person
 LOOK_AHEAD = 32        # how far down the ranking a card is looked for to keep that
-PASSED_BY = 1.2        # how far a work Home offered and you passed by sinks, each time
+PASSED_BY = 1.2        # how far a work offered (on Home, beside the stage) and passed by sinks, each time
+PASSED_MOST = 3        # …and no further: what is close, or of the same kind, still comes first
 PASSED_HALF_DAYS = 3   # …fading by half in so many days
 PASSED_FORGOT = 14     # …and let go after so many days without an offer
 KEPT_RANKINGS = {"home": 4, "other": 12}  # the rankings kept for the feeds being scrolled, by pool
@@ -629,6 +630,12 @@ def _home_ranked(index: LibraryIndex, v: _Vault, chip: str, within: set[str] | N
     labels = [r for r in _labels(rows) if not r["seen"] and not r["done"] and (within is None or r["id"] in within)]
     if not drawn:
         return _scored(v, labels, v.score)
+    return _scored(v, labels, v.score, drawn=_lots(index, v, seed))
+
+
+def _lots(index: LibraryIndex, v: _Vault, seed: int | None) -> Callable[[str], float]:
+    """A lot for each work in a ranking drawn anew — less for one offered lately
+    and passed by."""
     rng = random.Random(seed)
     before = _offered_before(index)
     lots: dict[str, float] = {}
@@ -638,9 +645,9 @@ def _home_ranked(index: LibraryIndex, v: _Vault, chip: str, within: set[str] | N
             times, last = before.get(tid, (0.0, ""))
             if (v.titles[tid]["seen"] or "") > last:
                 times = 0.0  # opened since: what it was offered before is forgiven
-            lots[tid] = -math.log(-math.log(rng.random() or 1e-12)) - PASSED_BY * times
+            lots[tid] = -math.log(-math.log(rng.random() or 1e-12)) - PASSED_BY * min(times, PASSED_MOST)
         return lots[tid]
-    return _scored(v, labels, v.score, drawn=lot)
+    return lot
 
 
 def _home_picks(v: _Vault, liked: list[Ranked], outside: list[Ranked], against: list[Ranked]) -> Iterator[Pick]:
@@ -648,8 +655,9 @@ def _home_picks(v: _Vault, liked: list[Ranked], outside: list[Ranked], against: 
         yield tid, entry, {"why": v.why(top, added)}
 
 
-# What Home offered: a count a work fading by half every few days, made anew
-# when it was opened since — kept in the index, a tuning signal of its own.
+# What Home, and the list of what comes next, offered: a count a work fading by
+# half every few days, made anew when it was opened since — kept in the index, a
+# tuning signal of its own.
 
 def _faded(n: float, at: str, now: datetime) -> float:
     try:
@@ -660,7 +668,7 @@ def _faded(n: float, at: str, now: datetime) -> float:
 
 
 def _offered_before(index: LibraryIndex) -> dict[str, tuple[float, str]]:
-    """How often Home offered each work lately (faded), and when it last did."""
+    """How often each work was offered lately (faded), and when it last was."""
     now = datetime.now(timezone.utc)
     try:
         rows = index.offered()
@@ -680,7 +688,7 @@ def _note_offered(index: LibraryIndex, followed: set[str], titles: list[str]) ->
         index.note_offered(titles, now.isoformat(timespec="milliseconds"), count,
                            (now - timedelta(days=PASSED_FORGOT)).isoformat(timespec="milliseconds"))
     except sqlite3.Error:
-        pass  # what Home offered only tunes the next one: a page is not refused for it
+        pass  # what was offered only tunes the next one: a page is not refused for it
 
 
 def chips(index: LibraryIndex, followed: set[str], many: int = 8) -> dict:
@@ -710,25 +718,31 @@ def favourites(index: LibraryIndex, kind: str = "", cursor: str = "", limit: int
 
 def related(index: LibraryIndex, followed: set[str], title_id: str, chip: str = "", cursor: str = "",
             limit: int = PAGE, entry_id: str = "", only: Callable[[], set[str] | None] = lambda: None,
-            same_type: bool = False) -> str:
-    """What comes next beside an entry, by plain rules, in this order: the same
-    kind (an episode beside an episode, a chapter beside a chapter), then what
-    its work shares with this one — the same people first, a rarer value before
-    a common one — then what you like; what you have seen sinks. The chips:
+            same_type: bool = False, *, drawn: bool = True, seed: int | None = None, remember: bool = True) -> str:
+    """What comes next beside an entry: the same kind (an episode beside an
+    episode, a chapter beside a chapter), then the closer to its work the
+    likelier to come early — what it shares with this one, the same people
+    first, a rarer value before a common one, and what you like — while what you
+    have seen sinks. Drawn anew for each entry it stands beside, as Home is, and
+    a work offered lately and passed by sinks (`drawn`, `seed`, `remember`): a
+    sorted list would be the same few beside every work alike. The chips:
     `unseen`, a value (`v:<field>:<value>`); `only`: a selection's titles;
     `same_type`: works of this one's type alone."""
     def close() -> Iterator[Pick]:
         v = _vault(index, followed)
         if title_id not in v.titles:
             raise NoSuchTitle(title_id)
-        near, against = _close_ranked(index, v, title_id, entry_id, chip, only(), same_type)
+        near, against = _close_ranked(index, v, title_id, entry_id, chip, only(), same_type,
+                                      _lots(index, v, seed) if drawn else None)
         return _close_picks(v, near, against)
     kept, token, offset = _ranked(close, cursor)
-    return _page_of(index, kept, token, offset, limit)
+    return _page_of(index, kept, token, offset, limit,
+                    took=(lambda titles: _note_offered(index, followed, titles)) if remember else None)
 
 
 def _close_ranked(index: LibraryIndex, v: _Vault, title_id: str, entry_id: str, chip: str,
-                  within: set[str] | None, same_type: bool) -> tuple[list[Ranked], list[Ranked]]:
+                  within: set[str] | None, same_type: bool,
+                  drawn: Callable[[str], float] | None) -> tuple[list[Ranked], list[Ranked]]:
     mine = v.values.get(title_id, set())
     here = index.select("SELECT kind FROM entry_cards_v2 WHERE id = ? AND (entry = ? OR ? = '') ORDER BY ord LIMIT 1",
                         [title_id, entry_id, entry_id])
@@ -746,7 +760,7 @@ def _close_ranked(index: LibraryIndex, v: _Vault, title_id: str, entry_id: str, 
     labels = [r for r in _labels(rows) if (within is None or r["id"] in within)
               and not (chip == "unseen" and (r["seen"] or r["done"]))]
     liked, outside, against = _scored(v, labels, weigh, lambda r: (
-        (8.0 if kind and r["kind"] != kind else 0.0) + (2.0 if r["seen"] or r["done"] else 0.0)))
+        (8.0 if kind and r["kind"] != kind else 0.0) + (2.0 if r["seen"] or r["done"] else 0.0)), drawn)
     # closeness is the whole order here: no slot is kept for what is outside it
     return sorted([*liked, *outside], key=lambda x: (-x[2], x[0], x[1])), against
 
@@ -754,6 +768,47 @@ def _close_ranked(index: LibraryIndex, v: _Vault, title_id: str, entry_id: str, 
 def _close_picks(v: _Vault, near: list[Ranked], against: list[Ranked]) -> Iterator[Pick]:
     for tid, entry, _, top, _ in itertools.chain(_varied(near, [], v), against):
         yield tid, entry, {"why": (f"Also by {top[1]}" if top[0] == "authors" else f"Shares {top[1]}") if top else ""}
+
+
+# ---- what its maker made, beside it ----
+
+BY_MAKER = 200  # as long as that list gets
+
+
+def by_maker(index: LibraryIndex, title_id: str, entry_id: str = "") -> str:
+    """Everything the author of a work made, this one among it: the work that got
+    something last first, and each work's entries in their order, so that played
+    down it a series begins at its beginning. An author with nothing else gives
+    way to the next one, and they to the studio. `of` says whose it is and
+    `entries` how many there are; when that is more than the list holds, it is
+    the stretch around the entry."""
+    # off the record, in the order it names them: the index's own values are a set
+    named = index.select("SELECT json_extract(doc, '$.meta.authors') AS authors, json_extract(doc, '$.meta.studio')"
+                         " AS studio FROM titles WHERE id = ?", [title_id])
+    if not named:
+        raise NoSuchTitle(title_id)
+    here = index.select("SELECT num FROM entry_cards_v2 WHERE id = ? AND entry = ?", [title_id, entry_id])
+    num = here[0]["num"] if here else ""
+    for field, name in [(f, n) for f in ("authors", "studio") for n in json.loads(named[0][f] or "[]")]:
+        rows = index.select(
+            "SELECT e.id, e.entry, e.num, e.added FROM entry_cards_v2 e"
+            " WHERE e.id IN (SELECT id FROM title_values_v1 WHERE field = ? AND value = ?)" + _FIRST_OF_LABEL
+            + " ORDER BY e.ord", [field, name])
+        came: dict[str, str] = defaultdict(str)
+        for r in rows:
+            came[r["id"]] = max(came[r["id"]], r["added"] or "")
+        if not came.keys() - {title_id}:
+            continue
+        rows.sort(key=lambda r: (came[r["id"]], r["id"]), reverse=True)
+        keys = [(r["id"], r["entry"]) for r in rows]
+        mine = [i for i, r in enumerate(rows) if r["id"] == title_id]
+        at = next((i for i in mine if rows[i]["entry"] == entry_id or (num and rows[i]["num"] == num)), mine[0] if mine else 0)
+        start = max(0, min(at - BY_MAKER // 4, len(keys) - BY_MAKER))
+        shown = keys[start:start + BY_MAKER]
+        cards = _cards_of(index, shown)
+        return _answer(index, [(cards[k], {}) for k in shown if k in cards], "",
+                       {"of": {"field": field, "value": name}, "entries": len(keys)})
+    return _answer(index, [], "", {"of": None, "entries": 0})
 
 
 # ---- the search ----

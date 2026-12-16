@@ -11,7 +11,7 @@ import { api } from '../api'
 import { openValuePage } from '../nav'
 import { store } from '../store'
 import { setWatchPlace, useWatchTab } from '../watch'
-import { KIND_CHIPS, isPersonField, plural, valueKind } from '../watchcards'
+import { KIND_CHIPS, isPersonField, plural, valueKind, valueName } from '../watchcards'
 import type { WatchFeed as Feed, WatchKind } from '../data'
 
 const tab = useWatchTab()
@@ -24,7 +24,7 @@ const kind = computed(() => valueKind(at.value.field, store.fields.find((f) => f
 const person = computed(() => isPersonField(at.value.field))
 const held = ref<{ works: number; entries: number } | null>(null)
 const took = (f: Feed) => { if (!chip.value) held.value = { works: f.works ?? 0, entries: f.entries ?? 0 } }
-const name = computed(() => `${person.value ? '' : '#'}${at.value.value}`)
+const name = computed(() => valueName(at.value.field, at.value.value))
 </script>
 
 <template>

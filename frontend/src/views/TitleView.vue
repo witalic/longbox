@@ -24,7 +24,7 @@ import Dropdown from '../components/Dropdown.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { openInBrowser } from '../browser'
 import { factsOf, sourcesOf } from '../facts'
-import { hasValuePage, peekOff, peekOn } from '../peek'
+import { hasValuePage, leadsOn, peekOff, peekOn } from '../peek'
 import {
   commitDraft, confirmDiscard, discardDraft, draftFromTitle, draftState, isDirty,
 } from '../draft'
@@ -74,7 +74,6 @@ const makers = computed(() => {
 // A value opens its page (design/navigation.md, D3) — a field it has never
 // heard of included; a value with no page of its own (one line of text, a
 // number) shows its titles in the library.
-const linked = (f: FieldDef) => hasValuePage(f.id) || f.facet
 function jumpTo(f: FieldDef, value: string, background = false) {
   if (hasValuePage(f.id)) openValuePage(f.id, value, background)
   else if (f.facet && !background) showInLibrary(f.id, value)
@@ -1037,7 +1036,7 @@ async function removeRow(c: Chapter) {
         <div v-for="row in extraRows" :key="row.f.id" class="metarow">
           <span class="eyebrow">{{ row.f.label.toUpperCase() }}</span>
           <div v-if="row.f.type === 'list'" class="wrap">
-            <span v-for="v in row.list" :key="v" class="chip" :class="{ link: linked(row.f) }"
+            <span v-for="v in row.list" :key="v" class="chip" :class="{ link: leadsOn(row.f) }"
                   :title="hasValuePage(row.f.id) ? `${v} — open the page` : row.f.facet ? `Show ${v} in the library` : v"
                   @click="jumpTo(row.f, v)" @mousedown.middle.prevent="jumpTo(row.f, v, true)"
                   @mouseenter="peekOn($event, row.f.id, v)" @mouseleave="peekOff">

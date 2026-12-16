@@ -11,7 +11,7 @@ import Icon from './Icon.vue'
 import MenuButton from './MenuButton.vue'
 import type { TitleCard, WatchItem } from '../data'
 import { openTitle } from '../nav'
-import { WATCH_TAB, goWatch, liveEntry, openValue, putLater, type WatchPlace } from '../watch'
+import { WATCH_TAB, goWatch, liveEntry, openValue, putLater, stepBeside, type WatchPlace } from '../watch'
 import { entryIsNew, entryLength, entryName, entryShortName, entryWhen } from '../watchcards'
 
 const props = withDefaults(defineProps<{
@@ -19,17 +19,21 @@ const props = withDefaults(defineProps<{
   title?: TitleCard
   size?: '' | 'beside' | 'small' | 'tiny'
   on?: boolean
-  // a series' list: the entry's number at its start, and its name without the series
+  // a list played in order: the entry's number at its start ('' — it has none),
+  // and its name without the series — unless the list is of several works (`full`)
   ord?: string
+  full?: boolean
   snip?: string
   // Later's own list: the entry plays on through Later, and is not offered to it again
   inLater?: boolean
-}>(), { size: '', on: false, ord: undefined, snip: '', inLater: false })
+  // in the list beside the stage: a click changes the stage, and the list stays
+  beside?: boolean
+}>(), { size: '', on: false, ord: undefined, full: false, snip: '', inLater: false, beside: false })
 
 const tab = inject(WATCH_TAB, undefined)
 const e = computed(() => liveEntry(props.item.entry))
 const whole = computed(() => !!props.item.series)
-const name = computed(() => (props.ord !== undefined ? entryShortName(e.value, props.title)
+const name = computed(() => (props.ord !== undefined && !props.full ? entryShortName(e.value, props.title)
   : entryName(e.value, props.title, whole.value)))
 const people = computed(() => props.title?.authors ?? [])
 const when = computed(() => (whole.value ? 'View the whole series' : entryWhen(e.value, props.title)))
@@ -39,6 +43,7 @@ const fresh = computed(() => entryIsNew(e.value))
 const armed = ref(false)
 
 function open(background: boolean) {
+  if (props.beside && !background && tab) return stepBeside(tab, e.value.titleId, e.value.id)
   const place: WatchPlace = { kind: 'watch', title: e.value.titleId, entry: e.value.id }
   goWatch(props.inLater ? { ...place, list: 'later' } : place, background, tab)
 }
