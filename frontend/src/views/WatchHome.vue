@@ -9,7 +9,8 @@ import FilterBlock from '../components/FilterBlock.vue'
 import Icon from '../components/Icon.vue'
 import WatchFeed from '../components/WatchFeed.vue'
 import { api } from '../api'
-import { blankLibrary } from '../store'
+import { goLibrary } from '../nav'
+import { blankLibrary, resetFilters } from '../store'
 import { setWatchPlace, useFilters, useWatchTab } from '../watch'
 import { kindLabel } from '../watchcards'
 import type { WatchChips } from '../data'
@@ -34,6 +35,19 @@ const chip = computed({
 })
 const filters = useFilters(sel)
 const asked = computed(() => JSON.stringify([chip.value, filters.query.value]))
+// why nothing is offered, and what to do about it: the filters let go, then the
+// chip, then — with nothing narrowed — what the library holds
+const none = computed(() => {
+  if (filters.count.value) return { title: 'Nothing matches', why: 'Nothing you have not seen holds what the filters ask.',
+                                    go: 'Clear filters', to: () => resetFilters(sel.value) }
+  if (chip.value) return { title: chip.value === 'continue' ? 'Nothing begun' : chip.value === 'new' ? 'Nothing new' : 'Nothing left to offer',
+                           why: chip.value === 'continue' ? 'What you start watching or reading waits here.'
+                             : chip.value === 'new' ? 'What came in the last two weeks and is not seen shows here.'
+                               : 'You have seen everything of this kind.',
+                           go: 'Show all', to: () => { chip.value = '' } }
+  return { title: 'Nothing to offer', why: 'Episodes and chapters that are downloaded and not seen show here.',
+           go: 'Open the library', to: goLibrary }
+})
 const end = computed(() => (chip.value || filters.count.value ? '' : 'That is all of it for now: what comes into the vault, and what you finish, brings more.'))
 </script>
 
@@ -47,9 +61,9 @@ const end = computed(() => (chip.value || filters.count.value ? '' : 'That is al
       </template>
     </ChipBar>
     <WatchFeed :load="(c) => api.watchHome(chip, c, filters.query.value)" :what="asked" :end="end"
-               :empty-title="chip === 'continue' ? 'Nothing begun' : chip === 'new' ? 'Nothing new' : 'Nothing to offer'">
-      <template #empty>{{ chip === 'continue' ? 'What you start watching or reading waits here.'
-        : filters.count.value ? 'Nothing that is not seen holds what the filters ask.' : 'Episodes and chapters that are downloaded show here.' }}</template>
+               empty-icon="house" :empty-title="none.title">
+      <template #empty>{{ none.why }}</template>
+      <template #actions><button class="btn" :class="chip || filters.count.value ? 'ghost' : 'accent'" @click="none.to">{{ none.go }}</button></template>
     </WatchFeed>
     <FilterBlock v-if="filters.open.value" :sel="sel" :facets="filters.facets.value" @close="filters.open.value = false" />
   </div>

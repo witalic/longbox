@@ -42,8 +42,8 @@ const name = computed(() => `${person.value ? '' : '#'}${at.value.value}`)
     </div>
     <ChipBar v-model="chip" :chips="KIND_CHIPS" sticky />
     <WatchFeed :load="(c) => api.watchValue(at.field, at.value, chip as WatchKind, c)" :what="`${at.field}/${at.value}/${chip}`"
-               empty-title="Nothing here" @loaded="took">
-      <template #empty>No episode or chapter of this kind holds it.</template>
+               empty-icon="tag" :empty-title="chip ? 'Nothing of this kind' : 'Nothing holds it now'" @loaded="took">
+      <template v-if="chip" #actions><button class="btn ghost" @click="chip = ''">Show all</button></template>
     </WatchFeed>
   </div>
 </template>

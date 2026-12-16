@@ -19,8 +19,9 @@ const props = withDefaults(defineProps<{
   group?: (item: WatchItem) => string
   snip?: boolean
   end?: string
-  emptyTitle?: string // what an empty feed says, its `empty` slot why
-}>(), { layout: 'grid', group: undefined, snip: false, end: '', emptyTitle: 'Nothing here yet' })
+  emptyTitle?: string // what an empty feed says, its `empty` slot why, its `actions` what to do
+  emptyIcon?: string
+}>(), { layout: 'grid', group: undefined, snip: false, end: '', emptyTitle: 'Nothing here yet', emptyIcon: undefined })
 const emit = defineEmits<{ loaded: [feed: WatchFeed] }>()
 
 const items = ref<WatchItem[]>([])
@@ -132,7 +133,10 @@ const descOf = (item: WatchItem) => (props.snip ? (store.cards[item.entry.titleI
       </template>
       <div ref="sentinel" class="sentinel"></div>
     </div>
-    <EmptyState v-if="done && !rows.length && !busy" inset :title="emptyTitle"><slot name="empty" /></EmptyState>
+    <EmptyState v-if="done && !rows.length && !busy" :inset="layout === 'side'" :icon="emptyIcon" :title="emptyTitle">
+      <slot name="empty" />
+      <template v-if="$slots.actions" #actions><slot name="actions" /></template>
+    </EmptyState>
     <div v-else-if="done && end" class="feedend hint">{{ end }}</div>
   </div>
 </template>

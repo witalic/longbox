@@ -38,8 +38,9 @@ const kindOf = (id: string) => valueKind(id, store.fields.find((f) => f.id === i
           <span class="hint">{{ kindOf(lead.field) }} · {{ plural(lead.n, 'work') }}</span></div>
       </div>
       <WatchFeed :load="load" :what="`${q}/${chip}`" layout="rows" snip end="Nothing more matches."
-                 :empty-title="`Nothing matches “${q}”`" @loaded="(f) => { lead = f.value ?? null }">
+                 empty-icon="search" :empty-title="`Nothing matches “${q}”`" @loaded="(f) => { lead = f.value ?? null }">
         <template #empty>The search looks in the names of works and entries, in who made them, and in their tags.</template>
+        <template v-if="chip" #actions><button class="btn ghost" @click="chip = ''">Show all</button></template>
       </WatchFeed>
     </div>
   </div>
