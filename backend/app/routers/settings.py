@@ -167,6 +167,18 @@ def library_status(request: Request) -> dict:
             "previews": dict(lib.previews.state)}
 
 
+class HoldIn(BaseModel):
+    on: bool
+
+
+@router.post("/settings/previews/hold")
+def hold_previews(request: Request, body: HoldIn) -> dict:
+    """The pass over the previews, put on hold or let go on."""
+    previews = _lib(request).previews
+    previews.hold(body.on)
+    return dict(previews.state)
+
+
 class NormalizeOut(BaseModel):
     converted: int
 

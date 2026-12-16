@@ -6,6 +6,7 @@
 import { reactive, ref, watch, watchEffect } from 'vue'
 import {
   api, ApiError, type DownloadItem, type DownloadsState, type LibraryQuery, type PassState,
+  type PreviewPass,
 } from './api'
 import {
   chapterRowsOf, emptyFacets, metaOf, PAGE_FILTER_DEFAULTS, pageFilterOf, readerPrefsOf,
@@ -825,6 +826,7 @@ export function passIcon(key: string): string {
   if (key === 'import') return 'import'
   if (key === 'copy') return 'film'
   if (key === 'media') return 'plus'
+  if (key === 'previews') return 'image'
   if (['metadata', 'mirror', 'retype', 'clear'].includes(key)) return 'meta'
   return key === 'check' ? 'check' : 'refresh'
 }
@@ -1168,9 +1170,12 @@ export async function dropCopy(id: string): Promise<void> {
 // open fills the index here; later opens finish before anyone notices.
 export const opening = reactive({ active: false, path: '', done: 0, total: 0 })
 let syncPoll: number | undefined
-// The one-time pass that makes every entry's picture ahead (library/previews.py):
-// it may read every archive there is, so the rail's foot says what keeps the disk.
-export const previewPass = reactive({ running: false, done: 0, total: 0 })
+// The pass that makes every entry's picture ahead (library/previews.py): it may
+// read every archive there is, so Activity lists it with the library's jobs.
+export const previewPass = reactive<PreviewPass>({ running: false, paused: false, done: 0, total: 0 })
+export async function holdPreviews(on: boolean): Promise<void> {
+  try { Object.assign(previewPass, await api.holdPreviews(on)) } catch (e) { store.error = e instanceof Error ? e.message : String(e) }
+}
 async function followPreviews() {
   let again = true
   try {

@@ -364,7 +364,8 @@ def test_a_pass_cut_short_goes_on_where_it_stopped(lib, tmp_path, monkeypatch):
     assert lib.previews.owed() and lib.previews.state["running"]
     lib.previews.backfill()
     assert len(done) == 5 and len(set(done)) == 5  # each once
-    assert not lib.previews.owed() and lib.previews.state == {"running": False, "done": 3, "total": 3}
+    assert not lib.previews.owed() and lib.previews.state == {
+        "running": False, "paused": False, "done": 5, "total": 5}  # how far it is, the two made before among it
 
 
 @pytest.mark.previews
@@ -570,7 +571,8 @@ def test_the_sweep_takes_only_what_the_old_cards_asked_for():
 
 def test_the_window_can_ask_how_far_the_pass_is(lib):
     with TestClient(create_app(lib)) as c:
-        assert c.get("/api/settings/library/status").json()["previews"] == {"running": False, "done": 0, "total": 0}
+        assert c.get("/api/settings/library/status").json()["previews"] == {
+            "running": False, "paused": False, "done": 0, "total": 0}
 
 
 @pytest.mark.previews

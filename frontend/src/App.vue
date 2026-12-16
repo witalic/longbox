@@ -166,6 +166,8 @@ const unfinished = computed(() => unfinishedDownloads())
 const runningCount = computed(() => runningDownloads().length)
 const mediaRunning = computed(() => mediaJobs.some((j) => j.state === 'running')
   || copies.jobs.some((j) => j.state === 'running'))
+const previewing = computed(() => previewPass.running && previewPass.total > 0)
+const previewPercent = computed(() => Math.floor((previewPass.done / previewPass.total) * 100))
 const RING = 2 * Math.PI * 8.5 // the progress ring's circumference
 const activityTitle = computed(() => [
   vaultPass.running ? `${vaultPass.op} — ${passPercent()}%` : '',
@@ -173,6 +175,7 @@ const activityTitle = computed(() => [
   mediaJobs.length ? `${mediaJobs.length} being added to titles` : '',
   copies.jobs.length ? `${copies.jobs.length} playable cop${copies.jobs.length === 1 ? 'y' : 'ies'} to make` : '',
   pausedImports.value.length ? `${pausedImports.value.length} import${pausedImports.value.length === 1 ? '' : 's'} paused` : '',
+  previewing.value ? `previews — ${previewPercent.value}%${previewPass.paused ? ', paused' : ''}` : '',
   store.loose ? `${store.loose} in the library's downloads` : '',
 ].filter(Boolean).join(' · '))
 
@@ -294,14 +297,12 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
 
       <div class="lfoot">
         <span class="dot" :style="{ background: 'var(--good)' }"></span>
-        <span v-if="previewPass.running && previewPass.total" class="hint lib"
-              title="The picture of each entry is made once, ahead of the first look. It waits while you watch or browse.">Previews {{ previewPass.done }} / {{ previewPass.total }}</span>
-        <span v-else class="hint lib">Local library</span>
+        <span class="hint lib">Local library</span>
         <div style="flex:1"></div>
         <!-- what the app is doing right now, and the way into all of it: a library
              job draws how far it is around its own icon, the transfers their count -->
-        <button v-if="vaultPass.running || unfinished.length || mediaJobs.length || copies.jobs.length || pausedImports.length || store.loose"
-                class="actbtn iconbtn small plain" :class="{ hot: vaultPass.running || !!runningCount || mediaRunning }" :title="activityTitle" @click="quick = !quick">
+        <button v-if="vaultPass.running || unfinished.length || mediaJobs.length || copies.jobs.length || pausedImports.length || previewing || store.loose"
+                class="actbtn iconbtn small plain" :class="{ hot: vaultPass.running || !!runningCount || mediaRunning || (previewing && !previewPass.paused) }" :title="activityTitle" @click="quick = !quick">
           <template v-if="vaultPass.running">
             <span class="ring"><svg class="rs" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" class="track" />
               <circle cx="10" cy="10" r="8.5" class="arc" :style="{ strokeDasharray: RING, strokeDashoffset: RING * (1 - passPercent() / 100) }" /></svg>
@@ -323,6 +324,10 @@ if (new URLSearchParams(window.location.search).has('restore') && sessionHistory
           <template v-else-if="pausedImports.length">
             <Icon name="import" :size="12" />
             <span class="meta actnum">{{ pausedImports.length }}</span>
+          </template>
+          <template v-else-if="previewing">
+            <Icon :name="passIcon('previews')" :size="12" />
+            <span class="meta actnum">{{ previewPercent }}%</span>
           </template>
           <!-- nothing moving: the files waiting in the library's downloads -->
           <template v-else>

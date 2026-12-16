@@ -125,8 +125,9 @@ class Previews:
         self._noted: list[tuple[str, str, str, bytes]] = []  # made, and the index not told yet
         self._untold = False  # the index once did not take them: the pass is not done with
         self._thread: threading.Thread | None = None
-        # how far the one-time pass is, for the window to say
-        self.state: dict[str, int | bool] = {"running": False, "done": 0, "total": 0}
+        # how far the pass is — a library job in Activity (design/activity.md)
+        self.state: dict[str, int | bool] = {"running": False, "paused": False, "done": 0, "total": 0}
+        self._pass: int | None = None  # the thread the pass runs on
 
     # ---- whose turn it is ----
 
@@ -140,6 +141,18 @@ class Previews:
         while ((self._asking or time.monotonic() < self._quiet)
                and not self._hurry and not self._closing.is_set()):
             time.sleep(0.05)
+
+    def hold(self, on: bool) -> None:
+        """Put the pass on hold, or let it go on. What a write offers is made all
+        the same, and the next launch starts with the pass going."""
+        self.state["paused"] = on
+
+    def _held(self) -> None:
+        """Where the pass waits while it is on hold: between two pictures, with
+        no file open and no turn taken."""
+        while (self.state["paused"] and self._pass == threading.get_ident()
+               and not self._closing.is_set()):
+            self._closing.wait(0.2)
 
     @contextmanager
     def _reading(self, title_id: str) -> Iterator[None]:
@@ -367,6 +380,7 @@ class Previews:
         looks = looks_of(doc, sides)
         have = self._lib.index.looks(title_id) if looks else {}
         for look in looks:
+            self._held()
             if self._closing.is_set():
                 break
             if have.get((title_id, look.entry)) != look.v and not self._made_look(title_id, look):
@@ -451,14 +465,20 @@ class Previews:
         gone. Marked done only when it went through; cut short, the next launch
         goes on from there."""
         first = self._lib.vault.needs_previews()
+        self._pass = threading.get_ident()
+        started = time.monotonic()
         try:
             with logs.step("one-time pass: previews" if first else "previews owed", log) as said:
                 made = self._names() if first else None
                 titles = self._lib.index.unmade_looks(every=first)
-                self.state.update(running=True, done=0, total=sum(n for _, n in titles))
+                owing = sum(n for _, n in titles)
+                # carried on after a restart, it says how far it is, not how much is left
+                had = self._lib.index.made_looks() if first else 0
+                self.state.update(running=True, done=had, total=had + owing)
                 self._untold = False
                 changing: list[str] = []
                 for title_id, n in titles:
+                    self._held()
                     if self._closing.is_set():
                         break
                     if not self._owing(title_id, made):
@@ -468,13 +488,17 @@ class Previews:
                     while not self._closing.is_set() and not self._owing(title_id, made):
                         self._closing.wait(0.1)
                 self._tell()
-                said.append("stopped" if self._closing.is_set() else f"{self.state['total']} entries")
+                said.append("stopped" if self._closing.is_set() else f"{owing} entries")
                 if first and not self._untold and not self._closing.is_set():
                     self._sweep(made or set())
                     if not self._closing.is_set():
                         self._lib.vault.mark_previews()
+                        if owing:
+                            self._lib.history.add_job("previews", "previews", f"{self.state['total']} entries",
+                                                      time.monotonic() - started)
         finally:
-            self.state["running"] = False
+            self._pass = None
+            self.state.update(running=False, paused=False)
 
     def _sweep(self, names: set[str]) -> None:
         """What the cards before these asked for, out of the cache."""

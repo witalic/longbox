@@ -7,8 +7,8 @@ import { bytes, hostOf, type ImportReport, type LooseFile, type PastDownload, ty
 import { openSection } from './nav'
 import { pageCapture } from './pagecapture'
 import {
-  cardById, copies, downloads, dropCopy, dropMedia, forgetPausedImport, mediaJobs, passIcon, pauseDownload,
-  pauseImport, pausedImports, resumeDownload, resumeImport, retryCopy, retryMedia, stopDownload, stopVaultPass,
+  cardById, copies, downloads, dropCopy, dropMedia, forgetPausedImport, holdPreviews, mediaJobs, passIcon, pauseDownload,
+  pauseImport, pausedImports, previewPass, resumeDownload, resumeImport, retryCopy, retryMedia, stopDownload, stopVaultPass,
   store, titleById, vaultPass, type MediaJob,
 } from './store'
 
@@ -115,6 +115,15 @@ function passRow(): LiveRow {
   }
 }
 
+// made behind everything else, so how fast it goes is the window's doing
+const previewRow = (): LiveRow => ({
+  ...blank, id: 'previews', icon: passIcon('previews'), state: previewPass.paused ? 'paused' : 'running', name: 'Previews',
+  sub: 'one small picture an entry, made ahead; it waits while you watch or browse', done: previewPass.done, total: previewPass.total,
+  amount: `${previewPass.done} of ${previewPass.total}`,
+  acts: [previewPass.paused ? { icon: 'play', title: 'Carry on', run: () => holdPreviews(false) }
+    : { icon: 'pause', title: 'Pause — until you carry it on, or the next launch', run: () => holdPreviews(true) }],
+})
+
 const importRows = computed<LiveRow[]>(() => [
   ...(vaultPass.running && vaultPass.key === 'import' ? [passRow()] : []),
   ...pausedImports.value.map((p): LiveRow => ({
@@ -160,6 +169,7 @@ const jobRows = computed<LiveRow[]>(() => [
     ...blank, ...queued(j, 'adding…', retryMedia, dropMedia, false), id: j.id, icon: 'plus',
     name: cardById(j.titleId)?.title ?? GONE, sub: joined(entryName(j.entry.num), j.entry.lang, mediaWhat(j)),
   })),
+  ...(previewPass.running && previewPass.total ? [previewRow()] : []),
 ])
 
 const downloadRows = computed<LiveRow[]>(() => [

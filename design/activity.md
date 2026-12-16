@@ -34,6 +34,7 @@ speed, imports and transfers in one list. Activity is now a place of its own.
 | a download that ended | the sidecar, as the shell reports its end (`routers/downloads.py`) |
 | pages captured off a reader | the window, when a sitting is over and its last pages are stored |
 | a check, a rebuild, a metadata run… | the pass's own record (`Health.record`); one that broke, `passes.py` |
+| the pass over the previews, once per vault | `library/previews.py`, when it went through; running, it can be paused |
 | a playable copy | the copies' worker, unless the library was closing |
 | media added by hand | the request that stored it |
 | an import | its report (`routers/imports.py`) |

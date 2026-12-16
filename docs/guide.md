@@ -362,7 +362,8 @@ seconds (the pointer on it holds it); its **Show** opens it here.
   on a row opens the title, and on the site's name the page the file came from.
 - **Imports** — the one under way, or paused to be carried on, and each one before it: how much it
   stored, how long it took, and — opened — which works it filled and which files it could not take.
-- **Library jobs** — checks, conversions, metadata runs, playable copies, media added by hand.
+- **Library jobs** — checks, conversions, metadata runs, playable copies, media added by hand, and
+  the one pass that makes a small picture for every chapter and episode stored before.
 - **Unfiled** — the files downloaded with nothing armed. Import them into works, or delete them.
 
 The history is the vault's, so it outlives a restart and moves with the library; the newest 2,000

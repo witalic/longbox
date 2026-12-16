@@ -67,6 +67,9 @@ export interface LibraryQuery {
   nf?: string[]
 }
 
+// the pass that makes every entry's picture ahead (library/previews.py)
+export interface PreviewPass { running: boolean; paused: boolean; done: number; total: number }
+
 function qs(params: Record<string, string | number | boolean | string[] | undefined>): string {
   const p = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) {
@@ -322,8 +325,9 @@ export const api = {
   // read while the library verifies itself against disk: a first open fills the index
   libraryStatus: () =>
     req<{ running: boolean; path: string; done: number; total: number; changed: number
-          migrating: boolean; migrated: number; previews: { running: boolean; done: number; total: number } }>(
+          migrating: boolean; migrated: number; previews: PreviewPass }>(
       '/settings/library/status'),
+  holdPreviews: (on: boolean) => req<PreviewPass>('/settings/previews/hold', jsonBody('POST', { on })),
   normalizeArchives: () => req<{ converted: number }>('/settings/normalize-archives', { method: 'POST' }),
   // one pass, three answers — duplicates and gaps ride along on the same walk
   checkVault: (deep: boolean, backfill: boolean) =>

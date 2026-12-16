@@ -633,13 +633,21 @@ class LibraryIndex:
                 f"SELECT t.id, (SELECT COUNT(*) FROM entry_cards_v2 e WHERE e.id = t.id AND {_UNMADE}) AS n"
                 f" FROM titles t{'' if every else ' JOIN looks_owed_v1 o ON o.id = t.id'} ORDER BY t.touched DESC, t.id")]
 
+    def made_looks(self) -> int:
+        """How many entries are done with: their picture made, or found to have
+        nothing to make it of."""
+        self._side()
+        with self._lock:
+            return self._db.execute("SELECT COUNT(*) FROM entry_cards_v2 e JOIN entry_looks_v1 l"
+                                    " ON l.id = e.id AND l.entry = e.entry").fetchone()[0]
+
     def offered(self) -> list[sqlite3.Row]:
-        """What Watch's Home offered lately (`offered_v1`)."""
+        """What Watch offered lately (`offered_v1`)."""
         with self._lock:
             return self._db.execute("SELECT id, n, at FROM offered_v1").fetchall()
 
     def note_offered(self, ids: list[str], at: str, count: Callable[[str, float, str], float], since: str) -> None:
-        """Home offered these works now: each one's count made anew from the
+        """These works were offered now: each one's count made anew from the
         one it had (`count(id, n, at)`), in one step — and what was last offered
         before `since` is let go. The titles' epoch does not move."""
         with self._lock, self._db:

@@ -9,21 +9,24 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 ### Added
 - **Watch, the vault as a place to watch and read.** A section of its own above the library, with
   its own tabs, laid out as a video site: its unit is one episode or chapter. **Home** recommends
-  episodes and chapters you have not seen, worked out on this computer from what you rated,
-  marked, finished and opened lately — never sent anywhere — drawn anew each time, what you passed
-  by sinking; chips for what you are in (*Continue*), what is *New to you*, a kind or a value you
-  like, and the library's filters. **Following**, **History**, **Favourites** and **Later** are
-  feeds of their own, and every author and tag has a page. A card opens the **watch page**:
-  an episode plays and a chapter or a set reads right there, the series beside it
-  as a playlist (one row a chapter, in the language you read) with *Autoplay*, and what comes next
-  under it. A series opens as a playlist, and the search finds works by name, people or tag.
+  episodes and chapters you have not seen, worked out on this computer from what you rated, marked,
+  finished and opened lately — never sent anywhere — drawn anew each time, what you passed by
+  sinking; chips for what you are in (*Continue*), what is *New to you*, a kind or a value you like,
+  and the library's filters. **Following**, **History**, **Favourites** and **Later** are feeds of
+  their own, and every author and tag has a page. A card opens the **watch page**: an episode plays
+  and a chapter or a set reads right there, with its whole record under it, your own fields
+  included; beside it the series as a playlist (one row a chapter, in the language you read) or
+  everything its author made, with *Autoplay*, and what comes next, of the same type until you ask
+  for every one. A series opens as a playlist, and the search finds works by name, people or tag —
+  everywhere, or only in the tag, the person or the filters it was asked from.
 
 ### Changed
 - **Previews of chapters and episodes come at once, on a slow drive too.** Each entry has one
   small picture now, made ahead as it is added, where a card used to open the chapter's archive
   several times over; in Watch a blurred one shows until it is read. A vault filled before gets
   its pictures in one pass after the launch — it reads every archive once, waits while you watch or
-  browse, goes on at the next launch if it is cut short, and the sidebar's foot says how far it is.
+  browse, goes on at the next launch if it is cut short, and stands in **Activity** with the other
+  library jobs, where it can be paused.
 - **The vault keeps a history.** Each title now notes when each of its episodes and chapters was
   last opened, and the page a chapter was left at, as an episode's second was — the history the
   coming Watch section lists. Where you are reading or watching no longer moves a title up the
