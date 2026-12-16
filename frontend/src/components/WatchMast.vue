@@ -1,14 +1,15 @@
 <script setup lang="ts">
-// The top of every Watch screen (design/watch.md): the search, first at the
-// top left. Focused it offers the last searches; as you type, the search itself,
+// The top of every Watch screen (design/watch.md): the tab's Back and Forward,
+// and the search in the middle. Focused it offers the last searches; as you type, the search itself,
 // then the values (each to its page) and the works whose names hold what was
 // typed. Enter opens the answer as a step in the tab.
 import { computed, nextTick, ref, watch } from 'vue'
+import HistoryArrows from './HistoryArrows.vue'
 import Icon from './Icon.vue'
 import { api } from '../api'
 import { usePopover } from '../popover'
 import { store } from '../store'
-import { goWatch, openValue, useWatchTab } from '../watch'
+import { goWatch, useWatchTab, watchBack, watchForward, watchPlaceLabel } from '../watch'
 import { valueKind } from '../watchcards'
 import type { WatchSuggest } from '../data'
 
@@ -57,16 +58,18 @@ function series(id: string, background = false) {
 // a person or a tag offered: its page — in this tab, or a new one behind
 function value(field: string, v: string, background = false) {
   close()
-  if (background) openValue(field, v, true)
-  else goWatch({ kind: 'value', field, value: v, chip: '' }, false, tab)
+  goWatch({ kind: 'value', field, value: v, chip: '' }, background, tab)
 }
 const kindOf = (id: string) => valueKind(id, store.fields.find((f) => f.id === id)?.label)
 const typed = computed(() => q.value.trim())
+const steps = computed(() => [...tab.back].reverse().map(watchPlaceLabel))
 const shows = computed(() => open.value && (typed.value || offer.value.recent.length))
 </script>
 
 <template>
   <div class="mast">
+    <HistoryArrows :steps="steps" :can-back="!!tab.back.length" :can-forward="!!tab.forward.length"
+                   @back="watchBack" @forward="watchForward()" />
     <div ref="root" class="inbox big find">
       <Icon name="search" :size="16" />
       <input v-model="q" class="in" placeholder="Search episodes, chapters, series, people, tags…" autocomplete="off"
@@ -104,9 +107,10 @@ const shows = computed(() => open.value && (typed.value || offer.value.recent.le
 </template>
 
 <style scoped>
-/* the search in the middle of the top, as a media site has it: the first thing in sight */
-.mast { display: flex; align-items: center; justify-content: center; flex: none; padding: var(--sp-4) var(--edge) var(--sp-3); }
-.find { flex: 0 1 720px; }
+/* the search in the middle of the top, as a media site has it: the first thing in
+   sight — Back and Forward at the page's edge, not moving it off the middle */
+.mast { display: grid; grid-template-columns: 1fr minmax(0, 720px) 1fr; align-items: center; gap: var(--sp-4); flex: none;
+  padding: var(--sp-4) var(--edge) var(--sp-3); }
 .suggest { position: fixed; }
 .suggest .item .hint { margin-left: auto; flex: none; }
 </style>

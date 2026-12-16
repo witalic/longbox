@@ -207,7 +207,7 @@ const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.valu
         </div>
         <div v-if="!folded" ref="listEl" class="pl scroll">
           <ClipTile v-for="r in rows" :key="r.pick.id" :item="itemOf(r.pick, r.i)" :title="t" size="tiny" class="inlist"
-                    :ord="r.num" :on="r.i === here" step />
+                    :ord="r.num" :on="r.i === here" />
         </div>
       </div>
       <ChipBar v-model="chip" :chips="chips" lean>
@@ -217,7 +217,7 @@ const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.valu
             <Icon name="filter" :size="14" /></button>
         </template>
       </ChipBar>
-      <WatchFeed :load="(cur) => api.watchRelated(t!.id, c!.id, chip, cur, filters.query.value)" :what="asked" layout="side" step
+      <WatchFeed :load="(cur) => api.watchRelated(t!.id, c!.id, chip, cur, filters.query.value)" :what="asked" layout="side"
                  :empty-title="narrowed ? 'Nothing matches' : 'Nothing close to it'">
         <template #empty>{{ narrowed ? 'Nothing else in the vault holds what the chip and the filters ask.'
           : 'Nothing else in the vault shares its kind, its people or its tags.' }}</template>

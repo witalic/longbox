@@ -3,9 +3,9 @@
 // on a card or a name steps inside the tab (the mouse's back button returns),
 // a middle-click opens the same place in a new tab behind. It is the third
 // strip beside nav.ts's and browser.ts's, and knows only `store.view` of them.
-import { computed, inject, reactive, ref, watch, type InjectionKey, type Ref } from 'vue'
+import { computed, inject, reactive, ref, toRaw, watch, type InjectionKey, type Ref } from 'vue'
 import { api } from './api'
-import { emptyFacets, type Facets } from './data'
+import { emptyFacets, type EntryCard, type Facets, type WatchFeed, type WatchItem } from './data'
 import { readLocalOne, writeLocalOne } from './local'
 import { activeFilterCount, blankLibrary, buildQuery, cardById, store, type LibraryFilters } from './store'
 import { adoptChildren, forgetOpeners, inStripOrder, insertionIndex, nextAfterClose, type Opening } from './tabstrip'
@@ -35,6 +35,7 @@ export interface WatchTab {
   // what comes next beside the stage, as it was narrowed here: the tab's, not a
   // page's — each entry opened next is narrowed the same way
   beside: { chip: string; sel: LibraryFilters }
+  turn: number // moved when its place is asked for again: the same page, made anew
 }
 
 export const watchState = reactive<{ tabs: WatchTab[]; activeId: string }>({ tabs: [], activeId: '' })
@@ -62,7 +63,7 @@ function addTab(place: WatchPlace, how: Opening): WatchTab {
   // opened from a tab, it goes on narrowed as that one is — a copy, its own from here
   const beside = from ? JSON.parse(JSON.stringify(from.beside)) : { chip: '', sel: blankLibrary() }
   const tab: WatchTab = { id: `w${++seq}`, place, back: [], forward: [], pinned: false, opener: from?.id ?? null,
-                          label: '', beside }
+                          label: '', beside, turn: 0 }
   watchState.tabs.splice(before ? watchState.tabs.indexOf(before) : watchState.tabs.length, 0, tab)
   return watchTabById(tab.id)!
 }
@@ -87,7 +88,8 @@ export function newWatchTab(background = false) {
 // middle-clicked, a new tab behind it. A page names its own tab: what it asks
 // for after a wait (an episode ending) goes there, whichever tab is in front,
 // and it never brings Watch to the front by itself. Home asked for from Home
-// keeps the filters it has.
+// keeps the filters it has. A list asked for where it stands is made anew, from
+// its top — another Home is drawn — while an entry or a series stays as it is.
 export function goWatch(place: WatchPlace, background = false, tab = activeWatchTab()) {
   if (background || !tab) {
     const fresh = addTab(place, background ? 'link' : 'front')
@@ -95,7 +97,12 @@ export function goWatch(place: WatchPlace, background = false, tab = activeWatch
     return
   }
   if (place.kind === 'home' && tab.place.kind === 'home' && !place.sel) place = { ...place, sel: tab.place.sel }
-  if (JSON.stringify(tab.place) === JSON.stringify(place)) return
+  if (JSON.stringify(tab.place) === JSON.stringify(place)) {
+    if (place.kind === 'watch' || place.kind === 'series') return
+    tab.place = place
+    tab.turn++
+    return
+  }
   tab.back.push(tab.place)
   if (tab.back.length > MAX_STEPS) tab.back.shift()
   tab.forward = []
@@ -104,27 +111,31 @@ export function goWatch(place: WatchPlace, background = false, tab = activeWatch
 }
 // a person's or a tag's page in Watch (an author, a studio, a tag…)
 export const openValue = (field: string, value: string, background = false) =>
-  openWatch({ kind: 'value', field, value, chip: '' }, background)
-// An entry or a series opened from a feed: in a tab of its own, in front — the
-// feed stays where it was in its tab — or behind, middle-clicked. One already
-// open in a Watch tab is shown there.
-export function openWatch(place: WatchPlace, background = false) {
-  const key = placeKey(place)
-  const open = background ? undefined : watchState.tabs.find((t) => placeKey(t.place) === key)
-  const tab = open ?? addTab(place, background ? 'link' : 'front')
-  if (!background) showWatchTab(tab.id)
-}
+  goWatch({ kind: 'value', field, value, chip: '' }, background)
 // what the place in front holds changed in place (a chip picked): no step
 export function setWatchPlace(tab: WatchTab, place: WatchPlace) {
   tab.place = place
 }
 
-export function watchBack() {
+// What a step left behind, by the place itself: Back (and Forward) find the feed
+// as far as it had come and the page where it was scrolled — a Home drawn anew
+// on the way back would have lost what was being looked at.
+export interface KeptFeed { what: string; first: WatchFeed; items: WatchItem[]; next: string; done: boolean }
+const left = new WeakMap<WatchPlace, { scroll?: number; feed?: KeptFeed }>()
+export function leftAt(place: WatchPlace): { scroll?: number; feed?: KeptFeed } {
+  const key = toRaw(place) // one place, whether read off the tab or off its trail
+  const held = left.get(key) ?? {}
+  left.set(key, held)
+  return held
+}
+
+export function watchBack(steps = 1) {
   const tab = activeWatchTab()
-  if (!tab?.back.length) return
-  tab.forward.push(tab.place)
-  tab.place = tab.back.pop()!
-  tab.label = ''
+  for (let i = 0; tab && i < steps && tab.back.length; i++) {
+    tab.forward.push(tab.place)
+    tab.place = tab.back.pop()!
+    tab.label = ''
+  }
 }
 export function watchForward() {
   const tab = activeWatchTab()
@@ -162,12 +173,23 @@ export function moveWatchTabBefore(dragId: string, targetId: string) {
 // title by its name once its card is here.
 const LISTS: Record<string, string> = { home: 'Home', following: 'Following', history: 'History', later: 'Later',
                                         favs: 'Favourites' }
-export function watchLabel(tab: WatchTab): string {
-  const p = tab.place
+export function watchPlaceLabel(p: WatchPlace): string {
   if (p.kind === 'search') return `“${p.q}”`
   if (p.kind === 'value') return p.value
-  if (p.kind === 'series' || p.kind === 'watch') return tab.label || cardById(p.title)?.title || '…'
-  return LISTS[p.kind]
+  if (p.kind !== 'series' && p.kind !== 'watch') return LISTS[p.kind]
+  const card = cardById(p.title)
+  const num = p.kind === 'watch' && card && card.chapterCount > 1
+    ? store.byId[p.title]?.chapters.find((c) => c.id === p.entry)?.num : ''
+  return [card?.title ?? '…', num].filter(Boolean).join(' · ')
+}
+export const watchLabel = (tab: WatchTab) =>
+  ((tab.place.kind === 'series' || tab.place.kind === 'watch') && tab.label) || watchPlaceLabel(tab.place)
+
+// An entry as the window knows it now. A feed's card is a copy from when it was
+// listed: a poster cut since, or the place it was just left at, is the title's.
+export function liveEntry(e: EntryCard): EntryCard {
+  const now = store.byId[e.titleId]?.chapters.find((c) => c.id === e.id)
+  return now ? { ...e, ...now } : e
 }
 
 // A title deleted: its places go from Watch's tabs and their trails, as its
@@ -254,12 +276,8 @@ export const WATCH_ICONS: Record<string, string> = { home: 'house', value: 'tag'
 // its top — another entry of the same work is the same watch page, its stage
 // changed and its playlist and scroll kept
 export function screenKey(p: WatchPlace): string {
-  return p.kind === 'watch' ? `watch\n${p.title}` : placeKey(p)
-}
-// what a place IS, whatever chip it shows through
-function placeKey(p: WatchPlace): string {
   switch (p.kind) {
-    case 'watch': return `watch\n${p.title}\n${p.entry}`
+    case 'watch': return `watch\n${p.title}`
     case 'series': return `series\n${p.title}`
     case 'search': return `search\n${p.q}`
     case 'value': return `value\n${p.field}\n${p.value}`

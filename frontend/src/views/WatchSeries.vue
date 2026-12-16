@@ -14,7 +14,7 @@ import {
 } from '../data'
 import { openTitle } from '../nav'
 import { loadTitle, titleById, toggleFav } from '../store'
-import { anyOf, goWatch, openValue, useWatchTab } from '../watch'
+import { anyOf, goWatch, leftAt, openValue, useWatchTab } from '../watch'
 import { entryNumber, plural, unitOf } from '../watchcards'
 
 const tab = useWatchTab()
@@ -49,8 +49,13 @@ const meta = computed(() => [t.value?.type ? t.value.type[0].toUpperCase() + t.v
 const play = (c: Chapter | undefined, background = false) =>
   c && goWatch({ kind: 'watch', title: t.value!.id, entry: c.id }, background, tab)
 
-watch(() => next.value?.id, async () => {
+// the way on is brought into sight — but not when Back returns to the list, which
+// is then where it was left
+let returned = leftAt(tab.place).scroll !== undefined
+watch(() => next.value?.id, async (now) => {
+  if (!now) return
   await nextTick()
+  if (returned) { returned = false; return }
   document.querySelector(`[data-series="${id.value}"] .tile.on`)?.scrollIntoView({ block: 'center' })
 }, { immediate: true })
 </script>
@@ -85,7 +90,7 @@ watch(() => next.value?.id, async () => {
     <template v-for="(r, i) in nodes" :key="r.pick.id">
       <div v-if="opensSection(nodes, i)" class="ghead">{{ r.rows[0].section }}</div>
       <ClipTile :item="items.get(r.pick.id)!" :title="t" size="small" class="inlist" :ord="r.num"
-                :on="begun && r.pick.id === next?.id" step />
+                :on="begun && r.pick.id === next?.id" />
     </template>
   </PlaylistPage>
 </template>

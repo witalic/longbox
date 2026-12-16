@@ -98,7 +98,7 @@ them for what they show.
   alone — what you rated (below three counts against), marked ♥, finished and opened lately, and
   the authors you marked ♥ on their pages — with rare tags and people counting more than common
   ones, no more than two cards of eight from one person, and one in eight from outside what you
-  like. It is drawn anew each time you open it: what is closest to what you like is likelier to
+  like. It is drawn anew each time you ask for it: what is closest to what you like is likelier to
   come early, never sure to, and what Home offered before and you passed by sinks for a few days
   (until you open it). Each card says why it is offered. The chips narrow it: **Continue** (what
   you are in, by its next entry), **New to you** (what came in the last two weeks), the kinds the
@@ -107,7 +107,7 @@ them for what they show.
   first; **History**, what you opened, by day, with where you stopped; **Favourites**, the works you
   marked ♥; **Later**, what you put by from a card's ⋯ or the watch page, with *Play all* and
   *Shuffle*.
-- **The watch page** — a card opens it in a tab of its own (middle-click: behind). The stage plays
+- **The watch page** — a click on a card (middle-click: in a new tab behind). The stage plays
   an episode, or shows a chapter or a set a page at a time or as one strip (click the left third
   to go back, the rest to go on; the reader's keys turn the pages), counting it read at its last
   page and keeping where you stopped. Under it: its name, its author (their page), your rating, ♥,
@@ -116,8 +116,7 @@ them for what they show.
   chapter or episode — *Autoplay* goes on to the next in the same language — and what comes next:
   the same kind first (an episode beside an episode), then what shares its people, then its rarer
   tags, narrowed by chips and by the library's **Filters** — both hold as you go from one entry to
-  the next, and in a tab opened from this one. What it opens stays in this tab: the
-  mouse's back button or Alt+← returns. Played from *Later*, it goes on through Later.
+  the next, and in a tab opened from this one. Played from *Later*, it goes on through Later.
 - **A person's or a tag's page** — a click on an author or a tag, anywhere in Watch: its name,
   how many works and entries hold it, and their episodes and chapters, the newest first, by kind.
   *Its page in the library* opens the full page, with its picture and description.
@@ -127,8 +126,10 @@ them for what they show.
   values (each to its page) and the works whose names hold what you typed. Enter lists the works
   by name, by people or by a tag they hold, and the entries by their own name, the matching value
   first; chips narrow them to a kind, to what you have not seen, or put the newest first.
-- **Tabs** — Watch has its own strip. A click opens the place in the tab in front, the mouse's back
-  button (or Alt+←) returns; a middle-click opens it in a new tab behind; **+** opens Home.
+- **Tabs** — Watch has its own strip. A click opens the place in the tab in front, a middle-click in
+  a new tab behind; **+** opens Home. **‹ ›** beside the search go back and forward (so do the
+  mouse's side buttons and Alt+← / Alt+→; a right-click on ‹ lists the steps): a list is there as
+  you left it, scrolled where it was. Clicking **Home** again draws another one.
 
 ## Library
 

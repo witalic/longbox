@@ -1,10 +1,9 @@
 <script setup lang="ts">
 // An entry as a Watch feed shows it (design/watch.md): its picture, its maker's
 // face beside its name, people and when — or, `size`d, beside its text in a
-// column. A click opens it in a tab of its own (the feed stays where it was), a
-// middle-click behind — or, `step`, in the tab itself (a series' list, what
-// comes next beside the stage). Why it is offered says itself under it; its ⋯
-// does the rest, in whatever list it stands.
+// column. A click opens it in the tab (Back returns to the list as it was), a
+// middle-click in a new one behind. Why it is offered says itself under it; its
+// ⋯ does the rest, in whatever list it stands.
 import { computed, inject, ref } from 'vue'
 import Avatar from './Avatar.vue'
 import EntryPreview from './EntryPreview.vue'
@@ -12,7 +11,7 @@ import Icon from './Icon.vue'
 import MenuButton from './MenuButton.vue'
 import type { TitleCard, WatchItem } from '../data'
 import { openTitle } from '../nav'
-import { WATCH_TAB, goWatch, openValue, openWatch, putLater, type WatchPlace } from '../watch'
+import { WATCH_TAB, goWatch, liveEntry, openValue, putLater, type WatchPlace } from '../watch'
 import { entryIsNew, entryLength, entryName, entryShortName, entryWhen } from '../watchcards'
 
 const props = withDefaults(defineProps<{
@@ -25,11 +24,10 @@ const props = withDefaults(defineProps<{
   snip?: string
   // Later's own list: the entry plays on through Later, and is not offered to it again
   inLater?: boolean
-  step?: boolean
-}>(), { size: '', on: false, ord: undefined, snip: '', inLater: false, step: false })
+}>(), { size: '', on: false, ord: undefined, snip: '', inLater: false })
 
 const tab = inject(WATCH_TAB, undefined)
-const e = computed(() => props.item.entry)
+const e = computed(() => liveEntry(props.item.entry))
 const whole = computed(() => !!props.item.series)
 const name = computed(() => (props.ord !== undefined ? entryShortName(e.value, props.title)
   : entryName(e.value, props.title, whole.value)))
@@ -40,15 +38,11 @@ const fresh = computed(() => entryIsNew(e.value))
 // its ⋯ is made once it is pointed at: a feed of hundreds of cards keeps no menus it never opens
 const armed = ref(false)
 
-function go(place: WatchPlace, background: boolean) {
-  if (props.step) goWatch(place, background, tab)
-  else openWatch(place, background)
-}
 function open(background: boolean) {
   const place: WatchPlace = { kind: 'watch', title: e.value.titleId, entry: e.value.id }
-  go(props.inLater ? { ...place, list: 'later' } : place, background)
+  goWatch(props.inLater ? { ...place, list: 'later' } : place, background, tab)
 }
-const series = (background = false) => go({ kind: 'series', title: e.value.titleId }, background)
+const series = (background = false) => goWatch({ kind: 'series', title: e.value.titleId }, background, tab)
 const person = (who: string, background = false) => openValue('authors', who, background)
 </script>
 

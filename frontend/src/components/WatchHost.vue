@@ -2,9 +2,9 @@
 // One Watch tab's screen, kept alive while the tab is open (as TabHost keeps an
 // app tab's): the search on top, the place's page under it — what was scrolled,
 // and the feeds loaded, are there when the tab comes back.
-import { onActivated, onDeactivated, provide, ref, watch } from 'vue'
+import { computed, onActivated, onDeactivated, provide, ref, watch } from 'vue'
 import { SHOWN } from '../nav'
-import { WATCH_TAB, screenKey, type WatchTab } from '../watch'
+import { WATCH_TAB, leftAt, screenKey, type WatchTab } from '../watch'
 import WatchMast from './WatchMast.vue'
 import WatchHome from '../views/WatchHome.vue'
 import WatchList from '../views/WatchList.vue'
@@ -21,10 +21,23 @@ provide(SHOWN, shown)
 onActivated(() => { shown.value = true })
 onDeactivated(() => { shown.value = false })
 
+const key = computed(() => `${screenKey(props.tab.place)}\n${props.tab.turn}`)
 // what each scroller was at, for the tab's return — a step's page is another
 // page, and what the last one scrolled goes with it
 const scrolled = new Map<Element, [number, number]>()
-watch(() => screenKey(props.tab.place), () => scrolled.clear())
+watch(key, () => scrolled.clear(), { flush: 'post' })
+// A step away notes where the page was scrolled, and a step back finds it there
+// (its feed is there too, WatchFeed). A page come to for the first time starts
+// at its top; another entry of the same work leaves its page where it is.
+const scroller = ref<HTMLElement | null>(null)
+watch(() => props.tab.place, (_now, was) => {
+  const el = scroller.value
+  if (el) leftAt(was).scroll = el.isConnected ? el.scrollTop : scrolled.get(el)?.[0] ?? 0
+})
+watch([() => props.tab.place, key], ([now, k], [, was]) => {
+  const to = leftAt(now).scroll
+  if (scroller.value && (to !== undefined || k !== was || now.kind !== 'watch')) scroller.value.scrollTop = to ?? 0
+}, { flush: 'post' })
 function onScroll(e: Event) {
   const el = e.target
   if (el instanceof Element) scrolled.set(el, [el.scrollTop, el.scrollLeft])
@@ -44,8 +57,8 @@ onActivated(() => {
 <template>
   <div class="whost">
     <WatchMast />
-    <!-- a step to another page starts it at its top: keyed by the page -->
-    <div :key="screenKey(tab.place)" class="wscroll scroll" @scroll.capture="onScroll">
+    <!-- a step to another page makes it anew: keyed by the page -->
+    <div ref="scroller" :key="key" class="wscroll scroll" @scroll.capture="onScroll">
       <WatchHome v-if="tab.place.kind === 'home'" />
       <WatchList v-else-if="tab.place.kind === 'following' || tab.place.kind === 'history' || tab.place.kind === 'favs'" />
       <WatchLater v-else-if="tab.place.kind === 'later'" />

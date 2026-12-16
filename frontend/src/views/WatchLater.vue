@@ -9,12 +9,13 @@ import Icon from '../components/Icon.vue'
 import PlaylistPage from '../components/PlaylistPage.vue'
 import { api } from '../api'
 import { cacheCards, store } from '../store'
-import { anyOf, goWatch, putLater, useWatchTab } from '../watch'
+import { anyOf, goWatch, leftAt, liveEntry, putLater, useWatchTab } from '../watch'
 import { plural } from '../watchcards'
 import type { WatchFeed, WatchItem } from '../data'
 
 const tab = useWatchTab()
-const feed = ref<WatchFeed | null>(null)
+// what was last shown here stands while Later is read again, so Back finds the list where it was left
+const feed = ref<WatchFeed | null>(leftAt(tab.place).feed?.first ?? null)
 // the last answer asked for is the one shown: a slow read of Later must not
 // bring back what was taken out meanwhile
 let asked = 0
@@ -29,6 +30,7 @@ function take(f: WatchFeed | null) {
   if (!f) return
   cacheCards(f.titles)
   feed.value = f
+  leftAt(tab.place).feed = { what: '', first: f, items: f.items, next: '', done: true }
 }
 async function takeOut(i: WatchItem) {
   const mine = ++asked
@@ -46,7 +48,7 @@ const meta = computed(() => [plural(items.value.length, 'entry', 'entries'), min
 </script>
 
 <template>
-  <PlaylistPage :title-id="items[0]?.entry.titleId" :picture="items[0]?.entry" name="Later" :meta="meta"
+  <PlaylistPage :title-id="items[0]?.entry.titleId" :picture="items[0] && liveEntry(items[0].entry)" name="Later" :meta="meta"
                 @play="(bg) => play(items[0], bg)">
     <template #acts>
       <template v-if="items.length">
@@ -58,7 +60,7 @@ const meta = computed(() => [plural(items.value.length, 'entry', 'entries'), min
       A card's ⋯ or the watch page's Later puts an entry here, to come back to.
     </EmptyState>
     <div v-for="i in items" :key="`${i.entry.titleId}/${i.entry.id}`" class="lrow">
-      <ClipTile :item="i" :title="store.cards[i.entry.titleId]" size="small" class="inlist" in-later step />
+      <ClipTile :item="i" :title="store.cards[i.entry.titleId]" size="small" class="inlist" in-later />
       <button class="iconbtn plain small out" title="Take out of Later" @click="takeOut(i)"><Icon name="x" :size="14" /></button>
     </div>
   </PlaylistPage>

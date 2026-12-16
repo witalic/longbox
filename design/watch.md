@@ -67,8 +67,10 @@ its own strip in the title bar, as the web has.
 - **Filters are chips** over the feed, one line that the arrows scroll: what you see is what you
   pick. There is no Filters panel and no order dropdown; where an order matters, it is a chip
   (*Latest*, *Top rated*, *Oldest*).
-- **No Back and Forward buttons.** A tab keeps its history as it does now: the mouse's back button
-  and Alt+← / Alt+→ go through it.
+- **Back and Forward** at the page's edge, beside the search — the app's own ‹ ›, a right-click on
+  ‹ listing the steps; the mouse's side buttons and Alt+← / Alt+→ do the same. (The first build had
+  no buttons, as drawn; without them there was no visible way back — the owner, 2026-12-16.) Back
+  finds the page as it was left: the same feed as far as it had come, scrolled where it was.
 - A page that has something of its own to do says it in its head: History's *Pause the history*
   and *Clear the history…*, Following's *Manage*.
 
@@ -258,9 +260,12 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
        rarer values, then what you like; chips and the library's **Filters** narrow it, as they do
        Home (the filters are the library's own block, kept with the tab: beside the stage they and
        the chip hold from entry to entry, and a tab opened from this one starts with a copy);
-     - **a card opens a tab of its own** (middle-click: behind); what the watch page opens — the
-       series' entries, what comes next — is a step in its tab. Another entry of the same work
-       keeps the page (`pageKey`): the playlist and the scroll stay;
+     - **a click stays in the tab** (D2), from every list alike — for two days a card opened a tab
+       of its own, as there was no visible way back; Home, the author and the tag pages now step
+       like the rest, and a middle-click opens a tab behind. Back brings a list back as it was
+       left, so Home is drawn anew only when it is asked for again (the rail's Home, where it
+       stands or from elsewhere). Another entry of the same work keeps the page (`screenKey`): the
+       playlist and the scroll stay;
      - **a chapter, a strip or a set reads on the stage** (`PageStage`: a page at a time or one
        strip, the left third back, the reader's keys) — pulled in from phase 3;
      - **an author's or a tag's page** in Watch — its counts and its entries, newest first, by
@@ -288,7 +293,8 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
   shown as the work; a series not started, as one stacked card.
 - **D4 — The layout.** A media host's — the search on top, feeds that keep coming,
   chips for filters and order, the rail as the site's guide (Home, Following, You, what you
-  follow, Explore). No band, counts, pager, Filters panel or Back and Forward buttons.
+  follow, Explore). No band, counts or pager. (Back and Forward, and the library's Filters, were
+  added as it was used — §3, §9.)
 - **D5 — Recommendations.** Only from what is in the vault and what you have marked
   and seen; Home shows what you have not started, *Continue* and *New to you* are chips; why a
   card is there is in its ⋯; **Not interested** takes a series out.

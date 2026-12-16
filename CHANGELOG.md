@@ -13,8 +13,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   marked, finished and opened lately — never sent anywhere — drawn anew each time, what you passed
   by sinking; chips for what you are in (*Continue*), what is *New to you*, a kind or a value you
   like, and the library's filters. **Following**, **History**, **Favourites** and **Later** are
-  feeds of their own, and every author and tag has a page. A card opens the **watch page** in a
-  tab of its own: an episode plays and a chapter or a set reads right there, the series beside it
+  feeds of their own, and every author and tag has a page. A card opens the **watch page**:
+  an episode plays and a chapter or a set reads right there, the series beside it
   as a playlist (one row a chapter, in the language you read) with *Autoplay*, and what comes next
   under it. A series opens as a playlist, and the search finds works by name, people or tag.
 

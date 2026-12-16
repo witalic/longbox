@@ -2,12 +2,14 @@
 // A Watch feed (design/watch.md): cards that keep coming. The first page comes
 // with the feed, the next whenever its end is within a screen of being seen —
 // stand-in cards hold the place meanwhile — and a change of what it lists
-// (`what`) starts it over.
+// (`what`) starts it over. Come back to by a step (Back, Forward), it is the feed
+// that was left, as far as it had come.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ClipTile from './ClipTile.vue'
 import EmptyState from './EmptyState.vue'
 import { cacheCards, store } from '../store'
 import { useShown } from '../nav'
+import { leftAt, useWatchTab } from '../watch'
 import type { WatchFeed, WatchItem } from '../data'
 
 const props = withDefaults(defineProps<{
@@ -18,8 +20,7 @@ const props = withDefaults(defineProps<{
   snip?: boolean
   end?: string
   emptyTitle?: string // what an empty feed says, its `empty` slot why
-  step?: boolean // a card opens as a step in this tab (beside the stage), not a tab of its own
-}>(), { layout: 'grid', group: undefined, snip: false, end: '', emptyTitle: 'Nothing here yet', step: false })
+}>(), { layout: 'grid', group: undefined, snip: false, end: '', emptyTitle: 'Nothing here yet' })
 const emit = defineEmits<{ loaded: [feed: WatchFeed] }>()
 
 const items = ref<WatchItem[]>([])
@@ -27,11 +28,14 @@ const next = ref('')
 const busy = ref(false)
 const done = ref(false)
 let run = 0 // a later start makes an earlier answer stale
+const tab = useWatchTab()
+let first: WatchFeed | null = null
 
 const keyOf = (i: WatchItem) => `${i.entry.titleId}/${i.entry.id}`
 async function more(fresh = false) {
   if ((busy.value || done.value) && !fresh) return
   const mine = fresh ? ++run : run
+  const [place, what] = [tab.place, props.what]
   busy.value = true
   try {
     const feed = await props.load(fresh ? '' : next.value)
@@ -42,7 +46,8 @@ async function more(fresh = false) {
     items.value = fresh ? came : [...items.value, ...came]
     next.value = feed.next
     done.value = !feed.next
-    if (fresh) emit('loaded', feed)
+    if (fresh) emit('loaded', first = feed)
+    leftAt(place).feed = { what, first: first ?? feed, items: items.value, next: next.value, done: done.value }
   } catch (e) {
     if (mine !== run) return
     store.error = e instanceof Error ? e.message : String(e)
@@ -56,9 +61,20 @@ async function more(fresh = false) {
 }
 // what was shown stays until what replaces it comes: a feed emptied first
 // shortens the page under the reader, and the scroll falls with it
-watch(() => props.what, () => {
-  done.value = false
-  void more(true)
+watch(() => props.what, (what) => {
+  const was = leftAt(tab.place).feed
+  if (was?.what !== what) {
+    done.value = false
+    void more(true)
+    return
+  }
+  run++
+  busy.value = false
+  first = was.first
+  items.value = was.items
+  next.value = was.next
+  done.value = was.done
+  emit('loaded', was.first)
 }, { immediate: true })
 
 // The end within a screen of being seen: the next page. Asked when the end
@@ -106,7 +122,7 @@ const descOf = (item: WatchItem) => (props.snip ? (store.cards[item.entry.titleI
     <div class="feed" :class="layout">
       <template v-for="r in rows" :key="r.key">
         <div v-if="'head' in r" class="ghead">{{ r.head }}</div>
-        <ClipTile v-else :item="r.item" :title="store.cards[r.item.entry.titleId]" :size="size" :snip="descOf(r.item)" :step="step" />
+        <ClipTile v-else :item="r.item" :title="store.cards[r.item.entry.titleId]" :size="size" :snip="descOf(r.item)" />
       </template>
       <template v-if="!done">
         <div v-for="n in stand" :key="`s${n}`" class="tile clip stand" :class="[size && 'beside', size]">

@@ -3,11 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('./api', () => ({ api: {} }))
 vi.mock('./local', () => ({ readLocalOne: (_k: string, _a: unknown, fallback: string) => fallback, writeLocalOne: () => {} }))
 vi.mock('./store', () => ({
-  store: { view: 'watch', error: '' }, cardById: () => undefined,
+  store: { view: 'watch', error: '', byId: {} as Record<string, unknown> }, cardById: () => undefined,
   activeFilterCount: () => 0, buildQuery: () => ({}), blankLibrary: () => ({ progress: 'all', include: {} }),
 }))
 
-const { closeWatchTab, forgetWatchTitle, goWatch, newWatchTab, screenKey, watchBack, watchState } = await import('./watch')
+const { closeWatchTab, forgetWatchTitle, goWatch, leftAt, liveEntry, newWatchTab, openValue, screenKey, watchBack, watchForward, watchState } =
+  await import('./watch')
+const { store } = await import('./store')
 
 beforeEach(() => {
   watchState.tabs.splice(0)
@@ -32,6 +34,45 @@ describe('Watch tabs', () => {
     expect(tab.place).toMatchObject({ kind: 'home' })
     goWatch({ kind: 'home', chip: 'new' }, false, tab)
     expect(tab.place).toMatchObject({ kind: 'home', chip: 'new', sel })
+  })
+
+  it('a click stays in the tab, whatever it opens; a middle-click opens one behind', () => {
+    newWatchTab()
+    const tab = watchState.tabs[0]
+    openValue('tags', 'calm')
+    goWatch({ kind: 'watch', title: 't1', entry: 'c1' })
+    expect(watchState.tabs).toHaveLength(1)
+    expect(tab.back.map((p) => p.kind)).toEqual(['home', 'value'])
+    openValue('tags', 'sea', true)
+    expect(watchState.tabs).toHaveLength(2)
+    expect(watchState.activeId).toBe(tab.id)
+    watchBack(2) // two steps at once, off the arrow's list
+    expect(tab.place).toMatchObject({ kind: 'home' })
+    watchForward()
+    expect(tab.place).toMatchObject({ kind: 'value', value: 'calm' })
+  })
+
+  it('Back finds what was left there; a list asked for where it stands is made anew', () => {
+    newWatchTab()
+    const tab = watchState.tabs[0]
+    leftAt(tab.place).scroll = 640
+    goWatch({ kind: 'watch', title: 't1', entry: 'c1' })
+    expect(leftAt(tab.place).scroll).toBeUndefined()
+    watchBack()
+    expect(leftAt(tab.place).scroll).toBe(640)
+    const turn = tab.turn
+    goWatch({ kind: 'home', chip: '' })
+    expect(tab.turn).toBe(turn + 1)
+    expect(leftAt(tab.place).scroll).toBeUndefined()
+    expect(tab.back).toEqual([])
+  })
+
+  it('a card says what the window knows of its entry now', () => {
+    const entry = { id: 'c1', titleId: 't1', poster: false, position: 0, order: 3 } as never
+    expect(liveEntry(entry)).toBe(entry)
+    ;(store.byId as Record<string, unknown>).t1 = { chapters: [{ id: 'c1', poster: true, position: 42 }] }
+    expect(liveEntry(entry)).toMatchObject({ titleId: 't1', order: 3, poster: true, position: 42 })
+    delete (store.byId as Record<string, unknown>).t1
   })
 
   it('what comes next stays narrowed from entry to entry, and in a tab opened from this one', () => {
