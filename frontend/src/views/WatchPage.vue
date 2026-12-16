@@ -19,7 +19,7 @@ import WatchFeed from '../components/WatchFeed.vue'
 import { api } from '../api'
 import { ago, groupByNum, isReadable, orderedChaptersOf, translationLike, type Chapter, type Title, type WatchItem } from '../data'
 import { openReader, openTitle, useShown } from '../nav'
-import { blankLibrary, loadTitle, setRating, setRead, titleById, toggleFav } from '../store'
+import { loadTitle, setRating, setRead, titleById, toggleFav } from '../store'
 import { autoplay, goWatch, openValue, putLater, useFilters, useWatchTab, type WatchPlace } from '../watch'
 import { entryLength, entryName, entryNumber, entryWhen } from '../watchcards'
 
@@ -109,15 +109,22 @@ watch([() => c.value?.id, listEl], async () => {
   if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - (b.height - r.height) / 2
 }, { immediate: true })
 
-// what comes next: by plain rules, narrowed by a chip and the library's filters
-const chip = ref('')
-const chips = computed<Chip[]>(() => [
-  { v: '', label: 'All' }, ...people.value.slice(0, 1).map((p) => ({ v: `v:authors:${p}`, label: `From ${p}` })),
-  ...(t.value?.tags ?? []).slice(0, 2).map((v) => ({ v: `v:tags:${v}`, label: v })),
-  { v: 'unseen', label: 'Not seen' },
-])
-const sel = ref(blankLibrary())
+// what comes next: by plain rules, narrowed by a chip and the library's filters —
+// the tab's, so they hold from one entry to the next
+const chip = computed({ get: () => tab.beside.chip, set: (v: string) => { tab.beside.chip = v } })
+const valueChip = (field: string, value: string): Chip =>
+  ({ v: `v:${field}:${value}`, label: field === 'authors' ? `From ${value}` : value })
+const chips = computed<Chip[]>(() => {
+  const own = [...people.value.slice(0, 1).map((p) => valueChip('authors', p)),
+               ...(t.value?.tags ?? []).slice(0, 2).map((v) => valueChip('tags', v))]
+  // a value picked beside another work stays in the line, to be seen and let go
+  const [, field, value] = /^v:([^:]*):(.*)$/s.exec(chip.value) ?? []
+  const kept = field && !own.some((x) => x.v === chip.value) ? [valueChip(field, value)] : []
+  return [{ v: '', label: 'All' }, ...kept, ...own, { v: 'unseen', label: 'Not seen' }]
+})
+const sel = computed(() => tab.beside.sel)
 const filters = useFilters(sel)
+const narrowed = computed(() => !!chip.value || !!filters.count.value)
 const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.value, filters.query.value]))
 </script>
 
@@ -211,8 +218,9 @@ const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.valu
         </template>
       </ChipBar>
       <WatchFeed :load="(cur) => api.watchRelated(t!.id, c!.id, chip, cur, filters.query.value)" :what="asked" layout="side" step
-                 empty-title="Nothing close to it">
-        <template #empty>Nothing else in the vault shares its kind, its people or its tags.</template>
+                 :empty-title="narrowed ? 'Nothing matches' : 'Nothing close to it'">
+        <template #empty>{{ narrowed ? 'Nothing else in the vault holds what the chip and the filters ask.'
+          : 'Nothing else in the vault shares its kind, its people or its tags.' }}</template>
       </WatchFeed>
     </div>
     <FilterBlock v-if="filters.open.value" :sel="sel" :facets="filters.facets.value" @close="filters.open.value = false" />

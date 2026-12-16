@@ -4,7 +4,7 @@ vi.mock('./api', () => ({ api: {} }))
 vi.mock('./local', () => ({ readLocalOne: (_k: string, _a: unknown, fallback: string) => fallback, writeLocalOne: () => {} }))
 vi.mock('./store', () => ({
   store: { view: 'watch', error: '' }, cardById: () => undefined,
-  activeFilterCount: () => 0, buildQuery: () => ({}),
+  activeFilterCount: () => 0, buildQuery: () => ({}), blankLibrary: () => ({ progress: 'all', include: {} }),
 }))
 
 const { closeWatchTab, forgetWatchTitle, goWatch, newWatchTab, screenKey, watchBack, watchState } = await import('./watch')
@@ -32,6 +32,27 @@ describe('Watch tabs', () => {
     expect(tab.place).toMatchObject({ kind: 'home' })
     goWatch({ kind: 'home', chip: 'new' }, false, tab)
     expect(tab.place).toMatchObject({ kind: 'home', chip: 'new', sel })
+  })
+
+  it('what comes next stays narrowed from entry to entry, and in a tab opened from this one', () => {
+    newWatchTab()
+    const tab = watchState.tabs[0]
+    goWatch({ kind: 'watch', title: 't1', entry: 'c1' }, false, tab)
+    tab.beside.chip = 'unseen'
+    tab.beside.sel.include = { tags: ['calm'] }
+    goWatch({ kind: 'watch', title: 't2', entry: 'c1' }, false, tab)
+    expect(tab.beside).toMatchObject({ chip: 'unseen', sel: { include: { tags: ['calm'] } } })
+    watchBack()
+    expect(tab.beside.chip).toBe('unseen')
+
+    goWatch({ kind: 'watch', title: 't3', entry: 'c1' }, true, tab)
+    const opened = watchState.tabs.find((x) => x.id !== tab.id)!
+    expect(opened.beside).toEqual(tab.beside)
+    opened.beside.sel.include.tags.push('sea') // its own from here
+    expect(tab.beside.sel.include.tags).toEqual(['calm'])
+
+    newWatchTab(true) // + starts with nothing picked
+    expect(watchState.tabs.at(-1)!.beside).toMatchObject({ chip: '', sel: { include: {} } })
   })
 
   it('a deleted title takes its places: a tab steps back, or closes; Watch is never left empty', () => {

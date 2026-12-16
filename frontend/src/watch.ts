@@ -7,7 +7,7 @@ import { computed, inject, reactive, ref, watch, type InjectionKey, type Ref } f
 import { api } from './api'
 import { emptyFacets, type Facets } from './data'
 import { readLocalOne, writeLocalOne } from './local'
-import { activeFilterCount, buildQuery, cardById, store, type LibraryFilters } from './store'
+import { activeFilterCount, blankLibrary, buildQuery, cardById, store, type LibraryFilters } from './store'
 import { adoptChildren, forgetOpeners, inStripOrder, insertionIndex, nextAfterClose, type Opening } from './tabstrip'
 
 // a feed's chip: '' — all of it; Home's `sel`: the library's filters it keeps to
@@ -32,6 +32,9 @@ export interface WatchTab {
   opener: string | null // the tab it was opened from, while the run lasts (tabstrip.ts)
   // what its place is called once known: a title's name arrives with its card
   label: string
+  // what comes next beside the stage, as it was narrowed here: the tab's, not a
+  // page's — each entry opened next is narrowed the same way
+  beside: { chip: string; sel: LibraryFilters }
 }
 
 export const watchState = reactive<{ tabs: WatchTab[]; activeId: string }>({ tabs: [], activeId: '' })
@@ -56,8 +59,10 @@ function addTab(place: WatchPlace, how: Opening): WatchTab {
   const shown = watchStripOrder()
   const before = shown[insertionIndex(shown, from?.id ?? null, from ? how : 'end',
     watchState.tabs.filter((t) => t.pinned).length)]
+  // opened from a tab, it goes on narrowed as that one is — a copy, its own from here
+  const beside = from ? JSON.parse(JSON.stringify(from.beside)) : { chip: '', sel: blankLibrary() }
   const tab: WatchTab = { id: `w${++seq}`, place, back: [], forward: [], pinned: false, opener: from?.id ?? null,
-                          label: '' }
+                          label: '', beside }
   watchState.tabs.splice(before ? watchState.tabs.indexOf(before) : watchState.tabs.length, 0, tab)
   return watchTabById(tab.id)!
 }

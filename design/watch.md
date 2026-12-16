@@ -256,7 +256,8 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
        time;
      - **what comes next** has plain rules: the same kind first, then the work's people, then its
        rarer values, then what you like; chips and the library's **Filters** narrow it, as they do
-       Home (the filters are the library's own block, kept with the tab);
+       Home (the filters are the library's own block, kept with the tab: beside the stage they and
+       the chip hold from entry to entry, and a tab opened from this one starts with a copy);
      - **a card opens a tab of its own** (middle-click: behind); what the watch page opens — the
        series' entries, what comes next — is a step in its tab. Another entry of the same work
        keeps the page (`pageKey`): the playlist and the scroll stay;

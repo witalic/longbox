@@ -115,7 +115,8 @@ them for what they show.
   than one language switches language there. Beside it, the series as a playlist, one row a
   chapter or episode — *Autoplay* goes on to the next in the same language — and what comes next:
   the same kind first (an episode beside an episode), then what shares its people, then its rarer
-  tags, narrowed by chips and by the library's **Filters**. What it opens stays in this tab: the
+  tags, narrowed by chips and by the library's **Filters** — both hold as you go from one entry to
+  the next, and in a tab opened from this one. What it opens stays in this tab: the
   mouse's back button or Alt+← returns. Played from *Later*, it goes on through Later.
 - **A person's or a tag's page** — a click on an author or a tag, anywhere in Watch: its name,
   how many works and entries hold it, and their episodes and chapters, the newest first, by kind.
