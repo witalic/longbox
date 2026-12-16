@@ -32,6 +32,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   left the episode stuck catching up.
 - **An episode watched to its end starts from the beginning next time.** Going on to another
   episode right after one ended wrote the end of the last one back as where you stopped.
+- **Switches are drawn right.** Most of them — the ad blocker's, a site's fit, the passwords' — wore a
+  stray border that pushed the knob past the edge.
 - **A title written by a newer longbox is no longer rewritten by this one.** Starring it, marking
   it read or saving its details wrote it back without whatever the newer version keeps there;
   now it is shown, and a change to it is refused with a note to make it in the newer version.

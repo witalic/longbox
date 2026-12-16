@@ -301,7 +301,8 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
 /* an on/off switch (a rule enabled, a site shown in the browser) */
 /* a value along a scale (a width, a margin, how dark) */
 .range { width: 100%; accent-color: var(--accent); }
-.toggle { width: 26px; height: 15px; border-radius: var(--r-pill); background: var(--line); position: relative; flex: none; cursor: pointer; }
+/* a button or a span alike: a button's own border and padding would push the knob off */
+.toggle { width: 26px; height: 15px; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--line); position: relative; flex: none; cursor: pointer; }
 .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--tx3); transition: left .12s ease; }
 .toggle.on { background: var(--accent); }
 .toggle.on::after { left: 13px; background: var(--accent-ink); }
