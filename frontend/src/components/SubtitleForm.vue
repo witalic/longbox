@@ -147,7 +147,6 @@ async function add() {
 .track .from { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .add { margin-top: 4px; }
 .pick { flex: 1; min-width: 0; }
-.pick :deep(.lbl), .pick :deep(span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 /* a span in a field's box: its line box centres the text, as an input does */
 .chosen { flex: 1; min-width: 0; line-height: calc(var(--h-ctl) - 2px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .code { width: 64px; flex: none; }

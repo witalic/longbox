@@ -162,6 +162,7 @@ video::-webkit-media-controls-fullscreen-button { outline: none; }
   background: var(--panel); color: var(--tx); font: 500 var(--fs-ui)/1 var(--sans); white-space: nowrap; cursor: pointer;
 }
 .dd:hover, .dd.on { border-color: var(--accent); }
+.dd:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
 .dd .k { font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
 .dd .chev { color: var(--tx3); }
 
