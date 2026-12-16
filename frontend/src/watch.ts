@@ -33,8 +33,9 @@ export interface WatchTab {
   // what its place is called once known: a title's name arrives with its card
   label: string
   // what comes next beside the stage, as it was narrowed here: the tab's, not a
-  // page's — each entry opened next is narrowed the same way
-  beside: { chip: string; sel: LibraryFilters }
+  // page's — each entry opened next is narrowed the same way (`sameType`: to
+  // the type of the work open, whichever it is)
+  beside: { chip: string; sel: LibraryFilters; sameType: boolean }
   turn: number // moved when its place is asked for again: the same page, made anew
 }
 
@@ -61,7 +62,7 @@ function addTab(place: WatchPlace, how: Opening): WatchTab {
   const before = shown[insertionIndex(shown, from?.id ?? null, from ? how : 'end',
     watchState.tabs.filter((t) => t.pinned).length)]
   // opened from a tab, it goes on narrowed as that one is — a copy, its own from here
-  const beside = from ? JSON.parse(JSON.stringify(from.beside)) : { chip: '', sel: blankLibrary() }
+  const beside = from ? JSON.parse(JSON.stringify(from.beside)) : { chip: '', sel: blankLibrary(), sameType: true }
   const tab: WatchTab = { id: `w${++seq}`, place, back: [], forward: [], pinned: false, opener: from?.id ?? null,
                           label: '', beside, turn: 0 }
   watchState.tabs.splice(before ? watchState.tabs.indexOf(before) : watchState.tabs.length, 0, tab)

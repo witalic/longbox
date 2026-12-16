@@ -112,8 +112,8 @@ export const api = {
   watchHistory: (kind: WatchKind, cursor = '') => req<WatchFeed>(`/watch/history${qs({ kind, cursor })}`),
   watchFollowing: (kind: WatchKind, cursor = '') => req<WatchFeed>(`/watch/following${qs({ kind, cursor })}`),
   watchFavourites: (kind: WatchKind, cursor = '') => req<WatchFeed>(`/watch/favourites${qs({ kind, cursor })}`),
-  watchRelated: (title: string, entry: string, chip: string, cursor = '', sel: LibraryQuery = {}) =>
-    req<WatchFeed>(`/watch/related${qs({ ...sel, title, entry, chip, cursor })}`),
+  watchRelated: (title: string, entry: string, chip: string, sameType: boolean, cursor = '', sel: LibraryQuery = {}) =>
+    req<WatchFeed>(`/watch/related${qs({ ...sel, title, entry, chip, same_type: sameType, cursor })}`),
   watchSearch: (q: string, o: { kind?: WatchKind; unseen?: boolean; recent?: boolean }, cursor = '') =>
     req<WatchFeed>(`/watch/search${asked({ q }, { ...o, cursor })}`),
   watchValue: (field: string, value: string, kind: WatchKind, cursor = '') =>

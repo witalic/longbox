@@ -262,9 +262,12 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
        offer, started over once the work is opened). A sorted Home showed the same cards every
        time;
      - **what comes next** has plain rules: the same kind first, then the work's people, then its
-       rarer values, then what you like; chips and the library's **Filters** narrow it, as they do
-       Home (the filters are the library's own block, kept with the tab: beside the stage they and
-       the chip hold from entry to entry, and a tab opened from this one starts with a copy);
+       rarer values, then what you like. It keeps to the type of the work open (2026-12-16) until
+       the button with the type's name, beside the filters, lets every type in; a type picked in
+       the filters takes its place. Chips and the library's **Filters** narrow it, as they do
+       Home (the filters are the library's own block, kept with the tab: beside the stage they, the
+       chip and the type hold from entry to entry, and a tab opened from this one starts with a
+       copy);
      - **a click stays in the tab** (D2), from every list alike — for two days a card opened a tab
        of its own, as there was no visible way back; Home, the author and the tag pages now step
        like the rest, and a middle-click opens a tab behind. Back brings a list back as it was

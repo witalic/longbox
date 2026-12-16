@@ -709,24 +709,26 @@ def favourites(index: LibraryIndex, kind: str = "", cursor: str = "", limit: int
 # ---- what comes next, beside the stage ----
 
 def related(index: LibraryIndex, followed: set[str], title_id: str, chip: str = "", cursor: str = "",
-            limit: int = PAGE, entry_id: str = "", only: Callable[[], set[str] | None] = lambda: None) -> str:
+            limit: int = PAGE, entry_id: str = "", only: Callable[[], set[str] | None] = lambda: None,
+            same_type: bool = False) -> str:
     """What comes next beside an entry, by plain rules, in this order: the same
     kind (an episode beside an episode, a chapter beside a chapter), then what
     its work shares with this one — the same people first, a rarer value before
     a common one — then what you like; what you have seen sinks. The chips:
-    `unseen`, a value (`v:<field>:<value>`); `only`: a selection's titles."""
+    `unseen`, a value (`v:<field>:<value>`); `only`: a selection's titles;
+    `same_type`: works of this one's type alone."""
     def close() -> Iterator[Pick]:
         v = _vault(index, followed)
         if title_id not in v.titles:
             raise NoSuchTitle(title_id)
-        near, against = _close_ranked(index, v, title_id, entry_id, chip, only())
+        near, against = _close_ranked(index, v, title_id, entry_id, chip, only(), same_type)
         return _close_picks(v, near, against)
     kept, token, offset = _ranked(close, cursor)
     return _page_of(index, kept, token, offset, limit)
 
 
 def _close_ranked(index: LibraryIndex, v: _Vault, title_id: str, entry_id: str, chip: str,
-                  within: set[str] | None) -> tuple[list[Ranked], list[Ranked]]:
+                  within: set[str] | None, same_type: bool) -> tuple[list[Ranked], list[Ranked]]:
     mine = v.values.get(title_id, set())
     here = index.select("SELECT kind FROM entry_cards_v2 WHERE id = ? AND (entry = ? OR ? = '') ORDER BY ord LIMIT 1",
                         [title_id, entry_id, entry_id])
@@ -738,6 +740,8 @@ def _close_ranked(index: LibraryIndex, v: _Vault, title_id: str, entry_id: str, 
         near = sum(v.idf.get(fv, 1.0) * (2 if fv[0] == "authors" else 1) for fv in shared)
         return near + 0.3 * v.score(tid)[0], top
     narrow, params = _narrowed(chip)
+    if same_type:
+        narrow, params = narrow + " AND e.type = ?", [*params, v.titles[title_id]["type"]]
     rows = index.select(f"SELECT {_LABELLED} FROM entry_cards_v2 e WHERE e.id != ?" + narrow, [title_id, *params])
     labels = [r for r in _labels(rows) if (within is None or r["id"] in within)
               and not (chip == "unseen" and (r["seen"] or r["done"]))]

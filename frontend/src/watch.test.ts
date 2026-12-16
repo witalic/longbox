@@ -81,8 +81,10 @@ describe('Watch tabs', () => {
     goWatch({ kind: 'watch', title: 't1', entry: 'c1' }, false, tab)
     tab.beside.chip = 'unseen'
     tab.beside.sel.include = { tags: ['calm'] }
+    expect(tab.beside.sameType).toBe(true) // what comes next keeps to the type open, until let go
+    tab.beside.sameType = false
     goWatch({ kind: 'watch', title: 't2', entry: 'c1' }, false, tab)
-    expect(tab.beside).toMatchObject({ chip: 'unseen', sel: { include: { tags: ['calm'] } } })
+    expect(tab.beside).toMatchObject({ chip: 'unseen', sameType: false, sel: { include: { tags: ['calm'] } } })
     watchBack()
     expect(tab.beside.chip).toBe('unseen')
 
@@ -93,7 +95,7 @@ describe('Watch tabs', () => {
     expect(tab.beside.sel.include.tags).toEqual(['calm'])
 
     newWatchTab(true) // + starts with nothing picked
-    expect(watchState.tabs.at(-1)!.beside).toMatchObject({ chip: '', sel: { include: {} } })
+    expect(watchState.tabs.at(-1)!.beside).toMatchObject({ chip: '', sameType: true, sel: { include: {} } })
   })
 
   it('a deleted title takes its places: a tab steps back, or closes; Watch is never left empty', () => {

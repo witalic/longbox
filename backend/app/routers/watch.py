@@ -78,11 +78,12 @@ def watch_favourites(request: Request, cursor: str = "", kind: Kind = "") -> Res
 def watch_related(request: Request, title: str, entry: str = "", chip: str = "", cursor: str = "",
                   search: str | None = None, progress: str | None = None, fav: bool = False,
                   min_rating: int | None = None, f: list[str] = Query(default=[]),
-                  nf: list[str] = Query(default=[])) -> Response:
+                  nf: list[str] = Query(default=[]), same_type: bool = False) -> Response:
     """What comes next beside `entry` of `title`; a chip narrows it (`unseen`,
-    `v:<field>:<value>`), and the library's filters to the titles they hold."""
+    `v:<field>:<value>`), the library's filters to the titles they hold, and
+    `same_type` to the works of this one's type."""
     lib = _lib(request)
-    return _feed(lambda: watch.related(lib.index, lib.vault.author_favorites(), title, chip, cursor, entry_id=entry,
+    return _feed(lambda: watch.related(lib.index, lib.vault.author_favorites(), title, chip, cursor, entry_id=entry, same_type=same_type,
                                        only=lambda: _only(request, search, progress, fav, min_rating, f, nf)))
 
 

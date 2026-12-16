@@ -21,7 +21,7 @@ import { ago, groupByNum, isReadable, orderedChaptersOf, translationLike, type C
 import { openReader, openTitle, useShown } from '../nav'
 import { loadTitle, setRating, setRead, titleById, toggleFav } from '../store'
 import { autoplay, goWatch, openValue, putLater, useFilters, useWatchTab, type WatchPlace } from '../watch'
-import { entryLength, entryName, entryNumber, entryWhen } from '../watchcards'
+import { entryLength, entryName, entryNumber, entryWhen, kindLabel } from '../watchcards'
 
 const tab = useWatchTab()
 const at = computed(() => (tab.place.kind === 'watch' ? tab.place : null))
@@ -125,7 +125,11 @@ const chips = computed<Chip[]>(() => {
 const sel = computed(() => tab.beside.sel)
 const filters = useFilters(sel)
 const narrowed = computed(() => !!chip.value || !!filters.count.value)
-const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.value, filters.query.value]))
+// works of this one's type alone, until let go — or while the filters ask for a
+// type themselves, which says more than the work open does
+const typePicked = computed(() => !!sel.value.include.type?.length)
+const sameType = computed(() => tab.beside.sameType && !!t.value?.type && !typePicked.value)
+const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.value, sameType.value, filters.query.value]))
 </script>
 
 <template>
@@ -212,15 +216,20 @@ const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.valu
       </div>
       <ChipBar v-model="chip" :chips="chips" lean>
         <template #end>
+          <button v-if="t.type" class="btn" :class="{ on: sameType }" :aria-pressed="sameType" :disabled="typePicked"
+                  :title="typePicked ? 'The filters ask for a type' : sameType ? `Only ${kindLabel(t.type)} — click to show every type`
+                    : `Every type — click to show only ${kindLabel(t.type)}`"
+                  @click="tab.beside.sameType = !tab.beside.sameType">{{ kindLabel(t.type) }}</button>
           <button class="iconbtn" :class="{ on: filters.open.value || !!filters.count.value }"
                   :title="filters.count.value ? `Filters: ${filters.count.value}` : 'Filters'" @click="filters.toggle">
             <Icon name="filter" :size="14" /></button>
         </template>
       </ChipBar>
-      <WatchFeed :load="(cur) => api.watchRelated(t!.id, c!.id, chip, cur, filters.query.value)" :what="asked" layout="side"
-                 :empty-title="narrowed ? 'Nothing matches' : 'Nothing close to it'">
-        <template #empty>{{ narrowed ? 'Nothing else in the vault holds what the chip and the filters ask.'
-          : 'Nothing else in the vault shares its kind, its people or its tags.' }}</template>
+      <WatchFeed :load="(cur) => api.watchRelated(t!.id, c!.id, chip, sameType, cur, filters.query.value)" :what="asked" layout="side"
+                 :empty-title="narrowed ? 'Nothing matches' : 'Nothing else'">
+        <template #empty>{{ narrowed ? 'Nothing else holds what the chip and the filters ask' : 'The vault holds nothing else'
+          }}{{ sameType ? ` among ${kindLabel(t.type)}.` : '.' }}</template>
+        <template v-if="sameType" #actions><button class="btn" @click="tab.beside.sameType = false">Show every type</button></template>
       </WatchFeed>
     </div>
     <FilterBlock v-if="filters.open.value" :sel="sel" :facets="filters.facets.value" @close="filters.open.value = false" />

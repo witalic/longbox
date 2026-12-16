@@ -364,6 +364,20 @@ def test_what_comes_next_is_the_closest_work_and_the_chips_narrow_it(shelf):
         assert c.get("/api/watch/related", params={"title": "gone"}).status_code == 404
 
 
+def test_what_comes_next_keeps_to_the_type_of_the_work_open_when_asked(tmp_path):
+    lib = Library(tmp_path / "v")
+    manga = _work(lib, tmp_path, "The Manga", authors=["Amy"])
+    other = _work(lib, tmp_path, "Another Manga")
+    manhwa = _work(lib, tmp_path, "The Manhwa", type_="manhwa", authors=["Amy"])  # closer, of another type
+    assert _entries(watch.related(lib.index, set(), manga)) == [(manhwa, "c1"), (other, "c1")]
+    assert _entries(watch.related(lib.index, set(), manga, same_type=True)) == [(other, "c1")]
+    assert _entries(watch.related(lib.index, set(), manga, "v:authors:Amy", same_type=True)) == []
+    with TestClient(create_app(lib)) as c:
+        near = c.get("/api/watch/related", params={"title": manhwa, "same_type": "true"}).json()
+        assert near["items"] == []
+    lib.close()
+
+
 def test_a_page_of_home_is_a_slice_of_one_ranking_however_much_is_opened_meanwhile(tmp_path):
     lib = Library(tmp_path / "v")
     works = [_work(lib, tmp_path, f"Work {i}", authors=[f"P{i}"], added=20 + i) for i in range(5)]
