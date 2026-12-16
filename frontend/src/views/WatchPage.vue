@@ -21,7 +21,7 @@ import { ago, groupByNum, isReadable, orderedChaptersOf, translationLike, type C
 import { openReader, openTitle, useShown } from '../nav'
 import { loadTitle, setRating, setRead, titleById, toggleFav } from '../store'
 import { autoplay, goWatch, openValue, putLater, useFilters, useWatchTab, type WatchPlace } from '../watch'
-import { entryLength, entryName, entryNumber, entryWhen, kindLabel } from '../watchcards'
+import { entryLength, entryName, entryNumber, entryWhen } from '../watchcards'
 
 const tab = useWatchTab()
 const at = computed(() => (tab.place.kind === 'watch' ? tab.place : null))
@@ -217,9 +217,9 @@ const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.valu
       <ChipBar v-model="chip" :chips="chips" lean>
         <template #end>
           <button v-if="t.type" class="btn" :class="{ on: sameType }" :aria-pressed="sameType" :disabled="typePicked"
-                  :title="typePicked ? 'The filters ask for a type' : sameType ? `Only ${kindLabel(t.type)} — click to show every type`
-                    : `Every type — click to show only ${kindLabel(t.type)}`"
-                  @click="tab.beside.sameType = !tab.beside.sameType">{{ kindLabel(t.type) }}</button>
+                  :title="typePicked ? 'The filters ask for a type' : sameType ? `Only works of the type “${t.type}” — click to show every type`
+                    : `Every type — click to show only “${t.type}”`"
+                  @click="tab.beside.sameType = !tab.beside.sameType">Type: {{ t.type }}</button>
           <button class="iconbtn" :class="{ on: filters.open.value || !!filters.count.value }"
                   :title="filters.count.value ? `Filters: ${filters.count.value}` : 'Filters'" @click="filters.toggle">
             <Icon name="filter" :size="14" /></button>
@@ -228,7 +228,7 @@ const asked = computed(() => JSON.stringify([t.value?.id, c.value?.id, chip.valu
       <WatchFeed :load="(cur) => api.watchRelated(t!.id, c!.id, chip, sameType, cur, filters.query.value)" :what="asked" layout="side"
                  :empty-title="narrowed ? 'Nothing matches' : 'Nothing else'">
         <template #empty>{{ narrowed ? 'Nothing else holds what the chip and the filters ask' : 'The vault holds nothing else'
-          }}{{ sameType ? ` among ${kindLabel(t.type)}.` : '.' }}</template>
+          }}{{ sameType ? ` of the type “${t.type}”.` : '.' }}</template>
         <template v-if="sameType" #actions><button class="btn" @click="tab.beside.sameType = false">Show every type</button></template>
       </WatchFeed>
     </div>

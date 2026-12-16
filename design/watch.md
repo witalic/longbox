@@ -263,8 +263,8 @@ No file over 1,500 lines grows: `TitleView.vue` and `library/service.py` are not
        time;
      - **what comes next** has plain rules: the same kind first, then the work's people, then its
        rarer values, then what you like. It keeps to the type of the work open (2026-12-16) until
-       the button with the type's name, beside the filters, lets every type in; a type picked in
-       the filters takes its place. Chips and the library's **Filters** narrow it, as they do
+       the *Type: manga* button beside the filters is let go; a type picked in the filters takes
+       its place. Chips and the library's **Filters** narrow it, as they do
        Home (the filters are the library's own block, kept with the tab: beside the stage they, the
        chip and the type hold from entry to entry, and a tab opened from this one starts with a
        copy);

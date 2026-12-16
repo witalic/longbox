@@ -115,8 +115,8 @@ them for what they show.
   than one language switches language there. Beside it, the series as a playlist, one row a
   chapter or episode — *Autoplay* goes on to the next in the same language — and what comes next:
   the same kind first (an episode beside an episode), then what shares its people, then its rarer
-  tags. It keeps to the type of the work you opened — manga beside manga; the button with the type's
-  name, next to the filters, lets every type in. Chips and the library's **Filters** narrow it
+  tags. It keeps to the type of the work you opened — manga beside manga; the **Type** button next to
+  the filters, on at first, lets every type in when it is let go. Chips and the library's **Filters** narrow it
   further; all three hold as you go from one entry to the next, and in a tab opened from this one. Played from *Later*, it goes on through Later.
 - **A person's or a tag's page** — a click on an author or a tag, anywhere in Watch: its name,
   how many works and entries hold it, and their episodes and chapters, the newest first, by kind.
