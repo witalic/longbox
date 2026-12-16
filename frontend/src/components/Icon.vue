@@ -19,6 +19,9 @@ const P: Record<string, string> = {
   chevron: 'M6 9l6 6 6-6',
   back: 'M15 18l-6-6 6-6',
   forward: 'M9 18l6-6-6-6',
+  // all the way back, all the way on
+  first: 'M18 18l-6-6 6-6M7 6v12',
+  last: 'M6 18l6-6-6-6M17 6v12',
   star: 'M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z',
   download: 'M12 3v12m0 0l-4-4m4 4l4-4M4 21h16',
   activity: 'M3 12h4l3-8 4 16 3-8h4',
