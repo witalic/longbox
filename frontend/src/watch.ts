@@ -72,12 +72,18 @@ function addTab(place: WatchPlace, how: Opening): WatchTab {
   return watchTabById(tab.id)!
 }
 
-// The rail's Watch is its Home with nothing picked: the tab that stands on it —
-// the one in front, if it does — or a new one. What else is open stays in the strip.
+// The rail's Watch, from elsewhere, is the way back: to the Watch tab that was in
+// front, as it was left (as the rail's Library is to the library). In Watch it is
+// its Home with nothing picked: the tab that stands on it — the one in front, if
+// it does — or a new one. What else is open stays in the strip.
 export function showWatch() {
+  const left = activeWatchTab()
+  if (store.view !== 'watch' && left) {
+    showWatchTab(left.id)
+    return
+  }
   const plain = (t: WatchTab) => t.place.kind === 'home' && !t.place.chip && !(t.place.sel && activeFilterCount(t.place.sel))
-  const front = activeWatchTab()
-  const home = front && plain(front) ? front : watchStripOrder().find(plain)
+  const home = left && plain(left) ? left : watchStripOrder().find(plain)
   if (home) showWatchTab(home.id)
   else newWatchTab()
 }

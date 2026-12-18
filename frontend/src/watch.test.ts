@@ -25,7 +25,7 @@ describe('Watch tabs', () => {
     expect(screenKey({ kind: 'home', chip: '' })).toBe(screenKey({ kind: 'home', chip: 'new' }))
   })
 
-  it('the rail\'s Watch is a Home with nothing picked: the one open, or a new tab', () => {
+  it('the rail\'s Watch: from elsewhere the tab left; in Watch a Home with nothing picked, the one open or a new tab', () => {
     showWatch()
     expect(watchState.tabs.map((t) => t.place.kind)).toEqual(['home'])
     const first = watchState.tabs[0]
@@ -43,6 +43,10 @@ describe('Watch tabs', () => {
     showWatch() // one narrowed is not it
     expect(watchState.tabs).toHaveLength(3)
     expect(watchState.tabs[2].place).toMatchObject({ kind: 'home', chip: '' })
+    watchState.activeId = first.id
+    store.view = 'library'
+    showWatch() // back from the library: where it was left, and no new tab
+    expect([watchState.activeId, watchState.tabs.length, store.view]).toEqual([first.id, 3, 'watch'])
   })
 
   it('a step is undone by Back; Home asked for from Home keeps its filters', () => {

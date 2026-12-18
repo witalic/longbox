@@ -141,8 +141,9 @@ them for what they show.
   before you type, *everywhere* is the line under the first, and the answer shows what it keeps to,
   each with an × to let it go.
 - **Tabs** — Watch has its own strip. A click opens the place in the tab in front, a middle-click in
-  a new tab behind; **+** opens Home. **Watch** in the sidebar shows Home with nothing picked: the
-  tab that stands on it, or a new one, and what is playing stays in its own. **‹ ›** beside the
+  a new tab behind; **+** opens Home. **Watch** in the sidebar takes you back to the Watch tab you
+  left; clicked while in Watch, it shows Home with nothing picked — the tab that stands on it, or a
+  new one — and what is playing stays in its own. **‹ ›** beside the
   search go back and forward (so do the mouse's side buttons and Alt+← / Alt+→; a right-click on ‹
   lists the steps): a list is there as you left it, scrolled where it was. Clicking **Home** again
   draws another one.
