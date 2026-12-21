@@ -95,6 +95,13 @@ A release is that bump committed as `chore(release): 3.4.0`, with what was under
 lightweight tag `v3.4.0` pushed: the tag starts the build. That section becomes the release's notes
 on GitHub (`python tools/release_notes.py 3.4.0` shows them).
 
+A beta is the same with a version of its own, `3.8.0-beta.1`, and a section `## [3.8.0-beta.1]`.
+Its tag publishes a **pre-release**: GitHub's latest release stays the last one, so the update
+check of everyone on it says nothing, and the project page — which `tools/version.py` leaves on
+that release — still downloads it. A beta's own update check tells of its release (3.8.0) and of
+what comes after, never of another beta. The release itself gets the beta's changes into its own
+section.
+
 ## Packaging
 
 Builds run on GitHub Actions (`.github/workflows/build.yml`) for Windows, macOS (arm64 and x64) and

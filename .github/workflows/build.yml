@@ -2,7 +2,8 @@ name: build
 
 # Desktop builds for Windows, macOS and Linux. Run it by hand to get artifacts,
 # or push a v* tag to publish a GitHub release, its notes taken from the
-# version's section of CHANGELOG.md.
+# version's section of CHANGELOG.md. A beta's tag (v3.8.0-beta.1) publishes a
+# pre-release, which the app's update check and the project page pass by.
 #
 # Every build has Electron's run-as-Node, NODE_OPTIONS and --inspect fuses off
 # (shell/after-pack.js, which fails the build if one stays on).
@@ -75,6 +76,14 @@ jobs:
 
       - name: Freeze the sidecar
         run: pyinstaller packaging/sidecar.spec --noconfirm --distpath dist-sidecar --workpath build-sidecar
+
+      # before the first platform's job publishes: never a "latest" release, not for a moment
+      - name: A beta is published as a pre-release
+        if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-')
+        working-directory: shell
+        run: >-
+          node -e "const fs = require('fs'); const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          p.build.publish[0].releaseType = 'prerelease'; fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n')"
 
       - name: Package the app
         working-directory: shell

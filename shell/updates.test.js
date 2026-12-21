@@ -20,6 +20,15 @@ test('a version is newer only by its numbers', () => {
   assert.equal(newer('', '3.4.0'), false)
 })
 
+test('a beta hears of its release, and of what comes after it — never of another beta', () => {
+  assert.equal(newer('3.8.0', '3.8.0-beta.1'), true)
+  assert.equal(newer('3.8.1', '3.8.0-beta.2'), true)
+  assert.equal(newer('3.7.2', '3.8.0-beta.1'), false)
+  assert.equal(newer('3.8.0-beta.2', '3.8.0-beta.1'), false)
+  assert.equal(newer('3.8.0', '3.8.0-rc.1'), false) // a version this app does not make
+  assert.equal(describe(RELEASE, '3.4.1-beta.1').newer, true)
+})
+
 test('a newer release is described with its page and date', () => {
   assert.deepEqual(describe(RELEASE, '3.4.0'), {
     latest: '3.4.1', newer: true, published: '2026-11-20T10:00:00Z', security: false,
@@ -44,6 +53,7 @@ test('the window names a version, and only a release page of longbox is made of 
   assert.equal(releasePage('3.4.1'), `${RELEASES}tag/v3.4.1`)
   assert.equal(releasePage('v3.4.1'), `${RELEASES}tag/v3.4.1`)
   assert.equal(releasePage('latest'), `${RELEASES}latest`)
+  assert.equal(releasePage('3.8.0-beta.1'), `${RELEASES}tag/v3.8.0-beta.1`)
   for (const odd of ['', '3.4', '3.4.1/../../../attacker/repo', `${RELEASES}../../../x`,
     'https://example.com/', '3.4.1?x=1', null, undefined, 3]) {
     assert.equal(releasePage(odd), '', String(odd))

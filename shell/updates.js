@@ -12,12 +12,19 @@ function parse(v) {
   const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(v ?? '').trim())
   return m ? m.slice(1).map(Number) : null
 }
+// the version running may be a beta, "3.8.0-beta.1": its numbers, and that it is one
+function running(v) {
+  const m = /^v?(\d+\.\d+\.\d+)(-beta\.\d+)?$/.exec(String(v ?? '').trim())
+  return m ? { nums: parse(m[1]), beta: !!m[2] } : null
+}
 
+// a release newer than the version running: by its numbers — or with the same
+// numbers, when what runs is its beta
 function newer(a, b) {
-  const x = parse(a), y = parse(b)
+  const x = parse(a), y = running(b)
   if (!x || !y) return false
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]
-  return false
+  for (let i = 0; i < 3; i++) if (x[i] !== y.nums[i]) return x[i] > y.nums[i]
+  return y.beta
 }
 
 // What the window is told about GitHub's answer. A draft, a pre-release or a
@@ -57,8 +64,8 @@ async function check(fetch, current, timeoutMs = 15000) {
 // address — what it holds comes from the vault, and a vault is a shared folder.
 function releasePage(which) {
   if (which === 'latest') return `${RELEASES}latest`
-  const v = parse(which)
-  return v ? `${RELEASES}tag/v${v.join('.')}` : ''
+  const v = /^v?(\d+\.\d+\.\d+(-beta\.\d+)?)$/.exec(String(which ?? '').trim())
+  return v ? `${RELEASES}tag/v${v[1]}` : ''
 }
 
 module.exports = { check, describe, newer, releasePage }

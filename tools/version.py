@@ -3,6 +3,8 @@
 
     python tools/version.py               check that every copy agrees with it
     python tools/version.py 2.3.0         release: set it (and today's date), write every copy
+    python tools/version.py 2.3.0-beta.1  a beta: the same, but for the project page, which keeps
+                                          describing the release people download
     python tools/version.py --tag v2.3.0  check, and that the tag being released names it
 
 The sidecar, the shell and the About page read app-meta.json directly. A copy
@@ -38,7 +40,18 @@ COPIES: dict[str, tuple[str, ...]] = {
     "backend/pyproject.toml": (r'^(version = ")([^"]*)(")',),
     "docs/index.html": (r'(<span class="ver mono">v)([^<]*)(</span>)',),
 }
-VERSION_RE = re.compile(r"\d+\.\d+\.\d+")  # numeric only: the Windows version resource is an int tuple
+# a beta's own release is a pre-release, which GitHub's "latest" — the project
+# page's download, the update check — never names: the page stays on the release
+RELEASE_ONLY = {"docs/index.html"}
+VERSION_RE = re.compile(r"\d+\.\d+\.\d+(-beta\.\d+)?")
+
+
+def is_beta(version: str) -> bool:
+    return "-" in version
+
+
+def copies(version: str) -> dict[str, tuple[str, ...]]:
+    return {rel: p for rel, p in COPIES.items() if not (is_beta(version) and rel in RELEASE_ONLY)}
 
 
 def _read(rel: str) -> str:
@@ -64,7 +77,7 @@ def current() -> str:
 
 def check(version: str) -> list[str]:
     problems = []
-    for rel, patterns in COPIES.items():
+    for rel, patterns in copies(version).items():
         text = _read(rel)
         for pattern in patterns:
             m = _field(text, pattern)
@@ -78,7 +91,7 @@ def check(version: str) -> list[str]:
 
 def release(version: str) -> None:
     edits = {META: ((_top("version"), version), (_top("updated"), datetime.date.today().isoformat()))}
-    edits.update({rel: tuple((p, version) for p in patterns) for rel, patterns in COPIES.items()})
+    edits.update({rel: tuple((p, version) for p in patterns) for rel, patterns in copies(version).items()})
     out = {}
     for rel, subs in edits.items():
         text = _read(rel)
@@ -96,13 +109,13 @@ def release(version: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("version", nargs="?", help="the new version (X.Y.Z)")
+    ap.add_argument("version", nargs="?", help="the new version (X.Y.Z, or X.Y.Z-beta.N)")
     ap.add_argument("--tag", help="fail unless this tag is v<version>")
     args = ap.parse_args()
 
     if args.version:
         if not VERSION_RE.fullmatch(args.version):
-            sys.exit(f"not a version: {args.version!r} (expected X.Y.Z)")
+            sys.exit(f"not a version: {args.version!r} (expected X.Y.Z or X.Y.Z-beta.N)")
         release(args.version)
 
     version = current()

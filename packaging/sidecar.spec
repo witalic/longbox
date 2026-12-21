@@ -27,7 +27,8 @@ hidden = collect_submodules("uvicorn") + [
 # reads like something that does not belong to the app. The version resource is
 # generated from the app's own metadata so there is still ONE source of truth.
 META = json.loads((ROOT / "app-meta.json").read_text(encoding="utf-8"))
-VER = tuple(int(x) for x in (META["version"].split(".") + ["0", "0", "0"])[:4])
+# four numbers: a beta's are its release's (3.8.0-beta.1 → 3.8.0.0); the strings say it whole
+VER = tuple(int(x) for x in (META["version"].split("-")[0].split(".") + ["0", "0", "0"])[:4])
 VERSION_FILE = Path(SPECPATH) / "win-version.txt"
 VERSION_FILE.write_text(f"""VSVersionInfo(
   ffi=FixedFileInfo(filevers={VER}, prodvers={VER}, mask=0x3f, flags=0x0,
