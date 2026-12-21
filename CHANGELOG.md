@@ -3,8 +3,17 @@
 What changed in each release of longbox. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); releases are tagged `vX.Y.Z` and built
 for Windows, macOS and Linux on the [releases page](https://github.com/witalic/longbox/releases).
+A beta is tagged `vX.Y.Z-beta.N` and published as a pre-release: the update check passes it by.
 
 ## [Unreleased]
+
+## [3.8.0-beta.1] — 2026-12-21
+
+The first beta of 3.8.0: **Watch**, the vault as a place to watch and read — feeds of episodes and
+chapters, recommendations worked out from the vault alone, a watch page for every one of them — with
+previews that come at once on a slow drive. It is a pre-release, which 3.7.2's update check does not
+offer. A vault opened in it keeps a history that 3.7.2 drops from any title it saves, should you go
+back.
 
 ### Added
 - **Watch, the vault as a place to watch and read.** A section of its own above the library, with
@@ -28,8 +37,8 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
   browse, goes on at the next launch if it is cut short, and stands in **Activity** with the other
   library jobs, where it can be paused.
 - **The vault keeps a history.** Each title now notes when each of its episodes and chapters was
-  last opened, and the page a chapter was left at, as an episode's second was — the history the
-  coming Watch section lists. Where you are reading or watching no longer moves a title up the
+  last opened, and the page a chapter was left at, as an episode's second was — the history
+  Watch lists. Where you are reading or watching no longer moves a title up the
   library's *Recently updated* order; a read mark still does. Version 3.7.2 and older know nothing
   of the history and drop it from any title they save.
 
@@ -598,7 +607,11 @@ Activity, saved links in folders and the pages of values drawn again.
   recipes, an explicit draft with per-field provenance, armed downloads, a library with linked
   faceted filters, and a reader.
 
-[Unreleased]: https://github.com/witalic/longbox/compare/v3.6.5...HEAD
+[Unreleased]: https://github.com/witalic/longbox/compare/v3.8.0-beta.1...HEAD
+[3.8.0-beta.1]: https://github.com/witalic/longbox/compare/v3.7.2...v3.8.0-beta.1
+[3.7.2]: https://github.com/witalic/longbox/compare/v3.7.1...v3.7.2
+[3.7.1]: https://github.com/witalic/longbox/compare/v3.7.0...v3.7.1
+[3.7.0]: https://github.com/witalic/longbox/compare/v3.6.5...v3.7.0
 [3.6.5]: https://github.com/witalic/longbox/compare/v3.6.4...v3.6.5
 [3.6.4]: https://github.com/witalic/longbox/compare/v3.6.3...v3.6.4
 [3.6.3]: https://github.com/witalic/longbox/compare/v3.6.2...v3.6.3

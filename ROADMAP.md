@@ -9,11 +9,10 @@ moves to the [changelog](CHANGELOG.md). What longbox will not do is at the end.
 **Watch** ([design/watch.md](design/watch.md)): a level above the library, laid out as a media
 host — its unit one episode or chapter, feeds that keep coming, a watch page with the series and
 what comes next beside the stage, a page for every value, recommendations worked out from the
-vault alone. In four phases, each a release:
+vault alone. Its first two phases — the entries in the index with a history of what was opened,
+and Watch itself with chapters and sets read on the stage and a page for every author and tag — are
+in 3.8.0 (its beta: 3.8.0-beta.1). Then:
 
-1. the entries in the index, and a history of what was opened and where it stopped — in;
-2. Watch for video: its world, strip and rail, Home, Following, History, Later, the watch page and
-   the search — in, with chapters and sets read on the stage and a page for every author and tag;
 3. Watch for pages: one page surface shared by the reader and the stage, spreads and fits on the
    stage; Theater;
 4. following: the channel page proper, Explore, Not interested; Watch's tabs back at the next
