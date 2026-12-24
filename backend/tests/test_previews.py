@@ -689,6 +689,30 @@ def test_an_archive_damaged_in_its_directory_is_no_picture(tmp_path, monkeypatch
         pictures.read(src, "s")
 
 
+@pytest.mark.parametrize("size", [(971, 1449), (670, 811), (817, 822), (1303, 1955), (700, 7000), (1, 1), (4001, 3)])
+def test_a_page_of_any_size_is_in_the_picture(size):
+    """Some sizes put the cut a billionth of a pixel past the page's edge."""
+    page = Image.new("RGB", size, RED)
+    out = BytesIO()
+    page.save(out, "PNG")
+    for box in (pictures.CARD, (pictures._span(3, 0)[1], pictures.CARD[1]), pictures.TINY):
+        got = pictures._filled(out.getvalue(), box)
+        assert got is not None and got.size == box and _near(got.getpixel((box[0] // 2, box[1] // 2)), RED)
+
+
+@pytest.mark.previews
+def test_what_was_wrongly_found_to_have_no_picture_is_looked_at_again_once(lib, tmp_path):
+    tid, cid = _chapter(lib, tmp_path, [_jpeg()])
+    lib.previews.backfill()
+    v = lib.get(tid).chapters[0].v
+    lib.index.note_looks([(tid, cid, v, b"")])  # as the beta before noted it
+    lib.previews.backfill()
+    assert lib.index.look(tid, cid) == (v, False)  # a pass done with: left alone
+    lib.vault._update_vault_meta(tilePreviews=2)
+    lib.previews.backfill()
+    assert lib.index.look(tid, cid) == (v, True) and not lib.vault.needs_previews()
+
+
 def test_pages_that_decode_fill_the_card_unstretched():
     """One bad page of three: the others are cut again for the room they have."""
     page = Image.new("RGB", (900, 1300), BLUE)

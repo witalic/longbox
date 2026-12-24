@@ -470,6 +470,8 @@ class Previews:
         try:
             with logs.step("one-time pass: previews" if first else "previews owed", log) as said:
                 made = self._names() if first else None
+                if first:  # until 3.8.0-beta.2 some page sizes were taken for damaged ones
+                    self._lib.index.forget_empty_looks()
                 titles = self._lib.index.unmade_looks(every=first)
                 owing = sum(n for _, n in titles)
                 # carried on after a restart, it says how far it is, not how much is left

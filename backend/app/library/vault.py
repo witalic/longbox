@@ -188,7 +188,7 @@ NORMALIZE_VERSION = 1
 FASTSTART_VERSION = 4
 # The same for the pass that makes tiles' and entries' pictures (library/previews.py),
 # stored before writes made them. Bump with their sizes. 2: an entry's picture.
-PREVIEWS_VERSION = 2
+PREVIEWS_VERSION = 3
 
 
 def _translit(s: str) -> str:

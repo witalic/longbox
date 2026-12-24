@@ -112,7 +112,9 @@ def _filled(data: bytes, size: tuple[int, int]) -> Picture | None:
             scale = max(size[0] / img.width, size[1] / tall)
             w, h = size[0] / scale, size[1] / scale
             x, y = (img.width - w) / 2, (tall - h) / 2
-            return img.convert("RGB").resize(size, Image.Resampling.LANCZOS, box=(x, y, x + w, y + h))
+            # what the division leaves over an edge, a billionth of a pixel, is refused
+            box = (max(0.0, x), max(0.0, y), min(float(img.width), x + w), min(float(img.height), y + h))
+            return img.convert("RGB").resize(size, Image.Resampling.LANCZOS, box=box)
     except Exception:  # noqa: BLE001 — a page that does not decode is one page fewer
         return None
 

@@ -633,6 +633,12 @@ class LibraryIndex:
                 f"SELECT t.id, (SELECT COUNT(*) FROM entry_cards_v2 e WHERE e.id = t.id AND {_UNMADE}) AS n"
                 f" FROM titles t{'' if every else ' JOIN looks_owed_v1 o ON o.id = t.id'} ORDER BY t.touched DESC, t.id")]
 
+    def forget_empty_looks(self) -> None:
+        """The entries found to have nothing to make a picture of are looked at
+        again: what found so may have been wrong."""
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM entry_looks_v1 WHERE tiny = x''")
+
     def made_looks(self) -> int:
         """How many entries are done with: their picture made, or found to have
         nothing to make it of."""

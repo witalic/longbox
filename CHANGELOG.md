@@ -7,6 +7,11 @@ A beta is tagged `vX.Y.Z-beta.N` and published as a pre-release: the update chec
 
 ## [Unreleased]
 
+### Fixed
+- **No page is left out of a chapter's picture for its size.** About one page size in twenty-five was
+  taken for a damaged page: the picture was made without it, or — when every page had that size — not
+  made at all. Those are looked at again in a short pass after the launch.
+
 ## [3.8.0-beta.1] — 2026-12-21
 
 The first beta of 3.8.0: **Watch**, the vault as a place to watch and read — feeds of episodes and
