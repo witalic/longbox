@@ -7,6 +7,11 @@ A beta is tagged `vX.Y.Z-beta.N` and published as a pre-release: the update chec
 
 ## [Unreleased]
 
+## [3.8.0-beta.2] — 2026-12-25
+
+Sites that ad blocking broke open again, and no page is missing from a chapter's picture. A beta is
+not told of the next one: install this over 3.8.0-beta.1 by hand.
+
 ### Fixed
 - **Sites open whole again with ad blocking on.** Since 22 December uBlock's lists hold a line the
   blocker misread as "block every address with *de* in it": pages came without their styles, and some,
@@ -74,6 +79,16 @@ back.
   playing it on the title page, marked nothing. Now an episode is begun once it plays, wherever it
   plays, and watched once playing reaches its last minute (the last tenth of a short one); one
   stopped inside that minute opens from the start.
+
+## [3.7.3] — 2026-12-25
+
+One fix that could not wait: sites that ad blocking broke open again.
+
+### Fixed
+- **Sites open whole again with ad blocking on.** Since 22 December uBlock's lists hold a line the
+  blocker misread as "block every address with *de* in it": pages came without their styles, and some,
+  Proton Mail among them, did not open at all. Every version is affected once its lists refresh; this
+  one leaves such lines out and builds its lists anew at the first launch.
 
 ## [3.7.2] — 2026-12-13
 
@@ -616,8 +631,10 @@ Activity, saved links in folders and the pages of values drawn again.
   recipes, an explicit draft with per-field provenance, armed downloads, a library with linked
   faceted filters, and a reader.
 
-[Unreleased]: https://github.com/witalic/longbox/compare/v3.8.0-beta.1...HEAD
+[Unreleased]: https://github.com/witalic/longbox/compare/v3.8.0-beta.2...HEAD
+[3.8.0-beta.2]: https://github.com/witalic/longbox/compare/v3.8.0-beta.1...v3.8.0-beta.2
 [3.8.0-beta.1]: https://github.com/witalic/longbox/compare/v3.7.2...v3.8.0-beta.1
+[3.7.3]: https://github.com/witalic/longbox/compare/v3.7.2...v3.7.3
 [3.7.2]: https://github.com/witalic/longbox/compare/v3.7.1...v3.7.2
 [3.7.1]: https://github.com/witalic/longbox/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/witalic/longbox/compare/v3.6.5...v3.7.0
