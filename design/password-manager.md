@@ -196,7 +196,8 @@ format and hanging from the shield the same way:
 - **Hide cookie banners, pop-ups**, with what it can cost (a page waiting for a consent it never
   got);
 - **Paused on**: the sites it is paused on, × to block there again;
-- its foot: when the lists were fetched, and **Update the lists** (or *Try again*).
+- its foot: when the lists were fetched — *not updated* when the last try failed, why in its
+  tooltip — and **Update the lists** (or *Try again*).
 
 The ⋯ menu keeps what has no button of its own: zoom, find in page, DevTools. The shield itself is
 as it is: green with the count of what it blocked on this page, grey where it is paused or off.

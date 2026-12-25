@@ -4,7 +4,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { FiltersEngine, Request } = require('@ghostery/adblocker')
-const { readable } = require('./filterlists')
+const { fault, readable } = require('./filterlists')
 
 // uBlock's, of 2026-12-22: the line that blocked every address with "de" in it
 const LINE = String.raw`/^https:\/\/[0-9a-z]{6,12}\.(?:com|de|in)(?:\/[a-z]{2,10}){1,3}(?:\?id=\d+)?$/$script,xhr,3p,match-case,from=~edu|~gov,to=com|de|in,ipaddress=/^64\.120\.116\.15[34]$/`
@@ -31,4 +31,22 @@ test('only the lines the engine misreads are left out', () => {
   ]
   const out = [LINE, `@@${LINE}`, `${LINE}\r`, `${LINE},important`]
   assert.deepEqual(readable([...kept, ...out].join('\n')).split('\n'), kept)
+})
+
+// what every list has, and rules that go no further than ads
+const SOUND = ['||doubleclick.net^', '||googlesyndication.com^$third-party', '/banner/ads/*$image', '-ad-300x250.'].join('\n')
+
+test('an engine that would block pages\' ordinary files is at fault, by however little', () => {
+  assert.equal(fault(engineOf(SOUND), Request), '')
+  assert.match(fault(engineOf(`${SOUND}\n${LINE}`), Request), /ordinary files \(https:.*index\.css\)/)
+  // a stray piece two letters long, a rule for every script, for everything of another site, for every page
+  for (const rule of ['/^x$|xy|^z$/', '*$script', '*$third-party', '*$document', '/ordinary\\.net/$image']) {
+    assert.match(fault(engineOf(`${SOUND}\n${rule}`), Request), /would block/, rule)
+  }
+})
+
+test('lists that block no ads are at fault: an empty answer, or a page in place of a list', () => {
+  for (const text of ['', '<!doctype html><title>Sign in to the network</title>']) {
+    assert.equal(fault(engineOf(text), Request), 'they block no ads')
+  }
 })

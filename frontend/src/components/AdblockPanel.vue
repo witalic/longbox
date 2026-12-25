@@ -63,9 +63,10 @@ const listsDate = (at: number) => new Date(at).toLocaleDateString([], { day: 'nu
       </div>
     </template>
     <div class="lfoot">
-      <span class="hint" :title="state.ready ? `Fetched ${listsAge(state.updatedAt)}` : state.failed">{{
-        state.updating ? 'Getting the lists…' : !state.ready ? 'The lists could not be fetched'
-        : state.listsAt ? `EasyList from ${listsDate(state.listsAt)}` : `Lists from ${listsAge(state.updatedAt)}` }}</span>
+      <span class="hint" :title="state.failed || `Fetched ${listsAge(state.updatedAt)}`">{{
+        state.updating || (!state.ready && !state.failed) ? 'Getting the lists…' : !state.ready ? 'No lists yet: the update failed'
+        : (state.listsAt ? `EasyList from ${listsDate(state.listsAt)}` : `Lists from ${listsAge(state.updatedAt)}`)
+          + (state.failed ? ' · not updated' : '') }}</span>
       <span class="sp"></span>
       <button class="btn small ghost" :disabled="state.updating" :title="state.failed || 'Fetch the lists again now'"
               @click="emit('update')">{{ state.ready ? 'Update the lists' : 'Try again' }}</button>

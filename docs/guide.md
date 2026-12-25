@@ -224,7 +224,8 @@ fetched from where they are made and refreshed every four days: ads, trackers, b
 are blocked and ad slots hidden. The toolbar's shield turns green with a count of what it blocked
 on the page; a click opens its popover, which switches it off everywhere, pauses it on this site
 (subdomains included) or lifts a pause, hides cookie banners and pop-ups too if asked, and says how
-fresh the lists are.
+fresh the lists are. New lists are tried before they are used: ones that would block sites' ordinary
+files are not taken, the ones before stay, and the popover says *not updated* and why.
 
 ### Passwords
 

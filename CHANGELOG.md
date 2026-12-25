@@ -7,6 +7,12 @@ A beta is tagged `vX.Y.Z-beta.N` and published as a pre-release: the update chec
 
 ## [Unreleased]
 
+### Changed
+- **New ad blocking lists are tried before they are used.** They are other people's and change every
+  day, so a slip in one could break every site at once. Lists that would block pages' ordinary files,
+  or no ads at all, are not taken: the ones before stay, and the shield's popover says *not updated*,
+  with the reason in its tooltip.
+
 ## [3.8.0-beta.2] — 2026-12-25
 
 Sites that ad blocking broke open again, and no page is missing from a chapter's picture. A beta is

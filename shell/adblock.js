@@ -11,8 +11,9 @@
 const { BrowserWindow, ipcMain, net, webContents } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
-const { ElectronBlocker } = require('@ghostery/adblocker-electron')
-const { readable } = require('./filterlists')
+const { ElectronBlocker, Request } = require('@ghostery/adblocker-electron')
+const { fault, readable } = require('./filterlists')
+const log = require('./log')
 
 // The lists come from where they are made — never from a mirror: the engine's
 // own (Ghostery's) stopped in August 2026 while EasyList changes daily. uBO's
@@ -47,9 +48,6 @@ const PRELOAD = require.resolve('@ghostery/adblocker-electron-preload',
 const STALE_MS = 4 * 24 * 60 * 60 * 1000
 const CHECK_MS = 6 * 60 * 60 * 1000 // how often a running app looks
 const FETCH_MS = 60 * 1000          // a list that has not come by then fails the update
-// Which way of reading the lists an engine was built with: one kept from another
-// is not used, however fresh — it is built again.
-const READING = 2
 
 // The vault's: its switch, its paused sites and the lists compiled for it live
 // in `<vault>/.longbox/adblock/` (design/vault-home.md) — set by `wire`.
@@ -63,7 +61,7 @@ let prefs = { on: true, annoyances: false, paused: [] }
 let engine = null
 let built = { fetchedAt: 0, listsAt: 0, annoyances: false } // what the engine in use was built from
 let updating = null // the fetch in flight
-let failed = ''     // why the last fetch did not land
+let failed = ''     // why the last update did not land: the fetch, or what the lists would do
 let checkTimer
 const blocked = new Map() // guest webContents id → requests blocked on its page
 const told = new Set()    // ids whose count changed since the app was last told
@@ -122,8 +120,15 @@ function tellCounts() {
   for (const id of told) tellApp('lb-adblock-blocked', { guestId: id, count: blocked.get(id) || 0 })
   told.clear()
 }
-function use(fresh) {
+// Nothing is blocked with an engine that would block pages' own files: the lists
+// are other people's, and a line among them can (filterlists.js).
+function tried(fresh) {
   fresh.updateEnv(ENV)
+  const wrong = fault(fresh, Request)
+  if (wrong) throw new Error(`the lists were not taken: ${wrong}`)
+  return fresh
+}
+function use(fresh) {
   const onBlocked = (request) => { if (request.tabId > 0) count(request.tabId) }
   fresh.on('request-blocked', onBlocked)
   fresh.on('request-redirected', onBlocked)
@@ -161,21 +166,24 @@ function lastModified(list) {
 }
 
 // Fetch the lists and build the engine anew; the one in use stays until the new
-// one is ready, and stays for good when the fetch fails.
+// one is ready, and stays for good when the fetch fails or the lists are at fault.
 function update() {
   if (updating) return updating
   updating = (async () => {
     const withAnnoyances = prefs.annoyances
     const urls = withAnnoyances ? [...LISTS, ...ANNOYANCES] : LISTS
     const [lists, resources] = await Promise.all([Promise.all(urls.map(fetchList)), fetchText(RESOURCES)])
-    const fresh = ElectronBlocker.parse(readable(lists.join('\n')), { enableCompression: true, loadPreprocessors: true })
+    const fresh = tried(ElectronBlocker.parse(readable(lists.join('\n')), { enableCompression: true, loadPreprocessors: true }))
     fresh.updateResources(resources, String(resources.length))
     use(fresh)
     built = { fetchedAt: Date.now(), listsAt: lastModified(lists[urls.indexOf(EASYLIST)]), annoyances: withAnnoyances }
     failed = ''
     await writeAtomic(engineFile(), Buffer.from(fresh.serialize()))
-    await writeAtomic(metaFile(), JSON.stringify({ ...built, reading: READING }))
-  })().catch((e) => { failed = String(e && e.message || e) }).finally(() => {
+    await writeAtomic(metaFile(), JSON.stringify(built))
+  })().catch((e) => {
+    failed = String(e && e.message || e)
+    log.warn(`ad blocking was not updated: ${failed}`)
+  }).finally(() => {
     updating = null
     tellApp('lb-adblock-changed', state())
   })
@@ -195,12 +203,11 @@ async function load() {
   if (!engine) {
     try {
       const meta = JSON.parse(await fs.promises.readFile(metaFile(), 'utf8'))
-      if (meta.reading !== READING) throw new Error('built from lists read another way')
-      use(ElectronBlocker.deserialize(new Uint8Array(await fs.promises.readFile(engineFile()))))
+      use(tried(ElectronBlocker.deserialize(new Uint8Array(await fs.promises.readFile(engineFile())))))
       built = {
         fetchedAt: Number(meta.fetchedAt) || 0, listsAt: Number(meta.listsAt) || 0, annoyances: meta.annoyances === true,
       }
-    } catch { /* none yet, or from another version of the engine or of the reading: fetched below */ }
+    } catch { /* none yet, from another version of the engine, or at fault: fetched below */ }
     tellApp('lb-adblock-changed', state())
   }
   if (stale()) await update()

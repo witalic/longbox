@@ -90,10 +90,16 @@ for guest pages only.
   Chromium. Only the scriptlets and stubs filters name come from the engine's mirror: they are
   in its own format and change rarely. A line whose last option is itself an expression
   (`…,ipaddress=/^64…$/`) never reaches the engine, which would read the whole of it as one
-  expression and block pages' own files by a stray `|de|` (`shell/filterlists.js`); an engine kept
-  from another way of reading (`READING`) is built again, however fresh. Cookie banners and other
-  pop-ups (EasyList Cookie, uBO annoyances) only when switched on — a page waiting for a consent
-  it never got may not load.
+  expression and block pages' own files by a stray `|de|` (`shell/filterlists.js`). Cookie banners
+  and other pop-ups (EasyList Cookie, uBO annoyances) only when switched on — a page waiting for a
+  consent it never got may not load.
+- *Tried first*: the lists are other people's and change daily with no release of ours, so an engine
+  is tried before it is used, the one kept in the vault included (`fault`, a tenth of a second):
+  made-up pages and their ordinary files, own and from another site, must get through — under names
+  that between them hold every two letters — and two ad scripts must not. One at fault is not taken:
+  the one in use stays (with none, nothing is blocked), the shield says *not updated* and the log
+  why, and the lists are asked for again as after a failed fetch. It catches what breaks every site,
+  not a rule that breaks one: that is what *Pause here* is for.
 - *Freshness*: fetched again when four days old (EasyList's own update frequency), looked at on
   launch and every six hours while the app runs; a failed fetch keeps the engine in use. The ⋯
   menu shows when EasyList itself last changed and can fetch now.

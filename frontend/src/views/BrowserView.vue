@@ -230,7 +230,7 @@ const blockedHere = computed(() => (active.value ? blockedBy.get(active.value.id
 const shieldTitle = computed(() => {
   const a = adblock.value
   if (!a?.on) return 'Ad blocking is off'
-  if (!a.ready) return a.updating ? 'Ad blocking — getting its lists' : 'Ad blocking — its lists could not be fetched'
+  if (!a.ready) return a.updating || !a.failed ? 'Ad blocking — getting its lists' : `Ad blocking has no lists yet — ${a.failed}`
   if (pausedEntry.value) return `Ad blocking is paused on ${pausedEntry.value}`
   return `Blocking ads and trackers — ${blockedHere.value} on this page`
 })
