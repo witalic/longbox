@@ -88,8 +88,12 @@ for guest pages only.
   quick fixes and unbreak lists from its assets, with what they `!#include` (its yearly files, so
   next year's arrives by itself); Peter Lowe's servers. `!#if` blocks are read for desktop
   Chromium. Only the scriptlets and stubs filters name come from the engine's mirror: they are
-  in its own format and change rarely. Cookie banners and other pop-ups (EasyList Cookie, uBO
-  annoyances) only when switched on — a page waiting for a consent it never got may not load.
+  in its own format and change rarely. A line whose last option is itself an expression
+  (`…,ipaddress=/^64…$/`) never reaches the engine, which would read the whole of it as one
+  expression and block pages' own files by a stray `|de|` (`shell/filterlists.js`); an engine kept
+  from another way of reading (`READING`) is built again, however fresh. Cookie banners and other
+  pop-ups (EasyList Cookie, uBO annoyances) only when switched on — a page waiting for a consent
+  it never got may not load.
 - *Freshness*: fetched again when four days old (EasyList's own update frequency), looked at on
   launch and every six hours while the app runs; a failed fetch keeps the engine in use. The ⋯
   menu shows when EasyList itself last changed and can fetch now.

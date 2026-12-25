@@ -1,7 +1,7 @@
 {
   "name": "longbox-shell",
   "private": true,
-  "version": "3.7.2",
+  "version": "3.7.3",
   "description": "longbox media vault",
   "license": "GPL-3.0-or-later",
   "main": "main.js",
@@ -30,7 +30,7 @@
       "output": "../dist-app",
       "buildResources": "."
     },
-    "files": ["main.js", "adblock.js", "launcher.js", "log.js", "netguard.js", "passwords.js", "profile.js", "secrets.js", "tabs-asleep.js", "tabs-seen.js",
+    "files": ["main.js", "adblock.js", "filterlists.js", "launcher.js", "log.js", "netguard.js", "passwords.js", "profile.js", "secrets.js", "tabs-asleep.js", "tabs-seen.js",
               "updates.js", "vaults.js", "app-preload.js", "launcher-preload.js", "pick-preload.js", "icon.*",
               "package.json"],
     "extraResources": [

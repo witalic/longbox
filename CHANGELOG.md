@@ -6,6 +6,16 @@ for Windows, macOS and Linux on the [releases page](https://github.com/witalic/l
 
 ## [Unreleased]
 
+## [3.7.3] — 2026-12-25
+
+One fix that could not wait: sites that ad blocking broke open again.
+
+### Fixed
+- **Sites open whole again with ad blocking on.** Since 22 December uBlock's lists hold a line the
+  blocker misread as "block every address with *de* in it": pages came without their styles, and some,
+  Proton Mail among them, did not open at all. Every version is affected once its lists refresh; this
+  one leaves such lines out and builds its lists anew at the first launch.
+
 ## [3.7.2] — 2026-12-13
 
 Library tabs that switch at once and middle-clicks that work wherever the sidebar scrolls, with a
@@ -547,7 +557,11 @@ Activity, saved links in folders and the pages of values drawn again.
   recipes, an explicit draft with per-field provenance, armed downloads, a library with linked
   faceted filters, and a reader.
 
-[Unreleased]: https://github.com/witalic/longbox/compare/v3.6.5...HEAD
+[Unreleased]: https://github.com/witalic/longbox/compare/v3.7.3...HEAD
+[3.7.3]: https://github.com/witalic/longbox/compare/v3.7.2...v3.7.3
+[3.7.2]: https://github.com/witalic/longbox/compare/v3.7.1...v3.7.2
+[3.7.1]: https://github.com/witalic/longbox/compare/v3.7.0...v3.7.1
+[3.7.0]: https://github.com/witalic/longbox/compare/v3.6.5...v3.7.0
 [3.6.5]: https://github.com/witalic/longbox/compare/v3.6.4...v3.6.5
 [3.6.4]: https://github.com/witalic/longbox/compare/v3.6.3...v3.6.4
 [3.6.3]: https://github.com/witalic/longbox/compare/v3.6.2...v3.6.3

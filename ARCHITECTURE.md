@@ -431,7 +431,8 @@ shell/
   adblock.js (ad blocking in guest pages: the lists fetched from their makers, the engine
               called from the shell's own webRequest listeners, cosmetic filters, per-site
               pause; its switch, paused sites and the compiled lists in the vault's
-              .longbox/adblock/)
+              .longbox/adblock/) and filterlists.js (the lines of the lists its engine would
+              misread, left out)
   launcher.js (the launch window: which vault opens, what to say when it cannot, creating one,
                the one-time move with its progress)
   log.js (the shell's lines in the app's log: held until the sidecar answers, appended to the
