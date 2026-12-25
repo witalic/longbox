@@ -14,6 +14,7 @@ A beta is tagged `vX.Y.Z-beta.N` and published as a pre-release: the update chec
   with the reason in its tooltip.
 
 ### Security
+- **Electron 45.8.2**, with five weeks of Chromium's security fixes for the built-in browser.
 - **Holes in what reads pictures are closed.** Pillow 13, which opens covers and pages, fixes ones that
   a crafted picture could use, some of them to run code; brotli, which unpacks 7z archives, and
   certifi are updated for the same reason.
