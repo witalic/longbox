@@ -12,6 +12,7 @@ const { BrowserWindow, ipcMain, net, webContents } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
 const { ElectronBlocker } = require('@ghostery/adblocker-electron')
+const { readable } = require('./filterlists')
 
 // The lists come from where they are made — never from a mirror: the engine's
 // own (Ghostery's) stopped in August 2026 while EasyList changes daily. uBO's
@@ -46,6 +47,9 @@ const PRELOAD = require.resolve('@ghostery/adblocker-electron-preload',
 const STALE_MS = 4 * 24 * 60 * 60 * 1000
 const CHECK_MS = 6 * 60 * 60 * 1000 // how often a running app looks
 const FETCH_MS = 60 * 1000          // a list that has not come by then fails the update
+// Which way of reading the lists an engine was built with: one kept from another
+// is not used, however fresh — it is built again.
+const READING = 2
 
 // The vault's: its switch, its paused sites and the lists compiled for it live
 // in `<vault>/.longbox/adblock/` (design/vault-home.md) — set by `wire`.
@@ -164,13 +168,13 @@ function update() {
     const withAnnoyances = prefs.annoyances
     const urls = withAnnoyances ? [...LISTS, ...ANNOYANCES] : LISTS
     const [lists, resources] = await Promise.all([Promise.all(urls.map(fetchList)), fetchText(RESOURCES)])
-    const fresh = ElectronBlocker.parse(lists.join('\n'), { enableCompression: true, loadPreprocessors: true })
+    const fresh = ElectronBlocker.parse(readable(lists.join('\n')), { enableCompression: true, loadPreprocessors: true })
     fresh.updateResources(resources, String(resources.length))
     use(fresh)
     built = { fetchedAt: Date.now(), listsAt: lastModified(lists[urls.indexOf(EASYLIST)]), annoyances: withAnnoyances }
     failed = ''
     await writeAtomic(engineFile(), Buffer.from(fresh.serialize()))
-    await writeAtomic(metaFile(), JSON.stringify(built))
+    await writeAtomic(metaFile(), JSON.stringify({ ...built, reading: READING }))
   })().catch((e) => { failed = String(e && e.message || e) }).finally(() => {
     updating = null
     tellApp('lb-adblock-changed', state())
@@ -191,11 +195,12 @@ async function load() {
   if (!engine) {
     try {
       const meta = JSON.parse(await fs.promises.readFile(metaFile(), 'utf8'))
+      if (meta.reading !== READING) throw new Error('built from lists read another way')
       use(ElectronBlocker.deserialize(new Uint8Array(await fs.promises.readFile(engineFile()))))
       built = {
         fetchedAt: Number(meta.fetchedAt) || 0, listsAt: Number(meta.listsAt) || 0, annoyances: meta.annoyances === true,
       }
-    } catch { /* none yet, or from another version of the engine: fetched below */ }
+    } catch { /* none yet, or from another version of the engine or of the reading: fetched below */ }
     tellApp('lb-adblock-changed', state())
   }
   if (stale()) await update()

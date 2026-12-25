@@ -8,6 +8,10 @@ A beta is tagged `vX.Y.Z-beta.N` and published as a pre-release: the update chec
 ## [Unreleased]
 
 ### Fixed
+- **Sites open whole again with ad blocking on.** Since 22 December uBlock's lists hold a line the
+  blocker misread as "block every address with *de* in it": pages came without their styles, and some,
+  Proton Mail among them, did not open at all. Every version is affected once its lists refresh; this
+  one leaves such lines out and builds its lists anew at the first launch.
 - **No page is left out of a chapter's picture for its size.** About one page size in twenty-five was
   taken for a damaged page: the picture was made without it, or — when every page had that size — not
   made at all. Those are looked at again in a short pass after the launch.
