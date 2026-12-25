@@ -17,8 +17,13 @@ import uuid
 import zipfile
 from collections.abc import Iterable, Iterator
 from contextlib import closing
+from io import BytesIO
 from itertools import chain
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from PIL.Image import Image as Picture
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"}
 
@@ -851,6 +856,18 @@ def imaging():
     return Image
 
 
+# What IMAGE_EXTS are to Pillow. Left to itself it tries every format it knows on
+# whatever a site sent as a picture — FlashPix, TIFF, EPS through Ghostscript —
+# and most of the holes found in it are in those. The bytes say which it is, not
+# the name: a JPEG called .png still opens.
+IMAGE_FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "AVIF", "BMP")
+
+
+def open_image(data: bytes) -> Picture:
+    """A picture from its bytes; raises for anything that is not one of ours."""
+    return imaging().open(BytesIO(data), formats=IMAGE_FORMATS)
+
+
 def thumbnail(data: bytes, width: int, cap: float | None = None) -> bytes | None:
     """A JPEG preview downscaled to `width` — full-size chapter pages are MBs
     each and would choke a 54-tile grid. `cap` crops very TALL pages (webtoon
@@ -858,11 +875,9 @@ def thumbnail(data: bytes, width: int, cap: float | None = None) -> bytes | None
     the reader itself never uses it. None when the format can't be decoded
     (the caller falls back to the original bytes)."""
     try:
-        from io import BytesIO
-
         Image = imaging()
 
-        with Image.open(BytesIO(data)) as img:
+        with open_image(data) as img:
             # A JPEG decodes straight at a half, quarter or eighth of its size
             # when told the size it is for — never below it, so the LANCZOS pass
             # still has the pixels. Asked for the preview's own proportions: a
@@ -940,11 +955,7 @@ def normalize_page(data: bytes, ext: str) -> tuple[bytes, str]:
     if e not in _CONVERT_EXTS:
         return data, ext
     try:
-        from io import BytesIO
-
-        Image = imaging()
-
-        with Image.open(BytesIO(data)) as img:
+        with open_image(data) as img:
             alpha = img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info)
             out = BytesIO()
             if alpha:

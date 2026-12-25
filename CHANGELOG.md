@@ -13,6 +13,13 @@ A beta is tagged `vX.Y.Z-beta.N` and published as a pre-release: the update chec
   or no ads at all, are not taken: the ones before stay, and the shield's popover says *not updated*,
   with the reason in its tooltip.
 
+### Security
+- **Holes in what reads pictures are closed.** Pillow 13, which opens covers and pages, fixes ones that
+  a crafted picture could use, some of them to run code; brotli, which unpacks 7z archives, and
+  certifi are updated for the same reason.
+- **A picture is opened only as what a page can be** — JPEG, PNG, WebP, GIF, AVIF or BMP. A file of
+  another kind under a picture's name is no longer handed to a reader for it.
+
 ## [3.8.0-beta.2] — 2026-12-25
 
 Sites that ad blocking broke open again, and no page is missing from a chapter's picture. A beta is

@@ -713,6 +713,22 @@ def test_what_was_wrongly_found_to_have_no_picture_is_looked_at_again_once(lib, 
     assert lib.index.look(tid, cid) == (v, True) and not lib.vault.needs_previews()
 
 
+def test_pictures_open_in_the_vaults_own_formats_only():
+    """Every kind of page opens, whatever it is called; a format no page is in is
+    not even tried, though Pillow reads it."""
+    reads = Image.registered_extensions()
+    assert {reads[ext] for ext in media.IMAGE_EXTS} == set(media.IMAGE_FORMATS)
+    page = Image.new("RGB", (300, 400), BLUE)
+    for fmt in (*media.IMAGE_FORMATS, "TIFF", "PPM", "ICO", "TGA"):
+        out = BytesIO()
+        page.save(out, fmt)
+        data, ours = out.getvalue(), fmt in media.IMAGE_FORMATS
+        assert Image.open(BytesIO(data)).format == fmt
+        assert (media.thumbnail(data, 100) is not None) == ours, fmt
+        assert (pictures.card([data]) is not None) == ours, fmt
+        assert media.normalize_page(data, "webp")[1] == (".jpg" if ours else "webp"), fmt
+
+
 def test_pages_that_decode_fill_the_card_unstretched():
     """One bad page of three: the others are cut again for the room they have."""
     page = Image.new("RGB", (900, 1300), BLUE)

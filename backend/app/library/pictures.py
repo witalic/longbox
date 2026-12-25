@@ -68,9 +68,8 @@ def _entry(z: zipfile.ZipFile, name: str) -> bytes | None:
 
 def _wide(data: bytes) -> bool:
     """Wider than tall — its header says, nothing is decoded."""
-    Image = media.imaging()
     try:
-        with Image.open(BytesIO(data)) as img:
+        with media.open_image(data) as img:
             return img.width > img.height
     except Exception:  # noqa: BLE001 — not a picture anything here reads
         return False
@@ -104,7 +103,7 @@ def _filled(data: bytes, size: tuple[int, int]) -> Picture | None:
     one nothing here decodes."""
     Image = media.imaging()
     try:
-        with Image.open(BytesIO(data)) as img:
+        with media.open_image(data) as img:
             scale = min(1.0, max(size[0] / img.width, size[1] / img.height))
             # a JPEG decodes at a fraction of its size when told the size it is for
             img.draft("RGB", (max(1, round(img.width * scale)), max(1, round(img.height * scale))))
