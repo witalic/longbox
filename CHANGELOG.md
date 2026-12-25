@@ -7,6 +7,11 @@ A beta is tagged `vX.Y.Z-beta.N` and published as a pre-release: the update chec
 
 ## [Unreleased]
 
+## [3.8.0-beta.3] — 2026-12-25
+
+The browser and what reads pictures, with their security fixes, and ad blocking lists that are tried
+before they are used. A beta is not told of the next one: install this over 3.8.0-beta.2 by hand.
+
 ### Changed
 - **New ad blocking lists are tried before they are used.** They are other people's and change every
   day, so a slip in one could break every site at once. Lists that would block pages' ordinary files,
@@ -645,7 +650,8 @@ Activity, saved links in folders and the pages of values drawn again.
   recipes, an explicit draft with per-field provenance, armed downloads, a library with linked
   faceted filters, and a reader.
 
-[Unreleased]: https://github.com/witalic/longbox/compare/v3.8.0-beta.2...HEAD
+[Unreleased]: https://github.com/witalic/longbox/compare/v3.8.0-beta.3...HEAD
+[3.8.0-beta.3]: https://github.com/witalic/longbox/compare/v3.8.0-beta.2...v3.8.0-beta.3
 [3.8.0-beta.2]: https://github.com/witalic/longbox/compare/v3.8.0-beta.1...v3.8.0-beta.2
 [3.8.0-beta.1]: https://github.com/witalic/longbox/compare/v3.7.2...v3.8.0-beta.1
 [3.7.3]: https://github.com/witalic/longbox/compare/v3.7.2...v3.7.3
